@@ -1,0 +1,141 @@
+id: ramses-2019
+title:
+  en: "Ramses Station locomotive crash and fire"
+  ar: "اصطدام جرار وحريق محطة رمسيس"
+date: "2019-02-27"
+timezone: Africa/Cairo
+class: flammable_liquid_fire
+location:
+  lat: 30.0631
+  lon: 31.2467
+  description:
+    en: "Buffer stop at the end of platform 6, Ramses (Misr) railway station, Cairo"
+    ar: "المصد الخرساني في نهاية الرصيف رقم 6 بمحطة مصر (رمسيس) للسكك الحديدية في القاهرة"
+  location_source_url: "https://www.egypttoday.com/Article/1/66296/Locomotive-that-caused-Ramses-station-fire-had-no-driver-official"
+timeline:
+  - time: "08:00"
+    fact:
+      en: "Approximate start time: around 08:00 local time (CAT)."
+      ar: "وقت البدء التقريبي: نحو الساعة الثامنة صباحًا بالتوقيت المحلي."
+    source_url: "https://en.wikipedia.org/wiki/Ramses_Station_rail_disaster"
+    confidence: press
+  - time: "day 1 morning"
+    fact:
+      en: "A locomotive with no driver aboard struck the buffer at platform 6 and its fuel tank exploded, causing a fire."
+      ar: "اصطدم جرار لم يكن على متنه سائق بالمصد في الرصيف رقم 6، فانفجر خزان الوقود الخاص به واندلع حريق."
+    source_url: "https://www.egypttoday.com/Article/1/66296/Locomotive-that-caused-Ramses-station-fire-had-no-driver-official"
+    confidence: official
+  - time: "day 1 morning"
+    fact:
+      en: "The railway authority said the fire broke out after a train derailed and hit a concrete barrier."
+      ar: "قالت هيئة السكك الحديدية إن الحريق اندلع بعد خروج قطار عن القضبان واصطدامه بحاجز خرساني."
+    source_url: "https://web.archive.org/web/20190505140948/https://www.aljazeera.com/news/middleeast/2019/02/egypt-deaths-injuries-fire-cairo-main-train-station-ramses-190227090036863.html"
+    confidence: conflicting
+  - time: "day 1 morning"
+    fact:
+      en: "The police operations room received a report of smoke; 10 fire engines, explosives experts and transport police were dispatched, the fire was controlled and ambulances took the injured to hospital."
+      ar: "تلقت غرفة عمليات الشرطة بلاغًا بتصاعد دخان، فدُفع بـ10 سيارات إطفاء وخبراء مفرقعات وشرطة النقل، وجرت السيطرة على الحريق، ونقلت سيارات الإسعاف المصابين إلى المستشفيات."
+    source_url: "https://www.youm7.com/story/2019/2/27/%D8%AD%D8%B1%D9%8A%D9%82-%D9%81%D9%89-%D9%82%D8%B7%D8%A7%D8%B1-%D9%85%D8%AD%D8%B7%D8%A9-%D9%85%D8%B5%D8%B1-%D8%A7%D8%B4%D8%AA%D8%B9%D8%A7%D9%84-%D8%A7%D9%84%D9%86%D9%8A%D8%B1%D8%A7%D9%86-%D9%81%D9%89-%D8%AC%D8%B1%D8%A7%D8%B1-%D9%82%D8%B7%D8%A7%D8%B1/4155394"
+    confidence: official
+  - time: "day 1 morning"
+    fact:
+      en: "Rail traffic was halted and later resumed except at platform 6; a health source said the number of injured exceeded 35."
+      ar: "توقفت حركة القطارات ثم استؤنفت باستثناء الرصيف رقم 6، وقال مصدر صحي إن عدد المصابين تجاوز 35."
+    source_url: "https://www.egypttoday.com/Article/1/66296/Locomotive-that-caused-Ramses-station-fire-had-no-driver-official"
+    confidence: conflicting
+  - time: "day 1"
+    fact:
+      en: "State media initially reported at least 25 killed and up to 50 injured; officials later said at least 20 killed and 40 injured."
+      ar: "أفادت وسائل الإعلام الرسمية في البداية بمقتل 25 شخصًا على الأقل وإصابة ما يصل إلى 50، ثم قال مسؤولون إن عدد القتلى 20 على الأقل والمصابين 40."
+    source_url: "https://www.bbc.co.uk/news/world-middle-east-47384443"
+    confidence: conflicting
+  - time: "day 1"
+    fact:
+      en: "The railway authority reported at least 20 killed and 50 injured."
+      ar: "أفادت هيئة السكك الحديدية بمقتل 20 شخصًا على الأقل وإصابة 50."
+    source_url: "https://web.archive.org/web/20190505140948/https://www.aljazeera.com/news/middleeast/2019/02/egypt-deaths-injuries-fire-cairo-main-train-station-ramses-190227090036863.html"
+    confidence: conflicting
+  - time: "day 1"
+    fact:
+      en: "Health authorities reported at least 20 killed and 40 wounded."
+      ar: "أفادت السلطات الصحية بمقتل 20 شخصًا على الأقل وإصابة 40."
+    source_url: "https://www.npr.org/2019/02/27/698526904/at-least-20-people-killed-in-fire-at-cairos-main-train-station"
+    confidence: conflicting
+  - time: "day 1"
+    fact:
+      en: "The Cabinet announced that the Minister of Transport had resigned and the resignation was accepted; the transport ministry suspended all train arrivals and departures at the station."
+      ar: "أعلن مجلس الوزراء استقالة وزير النقل وقبولها، وعلّقت وزارة النقل جميع رحلات القطارات القادمة إلى المحطة والمغادرة منها."
+    source_url: "https://www.france24.com/en/20190227-egypt-deadly-fire-train-crash-cairo-main-ramses-station"
+    confidence: official
+  - time: "19:31"
+    fact:
+      en: "Prosecutor General statement: the locomotive became entangled with another; its driver left the cab without stopping the engine, and the unattended locomotive sped into the concrete buffer. 20 dead; 28 injured taken to Al-Helal, Coptic, Railway, Nasser Institute, Shubra General, Helmeya Military and Dar Al-Shifa hospitals. DNA testing was ordered and CCTV footage secured; the Railway Authority reported 20 dead and 43 injured."
+      ar: "بيان النائب العام: اشتبك الجرار بجرار آخر، وغادر سائقه الكابينة دون إيقاف المحرك، فاندفع الجرار دون سائق واصطدم بالمصد الخرساني. وبلغت الحصيلة 20 وفاة، ونُقل 28 مصابًا إلى مستشفيات الهلال والقبطي والسكة الحديد ومعهد ناصر وشبرا العام والحلمية العسكري ودار الشفاء. وأُمر بإجراء تحليل البصمة الوراثية والتحفظ على تسجيلات كاميرات المراقبة، فيما أعلنت هيئة السكك الحديدية 20 وفاة و43 مصابًا."
+    source_url: "https://www.masrawy.com/news/news_cases/details/2019/2/27/1522851"
+    confidence: conflicting
+  - time: "day 2"
+    fact:
+      en: "Prosecutors said the driver left the cab without applying the brakes in order to argue with a colleague."
+      ar: "قالت النيابة إن السائق غادر الكابينة دون استخدام المكابح للدخول في مشادة مع زميل له."
+    source_url: "https://www.bbc.com/news/world-middle-east-47401140"
+    confidence: official
+  - time: "day 2"
+    fact:
+      en: "The Ministry of Health reported 21 deaths with 28 injured still in hospital, and set up hotline 137 for enquiries."
+      ar: "أعلنت وزارة الصحة ارتفاع عدد الوفيات إلى 21، مع بقاء 28 مصابًا في المستشفيات، وخصصت الخط الساخن 137 للاستفسارات."
+    source_url: "https://web.archive.org/web/20190301155704/https://www.almasryalyoum.com/news/details/1374118"
+    confidence: conflicting
+  - time: "day 5"
+    fact:
+      en: "The death toll was reported as 22."
+      ar: "أُعلن أن عدد الوفيات بلغ 22."
+    source_url: "https://english.ahram.org.eg/NewsContent/1/64/326543/Egypt/Politics-/Egypts-prime-minister-to-deliver-statement-before-.aspx"
+    confidence: conflicting
+  - time: "day 6"
+    fact:
+      en: "Prosecutor General forensic report: the throttle was at the 8th notch, giving a speed of about 120 km/h; the fuel tank held up to 6,000 litres of diesel; diesel spray and vapour were ignited by metal sparks on impact; no explosives were found. About 22 dead and 40 injured."
+      ar: "التقرير الفني للنائب العام: كانت ذراع التحكم في السرعة على الدرجة الثامنة، بسرعة نحو 120 كم/ساعة، وتبلغ سعة خزان الوقود 6000 لتر من السولار، واشتعل رذاذ السولار وأبخرته بفعل الشرر المعدني الناتج عن الاصطدام، ولم يُعثر على مواد متفجرة. ونحو 22 وفاة و40 مصابًا."
+    source_url: "https://gate.ahram.org.eg/News/2116781.aspx"
+    confidence: official
+key_figures:
+  - name: deaths
+    value: "25"
+    source_url: "https://en.wikipedia.org/wiki/Ramses_Station_rail_disaster"
+    confidence: conflicting
+    note: "Other values: 20, 21, 22"
+  - name: deaths
+    value: "22"
+    source_url: "https://gate.ahram.org.eg/News/2116781.aspx"
+    confidence: conflicting
+    note: "Prosecutor General forensic report, about 22"
+  - name: injured
+    value: "40"
+    source_url: "https://gate.ahram.org.eg/News/2116781.aspx"
+    confidence: conflicting
+    note: "Other values: 28, over 35, 43, 50"
+  - name: substance
+    value: "diesel"
+    source_url: "https://gate.ahram.org.eg/News/2116781.aspx"
+    confidence: official
+  - name: fuel_tank_capacity
+    value: "6,000 L"
+    source_url: "https://gate.ahram.org.eg/News/2116781.aspx"
+    confidence: official
+    note: "Tank capacity; actual quantity on board not stated"
+  - name: impact_speed
+    value: "about 120 km/h"
+    source_url: "https://gate.ahram.org.eg/News/2116781.aspx"
+    confidence: official
+  - name: fire_engines
+    value: "10"
+    source_url: "https://www.youm7.com/story/2019/2/27/%D8%AD%D8%B1%D9%8A%D9%82-%D9%81%D9%89-%D9%82%D8%B7%D8%A7%D8%B1-%D9%85%D8%AD%D8%B7%D8%A9-%D9%85%D8%B5%D8%B1-%D8%A7%D8%B4%D8%AA%D8%B9%D8%A7%D9%84-%D8%A7%D9%84%D9%86%D9%8A%D8%B1%D8%A7%D9%86-%D9%81%D9%89-%D8%AC%D8%B1%D8%A7%D8%B1-%D9%82%D8%B7%D8%A7%D8%B1/4155394"
+    confidence: official
+  - name: receiving_hospitals
+    value: "7"
+    source_url: "https://www.masrawy.com/news/news_cases/details/2019/2/27/1522851"
+    confidence: official
+  - name: start_time
+    value: "around 08:00"
+    source_url: "https://en.wikipedia.org/wiki/Ramses_Station_rail_disaster"
+    confidence: press
+    note: "No primary source with an exact time was found"

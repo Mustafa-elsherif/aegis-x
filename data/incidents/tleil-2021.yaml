@@ -1,0 +1,174 @@
+id: tleil-2021
+title:
+  en: "Al-Tleil fuel tank explosion, Akkar"
+  ar: "انفجار خزان الوقود في التليل، عكار"
+date: "2021-08-15"
+timezone: Asia/Beirut
+class: explosion
+location:
+  lat: 34.5953
+  lon: 36.1411
+  description:
+    en: "A plot of land used to store gravel in the town of Al-Tleil, Akkar, northern Lebanon"
+    ar: "قطعة أرض تُستخدم لتخزين الحصى في بلدة التليل، عكار، شمال لبنان"
+  location_source_url: "https://www.lebarmy.gov.lb/en/node/111149"
+timeline:
+  - time: "day 0 afternoon"
+    fact:
+      en: "According to the National News Agency, a concealed fuel depot was discovered on Saturday afternoon and the army attended the site."
+      ar: "وفقًا للوكالة الوطنية للإعلام، اكتُشف مستودع وقود مخبأ بعد ظهر يوم السبت وحضر الجيش إلى الموقع."
+    source_url: "https://www.okaz.com.sa/news/politics/2078822"
+    confidence: press
+  - time: "day 0"
+    fact:
+      en: "The army had seized thousands of litres of fuel on the previous Saturday."
+      ar: "كان الجيش قد صادر آلاف الليترات من الوقود يوم السبت السابق."
+    source_url: "https://www.theguardian.com/world/2021/aug/15/lebanon-fuel-truck-blast-deaths"
+    confidence: press
+  - time: "day 0 night"
+    fact:
+      en: "After the army left at night, people rushed to the site to fill containers with the remaining gasoline."
+      ar: "بعد مغادرة الجيش ليلًا، تهافت الناس على الموقع لتعبئة ما تبقى من البنزين."
+    source_url: "https://www.okaz.com.sa/news/politics/2078822"
+    confidence: press
+  - time: "02:00"
+    fact:
+      en: "Around 2 am, a cistern loaded with gasoline, confiscated by the army and about to be distributed to citizens, exploded on a plot of land used to store gravel, causing civilian and military casualties; a judicial investigation was opened."
+      ar: "نحو الساعة الثانية فجرًا، انفجر صهريج محمّل بالبنزين كان الجيش قد صادره وكان على وشك توزيعه على المواطنين، في قطعة أرض تُستخدم لتخزين الحصى، ما أوقع إصابات بين المدنيين والعسكريين، وفُتح تحقيق قضائي."
+    source_url: "https://www.lebarmy.gov.lb/en/node/111149"
+    confidence: conflicting
+  - time: "01:59"
+    fact:
+      en: "The explosion occurred just before 2:00 am local time (23:00 GMT)."
+      ar: "وقع الانفجار قبيل الساعة الثانية فجرًا بالتوقيت المحلي (23:00 بتوقيت غرينتش)."
+    source_url: "https://english.aawsat.com/node/3132856"
+    confidence: conflicting
+  - time: "02:30"
+    fact:
+      en: "Around 2:30 am a crowd gathered near the tank."
+      ar: "نحو الساعة الثانية والنصف فجرًا تجمّع حشد بالقرب من الخزان."
+    source_url: "https://www.annahar.com/arabic/section/77-%D9%85%D8%AC%D8%AA%D9%85%D8%B9/15082021045553033"
+    confidence: conflicting
+  - time: "day 1 early morning"
+    fact:
+      en: "About 200 people were near the tank. The cause was disputed: a security source cited gunfire, while eyewitnesses quoted by a local TV channel cited a lighter."
+      ar: "كان نحو 200 شخص بالقرب من الخزان. وتضاربت الروايات حول السبب: إذ أشار مصدر أمني إلى إطلاق نار، فيما تحدث شهود عيان لقناة تلفزيونية محلية عن ولّاعة."
+    source_url: "https://www.theguardian.com/world/2021/aug/15/lebanon-fuel-truck-blast-deaths"
+    confidence: conflicting
+  - time: "day 1 early morning"
+    fact:
+      en: "Some hospitals turned away burn patients; the injured were taken to hospitals in Tripoli and Beirut."
+      ar: "رفضت بعض المستشفيات استقبال مصابين بحروق، ونُقل المصابون إلى مستشفيات في طرابلس وبيروت."
+    source_url: "https://www.theguardian.com/world/2021/aug/15/lebanon-fuel-truck-blast-deaths"
+    confidence: press
+  - time: "day 1 dawn"
+    fact:
+      en: "The Lebanese Red Cross reported 20 dead and 79 injured."
+      ar: "أفاد الصليب الأحمر اللبناني بسقوط 20 قتيلًا و79 جريحًا."
+    source_url: "https://www.annahar.com/arabic/section/77-%D9%85%D8%AC%D8%AA%D9%85%D8%B9/15082021045553033"
+    confidence: conflicting
+  - time: "day 1"
+    fact:
+      en: "The son of the landowner was detained, followed later by the landowner."
+      ar: "أُوقف نجل مالك الأرض، ثم أُوقف مالك الأرض لاحقًا."
+    source_url: "https://www.annahar.com/arabic/section/77-%D9%85%D8%AC%D8%AA%D9%85%D8%B9/15082021045553033"
+    confidence: press
+  - time: "day 1"
+    fact:
+      en: "A military official said the site was a warehouse holding about 60,000 litres of gasoline."
+      ar: "قال مسؤول عسكري إن الموقع كان مستودعًا يحتوي على نحو 60 ألف لتر من البنزين."
+    source_url: "https://www.boston.com/news/world-news/2021/08/15/fuel-explosion-in-lebanon-kills-20-wounding-dozens/"
+    confidence: conflicting
+  - time: "day 1"
+    fact:
+      en: "The Ministry of Health reported 28 dead and 79 injured, after an earlier figure of 22. The Minister of Public Health instructed all hospitals in Akkar, the North and Beirut to treat the injured at the ministry's expense. The Red Cross gave about 107 dead and injured combined."
+      ar: "أعلنت وزارة الصحة سقوط 28 قتيلًا و79 جريحًا، بعد حصيلة سابقة بلغت 22. ووجّه وزير الصحة العامة جميع المستشفيات في عكار والشمال وبيروت باستقبال المصابين على نفقة الوزارة. وأفاد الصليب الأحمر بنحو 107 بين قتيل وجريح."
+    source_url: "https://www.okaz.com.sa/news/politics/2078822"
+    confidence: conflicting
+  - time: "day 1"
+    fact:
+      en: "The media adviser to the Minister of Health put the death toll at 28."
+      ar: "حدد المستشار الإعلامي لوزير الصحة عدد القتلى بـ28."
+    source_url: "https://www.emaratalyoum.com/politics/news/2021-08-15-1.1524657"
+    confidence: conflicting
+  - time: "day 1"
+    fact:
+      en: "The Health Ministry and Red Cross reported 27 killed and 79 injured; Turkey took 3 patients with severe burns and Kuwait sent 7.5 tonnes of aid."
+      ar: "أفادت وزارة الصحة والصليب الأحمر بمقتل 27 وإصابة 79؛ واستقبلت تركيا 3 مصابين بحروق شديدة، وأرسلت الكويت 7.5 طن من المساعدات."
+    source_url: "https://www.thenationalnews.com/mena/lebanon/2021/08/15/at-least-20-dead-in-lebanon-fuel-truck-explosion/"
+    confidence: conflicting
+  - time: "day 1"
+    fact:
+      en: "The caretaker Minister of Health contacted Turkey, Kuwait and Jordan about evacuating patients; DNA testing was used to identify victims. The President ordered an investigation and chaired the Higher Defence Council, which agreed to supply diesel to hospitals."
+      ar: "تواصل وزير الصحة في حكومة تصريف الأعمال مع تركيا والكويت والأردن بشأن إجلاء المصابين، واستُخدم تحليل البصمة الوراثية لتحديد هويات الضحايا. وأمر رئيس الجمهورية بإجراء تحقيق وترأس اجتماع المجلس الأعلى للدفاع الذي وافق على تزويد المستشفيات بالمازوت."
+    source_url: "https://english.aawsat.com/node/3132856"
+    confidence: official
+  - time: "day 1"
+    fact:
+      en: "Army statement on military casualties: 24 in total, with 2 deaths, 14 in critical condition, 4 missing and 7 slightly injured who were treated and discharged."
+      ar: "بيان الجيش بشأن الإصابات العسكرية: 24 إجمالًا، منهم حالتا وفاة و14 في حالة حرجة و4 مفقودين و7 إصابات طفيفة عولجت وغادرت المستشفيات."
+    source_url: "https://www.lebarmy.gov.lb/en/node/111210"
+    confidence: conflicting
+  - time: "day 1"
+    fact:
+      en: "The Arabic version of the army statement gives 11, not 14, soldiers in critical condition."
+      ar: "تذكر النسخة العربية من بيان الجيش أن 11 عسكريًا، لا 14، في حالة حرجة."
+    source_url: "https://www.annahar.com/arabic/section/77-%D9%85%D8%AC%D8%AA%D9%85%D8%B9/15082021045553033"
+    confidence: conflicting
+  - time: "day 1"
+    fact:
+      en: "A former mayor and municipal member said 60,000 litres of gasoline and 40,000 litres of diesel had been stored at the site; 28 people were killed."
+      ar: "قال رئيس بلدية سابق وعضو في المجلس البلدي إن 60 ألف لتر من البنزين و40 ألف لتر من المازوت كانت مخزنة في الموقع؛ وبلغ عدد القتلى 28."
+    source_url: "https://today.lorientlejour.com/article/1271765/tragic-fuel-crisis-culmination-kills-28-and-lays-bare-a-disastrously-overstretched-health-sector.html"
+    confidence: conflicting
+key_figures:
+  - name: deaths
+    value: "28"
+    source_url: "https://www.okaz.com.sa/news/politics/2078822"
+    confidence: conflicting
+    note: "Ministry of Health; earlier values 20, 22 and 27"
+  - name: deaths
+    value: "27"
+    source_url: "https://www.thenationalnews.com/mena/lebanon/2021/08/15/at-least-20-dead-in-lebanon-fuel-truck-explosion/"
+    confidence: conflicting
+  - name: deaths
+    value: "20"
+    source_url: "https://www.theguardian.com/world/2021/aug/15/lebanon-fuel-truck-blast-deaths"
+    confidence: conflicting
+    note: "Red Cross early count of bodies"
+  - name: injured
+    value: "79"
+    source_url: "https://www.theguardian.com/world/2021/aug/15/lebanon-fuel-truck-blast-deaths"
+    confidence: official
+    note: "Red Cross; repeated by the Ministry of Health"
+  - name: military_casualties
+    value: "24"
+    source_url: "https://www.lebarmy.gov.lb/en/node/111210"
+    confidence: conflicting
+    note: "English breakdown sums to 27; Arabic version gives 11 critical, which sums to 24"
+  - name: substance
+    value: "gasoline"
+    source_url: "https://www.lebarmy.gov.lb/en/node/111149"
+    confidence: official
+  - name: quantity
+    value: "about 60,000 L gasoline"
+    source_url: "https://www.boston.com/news/world-news/2021/08/15/fuel-explosion-in-lebanon-kills-20-wounding-dozens/"
+    confidence: conflicting
+    note: "Another account adds 40,000 L diesel"
+  - name: quantity
+    value: "60,000 L gasoline and 40,000 L diesel"
+    source_url: "https://today.lorientlejour.com/article/1271765/tragic-fuel-crisis-culmination-kills-28-and-lays-bare-a-disastrously-overstretched-health-sector.html"
+    confidence: conflicting
+  - name: people_nearby
+    value: "about 200"
+    source_url: "https://www.theguardian.com/world/2021/aug/15/lebanon-fuel-truck-blast-deaths"
+    confidence: press
+  - name: start_time
+    value: "around 02:00"
+    source_url: "https://www.lebarmy.gov.lb/en/node/111149"
+    confidence: conflicting
+  - name: start_time
+    value: "around 02:30"
+    source_url: "https://www.annahar.com/arabic/section/77-%D9%85%D8%AC%D8%AA%D9%85%D8%B9/15082021045553033"
+    confidence: conflicting
+    note: "Time given for a crowd gathering near the tank"

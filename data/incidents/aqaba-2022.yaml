@@ -1,0 +1,177 @@
+id: aqaba-2022
+title:
+  en: "Aqaba port chlorine gas release"
+  ar: "تسرب غاز الكلور في ميناء العقبة"
+date: "2022-06-27"
+timezone: Asia/Amman
+class: toxic_release
+location:
+  lat: 29.3629
+  lon: 34.9626
+  description:
+    en: "Aqaba New Port, about 16 km south of Aqaba city, Jordan; chlorine container dropped onto a ship during loading"
+    ar: "ميناء العقبة الجديد، على بعد نحو 16 كيلومترًا جنوب مدينة العقبة في الأردن؛ سقطت حاوية الكلور على سفينة أثناء تحميلها"
+  location_source_url: "https://en.wikipedia.org/wiki/2022_Aqaba_toxic_gas_leak"
+timeline:
+  - time: "15:15"
+    fact:
+      en: "A tank of toxic gas fell while being loaded onto a ship at Aqaba port at 15:15 local time (12:15 GMT)."
+      ar: "سقط خزان محمّل بغاز سام أثناء تحميله على سفينة في ميناء العقبة في الساعة 15:15 بالتوقيت المحلي (12:15 بتوقيت غرينتش)."
+    source_url: "https://www.bbc.com/news/world-middle-east-61950965"
+    confidence: conflicting
+  - time: "16:15"
+    fact:
+      en: "Crane cabling failed and a container of about 25 tonnes of chlorine fell onto the ship and ruptured, at 16:15 local time."
+      ar: "تعطلت كوابل الرافعة فسقطت حاوية تحتوي نحو 25 طنًا من الكلور على السفينة وتمزقت، في الساعة 16:15 بالتوقيت المحلي."
+    source_url: "https://en.wikipedia.org/wiki/2022_Aqaba_toxic_gas_leak"
+    confidence: conflicting
+  - time: "17:00"
+    fact:
+      en: "Trade press placed the incident at around 5:00 pm local time; with wind possibly pushing the gas south, a nearby beach was evacuated."
+      ar: "حددت صحافة الشحن البحري وقت الحادث بنحو الساعة الخامسة مساءً بالتوقيت المحلي، ومع احتمال أن تدفع الرياح الغاز جنوبًا، جرى إخلاء شاطئ قريب."
+    source_url: "https://maritime-executive.com/article/hundreds-injured-12-killed-when-chlorine-tank-is-dropped-in-aqaba"
+    confidence: conflicting
+  - time: "day 1 afternoon"
+    fact:
+      en: "The Public Security Directorate spokesperson said the tank fell during transport; the area was isolated and Civil Defence transferred the injured to hospitals."
+      ar: "قال المتحدث باسم مديرية الأمن العام إن الخزان سقط أثناء نقله، وجرى عزل المنطقة، ونقل الدفاع المدني المصابين إلى المستشفيات."
+    source_url: "https://en.royanews.tv/news/36287/2022-06-27"
+    confidence: official
+  - time: "day 1 afternoon"
+    fact:
+      en: "Civil Defence specialist teams dealt with the leak; the southern beach area about 7 km away was evacuated."
+      ar: "تعاملت فرق متخصصة من الدفاع المدني مع التسرب، وجرى إخلاء منطقة الشاطئ الجنوبي التي تبعد نحو 7 كيلومترات."
+    source_url: "https://www.bbc.com/news/world-middle-east-61950965"
+    confidence: official
+  - time: "day 1 afternoon"
+    fact:
+      en: "The deputy head of the Ports Authority said an iron rope broke while lifting the tank; about 20 containers were waiting to be loaded."
+      ar: "قال نائب رئيس سلطة الموانئ إن حبلًا حديديًا انقطع أثناء رفع الخزان، وإن نحو 20 حاوية كانت تنتظر التحميل."
+    source_url: "https://www.france24.com/en/live-news/20220627-jordan-toxic-gas-blast-kills-10-injures-over-200-1"
+    confidence: official
+  - time: "day 1 afternoon"
+    fact:
+      en: "The government spokesman revised the death toll from an initial 5 to 10; the Civil Defence spokesman reported 251 injured."
+      ar: "عدّل الناطق باسم الحكومة عدد الوفيات من 5 في البداية إلى 10، وأفاد الناطق باسم الدفاع المدني بإصابة 251 شخصًا."
+    source_url: "https://www.france24.com/en/live-news/20220627-jordan-toxic-gas-blast-kills-10-injures-over-200-1"
+    confidence: conflicting
+  - time: "day 1 afternoon"
+    fact:
+      en: "The regional health director said hospitals were full with medium to critical cases and urged residents to stay indoors; the injured were sent to 2 state hospitals, 1 private hospital and 1 field hospital."
+      ar: "قال مدير الصحة في المنطقة إن المستشفيات امتلأت بحالات متوسطة إلى حرجة، ودعا السكان إلى البقاء في منازلهم؛ ونُقل المصابون إلى مستشفيين حكوميين ومستشفى خاص ومستشفى ميداني."
+    source_url: "https://www.france24.com/en/live-news/20220627-jordan-toxic-gas-blast-kills-10-injures-over-200-1"
+    confidence: official
+  - time: "day 1 afternoon"
+    fact:
+      en: "A field hospital and a plane from Amman were sent; the governor said the situation was under control; beaches were evacuated and shipping halted."
+      ar: "أُرسل مستشفى ميداني وطائرة من عمّان، وقال المحافظ إن الوضع تحت السيطرة، وجرى إخلاء الشواطئ ووقف حركة الملاحة."
+    source_url: "https://www.thenationalnews.com/mena/jordan/2022/06/27/jordan-four-people-dead-70-injured-after-toxic-gas-leak-at-aqaba-port/"
+    confidence: official
+  - time: "day 1"
+    fact:
+      en: "Trade press reported 199 people taken to hospitals."
+      ar: "أفادت صحافة الشحن البحري بنقل 199 شخصًا إلى المستشفيات."
+    source_url: "https://maritime-executive.com/article/hundreds-injured-12-killed-when-chlorine-tank-is-dropped-in-aqaba"
+    confidence: conflicting
+  - time: "day 1"
+    fact:
+      en: "Reported toll of 12 dead and 251 injured."
+      ar: "الحصيلة المعلنة: 12 وفاة و251 مصابًا."
+    source_url: "https://www.nbcnews.com/news/world/chlorine-gas-leak-kills-least-12-injures-251-jordan-port-rcna35722"
+    confidence: conflicting
+  - time: "day 1"
+    fact:
+      en: "Reported toll of 12 dead and more than 250 hospitalised; an Israeli ministry spokeswoman said a northerly wind was blowing."
+      ar: "الحصيلة المعلنة: 12 وفاة وأكثر من 250 شخصًا نُقلوا إلى المستشفيات؛ وقالت متحدثة باسم وزارة إسرائيلية إن الرياح كانت شمالية."
+    source_url: "https://www.khaleejtimes.com/world/mena/watch-12-dead-over-250-hospitalised-after-chlorine-gas-blast-at-jordans-aqaba-port"
+    confidence: conflicting
+  - time: "18:17"
+    fact:
+      en: "Reported toll of 13 dead and 265 injured; the Prime Minister chaired a meeting in the Aqaba operations room with the Ministers of Interior and Health."
+      ar: "الحصيلة المعلنة: 13 وفاة و265 مصابًا؛ وترأس رئيس الوزراء اجتماعًا في غرفة عمليات العقبة بحضور وزيري الداخلية والصحة."
+    source_url: "https://en.royanews.tv/news/36287/2022-06-27"
+    confidence: conflicting
+  - time: "day 1 night"
+    fact:
+      en: "13 dead and more than 260 injured; 123 people were still being treated on Monday night. The Minister of State for Media Affairs later said there was no risk to the city, and the Prime Minister tasked the Minister of Interior with leading the investigation."
+      ar: "13 وفاة وأكثر من 260 مصابًا، وكان 123 شخصًا لا يزالون يتلقون العلاج ليلة الاثنين. وقال وزير الدولة لشؤون الإعلام لاحقًا إنه لا خطر على المدينة، وكلّف رئيس الوزراء وزير الداخلية بقيادة التحقيق."
+    source_url: "https://www.bbc.com/news/world-middle-east-61950965"
+    confidence: conflicting
+  - time: "day 2"
+    fact:
+      en: "The public prosecutor opened an investigation; the King chaired the crisis cell; reported toll 13 dead and more than 300 injured. A tourism official said the lack of wind helped prevent the gas spreading, while Israel's environmental protection authority said prevailing winds blew in the other direction."
+      ar: "فتح المدعي العام تحقيقًا، وترأس الملك خلية الأزمة، وبلغت الحصيلة المعلنة 13 وفاة وأكثر من 300 مصاب. وقال مسؤول في قطاع السياحة إن سكون الرياح ساعد على منع انتشار الغاز، بينما قالت سلطة حماية البيئة الإسرائيلية إن الرياح السائدة كانت تهب في الاتجاه الآخر."
+    source_url: "https://www.al-monitor.com/originals/2022/06/chlorine-gas-leak-kills-13-jordan-port"
+    confidence: conflicting
+  - time: "day 7"
+    fact:
+      en: "The Cabinet dismissed the director general of the Aqaba Company for Ports Operation and Management. The Minister of Interior said the container weighed about 28.9 tonnes against a cable capacity of 8.6 tonnes; 18 containers were planned and the cable broke on the fifth; more than 120 testimonies were taken and results referred to the prosecutor."
+      ar: "أقال مجلس الوزراء المدير العام لشركة العقبة لإدارة وتشغيل الموانئ. وقال وزير الداخلية إن وزن الحاوية بلغ نحو 28.9 طن مقابل قدرة تحمّل للكابل تبلغ 8.6 طن، وإنه كان مقررًا تحميل 18 حاوية وانقطع الكابل عند الخامسة، وإنه جرى أخذ أكثر من 120 إفادة وأُحيلت النتائج إلى المدعي العام."
+    source_url: "https://english.aawsat.com/home/article/3739476/jordan-dismisses-officials-wake-aqaba-port-incident"
+    confidence: official
+  - time: "day 7"
+    fact:
+      en: "The Minister of State for Media Affairs said 8 people remained in hospital and the field hospital had received 45% of cases; over 300 were injured in total."
+      ar: "قال وزير الدولة لشؤون الإعلام إن 8 أشخاص ما زالوا في المستشفى، وإن المستشفى الميداني استقبل 45% من الحالات، وإن عدد المصابين تجاوز 300 إجمالًا."
+    source_url: "https://english.aawsat.com/home/article/3739476/jordan-dismisses-officials-wake-aqaba-port-incident"
+    confidence: conflicting
+key_figures:
+  - name: deaths
+    value: "13"
+    source_url: "https://en.royanews.tv/news/36287/2022-06-27"
+    confidence: conflicting
+    note: "Earlier reports gave 5, 10 and 12"
+  - name: injured
+    value: "265"
+    source_url: "https://en.royanews.tv/news/36287/2022-06-27"
+    confidence: conflicting
+    note: "Other values: 199 hospitalised, 251, more than 260, more than 300"
+  - name: injured
+    value: "over 300"
+    source_url: "https://english.aawsat.com/home/article/3739476/jordan-dismisses-officials-wake-aqaba-port-incident"
+    confidence: conflicting
+  - name: substance
+    value: "chlorine"
+    source_url: "https://en.wikipedia.org/wiki/2022_Aqaba_toxic_gas_leak"
+    confidence: official
+  - name: quantity
+    value: "25 t"
+    source_url: "https://www.thenationalnews.com/mena/jordan/2022/06/27/jordan-four-people-dead-70-injured-after-toxic-gas-leak-at-aqaba-port/"
+    confidence: conflicting
+    note: "Other reports: 25-30 t, about 30 t"
+  - name: container_weight
+    value: "28.9 t"
+    source_url: "https://english.aawsat.com/home/article/3739476/jordan-dismisses-officials-wake-aqaba-port-incident"
+    confidence: official
+    note: "Investigation finding; printed in the source as 28,900 tons"
+  - name: cable_capacity
+    value: "8.6 t"
+    source_url: "https://english.aawsat.com/home/article/3739476/jordan-dismisses-officials-wake-aqaba-port-incident"
+    confidence: conflicting
+    note: "Wikipedia gives a sling rating of 8.5 t"
+  - name: start_time
+    value: "15:15"
+    source_url: "https://www.bbc.com/news/world-middle-east-61950965"
+    confidence: conflicting
+  - name: start_time
+    value: "16:15"
+    source_url: "https://en.wikipedia.org/wiki/2022_Aqaba_toxic_gas_leak"
+    confidence: conflicting
+  - name: start_time
+    value: "about 17:00"
+    source_url: "https://maritime-executive.com/article/hundreds-injured-12-killed-when-chlorine-tank-is-dropped-in-aqaba"
+    confidence: conflicting
+  - name: wind
+    value: "light or no wind"
+    source_url: "https://www.al-monitor.com/originals/2022/06/chlorine-gas-leak-kills-13-jordan-port"
+    confidence: conflicting
+    note: "Direction reported as northerly (towards the south) by an Israeli ministry spokeswoman"
+  - name: distance_to_city
+    value: "16 km"
+    source_url: "https://www.bbc.com/news/world-middle-east-61950965"
+    confidence: press
+  - name: hospitals_used
+    value: "4"
+    source_url: "https://www.france24.com/en/live-news/20220627-jordan-toxic-gas-blast-kills-10-injures-over-200-1"
+    confidence: official
+    note: "2 state, 1 private, 1 field hospital"

@@ -1,0 +1,137 @@
+id: majiya-2024
+title:
+  en: "Majiya fuel tanker explosion"
+  ar: "انفجار شاحنة الوقود في ماجيا"
+date: "2024-10-15"
+timezone: Africa/Lagos
+class: flammable_liquid_fire
+location:
+  lat: 12.3090
+  lon: 9.4640
+  description:
+    en: "Near the town of Majiya (Majia), Taura Local Government Area, Jigawa State, Nigeria, on the road from Kano towards Nguru"
+    ar: "بالقرب من بلدة ماجيا، منطقة تاورا للحكم المحلي، ولاية جيغاوا، نيجيريا، على الطريق من كانو باتجاه نغورو"
+  location_source_url: "https://en.wikipedia.org/wiki/2024_Majiya_fuel_tanker_explosion"
+timeline:
+  - time: "23:00"
+    fact:
+      en: "Approximate time of the explosion: around 11 pm local time (WAT)."
+      ar: "الوقت التقريبي للانفجار: نحو الساعة الحادية عشرة ليلًا بالتوقيت المحلي."
+    source_url: "https://en.wikipedia.org/wiki/2024_Majiya_fuel_tanker_explosion"
+    confidence: conflicting
+  - time: "23:30"
+    fact:
+      en: "The police spokesperson said that at about 23:30 local time (22:30 GMT) a tanker travelling from Kano to Nguru in Yobe State overturned after the driver lost control; the area was cordoned off but police were overpowered by crowds, and fire broke out while people were scooping fuel."
+      ar: "قال المتحدث باسم الشرطة إنه نحو الساعة 23:30 بالتوقيت المحلي (22:30 بتوقيت غرينتش) انقلبت شاحنة متجهة من كانو إلى نغورو في ولاية يوبي بعد أن فقد سائقها السيطرة عليها، وطُوّقت المنطقة لكن الحشود تغلبت على الشرطة، واندلع الحريق أثناء قيام الناس بغرف الوقود."
+    source_url: "https://www.bbc.com/news/articles/c4gl5zye65ro"
+    confidence: conflicting
+  - time: "day 1 night"
+    fact:
+      en: "The tanker had travelled about 110 km from Kano and veered to avoid a truck before overturning; the fire burned into the early hours of Wednesday."
+      ar: "كانت الشاحنة قد قطعت نحو 110 كيلومترات من كانو، وانحرفت لتفادي شاحنة أخرى قبل أن تنقلب، واستمر الحريق حتى الساعات الأولى من يوم الأربعاء."
+    source_url: "https://web.archive.org/web/20241031042543/https://www.aljazeera.com/news/2024/10/16/nigeria-fuel-tanker-explosion-kills-dozens"
+    confidence: press
+  - time: "day 1 night"
+    fact:
+      en: "The gasoline ignited within minutes of the crash, and the fire service put out the fire; police opened an investigation."
+      ar: "اشتعل البنزين خلال دقائق من وقوع الحادث، وأخمد جهاز الإطفاء النيران، وفتحت الشرطة تحقيقًا."
+    source_url: "https://www.voanews.com/amp/nigeria-fuel-tanker-explosion-kills-almost-100-/7824153.html"
+    confidence: press
+  - time: "day 2"
+    fact:
+      en: "The head of the state emergency services reported 147 dead; about 50 wounded were taken to hospitals in Ringim and Hadejia, and a mass burial was held on Wednesday."
+      ar: "أعلن رئيس خدمات الطوارئ في الولاية وفاة 147 شخصًا، ونُقل نحو 50 جريحًا إلى مستشفيات رينغيم وهاديجيا، وجرى دفن جماعي يوم الأربعاء."
+    source_url: "https://web.archive.org/web/20241209112319/https://www.reuters.com/world/africa/least-94-die-fuel-tanker-explosion-nigeria-cnn-reports-2024-10-16/"
+    confidence: conflicting
+  - time: "day 2"
+    fact:
+      en: "More than 140 people were reported killed."
+      ar: "أُفيد بمقتل أكثر من 140 شخصًا."
+    source_url: "https://www.voanews.com/amp/nigeria-fuel-tanker-explosion-kills-almost-100-/7824153.html"
+    confidence: conflicting
+  - time: "day 2 night"
+    fact:
+      en: "The federal Ministry of Humanitarian Affairs extended condolences and said it was liaising with the state on the humanitarian response."
+      ar: "قدمت وزارة الشؤون الإنسانية الاتحادية التعازي، وأعلنت أنها تنسق مع حكومة الولاية بشأن الاستجابة الإنسانية."
+    source_url: "https://fmino.gov.ng/jigawa-petrol-tanker-explosion-humanitarian-ministry-condoles-with-jigawa-state-government-and-families-of-victims/"
+    confidence: official
+  - time: "day 3"
+    fact:
+      en: "The death toll was reported as 153, with more than 50 injured in hospitals in Ringim and Hadejia; the Senate held a minute's silence and the Vice President called for a safety review."
+      ar: "أُعلن أن عدد القتلى بلغ 153، مع أكثر من 50 مصابًا في مستشفيات رينغيم وهاديجيا؛ ووقف مجلس الشيوخ دقيقة صمت، ودعا نائب الرئيس إلى مراجعة إجراءات السلامة."
+    source_url: "https://web.archive.org/web/20241031042543/https://www.aljazeera.com/news/2024/10/16/nigeria-fuel-tanker-explosion-kills-dozens"
+    confidence: conflicting
+  - time: "day 3"
+    fact:
+      en: "The President ordered a swift and comprehensive review of fuel transport safety and sent the Ministers of Defence and Transport with food and medical aid; the road safety corps announced stricter enforcement, including on night travel."
+      ar: "أمر الرئيس بمراجعة سريعة وشاملة لإجراءات السلامة في نقل الوقود، وأوفد وزيري الدفاع والنقل حاملَين مساعدات غذائية وطبية، وأعلن فيلق السلامة على الطرق تشديد الرقابة بما في ذلك على السفر ليلًا."
+    source_url: "https://web.archive.org/web/20241114082130/https://www.voanews.com/a/nigeria-to-review-gasoline-transport-safety-protocols-after-deadly-blast/7826391.html"
+    confidence: official
+  - time: "day 3"
+    fact:
+      en: "Five more victims died and were buried on Thursday; the Nigerian Safety Investigation Bureau deployed an investigation team."
+      ar: "تُوفي خمسة ضحايا آخرين ودُفنوا يوم الخميس، وأوفد المكتب النيجيري للتحقيق في السلامة فريق تحقيق."
+    source_url: "https://dailytrust.com/jigawa-tanker-explosion-5-more-victims-die-fg-delegation-pays-sympathy-visit/"
+    confidence: press
+  - time: "day 8"
+    fact:
+      en: "The state Governor said about 181 people had died, about 80 remained in hospital and about 210 families were affected; the state was covering medical bills and a committee was investigating."
+      ar: "قال حاكم الولاية إن نحو 181 شخصًا لقوا حتفهم، وإن نحو 80 ما زالوا في المستشفيات، وإن نحو 210 أسر تضررت، وإن الولاية تتكفل بنفقات العلاج، وإن لجنة تتولى التحقيق."
+    source_url: "https://punchng.com/jigawa-tanker-explosion-death-toll-rises-to-181-displaces-210-families/"
+    confidence: conflicting
+  - time: "day 37"
+    fact:
+      en: "The official panel reported 209 dead and 99 injured (38 hospitalised, 61 discharged) and 167 affected families; it dated the incident to 14 October and cited damaged speed bumps, potholes, night driving and speeding, with possible ignition from metal containers rubbing on hard surfaces."
+      ar: "أعلنت اللجنة الرسمية وفاة 209 أشخاص وإصابة 99 (38 في المستشفيات و61 غادروها)، وتضرر 167 أسرة، وأرّخت الحادث بيوم 14 أكتوبر، وعزته إلى مطبات سرعة متضررة وحفر في الطريق والقيادة ليلًا والسرعة الزائدة، مع احتمال حدوث الاشتعال نتيجة احتكاك أوعية معدنية بأسطح صلبة."
+    source_url: "https://web.archive.org/web/20251007020714/https://pmnewsnigeria.com/2024/11/20/jigawa-tanker-tragedy-209-lives-lost-99-injured-official-report/"
+    confidence: conflicting
+key_figures:
+  - name: deaths
+    value: "209"
+    source_url: "https://web.archive.org/web/20251007020714/https://pmnewsnigeria.com/2024/11/20/jigawa-tanker-tragedy-209-lives-lost-99-injured-official-report/"
+    confidence: conflicting
+    note: "Official panel; earlier values 140+, 147, 153, about 181"
+  - name: deaths
+    value: "about 181"
+    source_url: "https://punchng.com/jigawa-tanker-explosion-death-toll-rises-to-181-displaces-210-families/"
+    confidence: conflicting
+    note: "State Governor on day 8"
+  - name: deaths
+    value: "153"
+    source_url: "https://www.bbc.com/news/articles/c4gl5zye65ro"
+    confidence: conflicting
+  - name: injured
+    value: "99"
+    source_url: "https://web.archive.org/web/20251007020714/https://pmnewsnigeria.com/2024/11/20/jigawa-tanker-tragedy-209-lives-lost-99-injured-official-report/"
+    confidence: conflicting
+    note: "Other values: about 50, more than 50, about 100, 124 (Wikipedia)"
+  - name: injured
+    value: "about 100"
+    source_url: "https://www.bbc.com/news/articles/c4gl5zye65ro"
+    confidence: conflicting
+  - name: substance
+    value: "petrol (gasoline)"
+    source_url: "https://web.archive.org/web/20241209112319/https://www.reuters.com/world/africa/least-94-die-fuel-tanker-explosion-nigeria-cnn-reports-2024-10-16/"
+    confidence: press
+  - name: affected_families
+    value: "167"
+    source_url: "https://web.archive.org/web/20251007020714/https://pmnewsnigeria.com/2024/11/20/jigawa-tanker-tragedy-209-lives-lost-99-injured-official-report/"
+    confidence: conflicting
+    note: "State Governor earlier gave about 210"
+  - name: start_time
+    value: "about 23:30"
+    source_url: "https://www.bbc.com/news/articles/c4gl5zye65ro"
+    confidence: conflicting
+  - name: start_time
+    value: "about 23:00"
+    source_url: "https://en.wikipedia.org/wiki/2024_Majiya_fuel_tanker_explosion"
+    confidence: conflicting
+  - name: incident_date
+    value: "2024-10-14"
+    source_url: "https://web.archive.org/web/20251007020714/https://pmnewsnigeria.com/2024/11/20/jigawa-tanker-tragedy-209-lives-lost-99-injured-official-report/"
+    confidence: conflicting
+    note: "Other sources date the incident to the night of 15 October"
+  - name: receiving_hospital_towns
+    value: "Ringim, Hadejia"
+    source_url: "https://web.archive.org/web/20241209112319/https://www.reuters.com/world/africa/least-94-die-fuel-tanker-explosion-nigeria-cnn-reports-2024-10-16/"
+    confidence: press

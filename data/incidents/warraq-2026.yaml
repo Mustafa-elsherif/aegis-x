@@ -1,0 +1,331 @@
+id: warraq-2026
+title:
+  en: "Al-Warraq Ring Road fuel tanker fire"
+  ar: "حريق شاحنة الوقود على الطريق الدائري بالوراق"
+date: "2026-11-25"
+timezone: Africa/Cairo
+class: flammable_liquid_fire
+location:
+  lat: 30.1010
+  lon: 31.2017
+  description:
+    en: "Ring Road, carriageway towards Al-Haram, below the Rod El-Farag Axis (El-Dabaa Axis), Al-Warraq district, Giza; also reported as above Nafaq 10 and before the Al-Qawmiya metro station"
+    ar: "الطريق الدائري في الاتجاه المؤدي إلى الهرم، أسفل محور روض الفرج (محور الضبعة)، دائرة الوراق بالجيزة؛ ووُصف الموقع أيضًا بأنه أعلى نفق عشرة وقبل محطة مترو القومية"
+  location_source_url: "https://www.egypttelegraph.com/article/301852/%D8%A3%D9%88%D9%84-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9-%D8%A5%D8%B3%D8%B9%D8%A7%D9%81-%D9%88%D8%B5%D9%84%D8%AA-%D8%A8%D8%B9%D8%AF-11-%D8%AF%D9%82%D9%8A%D9%82%D8%A9"
+timeline:
+  - time: "18:08"
+    fact:
+      en: "A tanker carrying petroleum products caught fire above Nafaq 10 on the Ring Road and the fire spread to cars and motorcycles; the Minister of Health put the start of the incident at 6:08 pm."
+      ar: "اشتعلت النيران في شاحنة محملة بمواد بترولية أعلى نفق عشرة على الطريق الدائري، وامتد الحريق إلى سيارات ودراجات نارية؛ وحدد وزير الصحة بداية الحادث في الساعة السادسة وثماني دقائق مساءً."
+    source_url: "https://www.skynewsarabia.com/middle-east/1907247-%D9%83%D8%A7%D8%B1%D8%AB%D8%A9-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-%D8%AA%D8%B3%D9%84%D8%B3%D9%84-%D8%A7%D9%84%D8%A3%D8%AD%D8%AF%D8%A7%D8%AB"
+    confidence: conflicting
+  - time: "18:08"
+    fact:
+      en: "The central ambulance operations room received report no. 3466 at 18:08; the emergency plan was activated and the event was handled as a major incident."
+      ar: "تلقت غرفة العمليات المركزية لهيئة الإسعاف البلاغ رقم 3466 في الساعة 18:08، وجرى تفعيل خطة الطوارئ والتعامل مع الواقعة بوصفها حادثًا كبيرًا."
+    source_url: "https://www.egypttelegraph.com/article/301852/%D8%A3%D9%88%D9%84-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9-%D8%A5%D8%B3%D8%B9%D8%A7%D9%81-%D9%88%D8%B5%D9%84%D8%AA-%D8%A8%D8%B9%D8%AF-11-%D8%AF%D9%82%D9%8A%D9%82%D8%A9"
+    confidence: official
+  - time: "18:08"
+    fact:
+      en: "According to the Minister of Health, 13 ambulances arrived at the scene within 10 minutes."
+      ar: "وفقًا لوزير الصحة، وصلت 13 سيارة إسعاف إلى موقع الحادث خلال 10 دقائق."
+    source_url: "https://www.skynewsarabia.com/middle-east/1907247-%D9%83%D8%A7%D8%B1%D8%AB%D8%A9-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-%D8%AA%D8%B3%D9%84%D8%B3%D9%84-%D8%A7%D9%84%D8%A3%D8%AD%D8%AF%D8%A7%D8%AB"
+    confidence: conflicting
+  - time: "18:09"
+    fact:
+      en: "The first ambulance teams moved out within one minute of the report."
+      ar: "تحركت أولى فرق الإسعاف خلال دقيقة واحدة من تلقي البلاغ."
+    source_url: "https://www.egypttelegraph.com/article/301852/%D8%A3%D9%88%D9%84-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9-%D8%A5%D8%B3%D8%B9%D8%A7%D9%81-%D9%88%D8%B5%D9%84%D8%AA-%D8%A8%D8%B9%D8%AF-11-%D8%AF%D9%82%D9%8A%D9%82%D8%A9"
+    confidence: official
+  - time: "18:10"
+    fact:
+      en: "Press report: the incident occurred at 6:10 pm below the Dabaa Axis; the tanker struck the concrete barrier and overturned, and its load leaked and ignited."
+      ar: "تقرير صحفي: وقع الحادث في الساعة السادسة وعشر دقائق مساءً أسفل محور الضبعة، إذ اصطدمت الشاحنة بالحاجز الخرساني وانقلبت، فتسربت حمولتها واشتعلت."
+    source_url: "https://www.masrawy.com/news/news_cases/details/2026/11/26/3084794"
+    confidence: conflicting
+  - time: "18:19"
+    fact:
+      en: "The first equipped ambulance reached the scene; response time was reported as 6 to 11 minutes from a standby point about 400 m away."
+      ar: "وصلت أول سيارة إسعاف مجهزة إلى الموقع، وذُكر أن زمن الاستجابة تراوح بين 6 و11 دقيقة من نقطة تمركز تبعد نحو 400 متر."
+    source_url: "https://www.egypttelegraph.com/article/301852/%D8%A3%D9%88%D9%84-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9-%D8%A5%D8%B3%D8%B9%D8%A7%D9%81-%D9%88%D8%B5%D9%84%D8%AA-%D8%A8%D8%B9%D8%AF-11-%D8%AF%D9%82%D9%8A%D9%82%D8%A9"
+    confidence: conflicting
+  - time: "day 1 evening"
+    fact:
+      en: "Civil protection and police forces arrived within 11 minutes."
+      ar: "وصلت قوات الحماية المدنية والشرطة خلال 11 دقيقة."
+    source_url: "https://www.egypttelegraph.com/article/301852/%D8%A3%D9%88%D9%84-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9-%D8%A5%D8%B3%D8%B9%D8%A7%D9%81-%D9%88%D8%B5%D9%84%D8%AA-%D8%A8%D8%B9%D8%AF-11-%D8%AF%D9%82%D9%8A%D9%82%D8%A9"
+    confidence: official
+  - time: "day 1 evening"
+    fact:
+      en: "The fire was brought under control within 43 minutes."
+      ar: "جرت السيطرة على الحريق خلال 43 دقيقة."
+    source_url: "https://www.egypttelegraph.com/article/301852/%D8%A3%D9%88%D9%84-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9-%D8%A5%D8%B3%D8%B9%D8%A7%D9%81-%D9%88%D8%B5%D9%84%D8%AA-%D8%A8%D8%B9%D8%AF-11-%D8%AF%D9%82%D9%8A%D9%82%D8%A9"
+    confidence: conflicting
+  - time: "day 1 evening"
+    fact:
+      en: "Many fire engines were deployed, gas supply to nearby homes was cut, and firefighting continued for hours."
+      ar: "دُفع بعدد كبير من سيارات الإطفاء، وقُطع الغاز عن المنازل المجاورة، واستمرت أعمال الإطفاء لساعات."
+    source_url: "https://www.youm7.com/7634422"
+    confidence: conflicting
+  - time: "day 1 evening"
+    fact:
+      en: "Initially 21 ambulances were dispatched, later rising to 39 (35 ambulances and 4 support vehicles) from East and South Giza, Al-Tor, Cairo and Qalyubia; the full fleet was in place within 30 minutes."
+      ar: "دُفع في البداية بـ21 سيارة إسعاف، ثم ارتفع العدد إلى 39 (35 سيارة إسعاف و4 سيارات دعم) من شرق الجيزة وجنوبها والطور والقاهرة والقليوبية، واكتمل الأسطول خلال 30 دقيقة."
+    source_url: "https://www.egypttelegraph.com/article/301852/%D8%A3%D9%88%D9%84-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9-%D8%A5%D8%B3%D8%B9%D8%A7%D9%81-%D9%88%D8%B5%D9%84%D8%AA-%D8%A8%D8%B9%D8%AF-11-%D8%AF%D9%82%D9%8A%D9%82%D8%A9"
+    confidence: conflicting
+  - time: "day 1 evening"
+    fact:
+      en: "The Ministry of Health spokesperson said 6 or 7 ambulances were dispatched initially, rising to 39."
+      ar: "قال المتحدث باسم وزارة الصحة إنه جرى الدفع في البداية بـ6 أو 7 سيارات إسعاف، ثم ارتفع العدد إلى 39."
+    source_url: "https://elbalad.news/7195140"
+    confidence: conflicting
+  - time: "18:46"
+    fact:
+      en: "First press report: a fire on the Ring Road before the Al-Qawmiya metro station."
+      ar: "أول تقرير صحفي: حريق على الطريق الدائري قبل محطة مترو القومية."
+    source_url: "https://www.masrawy.com/news/news_cases/details/2026/11/25/3084467"
+    confidence: press
+  - time: "19:20"
+    fact:
+      en: "12 fire engines were sent to the fire on the carriageway towards Al-Haram; cars were charred."
+      ar: "دُفع بـ12 سيارة إطفاء إلى الحريق في الاتجاه المؤدي إلى الهرم، وتفحمت سيارات."
+    source_url: "https://www.masrawy.com/news/news_cases/details/2026/11/25/3084489"
+    confidence: press
+  - time: "19:33"
+    fact:
+      en: "10 injured people were taken to Zayed Specialized Hospital: 9 with burns and 1 with suffocation."
+      ar: "نُقل 10 مصابين إلى مستشفى زايد التخصصي: 9 بحروق وحالة اختناق واحدة."
+    source_url: "https://www.skynewsarabia.com/middle-east/1907247-%D9%83%D8%A7%D8%B1%D8%AB%D8%A9-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-%D8%AA%D8%B3%D9%84%D8%B3%D9%84-%D8%A7%D9%84%D8%A3%D8%AD%D8%AF%D8%A7%D8%AB"
+    confidence: official
+  - time: "20:10"
+    fact:
+      en: "Reported toll: 21 dead and 15 injured; 39 ambulances deployed."
+      ar: "الحصيلة المعلنة: 21 وفاة و15 مصابًا، مع الدفع بـ39 سيارة إسعاف."
+    source_url: "https://www.skynewsarabia.com/middle-east/1907247-%D9%83%D8%A7%D8%B1%D8%AB%D8%A9-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-%D8%AA%D8%B3%D9%84%D8%B3%D9%84-%D8%A7%D9%84%D8%A3%D8%AD%D8%AF%D8%A7%D8%AB"
+    confidence: conflicting
+  - time: "20:42"
+    fact:
+      en: "Reported toll rose to 30 dead and 15 injured."
+      ar: "ارتفعت الحصيلة المعلنة إلى 30 وفاة و15 مصابًا."
+    source_url: "https://www.skynewsarabia.com/middle-east/1907247-%D9%83%D8%A7%D8%B1%D8%AB%D8%A9-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-%D8%AA%D8%B3%D9%84%D8%B3%D9%84-%D8%A7%D9%84%D8%A3%D8%AD%D8%AF%D8%A7%D8%AB"
+    confidence: conflicting
+  - time: "day 1 evening"
+    fact:
+      en: "57 cases were handled in the first two hours: 46 by ambulance (16 injured and 30 bodies) and 11 by private means (10 injured and 1 body)."
+      ar: "جرى التعامل مع 57 حالة خلال الساعتين الأوليين: 46 حالة بسيارات الإسعاف (16 مصابًا و30 جثمانًا) و11 حالة بوسائل خاصة (10 مصابين وجثمان واحد)."
+    source_url: "https://www.egypttelegraph.com/article/301852/%D8%A3%D9%88%D9%84-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9-%D8%A5%D8%B3%D8%B9%D8%A7%D9%81-%D9%88%D8%B5%D9%84%D8%AA-%D8%A8%D8%B9%D8%AF-11-%D8%AF%D9%82%D9%8A%D9%82%D8%A9"
+    confidence: official
+  - time: "day 1 evening"
+    fact:
+      en: "Initial evacuation went to Imbaba General, Sheikh Zayed Specialized and Warraq Central hospitals, later extended to Shubra General, Mounira General, Kasr Al-Ainy and the Ahl Masr burns hospital."
+      ar: "جرى الإخلاء الأولي إلى مستشفيات إمبابة العام والشيخ زايد التخصصي والوراق المركزي، ثم امتد إلى مستشفيات شبرا العام والمنيرة العام وقصر العيني ومستشفى أهل مصر للحروق."
+    source_url: "https://www.egypttelegraph.com/article/301852/%D8%A3%D9%88%D9%84-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9-%D8%A5%D8%B3%D8%B9%D8%A7%D9%81-%D9%88%D8%B5%D9%84%D8%AA-%D8%A8%D8%B9%D8%AF-11-%D8%AF%D9%82%D9%8A%D9%82%D8%A9"
+    confidence: official
+  - time: "21:46"
+    fact:
+      en: "The Public Prosecution's preliminary count found 27 charred vehicles, including motorcycles; DNA testing was ordered to identify the dead."
+      ar: "أظهر الحصر المبدئي للنيابة العامة تفحم 27 مركبة، بينها دراجات نارية، وأمرت بإجراء تحليل البصمة الوراثية لتحديد هوية المتوفين."
+    source_url: "https://www.skynewsarabia.com/middle-east/1907247-%D9%83%D8%A7%D8%B1%D8%AB%D8%A9-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-%D8%AA%D8%B3%D9%84%D8%B3%D9%84-%D8%A7%D9%84%D8%A3%D8%AD%D8%AF%D8%A7%D8%AB"
+    confidence: official
+  - time: "22:05"
+    fact:
+      en: "A source said the tanker belonged to a private-sector contractor; initial information indicated about 15 other cars were involved."
+      ar: "أفاد مصدر بأن الشاحنة مملوكة لمقاول من القطاع الخاص، وأشارت المعلومات الأولية إلى تضرر نحو 15 سيارة أخرى."
+    source_url: "https://www.masrawy.com/news/news_cases/details/2026/11/25/3084601"
+    confidence: conflicting
+  - time: "22:24"
+    fact:
+      en: "The Ministry of Health reported 30 dead and 19 injured in the fire above Nafaq 10."
+      ar: "أعلنت وزارة الصحة وفاة 30 شخصًا وإصابة 19 في الحريق أعلى نفق عشرة."
+    source_url: "https://www.masrawy.com/news/news_egypt/details/2026/11/25/3084610"
+    confidence: conflicting
+  - time: "23:26"
+    fact:
+      en: "The Ministry of Health spokesperson gave a final toll of 31 dead and 21 injured."
+      ar: "أعلن المتحدث باسم وزارة الصحة الحصيلة النهائية: 31 وفاة و21 مصابًا."
+    source_url: "https://www.parlmany.com/News/6/621602/%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%B5%D8%AD%D8%A9-%D8%A2%D8%AE%D8%B1-%D8%AD%D8%B5%D9%8A%D9%84%D8%A9-%D9%84%D8%AD%D8%A7%D8%AF%D8%AB-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-%D8%A8%D9%84%D8%BA%D8%AA-31-%D9%88%D9%81%D8%A7%D8%A9%D9%8B-%D9%8821"
+    confidence: conflicting
+  - time: "23:33"
+    fact:
+      en: "The Cabinet said the fire had been controlled and the road reopened to traffic."
+      ar: "أعلن مجلس الوزراء السيطرة على الحريق وإعادة فتح الطريق أمام الحركة المرورية."
+    source_url: "https://www.skynewsarabia.com/middle-east/1907247-%D9%83%D8%A7%D8%B1%D8%AB%D8%A9-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-%D8%AA%D8%B3%D9%84%D8%B3%D9%84-%D8%A7%D9%84%D8%A3%D8%AD%D8%AF%D8%A7%D8%AB"
+    confidence: official
+  - time: "day 2 morning"
+    fact:
+      en: "The Minister of Health told the Prime Minister that the incident occurred at 6:30 pm; bodies were taken to Warraq Central and Agouza hospitals, 18 injured were under treatment and 5 had been discharged."
+      ar: "أبلغ وزير الصحة رئيس الوزراء بأن الحادث وقع في الساعة السادسة والنصف مساءً، وأن الجثامين نُقلت إلى مستشفيي الوراق المركزي والعجوزة، وأن 18 مصابًا يتلقون العلاج وخرج 5."
+    source_url: "https://www.parlmany.com/News/2/621663/%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%B5%D8%AD%D8%A9-%D8%AA%D8%B9%D9%84%D9%86-%D8%A7%D9%84%D8%AD%D8%B5%D9%8A%D9%84%D8%A9-%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%A6%D9%8A%D8%A9-%D9%84%D8%AD%D8%A7%D8%AF%D8%AB-%D8%AD%D8%B1%D9%8A%D9%82-%D8%AF%D8%A7%D8%A6%D8%B1%D9%89-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-31"
+    confidence: conflicting
+  - time: "day 2 morning"
+    fact:
+      en: "Receiving hospitals included Imbaba General, Bulaq Dakrour, Sheikh Zayed Specialized, Shubra General and Warraq Central, with transfers to the burn units of Sheikh Zayed Al Nahyan and Mounira; about 6 to 7 cases had severe burns."
+      ar: "شملت المستشفيات المستقبِلة إمبابة العام وبولاق الدكرور والشيخ زايد التخصصي وشبرا العام والوراق المركزي، مع تحويل حالات إلى وحدتي الحروق في مستشفى الشيخ زايد آل نهيان والمنيرة؛ وكانت نحو 6 إلى 7 حالات مصابة بحروق شديدة."
+    source_url: "https://elbalad.news/7195140"
+    confidence: official
+  - time: "day 2"
+    fact:
+      en: "Press report: bodies were distributed to Bulaq Dakrour (14), Imbaba (6), Warraq Central (5) and Agouza (5); 21 injured were at Imbaba, Zayed Specialized and Warraq Central hospitals; 27 vehicles were burned."
+      ar: "تقرير صحفي: وُزعت الجثامين على مستشفيات بولاق الدكرور (14) وإمبابة (6) والوراق المركزي (5) والعجوزة (5)، ووُجد 21 مصابًا في مستشفيات إمبابة وزايد التخصصي والوراق المركزي، واحترقت 27 مركبة."
+    source_url: "https://www.masrawy.com/news/news_cases/details/2026/11/26/3084794"
+    confidence: press
+  - time: "day 2"
+    fact:
+      en: "Ministry of Health final statement: 31 dead and 26 injured across 6 hospitals (Imbaba 10, Shubra 3, Warraq Central 3, Zayed Specialized 7, Kasr Al-Ainy 2, Ahl Masr 1); 8 were moved to the Sheikh Zayed Al Nahyan burn unit and 5 were discharged."
+      ar: "البيان النهائي لوزارة الصحة: 31 وفاة و26 مصابًا موزعين على 6 مستشفيات (إمبابة 10، شبرا 3، الوراق المركزي 3، زايد التخصصي 7، قصر العيني 2، أهل مصر 1)؛ ونُقل 8 إلى وحدة الحروق بمستشفى الشيخ زايد آل نهيان وخرج 5."
+    source_url: "https://www.parlmany.com/News/2/621663/%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%B5%D8%AD%D8%A9-%D8%AA%D8%B9%D9%84%D9%86-%D8%A7%D9%84%D8%AD%D8%B5%D9%8A%D9%84%D8%A9-%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%A6%D9%8A%D8%A9-%D9%84%D8%AD%D8%A7%D8%AF%D8%AB-%D8%AD%D8%B1%D9%8A%D9%82-%D8%AF%D8%A7%D8%A6%D8%B1%D9%89-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-31"
+    confidence: conflicting
+  - time: "day 2 evening"
+    fact:
+      en: "Prosecution investigation: a car travelling from El-Marg towards Al-Haram struck the tanker's rear right side, a tyre burst, the tanker hit the barrier and overturned, and gasoline leaked."
+      ar: "تحقيقات النيابة: اصطدمت سيارة قادمة من المرج في اتجاه الهرم بالجانب الخلفي الأيمن للشاحنة، فانفجر أحد الإطارات واصطدمت الشاحنة بالحاجز وانقلبت، وتسرب البنزين."
+    source_url: "https://www.alwafd.news/6010802"
+    confidence: conflicting
+  - time: "day 2 evening"
+    fact:
+      en: "The Cabinet spokesperson stated 31 dead and 26 injured, of whom 5 had been discharged."
+      ar: "أعلن المتحدث باسم مجلس الوزراء وفاة 31 وإصابة 26، خرج منهم 5."
+    source_url: "https://www.masrawy.com/news/news_egypt/details/2026/11/26/3085164"
+    confidence: conflicting
+  - time: "day 3"
+    fact:
+      en: "A Ministry of Interior video showed a car attempting to overtake the tanker on the right."
+      ar: "أظهر مقطع مصور لوزارة الداخلية سيارة تحاول تجاوز الشاحنة من الجهة اليمنى."
+    source_url: "https://www.youm7.com/7634422"
+    confidence: official
+  - time: "day 4"
+    fact:
+      en: "The Minister of Health said the death toll rose to 32 after a critically injured person died at Bulaq Dakrour hospital."
+      ar: "أعلن وزير الصحة ارتفاع عدد الوفيات إلى 32 بعد وفاة إحدى الحالات الحرجة في مستشفى بولاق الدكرور."
+    source_url: "https://www.maspero.eg/egypt/2026/11/28/1009336/%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%B5%D8%AD%D8%A9-%D8%A7%D8%B1%D8%AA%D9%81%D8%A7%D8%B9-%D8%B9%D8%AF%D8%AF-%D8%B6%D8%AD%D8%A7%D9%8A%D8%A7-%D8%AD%D8%A7%D8%AF%D8%AB-%D8%AD%D8%B1%D9%8A%D9%82-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-%D9%84%D9%8032-%D8%B4%D8%AE%D8%B5%D8%A7"
+    confidence: conflicting
+  - time: "day 4"
+    fact:
+      en: "The Ministry of Health spokesperson said the toll stood at 31 dead and 26 injured, and that 30 of the 31 bodies had been identified."
+      ar: "قال المتحدث باسم وزارة الصحة إن الحصيلة استقرت عند 31 وفاة و26 مصابًا، وإنه جرى التعرف على 30 من الجثامين الـ31."
+    source_url: "https://www.masrawy.com/news/news_egypt/details/2026/11/28/3085915"
+    confidence: conflicting
+  - time: "day 5"
+    fact:
+      en: "Press report: 32 deaths including a fetus; 25 injured, of whom 7 discharged, 18 under treatment and 4 on ventilators; 19 missing-person reports were filed."
+      ar: "تقرير صحفي: 32 وفاة بينها جنين، و25 مصابًا خرج منهم 7 ولا يزال 18 قيد العلاج، بينهم 4 على أجهزة التنفس الصناعي، وقُدّم 19 بلاغًا بالتغيب."
+    source_url: "https://www.elwatannews.com/news/details/8406135"
+    confidence: conflicting
+  - time: "day 5"
+    fact:
+      en: "The Cabinet announced a 12-point road-safety plan."
+      ar: "أعلن مجلس الوزراء خطة من 12 بندًا للسلامة على الطرق."
+    source_url: "https://www.masrawy.com/news/news_egypt/details/2026/11/30/3086734"
+    confidence: official
+  - time: "day 6"
+    fact:
+      en: "Press report: the death toll reached 35; the Ministry of Health had earlier given 34 dead and 23 injured."
+      ar: "تقرير صحفي: ارتفع عدد الوفيات إلى 35، وكانت وزارة الصحة قد أعلنت في وقت سابق 34 وفاة و23 مصابًا."
+    source_url: "https://www.cairomubasher.com/258302"
+    confidence: conflicting
+  - time: "day 7"
+    fact:
+      en: "Investigations indicated the tanker carried about 15,000 litres of diesel from Mostorod to a fuel station in Hadayek Al-Ahram; the prosecution's toll was 33 dead plus a fetus."
+      ar: "أشارت التحقيقات إلى أن الشاحنة كانت تحمل نحو 15 ألف لتر من السولار من مسطرد إلى محطة وقود في حدائق الأهرام، وبلغت حصيلة النيابة 33 وفاة إضافة إلى جنين."
+    source_url: "https://www.alkhaleej.ae/2026-12-01/%D8%B9%D8%B1%D8%A8-%D9%88%D8%B9%D8%A7%D9%84%D9%85/%D8%A7%D9%84%D8%B9%D8%B1%D8%A8/%D8%A8%D8%B9%D8%AF-%D9%83%D8%A7%D8%B1%D8%AB%D8%A9-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82%D8%A7%D9%86%D8%AD%D8%B1%D8%A7%D9%81-%D8%B4%D8%A7%D8%AD%D9%86%D8%A9-%D8%B3%D9%88%D9%84%D8%A7%D8%B1-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82-%D9%8A%D8%AB%D9%8A%D8%B1-%D8%A7%D9%84%D8%B0%D8%B9%D8%B1-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1"
+    confidence: conflicting
+  - time: "day 7"
+    fact:
+      en: "About 15 transfers took place between 12 Cairo hospitals; bodies were sent to the morgues of 5 hospitals (Bulaq Dakrour, Warraq Central, Imbaba General, Shubra Ment Central and Agouza)."
+      ar: "جرى نحو 15 عملية نقل بين 12 مستشفى في القاهرة، وأُرسلت الجثامين إلى مشارح 5 مستشفيات (بولاق الدكرور، والوراق المركزي، وإمبابة العام، وشبرامنت المركزي، والعجوزة)."
+    source_url: "https://www.egypttelegraph.com/article/301852/%D8%A3%D9%88%D9%84-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9-%D8%A5%D8%B3%D8%B9%D8%A7%D9%81-%D9%88%D8%B5%D9%84%D8%AA-%D8%A8%D8%B9%D8%AF-11-%D8%AF%D9%82%D9%8A%D9%82%D8%A9"
+    confidence: official
+key_figures:
+  - name: deaths
+    value: "35"
+    source_url: "https://www.cairomubasher.com/258302"
+    confidence: conflicting
+    note: "Press figure; Ministry of Health gave 31 and later 32; 34 cited secondhand"
+  - name: deaths
+    value: "31"
+    source_url: "https://www.parlmany.com/News/2/621663/%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%B5%D8%AD%D8%A9-%D8%AA%D8%B9%D9%84%D9%86-%D8%A7%D9%84%D8%AD%D8%B5%D9%8A%D9%84%D8%A9-%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%A6%D9%8A%D8%A9-%D9%84%D8%AD%D8%A7%D8%AF%D8%AB-%D8%AD%D8%B1%D9%8A%D9%82-%D8%AF%D8%A7%D8%A6%D8%B1%D9%89-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-31"
+    confidence: conflicting
+    note: "Ministry of Health final statement on day 2"
+  - name: deaths
+    value: "32"
+    source_url: "https://www.maspero.eg/egypt/2026/11/28/1009336/%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%B5%D8%AD%D8%A9-%D8%A7%D8%B1%D8%AA%D9%81%D8%A7%D8%B9-%D8%B9%D8%AF%D8%AF-%D8%B6%D8%AD%D8%A7%D9%8A%D8%A7-%D8%AD%D8%A7%D8%AF%D8%AB-%D8%AD%D8%B1%D9%8A%D9%82-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-%D9%84%D9%8032-%D8%B4%D8%AE%D8%B5%D8%A7"
+    confidence: conflicting
+    note: "Minister of Health on day 4"
+  - name: deaths
+    value: "33 plus a fetus"
+    source_url: "https://www.alkhaleej.ae/2026-12-01/%D8%B9%D8%B1%D8%A8-%D9%88%D8%B9%D8%A7%D9%84%D9%85/%D8%A7%D9%84%D8%B9%D8%B1%D8%A8/%D8%A8%D8%B9%D8%AF-%D9%83%D8%A7%D8%B1%D8%AB%D8%A9-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82%D8%A7%D9%86%D8%AD%D8%B1%D8%A7%D9%81-%D8%B4%D8%A7%D8%AD%D9%86%D8%A9-%D8%B3%D9%88%D9%84%D8%A7%D8%B1-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82-%D9%8A%D8%AB%D9%8A%D8%B1-%D8%A7%D9%84%D8%B0%D8%B9%D8%B1-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1"
+    confidence: conflicting
+    note: "Prosecution figure as reported on day 7"
+  - name: injured
+    value: "26"
+    source_url: "https://www.parlmany.com/News/2/621663/%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%B5%D8%AD%D8%A9-%D8%AA%D8%B9%D9%84%D9%86-%D8%A7%D9%84%D8%AD%D8%B5%D9%8A%D9%84%D8%A9-%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%A6%D9%8A%D8%A9-%D9%84%D8%AD%D8%A7%D8%AF%D8%AB-%D8%AD%D8%B1%D9%8A%D9%82-%D8%AF%D8%A7%D8%A6%D8%B1%D9%89-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-31"
+    confidence: conflicting
+    note: "Other reported values: 15, 19, 21, 23, 25"
+  - name: ambulances_total
+    value: "39"
+    source_url: "https://www.egypttelegraph.com/article/301852/%D8%A3%D9%88%D9%84-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9-%D8%A5%D8%B3%D8%B9%D8%A7%D9%81-%D9%88%D8%B5%D9%84%D8%AA-%D8%A8%D8%B9%D8%AF-11-%D8%AF%D9%82%D9%8A%D9%82%D8%A9"
+    confidence: official
+    note: "35 ambulances and 4 support vehicles"
+  - name: ambulances_initial
+    value: "21"
+    source_url: "https://www.egypttelegraph.com/article/301852/%D8%A3%D9%88%D9%84-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9-%D8%A5%D8%B3%D8%B9%D8%A7%D9%81-%D9%88%D8%B5%D9%84%D8%AA-%D8%A8%D8%B9%D8%AF-11-%D8%AF%D9%82%D9%8A%D9%82%D8%A9"
+    confidence: conflicting
+  - name: ambulances_initial
+    value: "6-7"
+    source_url: "https://elbalad.news/7195140"
+    confidence: conflicting
+    note: "Ministry of Health spokesperson"
+  - name: ambulances_within_10_minutes
+    value: "13"
+    source_url: "https://www.skynewsarabia.com/middle-east/1907247-%D9%83%D8%A7%D8%B1%D8%AB%D8%A9-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-%D8%AA%D8%B3%D9%84%D8%B3%D9%84-%D8%A7%D9%84%D8%A3%D8%AD%D8%AF%D8%A7%D8%AB"
+    confidence: conflicting
+    note: "Another account puts first ambulance arrival at 18:19"
+  - name: vehicles_burned
+    value: "27"
+    source_url: "https://www.skynewsarabia.com/middle-east/1907247-%D9%83%D8%A7%D8%B1%D8%AB%D8%A9-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-%D8%AA%D8%B3%D9%84%D8%B3%D9%84-%D8%A7%D9%84%D8%A3%D8%AD%D8%AF%D8%A7%D8%AB"
+    confidence: official
+    note: "Public Prosecution preliminary count, including motorcycles"
+  - name: fire_engines
+    value: "12"
+    source_url: "https://www.masrawy.com/news/news_cases/details/2026/11/25/3084489"
+    confidence: press
+  - name: substance
+    value: "gasoline"
+    source_url: "https://www.alwafd.news/6010802"
+    confidence: conflicting
+  - name: substance
+    value: "diesel"
+    source_url: "https://www.alkhaleej.ae/2026-12-01/%D8%B9%D8%B1%D8%A8-%D9%88%D8%B9%D8%A7%D9%84%D9%85/%D8%A7%D9%84%D8%B9%D8%B1%D8%A8/%D8%A8%D8%B9%D8%AF-%D9%83%D8%A7%D8%B1%D8%AB%D8%A9-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82%D8%A7%D9%86%D8%AD%D8%B1%D8%A7%D9%81-%D8%B4%D8%A7%D8%AD%D9%86%D8%A9-%D8%B3%D9%88%D9%84%D8%A7%D8%B1-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82-%D9%8A%D8%AB%D9%8A%D8%B1-%D8%A7%D9%84%D8%B0%D8%B9%D8%B1-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1"
+    confidence: conflicting
+  - name: quantity
+    value: "about 15,000 L"
+    source_url: "https://www.alkhaleej.ae/2026-12-01/%D8%B9%D8%B1%D8%A8-%D9%88%D8%B9%D8%A7%D9%84%D9%85/%D8%A7%D9%84%D8%B9%D8%B1%D8%A8/%D8%A8%D8%B9%D8%AF-%D9%83%D8%A7%D8%B1%D8%AB%D8%A9-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82%D8%A7%D9%86%D8%AD%D8%B1%D8%A7%D9%81-%D8%B4%D8%A7%D8%AD%D9%86%D8%A9-%D8%B3%D9%88%D9%84%D8%A7%D8%B1-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82-%D9%8A%D8%AB%D9%8A%D8%B1-%D8%A7%D9%84%D8%B0%D8%B9%D8%B1-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1"
+    confidence: conflicting
+    note: "Single source; substance reported as diesel here and gasoline elsewhere"
+  - name: receiving_hospitals
+    value: "6"
+    source_url: "https://www.parlmany.com/News/2/621663/%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%B5%D8%AD%D8%A9-%D8%AA%D8%B9%D9%84%D9%86-%D8%A7%D9%84%D8%AD%D8%B5%D9%8A%D9%84%D8%A9-%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%A6%D9%8A%D8%A9-%D9%84%D8%AD%D8%A7%D8%AF%D8%AB-%D8%AD%D8%B1%D9%8A%D9%82-%D8%AF%D8%A7%D8%A6%D8%B1%D9%89-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-31"
+    confidence: official
+    note: "Hospitals holding the injured; bodies went to separate morgues"
+  - name: cases_first_2_hours
+    value: "57"
+    source_url: "https://www.egypttelegraph.com/article/301852/%D8%A3%D9%88%D9%84-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9-%D8%A5%D8%B3%D8%B9%D8%A7%D9%81-%D9%88%D8%B5%D9%84%D8%AA-%D8%A8%D8%B9%D8%AF-11-%D8%AF%D9%82%D9%8A%D9%82%D8%A9"
+    confidence: official
+  - name: fire_control_time
+    value: "43 minutes"
+    source_url: "https://www.egypttelegraph.com/article/301852/%D8%A3%D9%88%D9%84-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9-%D8%A5%D8%B3%D8%B9%D8%A7%D9%81-%D9%88%D8%B5%D9%84%D8%AA-%D8%A8%D8%B9%D8%AF-11-%D8%AF%D9%82%D9%8A%D9%82%D8%A9"
+    confidence: conflicting
+    note: "Other reports say firefighting lasted hours"
+  - name: start_time
+    value: "18:08"
+    source_url: "https://www.skynewsarabia.com/middle-east/1907247-%D9%83%D8%A7%D8%B1%D8%AB%D8%A9-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-%D8%AA%D8%B3%D9%84%D8%B3%D9%84-%D8%A7%D9%84%D8%A3%D8%AD%D8%AF%D8%A7%D8%AB"
+    confidence: conflicting
+  - name: start_time
+    value: "18:10"
+    source_url: "https://www.masrawy.com/news/news_cases/details/2026/11/26/3084794"
+    confidence: conflicting
+  - name: start_time
+    value: "18:30"
+    source_url: "https://www.parlmany.com/News/2/621663/%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%B5%D8%AD%D8%A9-%D8%AA%D8%B9%D9%84%D9%86-%D8%A7%D9%84%D8%AD%D8%B5%D9%8A%D9%84%D8%A9-%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%A6%D9%8A%D8%A9-%D9%84%D8%AD%D8%A7%D8%AF%D8%AB-%D8%AD%D8%B1%D9%8A%D9%82-%D8%AF%D8%A7%D8%A6%D8%B1%D9%89-%D8%A7%D9%84%D9%88%D8%B1%D8%A7%D9%82-31"
+    confidence: conflicting
+    note: "Minister of Health briefing to the Prime Minister"
