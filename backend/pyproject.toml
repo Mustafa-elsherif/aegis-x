@@ -56,6 +56,8 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N", "PT", "TID"]
+# Arabic-Indic digits and Arabic and French number separators are used on purpose.
+allowed-confusables = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹", "٫", "٬", " ", " "]
 
 [tool.mypy]
 strict = true
