@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     traffic_api_key: SecretStr | None = None
     data_dir: Path = REPO_ROOT / "data"
     static_dir: Path = REPO_ROOT / "frontend" / "dist"
+    runtime_dir: Path = REPO_ROOT / "data" / "runs"
+    max_reports_per_run: int = 10
+    runs_per_ip_per_minute: int = 6
+    max_body_bytes: int = 262_144
     twin_id: str = "cairo"
     version: str = version("aegis-x")
     llm_fast_models: list[str] = ["gemini-3.5-flash-lite", "gemini-4-hydrogen"]

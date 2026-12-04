@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from aegis.api.engine import Engine
+from aegis.api.incidents import incidents_router
 from aegis.config import Settings, get_settings
 from aegis.twin.artifacts import MANIFEST_FILE, TwinManifest
 
@@ -37,7 +40,7 @@ SECURITY_HEADERS = {
 }
 
 
-def _health_router(settings: Settings) -> APIRouter:
+def _health_router(settings: Settings, engine: Engine) -> APIRouter:
     router = APIRouter()
     manifest_path = settings.data_dir / "twin" / settings.twin_id / MANIFEST_FILE
     manifest = TwinManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
@@ -48,7 +51,11 @@ def _health_router(settings: Settings) -> APIRouter:
         return {
             "status": "ok",
             "version": settings.version,
-            "twin": {"id": manifest.twin_id, "built_at": manifest.built_at.isoformat()},
+            "twin": {
+                "id": manifest.twin_id,
+                "built_at": manifest.built_at.isoformat(),
+                "status": engine.twin_status,
+            },
             "models": {
                 "configured": configured,
                 "mode": "live" if configured else "cached-only",
@@ -76,9 +83,18 @@ def _mount_interface(app: FastAPI, static_dir: Path) -> None:
         return FileResponse(index)
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, engine: Engine | None = None) -> FastAPI:
     settings = settings or get_settings()
+    engine = engine or Engine(settings)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        engine.start()
+        yield
+        engine.executor.shutdown(wait=False, cancel_futures=True)
+
     app = FastAPI(
+        lifespan=lifespan,
         title="AEGIS X",
         version=settings.version,
         docs_url=f"{API_PREFIX}/docs",
@@ -90,11 +106,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def security_headers(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        response = await call_next(request)
+        length = request.headers.get("content-length")
+        if length and (not length.isdigit() or int(length) > settings.max_body_bytes):
+            response: Response = JSONResponse({"detail": "Request too large."}, status_code=413)
+        else:
+            response = await call_next(request)
         for name, value in SECURITY_HEADERS.items():
             response.headers.setdefault(name, value)
         return response
 
-    app.include_router(_health_router(settings), prefix=API_PREFIX)
+    app.state.engine = engine
+    app.include_router(_health_router(settings, engine), prefix=API_PREFIX)
+    app.include_router(incidents_router(engine), prefix=API_PREFIX)
     _mount_interface(app, settings.static_dir)
     return app

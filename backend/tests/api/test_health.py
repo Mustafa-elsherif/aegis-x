@@ -11,7 +11,7 @@ def client(tmp_path: Path, **overrides: object) -> TestClient:
     static = tmp_path / "static"
     static.mkdir()
     (static / "index.html").write_text("<!doctype html><title>AEGIS X</title>", encoding="utf-8")
-    settings = Settings(static_dir=static, **overrides)  # type: ignore[arg-type]
+    settings = Settings(static_dir=static, runtime_dir=tmp_path / "runs", **overrides)  # type: ignore[arg-type]
     return TestClient(create_app(settings))
 
 
