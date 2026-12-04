@@ -7,17 +7,25 @@ import {
   type NodeName,
   type NodeStatus,
   type ReferenceIncident,
+  type CounterfactualPlan,
   getHealth,
   getReferenceIncident,
   getReferenceIncidents,
+  getWhatIfScenarios,
   startIncident,
   useRun,
 } from "./api";
 import { formatNumber, type Lang, STRINGS, type Strings } from "./i18n";
 import { MapView } from "./MapView";
+import { WhatIfView } from "./WhatIfView";
+import { IapButton } from "./IapButton";
+import { AssistantChat } from "./AssistantChat";
+import { AgentTraceView } from "./AgentTraceView";
+import { AlertsPanel } from "./AlertsPanel";
 
 const SENSE: NodeName[] = ["intake", "vision", "context"];
 const ASSESS: NodeName[] = ["hazard", "exposure", "medical"];
+const PLAN: NodeName[] = ["counterfactual", "planner", "gate3", "communications"];
 const FIELDS: (keyof IncidentRecord)[] = [
   "incident_class",
   "substance",
@@ -32,7 +40,7 @@ const FIELDS: (keyof IncidentRecord)[] = [
 
 interface Timeline {
   time: string;
-  fact: { en: string; ar: string };
+  fact: Record<string, string>;
 }
 
 function cairoIso(date: string, time: string): string {
@@ -101,6 +109,8 @@ function Step({ name, status, t }: { name: NodeName; status?: NodeStatus; t: Str
 export default function App() {
   const [lang, setLang] = useState<Lang>("ar");
   const t = STRINGS[lang];
+  const LANGS: Lang[] = ["ar", "en", "fr", "de", "it"];
+  const nextLang = () => setLang((l) => LANGS[(LANGS.indexOf(l) + 1) % LANGS.length]);
   const [health, setHealth] = useState<Health | null>(null);
   const [healthError, setHealthError] = useState(false);
   const [references, setReferences] = useState<ReferenceIncident[]>([]);
@@ -111,6 +121,8 @@ export default function App() {
   const [runId, setRunId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [whatIfBaseline, setWhatIfBaseline] = useState<CounterfactualPlan | null>(null);
+  const [whatIfScenarios, setWhatIfScenarios] = useState<CounterfactualPlan[]>([]);
   const { state, nodes, phase } = useRun(runId);
 
   useEffect(() => {
@@ -145,7 +157,7 @@ export default function App() {
     const ref = references.find((r) => r.id === id);
     const full = await getReferenceIncident(id);
     const first = (full.timeline as Timeline[])[0];
-    setText(first.fact[lang]);
+    setText(first.fact[lang as keyof typeof first.fact] || first.fact.en);
     if (ref) {
       setPin({ lat: ref.location.lat, lon: ref.location.lon });
       setReferenceTime(cairoIso(ref.date, first.time));
@@ -176,6 +188,22 @@ export default function App() {
   const busy = submitting || phase === "running";
   const ready = health?.twin.status === "ready";
 
+  // Load what-if scenarios when run completes
+  useEffect(() => {
+    if (runId && (phase === "done" || phase === "blocked") && !whatIfBaseline) {
+      const loadWhatIf = async () => {
+        try {
+          const data = await getWhatIfScenarios(runId);
+          setWhatIfBaseline(data.baseline);
+          setWhatIfScenarios(data.scenarios);
+        } catch (err) {
+          console.error("Failed to load what-if scenarios:", err);
+        }
+      };
+      loadWhatIf();
+    }
+  }, [runId, phase, whatIfBaseline]);
+
   const statusLine = useMemo(() => {
     if (healthError) return t.serverDown;
     if (!health) return t.checking;
@@ -184,6 +212,11 @@ export default function App() {
   }, [health, healthError, t]);
 
   const minutes = (s: number) => formatNumber(Math.round(s / 60), lang);
+
+  const handleWhatIfLaunch = (intervention: string) => {
+    // This will trigger a new what-if analysis with the selected intervention
+    window.dispatchEvent(new CustomEvent("what-if-launch", { detail: { runId, intervention } }));
+  };
 
   return (
     <div className="shell">
@@ -196,8 +229,8 @@ export default function App() {
           <button
             type="button"
             className="quiet"
-            onClick={() => setLang(lang === "ar" ? "en" : "ar")}
-            lang={lang === "ar" ? "en" : "ar"}
+            onClick={nextLang}
+            lang={LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]}
           >
             {t.language}
           </button>
@@ -214,7 +247,7 @@ export default function App() {
               <option value="">{t.replayNone}</option>
               {references.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.title[lang]} ({r.date})
+                  {r.title[lang as keyof typeof r.title] || r.title.en} ({r.date})
                 </option>
               ))}
             </select>
@@ -246,6 +279,9 @@ export default function App() {
                 <Step key={n} name={n} status={nodes[n]} t={t} />
               ))}
               <Step name="gate2" status={nodes.gate2} t={t} />
+              {PLAN.map((n) => (
+                <Step key={n} name={n} status={nodes[n]} t={t} />
+              ))}
             </ol>
             {phase === "blocked" && <p className="error">{t.blocked}</p>}
             {phase === "failed" && <p className="error">{t.failed}</p>}
@@ -363,6 +399,41 @@ export default function App() {
               </>
             )}
             <p className="muted small">{t.screening}</p>
+          </section>
+        )}
+
+        {state.counterfactual_plans && state.counterfactual_plans.length > 0 && whatIfBaseline && (
+          <section>
+            <WhatIfView
+              baseline={whatIfBaseline}
+              scenarios={whatIfScenarios}
+              onLaunch={handleWhatIfLaunch}
+              t={t}
+            />
+          </section>
+        )}
+
+        {state.iap && runId && (
+          <section>
+            <IapButton runId={runId} t={t} />
+          </section>
+        )}
+
+        {state.communications && (
+          <section>
+            <AlertsPanel comms={state.communications} t={t} lang={lang} />
+          </section>
+        )}
+
+        {runId && (
+          <section>
+            <AssistantChat runId={runId} lang={lang} t={t} />
+          </section>
+        )}
+
+        {runId && (
+          <section>
+            <AgentTraceView runId={runId} t={t} />
           </section>
         )}
       </aside>

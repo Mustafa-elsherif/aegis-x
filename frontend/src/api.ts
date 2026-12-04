@@ -91,6 +91,48 @@ export interface MedicalPlan {
   notes: string[];
 }
 
+export interface CounterfactualPlan {
+  rank: number;
+  intervention: string;
+  description: string;
+  vehicles_entering_red: number;
+  population_in_orange_low: number;
+  population_in_orange_high: number;
+  minutes_to_definitive_care: number;
+  secondary_transfers: number;
+  score: number;
+  ledger_id: string;
+}
+
+export interface IncidentActionPlan {
+  incident_id: string;
+  timestamp: string;
+  closures: { edge_id: number; lat: number; lon: number; road_name: string }[];
+  detours: { closed_road: string; detour_via: string; estimated_delay_min: number }[];
+  response_routes: { from: string; to: string; travel_time_min: number; patients: number; burn_capable: boolean }[];
+  sector_assignments: { sector: string; model: string; hazard: string; distance_m: number | null; population: number; closed_roads: string[]; teams: string[] }[];
+  weather_summary: string;
+  resources: { ambulances: number; hospitals_in_plan: number; burn_capable_hospitals: number; closure_points: number };
+  command: { incident_commander: string; operations_chief: string; safety_officer: string; liaison_officer: string };
+  notes: string[];
+  ledger_id: string;
+}
+
+export interface AlertMessage {
+  audience: "commander" | "public";
+  channel: "brief" | "sms" | "push" | "social";
+  lang: string;
+  subject: string;
+  body: string;
+  source_ledger_ids: string[];
+}
+
+export interface CommunicationsPackage {
+  commander_brief: AlertMessage[];
+  public_alerts: AlertMessage[];
+  ledger_id: string;
+}
+
 export interface Verdict {
   gate: string;
   status: "pass" | "return" | "block";
@@ -104,6 +146,10 @@ export interface RunState {
   hazard?: HazardAssessment;
   exposure?: { zones: ZoneExposure[] };
   medical?: MedicalPlan;
+  counterfactual_plans?: CounterfactualPlan[];
+  chosen_plan?: CounterfactualPlan | null;
+  iap?: IncidentActionPlan;
+  communications?: CommunicationsPackage;
   verdicts: Verdict[];
   unresolved: string[];
 }
@@ -116,7 +162,11 @@ export type NodeName =
   | "hazard"
   | "exposure"
   | "medical"
-  | "gate2";
+  | "gate2"
+  | "counterfactual"
+  | "planner"
+  | "gate3"
+  | "communications";
 
 export type NodeStatus = "waiting" | "running" | "done" | "failed";
 
@@ -177,6 +227,49 @@ export async function startIncident(body: {
     body: JSON.stringify(body),
   });
   return (await json<{ id: string }>(resp)).id;
+}
+
+export async function getWhatIfScenarios(runId: string): Promise<{
+  baseline: CounterfactualPlan;
+  scenarios: CounterfactualPlan[];
+}> {
+  const resp = await fetch(`/api/v1/incidents/${runId}/what-if`);
+  return json(resp);
+}
+
+export async function generateIapPdf(runId: string): Promise<Blob> {
+  const resp = await fetch(`/api/v1/incidents/${runId}/iap.pdf`);
+  if (!resp.ok) throw new Error("Failed to generate PDF");
+  return resp.blob();
+}
+
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+  lang?: string;
+  sources?: string[];
+  what_if_triggered?: boolean;
+}
+
+export async function sendChatMessage(
+  runId: string,
+  messages: ChatMessage[],
+  lang: string = "ar"
+): Promise<{ response: string; sources: string[]; what_if_triggered: boolean }> {
+  const resp = await fetch(`/api/v1/incidents/${runId}/chat`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ messages, lang }),
+  });
+  return json(resp);
+}
+
+export async function getAgentTrace(runId: string): Promise<{
+  nodes: { name: string; start: number; end: number; status: string; ledger_ids: string[]; verdicts: Verdict[] }[];
+  ledger_entries: { id: string; type: string; producer: string; timestamp: string; payload: Record<string, unknown> }[];
+}> {
+  const resp = await fetch(`/api/v1/incidents/${runId}/trace`);
+  return json(resp);
 }
 
 const EMPTY: RunState = { verdicts: [], unresolved: [] };
