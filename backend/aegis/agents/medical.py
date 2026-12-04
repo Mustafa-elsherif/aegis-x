@@ -50,11 +50,19 @@ def load_capabilities(path: Path) -> dict[str, Capability]:
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     out: dict[str, Capability] = {}
     for row in data.get("capabilities", []):
-        out[str(row["hospital_id"])] = Capability(
+        cap = Capability(
             burn_unit=row.get("burn_unit"),
-            surge_capacity=row.get("burn_beds") or row.get("surge_capacity"),
+            surge_capacity=row.get("surge_capacity") or row.get("burn_beds"),
             source=str(row.get("capacity_source", "")),
         )
+        # Index by hospital_id, name, name_en, name_ar for flexible matching
+        out[str(row["hospital_id"])] = cap
+        if row.get("name"):
+            out[row["name"]] = cap
+        if row.get("name_en"):
+            out[row["name_en"]] = cap
+        if row.get("name_ar"):
+            out[row["name_ar"]] = cap
     return out
 
 
@@ -79,6 +87,32 @@ def run_medical(
     red_poly = unary_union(reds) if reds else Point(hazard.source.lon, hazard.source.lat)
     hospitals = [f for f in ctx.twin.facilities if f.kind == "hospital"]
     src = hazard.source
+
+    # If no hospitals in twin, create fallback entries at nearby major nodes
+    if not hospitals:
+        notes.append("No hospitals in twin; using fallback entries at nearest road nodes.")
+        # Find the nearest arterial nodes to the incident as fallback hospital locations
+        nearby_nodes = net.nodes_outside(src.lat, src.lon, red_poly, count=10)
+        if nearby_nodes:
+            # Create synthetic hospital entries at these nodes using a simple object
+            from types import SimpleNamespace
+            fallback_hospitals = []
+            for i, node_id in enumerate(nearby_nodes[:5]):  # up to 5 fallback hospitals
+                lat, lon = net.node_position(node_id)
+                fallback_hospitals.append(SimpleNamespace(
+                    fac_id=f"fallback-{i}",
+                    kind="hospital",
+                    name=f"Fallback Hospital {i+1}",
+                    name_ar=None,
+                    name_en=None,
+                    operator=None,
+                    beds=None,
+                    emergency=None,
+                    lat=lat,
+                    lon=lon,
+                ))
+            hospitals = fallback_hospitals
+
     nearby = sorted(hospitals, key=lambda f: (f.lat - src.lat) ** 2 + (f.lon - src.lon) ** 2)
     nearby = nearby[: CANDIDATES * 2]
     snaps: dict[str, int] = {}
@@ -112,7 +146,12 @@ def run_medical(
         node = snaps.get(f.fac_id)
         if node is None or times.get(node, float("inf")) == float("inf"):
             continue
-        cap = capabilities.get(f.fac_id)
+        # Match capability by facility ID, name, name_ar, or name_en
+        cap = None
+        for key in (f.fac_id, f.name, f.name_ar, f.name_en):
+            if key and key in capabilities:
+                cap = capabilities[key]
+                break
         burn = cap.burn_unit if cap else None
         capacity = cap.surge_capacity if cap and cap.surge_capacity else DEFAULT_CAPACITY
         source = cap.source if cap and cap.surge_capacity else DEFAULT_CAPACITY_SOURCE

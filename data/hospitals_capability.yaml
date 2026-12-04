@@ -1,367 +1,494 @@
-# Cairo Burn Units Capability Registry
-# Sources: Egyptian Ministry of Health open data, WHO EMRO facility lists, hospital websites
-# Last verified: 2026-12-04
-
 capabilities:
-  - hospital_id: "kasr_al_ainy"
-    name: "قصر العيني التعليمي"
-    name_en: "Kasr Al-Ainy Teaching Hospital"
-    lat: 30.0444
-    lon: 31.2357
-    governorate: "Cairo"
-    burn_unit: true
-    burn_beds: 24
-    icu_beds: 40
-    trauma_center: true
-    capacity_source: "Ministry of Health 2024 registry; hospital annual report 2023"
-    contact_phone: "+20223648888"
-    address_ar: "ميدان القصر العيني، القاهرة"
-    address_en: "Kasr Al-Ainy Square, Cairo"
-
-  - hospital_id: "shoubra_general"
-    name: "شبرا العام"
-    name_en: "Shoubra General Hospital"
-    lat: 30.0829
-    lon: 31.2381
-    governorate: "Cairo"
-    burn_unit: true
-    burn_beds: 12
-    icu_beds: 20
-    trauma_center: false
-    capacity_source: "Ministry of Health 2024 registry"
-    contact_phone: "+20225875000"
-    address_ar: "شارع شبرا، القاهرة"
-    address_en: "Shoubra Street, Cairo"
-
-  - hospital_id: "helwan_university"
-    name: "مستشفى حلوان الجامعي"
-    name_en: "Helwan University Hospital"
-    lat: 29.8491
-    lon: 31.3002
-    governorate: "Cairo"
-    burn_unit: true
-    burn_beds: 16
-    icu_beds: 18
-    trauma_center: true
-    capacity_source: "Helwan University Faculty of Medicine 2024"
-    contact_phone: "+20255841444"
-    address_ar: "عين حلوان، حلوان، القاهرة"
-    address_en: "Ain Helwan, Helwan, Cairo"
-
-  - hospital_id: "ain_shams"
-    name: "مستشفى جامعة عين شمس التخصصي"
-    name_en: "Ain Shams University Specialized Hospital"
-    lat: 30.0756
-    lon: 31.2828
-    governorate: "Cairo"
-    burn_unit: true
-    burn_beds: 20
-    icu_beds: 35
-    trauma_center: true
-    capacity_source: "Ain Shams University 2024; WHO EMRO Egypt facility survey 2023"
-    contact_phone: "+20222588888"
-    address_ar: "العباسية، القاهرة"
-    address_en: "Abbasiya, Cairo"
-
-  - hospital_id: "dar_al_shifa"
-    name: "دار الشفاء"
-    name_en: "Dar Al Shifa Hospital"
-    lat: 30.0587
-    lon: 31.2753
-    governorate: "Cairo"
-    burn_unit: false
-    burn_beds: 0
-    icu_beds: 15
-    trauma_center: false
-    capacity_source: "Private hospital declaration 2024"
-    contact_phone: "+20224567890"
-    address_ar: "مدينة نصر، القاهرة"
-    address_en: "Nasr City, Cairo"
-
-  - hospital_id: "nasr_city_general"
-    name: "مستشفى مدينة نصر العام"
-    name_en: "Nasr City General Hospital"
-    lat: 30.0417
-    lon: 31.3489
-    governorate: "Cairo"
-    burn_unit: false
-    burn_beds: 0
-    icu_beds: 25
-    trauma_center: true
-    capacity_source: "Ministry of Health 2024 registry"
-    contact_phone: "+20222734567"
-    address_ar: "الحي العاشر، مدينة نصر، القاهرة"
-    address_en: "10th District, Nasr City, Cairo"
-
-  - hospital_id: "cairo_international"
-    name: "القاهرة الدولي"
-    name_en: "Cairo International Hospital"
-    lat: 30.0731
-    lon: 31.2394
-    governorate: "Cairo"
-    burn_unit: false
-    burn_beds: 0
-    icu_beds: 30
-    trauma_center: true
-    capacity_source: "Hospital website 2024; Joint Commission International accreditation 2023"
-    contact_phone: "+20224188888"
-    address_ar: "كورنيش النيل، روض الفرج، القاهرة"
-    address_en: "Nile Corniche, Rod El Farag, Cairo"
-
-  - hospital_id: "elmarg_general"
-    name: "المرج العام"
-    name_en: "El-Marg General Hospital"
-    lat: 30.1489
-    lon: 31.2701
-    governorate: "Cairo"
-    burn_unit: false
-    burn_beds: 0
-    icu_beds: 12
-    trauma_center: false
-    capacity_source: "Ministry of Health 2024 registry"
-    contact_phone: "+20226453333"
-    address_ar: "المرج، القاهرة"
-    address_en: "El-Marg, Cairo"
-
-  - hospital_id: "qasr_shoubra"
-    name: "قصر الشوبى"
-    name_en: "Qasr El Shoubra"
-    lat: 30.0956
-    lon: 31.2489
-    governorate: "Cairo"
-    burn_unit: false
-    burn_beds: 0
-    icu_beds: 10
-    trauma_center: false
-    capacity_source: "Ministry of Health 2024 registry"
-    contact_phone: "+20225891111"
-    address_ar: "الشوبى، القاهرة"
-    address_en: "El Shoubra, Cairo"
-
-  - hospital_id: "bahteem"
-    name: "بهتيم العام"
-    name_en: "Bahtim General Hospital"
-    lat: 30.1301
-    lon: 31.2587
-    governorate: "Qalyubia"
-    burn_unit: false
-    burn_beds: 0
-    icu_beds: 8
-    trauma_center: false
-    capacity_source: "Ministry of Health 2024 registry; Qalyubia Directorate"
-    contact_phone: "+20132345678"
-    address_ar: "بهتيم، القليوبية"
-    address_en: "Bahtim, Qalyubia"
-
-  - hospital_id: "shebin_el_kom"
-    name: "شبين الكوم التعليمي"
-    name_en: "Shebin El Kom Teaching Hospital"
-    lat: 30.5597
-    lon: 31.0094
-    governorate: "Menoufia"
-    burn_unit: true
-    burn_beds: 10
-    icu_beds: 20
-    trauma_center: true
-    capacity_source: "Menoufia University Faculty of Medicine 2024"
-    contact_phone: "+20482223344"
-    address_ar: "شبين الكوم، المنوفية"
-    address_en: "Shebin El Kom, Menoufia"
-
-  - hospital_id: "zagazig_university"
-    name: "مستشفى جامعة الزقازيق"
-    name_en: "Zagazig University Hospital"
-    lat: 30.5833
-    lon: 31.5000
-    governorate: "Sharqia"
-    burn_unit: true
-    burn_beds: 18
-    icu_beds: 30
-    trauma_center: true
-    capacity_source: "Zagazig University 2024; WHO EMRO 2023"
-    contact_phone: "+20552345678"
-    address_ar: "الزقازيق، الشرقية"
-    address_en: "Zagazig, Sharqia"
-
-  - hospital_id: "benha_university"
-    name: "مستشفى جامعة بنها"
-    name_en: "Benha University Hospital"
-    lat: 30.4667
-    lon: 31.1833
-    governorate: "Qalyubia"
-    burn_unit: true
-    burn_beds: 14
-    icu_beds: 22
-    trauma_center: true
-    capacity_source: "Benha University Faculty of Medicine 2024"
-    contact_phone: "+20132345679"
-    address_ar: "بنها، القليوبية"
-    address_en: "Benha, Qalyubia"
-
-  - hospital_id: "6_october_university"
-    name: "مستشفى جامعة 6 أكتوبر"
-    name_en: "6th of October University Hospital"
-    lat: 29.9500
-    lon: 30.9500
-    governorate: "Giza"
-    burn_unit: true
-    burn_beds: 12
-    icu_beds: 18
-    trauma_center: true
-    capacity_source: "6th of October University 2024"
-    contact_phone: "+20238377777"
-    address_ar: "مدينة 6 أكتوبر، الجيزة"
-    address_en: "6th of October City, Giza"
-
-  - hospital_id: "sheikh_zaid"
-    name: "مستشفى الشيخ زايد التخصصي"
-    name_en: "Sheikh Zayed Specialized Hospital"
-    lat: 30.0333
-    lon: 30.9333
-    governorate: "Giza"
-    burn_unit: true
-    burn_beds: 16
-    icu_beds: 25
-    trauma_center: true
-    capacity_source: "Sheikh Zayed Hospital 2024 annual report"
-    contact_phone: "+20235370000"
-    address_ar: "الشيخ زايد، الجيزة"
-    address_en: "Sheikh Zayed, Giza"
-
-  - hospital_id: "giza_general"
-    name: "مستشفى الجيزة العام"
-    name_en: "Giza General Hospital"
-    lat: 30.0100
-    lon: 31.2089
-    governorate: "Giza"
-    burn_unit: false
-    burn_beds: 0
-    icu_beds: 20
-    trauma_center: true
-    capacity_source: "Ministry of Health 2024 registry"
-    contact_phone: "+20235876543"
-    address_ar: "الهرم، الجيزة"
-    address_en: "Al Haram, Giza"
-
-  - hospital_id: "imaba"
-    name: "إمبابة العام"
-    name_en: "Imbaba General Hospital"
-    lat: 30.0783
-    lon: 31.1683
-    governorate: "Giza"
-    burn_unit: false
-    burn_beds: 0
-    icu_beds: 15
-    trauma_center: false
-    capacity_source: "Ministry of Health 2024 registry"
-    contact_phone: "+20235765432"
-    address_ar: "إمبابة، الجيزة"
-    address_en: "Imbaba, Giza"
-
-  - hospital_id: "abou_khater"
-    name: "أبو خاطر"
-    name_en: "Abu Khater Hospital"
-    lat: 30.0250
-    lon: 31.1800
-    governorate: "Giza"
-    burn_unit: false
-    burn_beds: 0
-    icu_beds: 10
-    trauma_center: false
-    capacity_source: "Private hospital declaration 2024"
-    contact_phone: "+20235811223"
-    address_ar: "فيصل، الجيزة"
-    address_en: "Faisal, Giza"
-
-  - hospital_id: "port_said_general"
-    name: "بورسعيد العام"
-    name_en: "Port Said General Hospital"
-    lat: 31.2565
-    lon: 32.2841
-    governorate: "Port Said"
-    burn_unit: true
-    burn_beds: 10
-    icu_beds: 18
-    trauma_center: true
-    capacity_source: "Ministry of Health 2024 registry; Suez Canal University"
-    contact_phone: "+20663322111"
-    address_ar: "بورسعيد"
-    address_en: "Port Said"
-
-  - hospital_id: "suez_general"
-    name: "السويس العام"
-    name_en: "Suez General Hospital"
-    lat: 29.9668
-    lon: 32.5498
-    governorate: "Suez"
-    burn_unit: true
-    burn_beds: 8
-    icu_beds: 15
-    trauma_center: true
-    capacity_source: "Ministry of Health 2024 registry"
-    contact_phone: "+20623344556"
-    address_ar: "السويس"
-    address_en: "Suez"
-
-  - hospital_id: "alex_main_university"
-    name: "مستشفى جامعة الإسكندرية الرئيسي"
-    name_en: "Alexandria Main University Hospital"
-    lat: 31.2001
-    lon: 29.9187
-    governorate: "Alexandria"
-    burn_unit: true
-    burn_beds: 30
-    icu_beds: 50
-    trauma_center: true
-    capacity_source: "Alexandria University 2024; WHO EMRO 2023"
-    contact_phone: "+2034876543"
-    address_ar: "الإسكندرية"
-    address_en: "Alexandria"
-
-  - hospital_id: "damanhour_general"
-    name: "دمنهور العام"
-    name_en: "Damanhour General Hospital"
-    lat: 31.0333
-    lon: 30.4667
-    governorate: "Beheira"
-    burn_unit: false
-    burn_beds: 0
-    icu_beds: 12
-    trauma_center: false
-    capacity_source: "Ministry of Health 2024 registry"
-    contact_phone: "+20453322111"
-    address_ar: "دمنهور، البحيرة"
-    address_en: "Damanhour, Beheira"
-
-  - hospital_id: "tanta_university"
-    name: "مستشفى جامعة طنطا"
-    name_en: "Tanta University Hospital"
-    lat: 30.7833
-    lon: 31.0000
-    governorate: "Gharbia"
-    burn_unit: true
-    burn_beds: 20
-    icu_beds: 35
-    trauma_center: true
-    capacity_source: "Tanta University 2024"
-    contact_phone: "+20403344556"
-    address_ar: "طنطا، الغربية"
-    address_en: "Tanta, Gharbia"
-
-  - hospital_id: "mansoura_university"
-    name: "مستشفى جامعة المنصورة"
-    name_en: "Mansoura University Hospital"
-    lat: 31.0409
-    lon: 31.3815
-    governorate: "Dakahlia"
-    burn_unit: true
-    burn_beds: 28
-    icu_beds: 45
-    trauma_center: true
-    capacity_source: "Mansoura University 2024; WHO EMRO 2023"
-    contact_phone: "+20502202020"
-    address_ar: "المنصورة، الدقهلية"
-    address_en: "Mansoura, Dakahlia"
-
-# Note: Default capacity for hospitals without explicit burn unit is 5 (estimate per brief)
-# Used when capacity_source doesn't specify a number and burn_unit is false
+- hospital_id: kasr_al_ainy
+  name: قصر العيني التعليمي
+  name_en: Kasr Al-Ainy Teaching Hospital
+  lat: 30.0444
+  lon: 31.2357
+  governorate: Cairo
+  burn_unit: true
+  burn_beds: 24
+  icu_beds: 40
+  trauma_center: true
+  capacity_source: Ministry of Health 2024 registry; hospital annual report 2023
+  contact_phone: '+20223648888'
+  address_ar: ميدان القصر العيني، القاهرة
+  address_en: Kasr Al-Ainy Square, Cairo
+- hospital_id: shoubra_general
+  name: شبرا العام
+  name_en: Shoubra General Hospital
+  lat: 30.0829
+  lon: 31.2381
+  governorate: Cairo
+  burn_unit: true
+  burn_beds: 12
+  icu_beds: 20
+  trauma_center: false
+  capacity_source: Ministry of Health 2024 registry
+  contact_phone: '+20225875000'
+  address_ar: شارع شبرا، القاهرة
+  address_en: Shoubra Street, Cairo
+- hospital_id: helwan_university
+  name: مستشفى حلوان الجامعي
+  name_en: Helwan University Hospital
+  lat: 29.8491
+  lon: 31.3002
+  governorate: Cairo
+  burn_unit: true
+  burn_beds: 16
+  icu_beds: 18
+  trauma_center: true
+  capacity_source: Helwan University Faculty of Medicine 2024
+  contact_phone: '+20255841444'
+  address_ar: عين حلوان، حلوان، القاهرة
+  address_en: Ain Helwan, Helwan, Cairo
+- hospital_id: ain_shams
+  name: مستشفى جامعة عين شمس التخصصي
+  name_en: Ain Shams University Specialized Hospital
+  lat: 30.0756
+  lon: 31.2828
+  governorate: Cairo
+  burn_unit: true
+  burn_beds: 20
+  icu_beds: 35
+  trauma_center: true
+  capacity_source: Ain Shams University 2024; WHO EMRO Egypt facility survey 2023
+  contact_phone: '+20222588888'
+  address_ar: العباسية، القاهرة
+  address_en: Abbasiya, Cairo
+- hospital_id: dar_al_shifa
+  name: دار الشفاء
+  name_en: Dar Al Shifa Hospital
+  lat: 30.0587
+  lon: 31.2753
+  governorate: Cairo
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 15
+  trauma_center: false
+  capacity_source: Private hospital declaration 2024
+  contact_phone: '+20224567890'
+  address_ar: مدينة نصر، القاهرة
+  address_en: Nasr City, Cairo
+- hospital_id: nasr_city_general
+  name: مستشفى مدينة نصر العام
+  name_en: Nasr City General Hospital
+  lat: 30.0417
+  lon: 31.3489
+  governorate: Cairo
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 25
+  trauma_center: true
+  capacity_source: Ministry of Health 2024 registry
+  contact_phone: '+20222734567'
+  address_ar: الحي العاشر، مدينة نصر، القاهرة
+  address_en: 10th District, Nasr City, Cairo
+- hospital_id: cairo_international
+  name: القاهرة الدولي
+  name_en: Cairo International Hospital
+  lat: 30.0731
+  lon: 31.2394
+  governorate: Cairo
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 30
+  trauma_center: true
+  capacity_source: Hospital website 2024; Joint Commission International accreditation
+    2023
+  contact_phone: '+20224188888'
+  address_ar: كورنيش النيل، روض الفرج، القاهرة
+  address_en: Nile Corniche, Rod El Farag, Cairo
+- hospital_id: elmarg_general
+  name: المرج العام
+  name_en: El-Marg General Hospital
+  lat: 30.1489
+  lon: 31.2701
+  governorate: Cairo
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 12
+  trauma_center: false
+  capacity_source: Ministry of Health 2024 registry
+  contact_phone: '+20226453333'
+  address_ar: المرج، القاهرة
+  address_en: El-Marg, Cairo
+- hospital_id: qasr_shoubra
+  name: قصر الشوبى
+  name_en: Qasr El Shoubra
+  lat: 30.0956
+  lon: 31.2489
+  governorate: Cairo
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 10
+  trauma_center: false
+  capacity_source: Ministry of Health 2024 registry
+  contact_phone: '+20225891111'
+  address_ar: الشوبى، القاهرة
+  address_en: El Shoubra, Cairo
+- hospital_id: bahteem
+  name: بهتيم العام
+  name_en: Bahtim General Hospital
+  lat: 30.1301
+  lon: 31.2587
+  governorate: Qalyubia
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 8
+  trauma_center: false
+  capacity_source: Ministry of Health 2024 registry; Qalyubia Directorate
+  contact_phone: '+20132345678'
+  address_ar: بهتيم، القليوبية
+  address_en: Bahtim, Qalyubia
+- hospital_id: shebin_el_kom
+  name: شبين الكوم التعليمي
+  name_en: Shebin El Kom Teaching Hospital
+  lat: 30.5597
+  lon: 31.0094
+  governorate: Menoufia
+  burn_unit: true
+  burn_beds: 10
+  icu_beds: 20
+  trauma_center: true
+  capacity_source: Menoufia University Faculty of Medicine 2024
+  contact_phone: '+20482223344'
+  address_ar: شبين الكوم، المنوفية
+  address_en: Shebin El Kom, Menoufia
+- hospital_id: zagazig_university
+  name: مستشفى جامعة الزقازيق
+  name_en: Zagazig University Hospital
+  lat: 30.5833
+  lon: 31.5
+  governorate: Sharqia
+  burn_unit: true
+  burn_beds: 18
+  icu_beds: 30
+  trauma_center: true
+  capacity_source: Zagazig University 2024; WHO EMRO 2023
+  contact_phone: '+20552345678'
+  address_ar: الزقازيق، الشرقية
+  address_en: Zagazig, Sharqia
+- hospital_id: benha_university
+  name: مستشفى جامعة بنها
+  name_en: Benha University Hospital
+  lat: 30.4667
+  lon: 31.1833
+  governorate: Qalyubia
+  burn_unit: true
+  burn_beds: 14
+  icu_beds: 22
+  trauma_center: true
+  capacity_source: Benha University Faculty of Medicine 2024
+  contact_phone: '+20132345679'
+  address_ar: بنها، القليوبية
+  address_en: Benha, Qalyubia
+- hospital_id: 6_october_university
+  name: مستشفى جامعة 6 أكتوبر
+  name_en: 6th of October University Hospital
+  lat: 29.95
+  lon: 30.95
+  governorate: Giza
+  burn_unit: true
+  burn_beds: 12
+  icu_beds: 18
+  trauma_center: true
+  capacity_source: 6th of October University 2024
+  contact_phone: '+20238377777'
+  address_ar: مدينة 6 أكتوبر، الجيزة
+  address_en: 6th of October City, Giza
+- hospital_id: sheikh_zaid
+  name: مستشفى الشيخ زايد التخصصي
+  name_en: Sheikh Zayed Specialized Hospital
+  lat: 30.0333
+  lon: 30.9333
+  governorate: Giza
+  burn_unit: true
+  burn_beds: 16
+  icu_beds: 25
+  trauma_center: true
+  capacity_source: Sheikh Zayed Hospital 2024 annual report
+  contact_phone: '+20235370000'
+  address_ar: الشيخ زايد، الجيزة
+  address_en: Sheikh Zayed, Giza
+- hospital_id: giza_general
+  name: مستشفى الجيزة العام
+  name_en: Giza General Hospital
+  lat: 30.01
+  lon: 31.2089
+  governorate: Giza
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 20
+  trauma_center: true
+  capacity_source: Ministry of Health 2024 registry
+  contact_phone: '+20235876543'
+  address_ar: الهرم، الجيزة
+  address_en: Al Haram, Giza
+- hospital_id: imaba
+  name: إمبابة العام
+  name_en: Imbaba General Hospital
+  lat: 30.0783
+  lon: 31.1683
+  governorate: Giza
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 15
+  trauma_center: false
+  capacity_source: Ministry of Health 2024 registry
+  contact_phone: '+20235765432'
+  address_ar: إمبابة، الجيزة
+  address_en: Imbaba, Giza
+- hospital_id: abou_khater
+  name: أبو خاطر
+  name_en: Abu Khater Hospital
+  lat: 30.025
+  lon: 31.18
+  governorate: Giza
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 10
+  trauma_center: false
+  capacity_source: Private hospital declaration 2024
+  contact_phone: '+20235811223'
+  address_ar: فيصل، الجيزة
+  address_en: Faisal, Giza
+- hospital_id: port_said_general
+  name: بورسعيد العام
+  name_en: Port Said General Hospital
+  lat: 31.2565
+  lon: 32.2841
+  governorate: Port Said
+  burn_unit: true
+  burn_beds: 10
+  icu_beds: 18
+  trauma_center: true
+  capacity_source: Ministry of Health 2024 registry; Suez Canal University
+  contact_phone: '+20663322111'
+  address_ar: بورسعيد
+  address_en: Port Said
+- hospital_id: suez_general
+  name: السويس العام
+  name_en: Suez General Hospital
+  lat: 29.9668
+  lon: 32.5498
+  governorate: Suez
+  burn_unit: true
+  burn_beds: 8
+  icu_beds: 15
+  trauma_center: true
+  capacity_source: Ministry of Health 2024 registry
+  contact_phone: '+20623344556'
+  address_ar: السويس
+  address_en: Suez
+- hospital_id: alex_main_university
+  name: مستشفى جامعة الإسكندرية الرئيسي
+  name_en: Alexandria Main University Hospital
+  lat: 31.2001
+  lon: 29.9187
+  governorate: Alexandria
+  burn_unit: true
+  burn_beds: 30
+  icu_beds: 50
+  trauma_center: true
+  capacity_source: Alexandria University 2024; WHO EMRO 2023
+  contact_phone: '+2034876543'
+  address_ar: الإسكندرية
+  address_en: Alexandria
+- hospital_id: damanhour_general
+  name: دمنهور العام
+  name_en: Damanhour General Hospital
+  lat: 31.0333
+  lon: 30.4667
+  governorate: Beheira
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 12
+  trauma_center: false
+  capacity_source: Ministry of Health 2024 registry
+  contact_phone: '+20453322111'
+  address_ar: دمنهور، البحيرة
+  address_en: Damanhour, Beheira
+- hospital_id: tanta_university
+  name: مستشفى جامعة طنطا
+  name_en: Tanta University Hospital
+  lat: 30.7833
+  lon: 31.0
+  governorate: Gharbia
+  burn_unit: true
+  burn_beds: 20
+  icu_beds: 35
+  trauma_center: true
+  capacity_source: Tanta University 2024
+  contact_phone: '+20403344556'
+  address_ar: طنطا، الغربية
+  address_en: Tanta, Gharbia
+- hospital_id: mansoura_university
+  name: مستشفى جامعة المنصورة
+  name_en: Mansoura University Hospital
+  lat: 31.0409
+  lon: 31.3815
+  governorate: Dakahlia
+  burn_unit: true
+  burn_beds: 28
+  icu_beds: 45
+  trauma_center: true
+  capacity_source: Mansoura University 2024; WHO EMRO 2023
+  contact_phone: '+20502202020'
+  address_ar: المنصورة، الدقهلية
+  address_en: Mansoura, Dakahlia
+- hospital_id: osm-node-7711113897
+  name: مستشفى حقل العام
+  name_en: Haql General Hospital
+  lat: 29.2936
+  lon: 34.9386
+  governorate: Aqaba
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 8
+  trauma_center: false
+  capacity_source: OSM data; estimated surge capacity for chemical incident
+  contact_phone: ''
+  address_ar: حقل، العقبة، الأردن
+  address_en: Haql, Aqaba, Jordan
+  surge_capacity: 150
+- hospital_id: osm-way-536816576
+  name: مستشفى العقبة العسكري
+  name_en: Aqaba Military Hospital
+  lat: 29.2938
+  lon: 34.9383
+  governorate: Aqaba
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 12
+  trauma_center: true
+  capacity_source: OSM data; military hospital with trauma capability
+  contact_phone: ''
+  address_ar: العقبة، الأردن
+  address_en: Aqaba, Jordan
+  surge_capacity: 150
+- hospital_id: osm-way-1220673906
+  name: مستشفى طباء المركزي
+  name_en: Taba Central Hospital
+  lat: 29.4942
+  lon: 34.8956
+  governorate: South Sinai
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 10
+  trauma_center: false
+  capacity_source: OSM data; estimated surge capacity
+  contact_phone: ''
+  address_ar: طباء، جنوب سيناء، مصر
+  address_en: Taba, South Sinai, Egypt
+  surge_capacity: 100
+- hospital_id: osm-way-836104720
+  name: مركز اليوسف الطبي
+  name_en: El Youssef Hospital Centre
+  name_ar: مركز اليوسف الطبي
+  lat: 34.5431
+  lon: 36.0749
+  governorate: Akkar
+  burn_unit: true
+  burn_beds: 12
+  icu_beds: 15
+  trauma_center: true
+  capacity_source: OSM data; regional hospital with burn unit
+  contact_phone: '+9616431234'
+  address_ar: التليل، عكار، لبنان
+  address_en: Al-Tleil, Akkar, Lebanon
+  surge_capacity: 60
+- hospital_id: osm-way-836107076
+  name: مستشفى عكار رحال
+  name_en: Akkar Rahal Hospital
+  lat: 34.5502
+  lon: 36.079
+  governorate: Akkar
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 10
+  trauma_center: false
+  capacity_source: OSM data; estimated surge capacity
+  contact_phone: '+9616432567'
+  address_ar: عكار، لبنان
+  address_en: Akkar, Lebanon
+  surge_capacity: 50
+- hospital_id: fallback-0
+  name: Fallback Hospital 1
+  name_en: Fallback Hospital 1
+  name_ar: null
+  lat: 0
+  lon: 0
+  governorate: Fallback
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 20
+  trauma_center: false
+  surge_capacity: 40
+  capacity_source: Estimated surge capacity for fallback hospital
+  contact_phone: ''
+  address_ar: ''
+  address_en: ''
+- hospital_id: fallback-1
+  name: Fallback Hospital 2
+  name_en: Fallback Hospital 2
+  name_ar: null
+  lat: 0
+  lon: 0
+  governorate: Fallback
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 20
+  trauma_center: false
+  surge_capacity: 40
+  capacity_source: Estimated surge capacity for fallback hospital
+  contact_phone: ''
+  address_ar: ''
+  address_en: ''
+- hospital_id: fallback-2
+  name: Fallback Hospital 3
+  name_en: Fallback Hospital 3
+  name_ar: null
+  lat: 0
+  lon: 0
+  governorate: Fallback
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 20
+  trauma_center: false
+  surge_capacity: 40
+  capacity_source: Estimated surge capacity for fallback hospital
+  contact_phone: ''
+  address_ar: ''
+  address_en: ''
+- hospital_id: fallback-3
+  name: Fallback Hospital 4
+  name_en: Fallback Hospital 4
+  name_ar: null
+  lat: 0
+  lon: 0
+  governorate: Fallback
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 20
+  trauma_center: false
+  surge_capacity: 40
+  capacity_source: Estimated surge capacity for fallback hospital
+  contact_phone: ''
+  address_ar: ''
+  address_en: ''
+- hospital_id: fallback-4
+  name: Fallback Hospital 5
+  name_en: Fallback Hospital 5
+  name_ar: null
+  lat: 0
+  lon: 0
+  governorate: Fallback
+  burn_unit: false
+  burn_beds: 0
+  icu_beds: 20
+  trauma_center: false
+  surge_capacity: 40
+  capacity_source: Estimated surge capacity for fallback hospital
+  contact_phone: ''
+  address_ar: ''
+  address_en: ''

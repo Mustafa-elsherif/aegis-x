@@ -129,7 +129,12 @@ export default function App() {
   const [whatIfScenarios, setWhatIfScenarios] = useState<CounterfactualPlan[]>([]);
   const [showReplay, setShowReplay] = useState(false);
   const [replayIncidentId, setReplayIncidentId] = useState<string>("");
-  const [view, setView] = useState<"operations" | "evaluation" | "about">("operations");
+  const [view, setView] = useState<"operations" | "evaluation" | "about">(() => {
+    const params = new URLSearchParams(window.location.search);
+    const v = params.get("view");
+    if (v === "evaluation" || v === "about") return v;
+    return "operations";
+  });
   const { state, nodes, phase } = useRun(runId);
 
   useEffect(() => {

@@ -332,7 +332,7 @@ const en: Strings = {
     chlorine: "Chlorine",
     ammonia: "Ammonia",
   },
-  language: "العربية",
+  language: "Français",
 
   // What-If Engine
   whatIfTitle: "What-If Engine",
@@ -572,7 +572,7 @@ const fr: Strings = {
     chlorine: "Chlore",
     ammonia: "Ammoniac",
   },
-  language: "العربية",
+  language: "Français",
 
   // Alerts Panel
   alertsTitle: "Alertes",
@@ -812,7 +812,7 @@ const de: Strings = {
     chlorine: "Chlor",
     ammonia: "Ammoniak",
   },
-  language: "العربية",
+  language: "Deutsch",
 
   // Alerts Panel
   alertsTitle: "Warnungen",
@@ -1052,7 +1052,7 @@ const it: Strings = {
     chlorine: "Cloro",
     ammonia: "Ammoniaca",
   },
-  language: "العربية",
+  language: "Italiano",
 
   // Alerts Panel
   alertsTitle: "Avvisi",

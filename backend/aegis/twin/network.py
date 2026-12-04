@@ -27,7 +27,7 @@ from aegis.twin.artifacts import EDGES_FILE, MANIFEST_FILE, NODES_FILE, TwinMani
 
 M_PER_DEG_LAT = 110_540.0
 M_PER_DEG_LON_EQUATOR = 111_320.0
-DEFAULT_MAX_SNAP_M = 1_500.0
+DEFAULT_MAX_SNAP_M = 3_000.0
 RUNTIME_NODES = "nodes.arrow"
 RUNTIME_EDGES = "edges.arrow"
 # Geometry simplification for the runtime copy: 2 m (in degrees), far below map and model

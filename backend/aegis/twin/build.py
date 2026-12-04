@@ -74,7 +74,8 @@ def build_roads(cov: Coverage) -> tuple[gpd.GeoDataFrame, gpd.GeoDataFrame]:
     road_filter = f'["highway"~"^({"|".join(ROAD_CLASSES)})$"]'
     log.info("downloading road graph for %s", cov.twin_id)
     graph = ox.graph_from_bbox(cov.bbox, custom_filter=road_filter, simplify=True)
-    graph = ox.routing.add_edge_speeds(graph)
+    # Use fallback speeds since many regions don't have maxspeed tags
+    graph = ox.routing.add_edge_speeds(graph, fallback=50)
     graph = ox.routing.add_edge_travel_times(graph)
     nodes, edges = ox.graph_to_gdfs(graph)
 
@@ -145,8 +146,17 @@ def _dedupe(facilities: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
 def build_facilities(cov: Coverage) -> gpd.GeoDataFrame:
     import osmnx as ox
+    from osmnx._errors import InsufficientResponseError
 
-    raw = ox.features_from_bbox(cov.bbox, tags=FACILITY_TAGS).reset_index()
+    try:
+        raw = ox.features_from_bbox(cov.bbox, tags=FACILITY_TAGS).reset_index()
+    except InsufficientResponseError:
+        log.warning("No OSM facilities found for %s, returning empty GeoDataFrame", cov.twin_id)
+        return gpd.GeoDataFrame(
+            columns=["fac_id", "kind", "name", "name_ar", "name_en", "operator", "beds", "emergency"],
+            geometry=[],
+            crs="EPSG:4326",
+        )
     metric = raw.to_crs(raw.estimate_utm_crs())
     points = metric.geometry.representative_point().to_crs("EPSG:4326")
 

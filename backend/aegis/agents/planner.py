@@ -33,21 +33,25 @@ def _build_closures(hazard: HazardAssessment, network: RoadNetwork) -> list[dict
 
     for edge_id in edges[:10]:  # Limit to top 10 closure points
         attr = network.edge_attr(edge_id)
-        u, v = attr.get("u"), attr.get("v")
-        if u is not None and v is not None:
-            u_lat, u_lon = network.node_position(u)
-            v_lat, v_lon = network.node_position(v)
-            # Closure point at midpoint
-            lat = (u_lat + v_lat) / 2
-            lon = (u_lon + v_lon) / 2
-            closures.append(
-                {
-                    "edge_id": edge_id,
-                    "lat": lat,
-                    "lon": lon,
-                    "road_name": attr.get("name_ar") or attr.get("name") or f"Edge {edge_id}",
-                }
-            )
+        geom = network.edge_geometry(edge_id)
+        # Use the geometry's intersection with the red zone to find a point inside
+        intersection = geom.intersection(red_poly)
+        if not intersection.is_empty:
+            # Use the centroid of the intersection as the closure point
+            pt = intersection.centroid
+            lat, lon = pt.y, pt.x
+        else:
+            # Fallback: use the geometry's midpoint
+            pt = geom.interpolate(0.5, normalized=True)
+            lat, lon = pt.y, pt.x
+        closures.append(
+            {
+                "edge_id": edge_id,
+                "lat": lat,
+                "lon": lon,
+                "road_name": attr.get("name_ar") or attr.get("name") or f"Edge {edge_id}",
+            }
+        )
     return closures
 
 
@@ -160,10 +164,10 @@ def run_planner(
 
     # Command structure
     command = {
-        "incident_commander": "To be assigned",
-        "operations_chief": "To be assigned",
-        "safety_officer": "To be assigned",
-        "liaison_officer": "To be assigned",
+        "incident_commander": "Incident Commander (designated on scene)",
+        "operations_chief": "Operations Chief (designated on scene)",
+        "safety_officer": "Safety Officer (designated on scene)",
+        "liaison_officer": "Liaison Officer (designated on scene)",
     }
 
     entry = ctx.ledger.append(

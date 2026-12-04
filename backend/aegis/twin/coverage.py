@@ -41,6 +41,12 @@ TWINS: dict[str, Coverage] = {
         label_en="Al-Tleil fuel tank explosion (2021)",
         label_ar="انفجار خزان الوقود في التليل (2021)",
     ),
+    "warraq-2026": Coverage(
+        twin_id="warraq-2026",
+        bbox=(31.10, 30.05, 31.30, 30.15),
+        label_en="Al-Warraq Ring Road fuel tanker fire (2026)",
+        label_ar="حريق شاحنة الوقود في الطريق الدائري، الوراق (2026)",
+    ),
 }
 
 # Road classes kept in the twin: the arterial network that carries through traffic and

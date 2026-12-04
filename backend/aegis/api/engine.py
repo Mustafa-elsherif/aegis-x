@@ -7,6 +7,7 @@ import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -21,6 +22,7 @@ from aegis.llm.cache import ResponseCache
 from aegis.llm.client import LlmClient
 from aegis.llm.gemini import GeminiTransport
 from aegis.state.incident import Report
+from aegis.twin.coverage import TWINS
 from aegis.twin.query import Twin
 
 log = logging.getLogger(__name__)
@@ -34,8 +36,8 @@ class Engine:
         settings.runtime_dir.mkdir(parents=True, exist_ok=True)
         self.store = RunStore(settings.runtime_dir / "runs.sqlite3")
         self.executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="run")
-        self._twin: Twin | None = None
-        self._twin_error: str | None = None
+        self._twins: dict[str, Twin] = {}
+        self._twin_errors: dict[str, str] = {}
         self._twin_ready = threading.Event()
         self.capabilities: dict[str, Capability] = load_capabilities(
             settings.data_dir / CAPABILITIES_FILE
@@ -56,28 +58,42 @@ class Engine:
         self.http = http or httpx.Client(headers={"User-Agent": "aegis-x"})
 
     def start(self) -> None:
-        threading.Thread(target=self._load_twin, name="twin-load", daemon=True).start()
+        threading.Thread(target=self._load_twins, name="twin-load", daemon=True).start()
 
-    def _load_twin(self) -> None:
-        try:
-            self._twin = Twin.load(self.settings.data_dir / "twin" / self.settings.twin_id)
-        except Exception as exc:  # reported through /health, never raised into requests
-            log.exception("twin load failed")
-            self._twin_error = type(exc).__name__
-        finally:
-            self._twin_ready.set()
+    def _load_twins(self) -> None:
+        for twin_id, coverage in TWINS.items():
+            try:
+                self._twins[twin_id] = Twin.load(self.settings.data_dir / "twin" / twin_id)
+            except Exception as exc:
+                log.exception(f"twin {twin_id} load failed")
+                self._twin_errors[twin_id] = type(exc).__name__
+        self._twin_ready.set()
 
     @property
     def twin_status(self) -> str:
         if not self._twin_ready.is_set():
             return "loading"
-        return "ready" if self._twin is not None else f"failed ({self._twin_error})"
+        failed = [f"{tid} ({err})" for tid, err in self._twin_errors.items()]
+        if failed:
+            return f"ready (partial: {', '.join(failed)})"
+        return "ready"
 
     def twin(self, timeout: float = 120.0) -> Twin:
         self._twin_ready.wait(timeout)
-        if self._twin is None:
-            raise RuntimeError(f"twin not available: {self.twin_status}")
-        return self._twin
+        default_id = self.settings.twin_id
+        if default_id not in self._twins:
+            raise RuntimeError(f"default twin {default_id} not available: {self.twin_status}")
+        return self._twins[default_id]
+
+    def twin_for_location(self, lat: float, lon: float) -> Twin:
+        """Get the appropriate twin for a given location."""
+        for twin_id, coverage in TWINS.items():
+            west, south, east, north = coverage.bbox
+            if west <= lon <= east and south <= lat <= north:
+                if twin_id in self._twins:
+                    return self._twins[twin_id]
+        # Fall back to default twin
+        return self.twin()
 
     def submit(self, reports: list[Report], *, mode: Mode, reference_time: datetime | None) -> str:
         run_id = str(uuid.uuid4())
@@ -105,13 +121,17 @@ class Engine:
             )
 
         try:
+            # Use the first report's location to select the appropriate twin
+            first_report = reports[0]
+            twin = self.twin_for_location(first_report.lat, first_report.lon) if first_report.lat and first_report.lon else self.twin()
+
             ctx = RunContext(
                 run_id=run_id,
                 mode=mode,
                 reference_time=reference_time,
                 ledger=Ledger(run_id, listener=on_entry),
                 llm=self.llm,
-                twin=self.twin(),
+                twin=twin,
                 http=self.http,
                 emit=lambda type_, payload: self._emit(run_id, type_, payload),
             )
