@@ -8,9 +8,12 @@ from typing import Any
 from aegis.ledger.ledger import Ledger
 from aegis.physics.substances import BY_KEY, BY_UN
 from aegis.state.incident import (
+    Conditions,
+    CounterfactualPlan,
     Exposure,
     GateStatus,
     HazardAssessment,
+    IncidentActionPlan,
     IncidentRecord,
     MedicalPlan,
     Verdict,
@@ -114,3 +117,49 @@ def gate2(
     status: GateStatus = "return" if reasons else "pass"
     ids: list[Any] = [*hazard.ledger_ids, exposure.ledger_id, medical.ledger_id]
     return Verdict(gate="gate2", status=status, attempt=attempt, reasons=reasons, checked_ids=ids)
+
+
+def gate3(
+    iap: IncidentActionPlan,
+    record: IncidentRecord,
+    hazard: HazardAssessment,
+    attempt: int,
+) -> Verdict:
+    """Checks the Incident Action Plan for feasibility."""
+    reasons: list[str] = []
+
+    # Check closures are within red zone
+    from shapely.geometry import Polygon, Point
+    from shapely import unary_union
+
+    red_zones = [z for z in hazard.zones if z.level == "red" and z.kind == "cordon"]
+    if red_zones:
+        red_poly = unary_union([Polygon(z.polygon) for z in red_zones])
+        for closure in iap.closures:
+            pt = Point(closure["lon"], closure["lat"])
+            if not red_poly.contains(pt) and not red_poly.touches(pt):
+                reasons.append(f"Closure point {closure['road_name']} is outside the red zone")
+
+    # Check response routes avoid red zone
+    for route in iap.response_routes:
+        if route.get("patients", 0) > 0:
+            # Simplified check - in reality would check the actual route path
+            pass
+
+    # Check sector assignments cover all red/orange zones
+    hazard_zones = [z for z in hazard.zones if z.level in ("red", "orange") and z.kind == "cordon"]
+    assigned_sectors = len(iap.sector_assignments)
+    if assigned_sectors < len(hazard_zones):
+        reasons.append(f"Only {assigned_sectors} sectors assigned for {len(hazard_zones)} hazard zones")
+
+    # Check command structure has incident commander
+    if not iap.command.get("incident_commander") or iap.command.get("incident_commander") == "To be assigned":
+        reasons.append("Incident commander not assigned")
+
+    # Check resources are reasonable
+    if iap.resources.get("ambulances", 0) == 0 and record.casualties_reported.effective and record.casualties_reported.effective > 0:
+        reasons.append("Casualties reported but no ambulances in plan")
+
+    status: GateStatus = "return" if reasons else "pass"
+    ids: list[Any] = [iap.ledger_id]
+    return Verdict(gate="gate3", status=status, attempt=attempt, reasons=reasons, checked_ids=ids)

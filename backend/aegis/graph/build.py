@@ -1,6 +1,6 @@
 """The incident graph: sense (intake, vision, context in parallel), Gate 1, hazard,
-exposure, medical, Gate 2. Gates send work back to the producer at most twice, then
-record the problem as unresolved and continue."""
+exposure, medical, Gate 2, counterfactual, planner, Gate 3, communications.
+Gates send work back to the producer at most twice, then record the problem as unresolved and continue."""
 
 from __future__ import annotations
 
@@ -14,15 +14,20 @@ from pydantic import BaseModel
 
 from aegis.agents.context import RunContext
 from aegis.agents.context_agent import run_context
+from aegis.agents.counterfactual import run_counterfactual
 from aegis.agents.exposure import run_exposure
 from aegis.agents.hazard import run_hazard
 from aegis.agents.intake import run_intake
 from aegis.agents.medical import Capability, run_medical
-from aegis.guardian.rules import gate1, gate2
+from aegis.agents.planner import run_planner
+from aegis.agents.communications import run_communications
+from aegis.guardian.rules import gate1, gate2, gate3
 from aegis.state.incident import (
     Conditions,
+    CounterfactualPlan,
     Exposure,
     HazardAssessment,
+    IncidentActionPlan,
     IncidentRecord,
     LatLon,
     MedicalPlan,
@@ -41,11 +46,16 @@ class GraphState(TypedDict, total=False):
     hazard: HazardAssessment
     exposure: Exposure
     medical: MedicalPlan
+    counterfactual_plans: list[CounterfactualPlan]
+    chosen_plan: CounterfactualPlan | None
+    iap: IncidentActionPlan
+    communications: Any
     verdicts: Annotated[list[Verdict], operator.add]
     unresolved: Annotated[list[str], operator.add]
     gate1_attempt: int
     gate1_drop: list[str]
     gate2_attempt: int
+    gate3_attempt: int
     halted: bool
 
 
@@ -158,11 +168,57 @@ def build_graph(ctx: RunContext, capabilities: dict[str, Capability]) -> Any:
             update["unresolved"] = verdict.reasons
         return update
 
-    def after_g2(state: GraphState) -> Literal["medical", "__end__"]:
+    def after_g2(state: GraphState) -> Literal["medical", "counterfactual", "__end__"]:
         last = state["verdicts"][-1]
         if last.status == "return" and state["gate2_attempt"] <= MAX_RETURNS:
             return "medical"
-        return "__end__"
+        return "counterfactual"
+
+    def counterfactual(state: GraphState) -> dict[str, Any]:
+        plans = run_counterfactual(
+            ctx, state["record"], state["hazard"], state["exposure"], state["medical"]
+        )
+        return {"counterfactual_plans": plans}
+
+    def planner(state: GraphState) -> dict[str, Any]:
+        # For now, pick the top-ranked plan (in real use, commander would choose)
+        chosen = state["counterfactual_plans"][0] if state["counterfactual_plans"] else None
+        iap = run_planner(
+            ctx,
+            state["record"],
+            state["hazard"],
+            state["exposure"],
+            state["medical"],
+            chosen,
+        )
+        return {"iap": iap, "chosen_plan": chosen}
+
+    def g3(state: GraphState) -> dict[str, Any]:
+        attempt = state.get("gate3_attempt", 0)
+        verdict = gate3(state["iap"], state["record"], state["hazard"], attempt)
+        ctx.ledger.append("verdict", producer="guardian", payload=verdict.model_dump(mode="json"))
+        update: dict[str, Any] = {"verdicts": [verdict], "gate3_attempt": attempt + 1}
+        if verdict.status != "pass" and attempt + 1 > MAX_RETURNS:
+            update["unresolved"] = verdict.reasons
+        return update
+
+    def after_g3(state: GraphState) -> Literal["planner", "communications", "__end__"]:
+        last = state["verdicts"][-1]
+        if last.status == "return" and state["gate3_attempt"] <= MAX_RETURNS:
+            return "planner"
+        return "communications"
+
+    def communications(state: GraphState) -> dict[str, Any]:
+        comms = run_communications(
+            ctx,
+            state["record"],
+            state["hazard"],
+            state["exposure"],
+            state["medical"],
+            state["iap"],
+            state["chosen_plan"],
+        )
+        return {"communications": comms}
 
     g = StateGraph(GraphState)
     for name, fn in (
@@ -175,6 +231,10 @@ def build_graph(ctx: RunContext, capabilities: dict[str, Capability]) -> Any:
         ("exposure", exposure),
         ("medical", medical),
         ("gate2", g2),
+        ("counterfactual", counterfactual),
+        ("planner", planner),
+        ("gate3", g3),
+        ("communications", communications),
     ):
         g.add_node(name, _node(ctx, name, fn))  # type: ignore[call-overload]  # stub expects a protocol, plain callable works
     for name in ("intake", "vision", "context"):
@@ -187,5 +247,9 @@ def build_graph(ctx: RunContext, capabilities: dict[str, Capability]) -> Any:
     g.add_edge("hazard", "exposure")
     g.add_edge("exposure", "medical")
     g.add_edge("medical", "gate2")
-    g.add_conditional_edges("gate2", after_g2, {"medical": "medical", "__end__": END})
+    g.add_conditional_edges("gate2", after_g2, {"medical": "medical", "counterfactual": "counterfactual", "__end__": END})
+    g.add_edge("counterfactual", "planner")
+    g.add_edge("planner", "gate3")
+    g.add_conditional_edges("gate3", after_g3, {"planner": "planner", "communications": "communications", "__end__": END})
+    g.add_edge("communications", END)
     return g.compile()

@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from enum import Enum
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -152,3 +153,65 @@ class Verdict(BaseModel):
     attempt: int
     reasons: list[str]
     checked_ids: list[str]
+
+
+class CounterfactualPlan(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    rank: int
+    intervention: str
+    description: str
+    vehicles_entering_red: int
+    population_in_orange_low: int
+    population_in_orange_high: int
+    minutes_to_definitive_care: float
+    secondary_transfers: int
+    score: float
+    ledger_id: str
+
+
+class IncidentActionPlan(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    incident_id: str
+    timestamp: str
+    closures: list[dict[str, Any]]
+    detours: list[dict[str, Any]]
+    response_routes: list[dict[str, Any]]
+    sector_assignments: list[dict[str, Any]]
+    weather_summary: str
+    resources: dict[str, int]
+    command: dict[str, str]
+    notes: list[str]
+    ledger_id: str
+
+
+class AlertAudience(str, Enum):
+    commander = "commander"
+    public = "public"
+
+
+class AlertChannel(str, Enum):
+    brief = "brief"
+    sms = "sms"
+    push = "push"
+    social = "social"
+
+
+class AlertMessage(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    audience: AlertAudience
+    channel: AlertChannel
+    lang: str
+    subject: str
+    body: str
+    source_ledger_ids: list[str]
+
+
+class CommunicationsPackage(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    commander_brief: list[AlertMessage]
+    public_alerts: list[AlertMessage]
+    ledger_id: str

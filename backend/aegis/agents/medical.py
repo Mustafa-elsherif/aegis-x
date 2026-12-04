@@ -49,11 +49,11 @@ def load_capabilities(path: Path) -> dict[str, Capability]:
         return {}
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     out: dict[str, Capability] = {}
-    for row in data.get("hospitals", []):
-        out[str(row["fac_id"])] = Capability(
+    for row in data.get("capabilities", []):
+        out[str(row["hospital_id"])] = Capability(
             burn_unit=row.get("burn_unit"),
-            surge_capacity=row.get("surge_capacity"),
-            source=str(row.get("source", "")),
+            surge_capacity=row.get("burn_beds") or row.get("surge_capacity"),
+            source=str(row.get("capacity_source", "")),
         )
     return out
 
