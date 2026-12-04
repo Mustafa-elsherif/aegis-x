@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: aegis-x
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TRAFFIC_API_KEY
+        sync: false

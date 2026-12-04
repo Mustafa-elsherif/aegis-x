@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     traffic_api_key: SecretStr | None = None
     data_dir: Path = REPO_ROOT / "data"
+    static_dir: Path = REPO_ROOT / "frontend" / "dist"
+    twin_id: str = "cairo"
     version: str = version("aegis-x")
     llm_fast_models: list[str] = ["gemini-3.5-flash-lite", "gemini-4-hydrogen"]
     llm_strong_models: list[str] = ["gemini-4-hydrogen", "gemini-3.5-flash-lite"]

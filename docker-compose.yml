@@ -1,0 +1,14 @@
+# Local and offline run of the same image as production.
+# Online:  docker compose up --build
+# Offline: LLM_OFFLINE=true docker compose up   (uses recorded model responses only)
+services:
+  aegis-x:
+    build: .
+    image: aegis-x:local
+    ports:
+      - "10000:10000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      LLM_OFFLINE: ${LLM_OFFLINE:-false}

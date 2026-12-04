@@ -1,0 +1,19 @@
+name: Keep awake
+
+# Render's free plan stops a service after 15 minutes without traffic. During the
+# judging window this calls the health endpoint every 10 minutes. Set the repository
+# variable APP_URL to the service URL (for example https://aegis-x.onrender.com).
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    if: ${{ vars.APP_URL != '' }}
+    steps:
+      - name: Call health endpoint
+        run: curl --fail --silent --show-error --max-time 90 --retry 2 "${{ vars.APP_URL }}/api/v1/health"
