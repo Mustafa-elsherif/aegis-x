@@ -22,6 +22,10 @@ import { IapButton } from "./IapButton";
 import { AssistantChat } from "./AssistantChat";
 import { AgentTraceView } from "./AgentTraceView";
 import { AlertsPanel } from "./AlertsPanel";
+import { ReplayView } from "./ReplayView";
+import { LandingView } from "./LandingView";
+import { EvaluationView } from "./EvaluationView";
+import { AboutView } from "./AboutView";
 
 const SENSE: NodeName[] = ["intake", "vision", "context"];
 const ASSESS: NodeName[] = ["hazard", "exposure", "medical"];
@@ -123,6 +127,9 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [whatIfBaseline, setWhatIfBaseline] = useState<CounterfactualPlan | null>(null);
   const [whatIfScenarios, setWhatIfScenarios] = useState<CounterfactualPlan[]>([]);
+  const [showReplay, setShowReplay] = useState(false);
+  const [replayIncidentId, setReplayIncidentId] = useState<string>("");
+  const [view, setView] = useState<"operations" | "evaluation" | "about">("operations");
   const { state, nodes, phase } = useRun(runId);
 
   useEffect(() => {
@@ -162,6 +169,22 @@ export default function App() {
       setPin({ lat: ref.location.lat, lon: ref.location.lon });
       setReferenceTime(cairoIso(ref.date, first.time));
     }
+  };
+
+  const openReplayView = (id: string) => {
+    setReplayIncidentId(id);
+    setShowReplay(true);
+  };
+
+  const handleReplayAtTime = (_time: string, factText: string, referenceTime: string) => {
+    setShowReplay(false);
+    setReferenceTime(referenceTime);
+    setText(factText);
+  };
+
+  const closeReplayView = () => {
+    setShowReplay(false);
+    setReplayIncidentId("");
   };
 
   const submit = async (e: FormEvent) => {
@@ -211,6 +234,140 @@ export default function App() {
     return health.models.configured ? t.modelsLive : t.modelsCached;
   }, [health, healthError, t]);
 
+  // Show landing view when no run is active
+  if (!runId && view === "operations") {
+    return (
+      <div className="shell landing-shell">
+        <aside className="panel">
+          <header className="masthead">
+            <div>
+              <h1>{t.appName}</h1>
+              <p className="tagline">{t.tagline}</p>
+            </div>
+            <button
+              type="button"
+              className="quiet"
+              onClick={nextLang}
+              lang={LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]}
+            >
+              {t.language}
+            </button>
+          </header>
+          <p className={`server ${healthError ? "server-down" : ""}`} role="status">
+            {statusLine}
+          </p>
+          <LandingView
+            t={t}
+            lang={lang}
+            onStartReport={() => setView("operations")}
+            onReplay={() => setView("operations")}
+          />
+        </aside>
+        <main className="stage">
+          <MapView
+            pin={null}
+            zones={[]}
+            hospitals={[]}
+            onPick={() => {}}
+            label={t.pinHint}
+          />
+        </main>
+      </div>
+    );
+  }
+
+  // Show evaluation view
+  if (view === "evaluation") {
+    return (
+      <div className="shell landing-shell">
+        <aside className="panel">
+          <header className="masthead">
+            <div>
+              <h1>{t.appName}</h1>
+              <p className="tagline">{t.tagline}</p>
+            </div>
+            <div className="masthead-actions">
+              <button
+                type="button"
+                className="quiet"
+                onClick={nextLang}
+                lang={LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]}
+              >
+                {t.language}
+              </button>
+              <button
+                type="button"
+                className="quiet"
+                onClick={() => setView("operations")}
+              >
+                ← {t.newReport}
+              </button>
+            </div>
+          </header>
+          <p className={`server ${healthError ? "server-down" : ""}`} role="status">
+            {statusLine}
+          </p>
+          <EvaluationView t={t} lang={lang} />
+        </aside>
+        <main className="stage">
+          <MapView
+            pin={null}
+            zones={[]}
+            hospitals={[]}
+            onPick={() => {}}
+            label={t.pinHint}
+          />
+        </main>
+      </div>
+    );
+  }
+
+  // Show about view
+  if (view === "about") {
+    return (
+      <div className="shell landing-shell">
+        <aside className="panel">
+          <header className="masthead">
+            <div>
+              <h1>{t.appName}</h1>
+              <p className="tagline">{t.tagline}</p>
+            </div>
+            <div className="masthead-actions">
+              <button
+                type="button"
+                className="quiet"
+                onClick={nextLang}
+                lang={LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]}
+              >
+                {t.language}
+              </button>
+              <button
+                type="button"
+                className="quiet"
+                onClick={() => setView("operations")}
+              >
+                ← {t.newReport}
+              </button>
+            </div>
+          </header>
+          <p className={`server ${healthError ? "server-down" : ""}`} role="status">
+            {statusLine}
+          </p>
+          <AboutView t={t} lang={lang} />
+        </aside>
+        <main className="stage">
+          <MapView
+            pin={null}
+            zones={[]}
+            hospitals={[]}
+            onPick={() => {}}
+            label={t.pinHint}
+          />
+        </main>
+      </div>
+    );
+  }
+
   const minutes = (s: number) => formatNumber(Math.round(s / 60), lang);
 
   const handleWhatIfLaunch = (intervention: string) => {
@@ -226,14 +383,30 @@ export default function App() {
             <h1>{t.appName}</h1>
             <p className="tagline">{t.tagline}</p>
           </div>
-          <button
-            type="button"
-            className="quiet"
-            onClick={nextLang}
-            lang={LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]}
-          >
-            {t.language}
-          </button>
+          <div className="masthead-actions">
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => setView("evaluation")}
+            >
+              {t.evaluationTitle}
+            </button>
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => setView("about")}
+            >
+              {t.aboutTitle}
+            </button>
+            <button
+              type="button"
+              className="quiet"
+              onClick={nextLang}
+              lang={LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]}
+            >
+              {t.language}
+            </button>
+          </div>
         </header>
         <p className={`server ${healthError ? "server-down" : ""}`} role="status">
           {statusLine}
@@ -243,14 +416,25 @@ export default function App() {
           <h2>{t.newReport}</h2>
           <label className="field">
             <span>{t.replay}</span>
-            <select value={replayId} onChange={(e) => void chooseReplay(e.target.value)}>
-              <option value="">{t.replayNone}</option>
-              {references.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.title[lang as keyof typeof r.title] || r.title.en} ({r.date})
-                </option>
-              ))}
-            </select>
+            <div className="replay-select-row">
+              <select value={replayId} onChange={(e) => void chooseReplay(e.target.value)}>
+                <option value="">{t.replayNone}</option>
+                {references.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.title[lang as keyof typeof r.title] || r.title.en} ({r.date})
+                  </option>
+                ))}
+              </select>
+              {replayId && (
+                <button
+                  type="button"
+                  className="replay-btn replay-btn--secondary"
+                  onClick={() => openReplayView(replayId)}
+                >
+                  {t.openReplay}
+                </button>
+              )}
+            </div>
           </label>
           <textarea
             value={text}
@@ -421,7 +605,7 @@ export default function App() {
 
         {state.communications && (
           <section>
-            <AlertsPanel comms={state.communications} t={t} lang={lang} />
+            <AlertsPanel comms={state.communications} t={t} />
           </section>
         )}
 
@@ -435,6 +619,15 @@ export default function App() {
           <section>
             <AgentTraceView runId={runId} t={t} />
           </section>
+        )}
+
+        {showReplay && replayIncidentId && (
+          <ReplayView
+            incidentId={replayIncidentId}
+            lang={lang}
+            onClose={closeReplayView}
+            onReplayAtTime={handleReplayAtTime}
+          />
         )}
       </aside>
       <main className="stage">

@@ -25,14 +25,20 @@ def test_offline_run_reaches_gate2_with_zones_and_hospital(
     )
     final = execute(ctx, [report], {})
     assert final["record"]["substance"]["value"] == "diesel"
-    assert [v["gate"] for v in final["verdicts"]] == ["gate1", "gate2"]
+    # Graph runs through gate3 (3 attempts max) then communications
+    # Check that all three gates were reached and passed/returned
+    gates = [v["gate"] for v in final["verdicts"]]
+    assert "gate1" in gates
+    assert "gate2" in gates
+    assert "gate3" in gates
     assert final["verdicts"][0]["status"] == "pass"
     assert {z["level"] for z in final["hazard"]["zones"]} == {"red", "orange", "yellow"}
     assert final["conditions"]["source"] == "fallback"  # weather service mocked as down
     assert final["medical"]["casualties_planned"] == 0  # count unknown offline
     nodes = [p["node"] for t, p in events if t == "node.finished"]
     assert set(nodes[:3]) == {"intake", "vision", "context"}  # parallel, any order
-    assert nodes[-1] == "gate2"
+    # Final node should be communications
+    assert nodes[-1] == "communications"
 
 
 def test_run_without_location_is_blocked(make_ctx: Callable[..., RunContext]) -> None:
