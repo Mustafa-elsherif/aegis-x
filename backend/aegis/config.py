@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     traffic_api_key: SecretStr | None = None
     data_dir: Path = REPO_ROOT / "data"
     version: str = version("aegis-x")
+    llm_fast_models: list[str] = ["gemini-3.5-flash-lite", "gemini-4-hydrogen"]
+    llm_strong_models: list[str] = ["gemini-4-hydrogen", "gemini-3.5-flash-lite"]
+    llm_offline: bool = False
 
 
 @lru_cache(maxsize=1)
