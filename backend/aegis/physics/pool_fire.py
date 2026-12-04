@@ -20,7 +20,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from aegis.physics.common import G, distance_to_threshold
-from aegis.physics.types import HazardResult, ZoneRing
+from aegis.physics.types import HazardResult, ZoneLevel, ZoneRing
 
 MODEL = "pool_fire_solid_flame"
 SPILL_DEPTH_M = 0.01  # [OCA] p. 2-2
@@ -32,7 +32,11 @@ TRANSMISSIVITY_C = 2.02  # [YB] Eq. 6.29, (N/m2)^0.09 m^0.09
 KINEMATIC_VISCOSITY_AIR = 1.5e-5  # m2/s, dry air near 20 C (standard property)
 AIR_GAS_CONSTANT = 287.05  # J/(kg K)
 ATMOSPHERIC_PRESSURE_PA = 101_325.0
-THRESHOLDS_KW_M2: tuple[tuple[str, float], ...] = (("red", 10.0), ("orange", 5.0), ("yellow", 2.0))
+THRESHOLDS_KW_M2: tuple[tuple[ZoneLevel, float], ...] = (
+    ("red", 10.0),
+    ("orange", 5.0),
+    ("yellow", 2.0),
+)
 REFERENCES = [
     "TNO Yellow Book CPR 14E (2005), ch. 6, Eqs. 6.12-6.14, 6.18-2, 6.19, 6.29, 6.66-6.70",
     "NOAA ALOHA 5.4.4 Technical Documentation (2013), sec. 6.2, 6.3.3, 6.5",
@@ -112,7 +116,7 @@ def surface_emissive_power(diameter_m: float) -> float:
 
 def transmissivity(vapour_pressure_pa: float, distance_m: float) -> float:
     """[YB] Eq. 6.29 (Bagster). Capped at 1."""
-    return min(1.0, TRANSMISSIVITY_C * (vapour_pressure_pa * distance_m) ** -0.09)
+    return min(1.0, TRANSMISSIVITY_C * math.pow(vapour_pressure_pa * distance_m, -0.09))
 
 
 def max_view_factor(
@@ -239,7 +243,7 @@ def pool_fire(
         d = distance_to_threshold(flux_kw, threshold, r_min=radius * 1.01, r_max=5000.0)
         zones.append(
             ZoneRing(
-                level=level,  # type: ignore[arg-type]
+                level=level,
                 threshold=threshold,
                 threshold_unit="kW/m2",
                 distance_m=round(d if d is not None else radius, 1),
