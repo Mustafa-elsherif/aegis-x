@@ -3,33 +3,53 @@
 .env.*
 !.env.example
 
+# Local assistant and editor config
+.claude/
+CLAUDE.md
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
 # Python
 __pycache__/
 *.py[cod]
 .venv/
+venv/
+build/
+dist/
+*.egg-info/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage
+.coverage.*
+coverage.xml
 htmlcov/
-*.egg-info/
 
 # Node
 node_modules/
 frontend/dist/
 *.tsbuildinfo
-
-# Runtime data and caches
-data/cache/
-data/runs/
-*.sqlite3
-*.db
-logs/
 playwright-report/
 test-results/
 
-# Editors and OS
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
+# Raw downloads and caches (only small processed artifacts are committed)
+data/cache/
+data/raw/
+data/runs/
+*.tif
+*.tiff
+*.pbf
+*.osm
+*.osm.gz
+*.part
+data/**/*.pdf
+
+# Runtime state and logs
+*.sqlite3
+*.db
+logs/
+*.log
