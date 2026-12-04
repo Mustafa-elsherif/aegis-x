@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from typing import Any, Literal
 
@@ -39,10 +39,14 @@ def _numbers(value: Any) -> Iterator[float]:
 class Ledger:
     """Records are only ever appended. There is no update or delete."""
 
-    def __init__(self, run_id: str) -> None:
+    def __init__(
+        self, run_id: str, *, listener: Callable[[LedgerEntry], None] | None = None
+    ) -> None:
+        self.run_id = run_id
         self._run_short = run_id.replace("-", "")[:8]
         self._entries: list[LedgerEntry] = []
         self._by_id: dict[str, LedgerEntry] = {}
+        self._listener = listener
 
     def append(
         self,
@@ -62,6 +66,8 @@ class Ledger:
         )
         self._entries.append(entry)
         self._by_id[entry.id] = entry
+        if self._listener:
+            self._listener(entry)
         return entry
 
     def get(self, entry_id: str) -> LedgerEntry:

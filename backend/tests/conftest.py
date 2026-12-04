@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import geopandas as gpd
+import h3
 import pandas as pd
 import pytest
 from shapely.geometry import LineString, Point
@@ -53,7 +54,12 @@ def tiny_twin_dir(tmp_path: Path) -> Path:
         crs="EPSG:4326",
     )
     population = pd.DataFrame(
-        {"h3": ["893e6265a4bffff"], "pop_low": [1.0], "pop_central": [2.0], "pop_high": [3.0]}
+        {
+            "h3": [h3.latlng_to_cell(30.105, 31.205, 9), h3.latlng_to_cell(30.30, 31.60, 9)],
+            "pop_low": [100.0, 5.0],
+            "pop_central": [200.0, 5.0],
+            "pop_high": [300.0, 5.0],
+        }
     )
     stamp = datetime(2026, 12, 4, tzinfo=UTC)
     manifest = TwinManifest(

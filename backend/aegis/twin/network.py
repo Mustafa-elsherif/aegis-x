@@ -81,6 +81,7 @@ class RoadNetwork:
     ) -> None:
         self.manifest = manifest
         self.node_ids = node_ids
+        self.node_lonlat = node_lonlat
         self._node_index = {int(n): i for i, n in enumerate(node_ids)}
         west, south, east, north = manifest.bbox
         self._lat0 = (south + north) / 2
@@ -139,6 +140,26 @@ class RoadNetwork:
         if distance > max_snap_m:
             return OutsideCoverage("no_road_nearby", round(float(distance), 1))
         return Snap(int(self.node_ids[index]), round(float(distance), 1))
+
+    def node_position(self, node_id: int) -> tuple[float, float]:
+        """(lat, lon) of a node."""
+        lon, lat = self.node_lonlat[self._node_index[node_id]]
+        return float(lat), float(lon)
+
+    def nodes_outside(
+        self, lat: float, lon: float, area: shapely.Geometry, *, count: int = 10, k: int = 400
+    ) -> list[int]:
+        """Up to `count` nodes nearest to (lat, lon) that lie outside `area` (WGS84)."""
+        point = self._project(np.array([lon]), np.array([lat]))[0]
+        _, indices = self._kdtree.query(point, k=min(k, len(self.node_ids)))
+        found: list[int] = []
+        for i in np.atleast_1d(indices):
+            x, y = self.node_lonlat[int(i)]
+            if not area.contains(shapely.Point(float(x), float(y))):
+                found.append(int(self.node_ids[int(i)]))
+                if len(found) == count:
+                    break
+        return found
 
     def _matrix(self, blocked: list[int] | None) -> tuple[csr_matrix, dict[tuple[int, int], int]]:
         if not blocked and self._base is not None:

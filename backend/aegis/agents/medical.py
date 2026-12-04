@@ -1,0 +1,166 @@
+"""Agent 6, Medical: sends the reported casualties to hospitals by road travel time.
+
+Patients leave from a casualty collection point: the road node nearest the incident that
+lies outside the red zone. Routes avoid every road inside the red zone. All patients start
+from one point, so filling the hospitals in order of cost is the minimum-cost assignment.
+Only reported casualty counts are planned for; the system never forecasts deaths.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+from shapely import unary_union
+from shapely.geometry import Point, Polygon
+
+from aegis.agents.context import RunContext
+from aegis.state.incident import (
+    Exposure,
+    HazardAssessment,
+    HospitalAssignment,
+    IncidentRecord,
+    MedicalPlan,
+)
+from aegis.twin.network import Snap
+
+PRODUCER = "medical"
+CANDIDATES = 25
+CCP_CANDIDATES = 12
+DEFAULT_CAPACITY = 5
+DEFAULT_CAPACITY_SOURCE = (
+    "estimate: no published surge capacity; confirm by phone before sending patients"
+)
+NO_BURN_PENALTY_S = 900.0
+LIST_WHEN_UNKNOWN = 5
+FIRE_CLASSES = {"flammable_liquid_fire", "pressurised_gas", "explosion", "large_fire_smoke"}
+
+
+@dataclass(frozen=True)
+class Capability:
+    burn_unit: bool | None
+    surge_capacity: int | None
+    source: str
+
+
+def load_capabilities(path: Path) -> dict[str, Capability]:
+    if not path.is_file():
+        return {}
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    out: dict[str, Capability] = {}
+    for row in data.get("hospitals", []):
+        out[str(row["fac_id"])] = Capability(
+            burn_unit=row.get("burn_unit"),
+            surge_capacity=row.get("surge_capacity"),
+            source=str(row.get("source", "")),
+        )
+    return out
+
+
+def run_medical(
+    ctx: RunContext,
+    record: IncidentRecord,
+    hazard: HazardAssessment,
+    exposure: Exposure,
+    capabilities: dict[str, Capability],
+) -> MedicalPlan:
+    notes: list[str] = []
+    count = record.casualties_reported.effective
+    basis = record.casualties_reported.status
+    if count is None:
+        count = 0
+        notes.append("No casualty count reported yet; hospitals listed by travel time only.")
+    klass = record.incident_class.effective or next((r.hazard_class for r in hazard.results), None)
+    burns_expected = klass in FIRE_CLASSES
+
+    net = ctx.twin.network
+    reds = [Polygon(z.polygon) for z in hazard.zones if z.level == "red" and z.kind == "cordon"]
+    red_poly = unary_union(reds) if reds else Point(hazard.source.lon, hazard.source.lat)
+    hospitals = [f for f in ctx.twin.facilities if f.kind == "hospital"]
+    src = hazard.source
+    nearby = sorted(hospitals, key=lambda f: (f.lat - src.lat) ** 2 + (f.lon - src.lon) ** 2)
+    nearby = nearby[: CANDIDATES * 2]
+    snaps: dict[str, int] = {}
+    for f in nearby:
+        snap = net.snap(f.lat, f.lon)
+        if isinstance(snap, Snap):
+            snaps[f.fac_id] = snap.node_id
+    targets = list(set(snaps.values()))
+    ccp: int | None = None
+    times: dict[int, float] = {}
+    for candidate in net.nodes_outside(src.lat, src.lon, red_poly, count=CCP_CANDIDATES):
+        times = net.travel_times_from(candidate, targets, blocked=exposure.blocked_edges)
+        if any(t != float("inf") for t in times.values()):
+            ccp = candidate
+            break
+    if ccp is None:
+        notes.append("No road point outside the red zone reaches a hospital; check closures.")
+        entry = ctx.ledger.append("tool", producer=PRODUCER, payload={"error": "no ccp"})
+        return MedicalPlan(
+            casualties_planned=count,
+            casualties_basis=basis,
+            assignments=[],
+            unassigned=count,
+            ledger_id=entry.id,
+            notes=notes,
+        )
+    ccp_lat, ccp_lon = net.node_position(ccp)
+
+    options = []
+    for f in nearby:
+        node = snaps.get(f.fac_id)
+        if node is None or times.get(node, float("inf")) == float("inf"):
+            continue
+        cap = capabilities.get(f.fac_id)
+        burn = cap.burn_unit if cap else None
+        capacity = cap.surge_capacity if cap and cap.surge_capacity else DEFAULT_CAPACITY
+        source = cap.source if cap and cap.surge_capacity else DEFAULT_CAPACITY_SOURCE
+        cost = times[node] + (NO_BURN_PENALTY_S if burns_expected and burn is not True else 0.0)
+        options.append((cost, times[node], f, burn, capacity, source))
+    options.sort(key=lambda o: o[0])
+    options = options[:CANDIDATES]
+
+    assignments: list[HospitalAssignment] = []
+    remaining = count
+    for _cost, seconds, f, burn, capacity, source in options:
+        take = min(remaining, capacity)
+        if take <= 0 and len(assignments) >= (LIST_WHEN_UNKNOWN if count == 0 else 1):
+            break
+        assignments.append(
+            HospitalAssignment(
+                hospital_id=f.fac_id,
+                name=f.name or f.name_ar or f.name_en or f"OSM {f.fac_id}",
+                lat=f.lat,
+                lon=f.lon,
+                patients=take,
+                travel_time_s=round(seconds, 1),
+                burn_capable=burn,
+                capacity=capacity,
+                capacity_source=source,
+            )
+        )
+        remaining -= take
+    if burns_expected and not any(a.burn_capable for a in assignments):
+        notes.append("No hospital with a confirmed burn unit is in the plan; check burn beds.")
+    if remaining > 0:
+        notes.append(f"{remaining} reported casualties have no hospital place in the plan.")
+    entry = ctx.ledger.append(
+        "tool",
+        producer=PRODUCER,
+        payload={
+            "tool": "hospital_allocation",
+            "casualty_collection_point": {"node": ccp, "lat": ccp_lat, "lon": ccp_lon},
+            "casualties_planned": count,
+            "assignments": [a.model_dump(mode="json") for a in assignments],
+            "unassigned": remaining,
+        },
+    )
+    return MedicalPlan(
+        casualties_planned=count,
+        casualties_basis=basis,
+        assignments=assignments,
+        unassigned=max(remaining, 0),
+        ledger_id=entry.id,
+        notes=notes,
+    )
