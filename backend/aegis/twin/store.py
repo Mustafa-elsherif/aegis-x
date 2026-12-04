@@ -3,36 +3,24 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import geopandas as gpd
 import networkx as nx
 import pandas as pd
-from pydantic import BaseModel
 
-NODES_FILE = "nodes.parquet"
-EDGES_FILE = "edges.parquet"
-FACILITIES_FILE = "facilities.parquet"
-POPULATION_FILE = "population_h3r9.parquet"
-MANIFEST_FILE = "manifest.json"
+from aegis.twin.artifacts import (
+    EDGES_FILE,
+    FACILITIES_FILE,
+    MANIFEST_FILE,
+    NODES_FILE,
+    POPULATION_FILE,
+    SourceRecord,
+    TwinManifest,
+)
 
-
-class SourceRecord(BaseModel):
-    name: str
-    url: str
-    licence: str
-    downloaded_at: datetime
-    snapshot: str | None = None
-
-
-class TwinManifest(BaseModel):
-    twin_id: str
-    built_at: datetime
-    bbox: tuple[float, float, float, float]
-    sources: list[SourceRecord]
-    notes: list[str] = []
+__all__ = ["SourceRecord", "TwinManifest", "TwinStore", "save_twin"]
 
 
 def save_twin(

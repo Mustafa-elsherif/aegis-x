@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from aegis.config import Settings, get_settings
-from aegis.twin.store import MANIFEST_FILE, TwinManifest
+from aegis.twin.artifacts import MANIFEST_FILE, TwinManifest
 
 API_PREFIX = "/api/v1"
 CONTENT_SECURITY_POLICY = "; ".join(

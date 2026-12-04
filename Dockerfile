@@ -26,6 +26,7 @@ COPY backend/aegis backend/aegis
 COPY backend/aegis_physics backend/aegis_physics
 RUN cd backend && uv sync --locked --no-dev
 COPY data data
+RUN python -c "from pathlib import Path; from aegis.twin.network import prepare_runtime_files as p; [p(d) for d in Path('/app/data/twin').iterdir() if d.is_dir()]"
 COPY --from=web /src/frontend/dist frontend/dist
 
 RUN useradd --create-home --uid 1000 app && mkdir -p /app/var && chown app /app/var
