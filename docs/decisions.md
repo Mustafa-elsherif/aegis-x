@@ -13,3 +13,12 @@ One line per decision, newest last.
 - 2026-12-04: Measured in the container at 0.1 CPU / 512 MB: the server starts in about 15 s using 102 MiB, but loading the Cairo twin through GeoPandas and NetworkX peaks at 362 MB and takes 21.5 s. The runtime therefore loads roads into NumPy arrays and routes with SciPy's sparse-graph Dijkstra; GeoPandas and NetworkX are used only to build the twin.
 - 2026-12-04: Render region Frankfurt (closest available region to Cairo).
 - 2026-12-04: A GitHub Actions job calls /api/v1/health every 10 minutes so the free service does not sleep during judging (Render stops it after 15 minutes without traffic; 750 free hours a month cover one service).
+
+## Physics models (4 Dec 2026)
+
+- Sources are the TNO Yellow Book (2005), NOAA ALOHA technical documentation (2013), US EPA OCA guidance (2009), DDESB TP-20 (2018), Turner (1970), US EPA meteorological guidance (2000), the AEGL programme pages and ERG2024. NUREG-1805 could not be downloaded (NRC server refused access), so none of its values are used.
+- The pool-fire view factor is integrated numerically over a tilted flame instead of using the closed-form appendix formulas. It reproduces the Yellow Book example to 0.3 %.
+- Explosions use the simplified Kingery-Bulmash fits (DDESB) with EPA TNT equivalence (10 % yield). Zones: 8, 3.5 and 1 psi.
+- Toxic gas zones use the 60-minute AEGL-3, AEGL-2 and AEGL-1 values. Pasquill class comes from the EPA net radiation index method with Open-Meteo cloud cover and a computed sun angle. Winds below 1 m/s are raised to 1 m/s and the result says so.
+- Smoke uses Briggs plume rise from the Yellow Book (the EPA ISC3 guide could not be downloaded) and the US EPA 2024 PM2.5 categories as contours. Large fuel fires often reach the 10 km model limit; the result says so.
+- UN numbers and ERG guide numbers come only from the closed table in `aegis/physics/substances.py`.
