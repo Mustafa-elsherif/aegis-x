@@ -17,6 +17,30 @@ TWINS: dict[str, Coverage] = {
         label_en="Greater Cairo and Giza",
         label_ar="القاهرة الكبرى والجيزة",
     ),
+    "aqaba-2022": Coverage(
+        twin_id="aqaba-2022",
+        bbox=(34.80, 29.25, 35.15, 29.50),
+        label_en="Aqaba port area (chlorine release, 2022)",
+        label_ar="منطقة ميناء العقبة (تسرب الكلور، 2022)",
+    ),
+    "majiya-2024": Coverage(
+        twin_id="majiya-2024",
+        bbox=(9.30, 12.15, 9.65, 12.45),
+        label_en="Majiya fuel tanker explosion (2024)",
+        label_ar="انفجار شاحنة الوقود في ماجيا (2024)",
+    ),
+    "ramses-2019": Coverage(
+        twin_id="ramses-2019",
+        bbox=(31.20, 30.03, 31.30, 30.09),
+        label_en="Ramses Station crash and fire (2019)",
+        label_ar="حادث محطة رمسيس (2019)",
+    ),
+    "tleil-2021": Coverage(
+        twin_id="tleil-2021",
+        bbox=(36.05, 34.54, 36.20, 34.66),
+        label_en="Al-Tleil fuel tank explosion (2021)",
+        label_ar="انفجار خزان الوقود في التليل (2021)",
+    ),
 }
 
 # Road classes kept in the twin: the arterial network that carries through traffic and
