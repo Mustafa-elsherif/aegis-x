@@ -22,3 +22,9 @@ One line per decision, newest last.
 - Toxic gas zones use the 60-minute AEGL-3, AEGL-2 and AEGL-1 values. Pasquill class comes from the EPA net radiation index method with Open-Meteo cloud cover and a computed sun angle. Winds below 1 m/s are raised to 1 m/s and the result says so.
 - Smoke uses Briggs plume rise from the Yellow Book (the EPA ISC3 guide could not be downloaded) and the US EPA 2024 PM2.5 categories as contours. Large fuel fires often reach the 10 km model limit; the result says so.
 - UN numbers and ERG guide numbers come only from the closed table in `aegis/physics/substances.py`.
+
+## Operations view (4 Dec 2026)
+
+- Map: MapLibre GL 6 with the OpenFreeMap "fiord" style. Arabic map labels use the RTL text plugin 0.3.0 (BSD-2-Clause), bundled locally; it compiles WebAssembly, so the CSP allows `'wasm-unsafe-eval'` (not `'unsafe-eval'`).
+- Font: Readex Pro (OFL-1.1), self-hosted. Night palette in slate blue; hazard colours are kept only for hazard zones.
+- Medical allocation fills hospitals in order of travel time from one collection point outside the red zone; with one source this is the minimum-cost assignment, so OR-Tools is not needed.

@@ -1,56 +1,380 @@
-import { useEffect, useState } from 'react'
+import { type FormEvent, useEffect, useMemo, useState } from "react";
+import {
+  type Fact,
+  type Health,
+  type IncidentRecord,
+  type LatLon,
+  type NodeName,
+  type NodeStatus,
+  type ReferenceIncident,
+  getHealth,
+  getReferenceIncident,
+  getReferenceIncidents,
+  startIncident,
+  useRun,
+} from "./api";
+import { formatNumber, type Lang, STRINGS, type Strings } from "./i18n";
+import { MapView } from "./MapView";
 
-type Health = {
-  version: string
-  twin: { id: string; built_at: string }
-  models: { configured: boolean; mode: 'live' | 'cached-only' }
+const SENSE: NodeName[] = ["intake", "vision", "context"];
+const ASSESS: NodeName[] = ["hazard", "exposure", "medical"];
+const FIELDS: (keyof IncidentRecord)[] = [
+  "incident_class",
+  "substance",
+  "un_number",
+  "place",
+  "quantity_m3",
+  "quantity_kg",
+  "casualties_reported",
+  "vehicles_involved",
+  "time_reported",
+];
+
+interface Timeline {
+  time: string;
+  fact: { en: string; ar: string };
 }
 
-type State = { kind: 'loading' } | { kind: 'ready'; health: Health } | { kind: 'error' }
+function cairoIso(date: string, time: string): string {
+  const probe = new Date(`${date}T${time}:00Z`);
+  const offset =
+    new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Cairo", timeZoneName: "longOffset" })
+      .formatToParts(probe)
+      .find((p) => p.type === "timeZoneName")
+      ?.value.replace("GMT", "") || "+00:00";
+  return new Date(`${date}T${time}:00${offset}`).toISOString();
+}
 
-export function App() {
-  const [state, setState] = useState<State>({ kind: 'loading' })
+function show(value: unknown, field: keyof IncidentRecord, t: Strings, lang: Lang): string {
+  if (value === null || value === undefined) return "";
+  if (typeof value === "number") return formatNumber(value, lang, 1);
+  if (typeof value === "object") {
+    const p = value as LatLon;
+    return `${formatNumber(p.lat, lang, 4)}، ${formatNumber(p.lon, lang, 4)}`;
+  }
+  const text = String(value);
+  if (field === "incident_class") return t.classes[text] ?? text;
+  if (field === "substance") return t.substances[text] ?? text;
+  return text;
+}
+
+function FactRow({
+  name,
+  fact,
+  t,
+  lang,
+}: {
+  name: keyof IncidentRecord;
+  fact: Fact<unknown>;
+  t: Strings;
+  lang: Lang;
+}) {
+  const value = fact.status === "conflicting" ? fact.planning_value : fact.value;
+  return (
+    <div className={`fact fact-${fact.status}`}>
+      <dt>{t.fields[name]}</dt>
+      <dd>
+        <span className="fact-value">
+          {fact.status === "unknown" ? "" : show(value, name, t, lang)}
+        </span>
+        <span className="badge">{t.status[fact.status]}</span>
+        {fact.status === "conflicting" && (
+          <span className="fact-note">
+            {t.askCommander}:{" "}
+            {fact.candidates.map((c) => show(c.value, name, t, lang)).join(" / ")}
+          </span>
+        )}
+      </dd>
+    </div>
+  );
+}
+
+function Step({ name, status, t }: { name: NodeName; status?: NodeStatus; t: Strings }) {
+  const gate = name.startsWith("gate");
+  return (
+    <li className={`step ${gate ? "step-gate" : ""} step-${status ?? "waiting"}`}>
+      {t.steps[name]}
+    </li>
+  );
+}
+
+export default function App() {
+  const [lang, setLang] = useState<Lang>("ar");
+  const t = STRINGS[lang];
+  const [health, setHealth] = useState<Health | null>(null);
+  const [healthError, setHealthError] = useState(false);
+  const [references, setReferences] = useState<ReferenceIncident[]>([]);
+  const [replayId, setReplayId] = useState("");
+  const [referenceTime, setReferenceTime] = useState<string | null>(null);
+  const [text, setText] = useState("");
+  const [pin, setPin] = useState<LatLon | null>(null);
+  const [runId, setRunId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { state, nodes, phase } = useRun(runId);
 
   useEffect(() => {
-    const controller = new AbortController()
-    fetch('/api/v1/health', { signal: controller.signal })
-      .then((r) => (r.ok ? (r.json() as Promise<Health>) : Promise.reject(new Error(String(r.status)))))
-      .then((health) => setState({ kind: 'ready', health }))
-      .catch((err: unknown) => {
-        if (!controller.signal.aborted) setState({ kind: 'error' })
-        return err
-      })
-    return () => controller.abort()
-  }, [])
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  }, [lang]);
+
+  useEffect(() => {
+    let stop = false;
+    const poll = () =>
+      getHealth()
+        .then((h) => {
+          if (stop) return;
+          setHealth(h);
+          setHealthError(false);
+          if (h.twin.status === "loading") setTimeout(poll, 3000);
+        })
+        .catch(() => !stop && setHealthError(true));
+    poll();
+    getReferenceIncidents()
+      .then(setReferences)
+      .catch(() => setReferences([]));
+    return () => {
+      stop = true;
+    };
+  }, []);
+
+  const chooseReplay = async (id: string) => {
+    setReplayId(id);
+    setReferenceTime(null);
+    if (!id) return;
+    const ref = references.find((r) => r.id === id);
+    const full = await getReferenceIncident(id);
+    const first = (full.timeline as Timeline[])[0];
+    setText(first.fact[lang]);
+    if (ref) {
+      setPin({ lat: ref.location.lat, lon: ref.location.lon });
+      setReferenceTime(cairoIso(ref.date, first.time));
+    }
+  };
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      const id = await startIncident({
+        reports: [{ text, lang, lat: pin?.lat ?? null, lon: pin?.lon ?? null }],
+        mode: replayId && referenceTime ? "replay" : "live",
+        reference_time: replayId && referenceTime ? referenceTime : undefined,
+      });
+      setRunId(id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const zones = state.hazard?.zones ?? [];
+  const hospitals = state.medical?.assignments ?? [];
+  const pinShown = state.record?.location.value ?? state.record?.location.planning_value ?? pin;
+  const busy = submitting || phase === "running";
+  const ready = health?.twin.status === "ready";
+
+  const statusLine = useMemo(() => {
+    if (healthError) return t.serverDown;
+    if (!health) return t.checking;
+    if (health.twin.status !== "ready") return t.twinLoading;
+    return health.models.configured ? t.modelsLive : t.modelsCached;
+  }, [health, healthError, t]);
+
+  const minutes = (s: number) => formatNumber(Math.round(s / 60), lang);
 
   return (
-    <main className="shell">
-      <h1>AEGIS X</h1>
-      <p lang="ar">
-        شبكة من الوكلاء الأذكياء تحوّل البلاغات الأولى عن حادث طارئ إلى خطة استجابة موثّقة على الخريطة. القائد
-        يعتمد كل إجراء.
-      </p>
-      <p lang="en" dir="ltr">
-        A network of cooperating agents that turns the first reports of an emergency into a verified, map-based
-        response plan. A human commander approves every action.
-      </p>
-      <section aria-live="polite" className="status">
-        {state.kind === 'loading' && <p>جارٍ الاتصال بالخادم… قد يستغرق التشغيل الأول دقيقة.</p>}
-        {state.kind === 'error' && <p>تعذّر الوصول إلى الخادم. حاول مرة أخرى بعد قليل.</p>}
-        {state.kind === 'ready' && (
-          <dl>
-            <dt>الإصدار</dt>
-            <dd dir="ltr">{state.health.version}</dd>
-            <dt>نموذج المدينة</dt>
-            <dd dir="ltr">
-              {state.health.twin.id} · {state.health.twin.built_at.slice(0, 10)}
-            </dd>
-            <dt>النموذج اللغوي</dt>
-            <dd>{state.health.models.mode === 'live' ? 'متصل' : 'استجابات مسجّلة فقط'}</dd>
-          </dl>
+    <div className="shell">
+      <aside className="panel">
+        <header className="masthead">
+          <div>
+            <h1>{t.appName}</h1>
+            <p className="tagline">{t.tagline}</p>
+          </div>
+          <button
+            type="button"
+            className="quiet"
+            onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+            lang={lang === "ar" ? "en" : "ar"}
+          >
+            {t.language}
+          </button>
+        </header>
+        <p className={`server ${healthError ? "server-down" : ""}`} role="status">
+          {statusLine}
+        </p>
+
+        <form className="report" onSubmit={submit}>
+          <h2>{t.newReport}</h2>
+          <label className="field">
+            <span>{t.replay}</span>
+            <select value={replayId} onChange={(e) => void chooseReplay(e.target.value)}>
+              <option value="">{t.replayNone}</option>
+              {references.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.title[lang]} ({r.date})
+                </option>
+              ))}
+            </select>
+          </label>
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={t.reportPlaceholder}
+            rows={4}
+            maxLength={4000}
+            required
+            aria-label={t.newReport}
+          />
+          <p className={`pin ${pin ? "pin-set" : ""}`}>{pin ? t.pinSet : t.pinHint}</p>
+          <button type="submit" disabled={busy || !ready || !text.trim()}>
+            {submitting ? t.starting : t.start}
+          </button>
+          {error && <p className="error">{error}</p>}
+        </form>
+
+        {runId && (
+          <section aria-live="polite">
+            <ol className="pipeline">
+              {SENSE.map((n) => (
+                <Step key={n} name={n} status={nodes[n]} t={t} />
+              ))}
+              <Step name="gate1" status={nodes.gate1} t={t} />
+              {ASSESS.map((n) => (
+                <Step key={n} name={n} status={nodes[n]} t={t} />
+              ))}
+              <Step name="gate2" status={nodes.gate2} t={t} />
+            </ol>
+            {phase === "blocked" && <p className="error">{t.blocked}</p>}
+            {phase === "failed" && <p className="error">{t.failed}</p>}
+          </section>
         )}
-      </section>
-      <footer dir="ltr">v{__APP_VERSION__}</footer>
-    </main>
-  )
+
+        {state.record && (
+          <section>
+            <h2>{t.record}</h2>
+            <dl className="facts">
+              {FIELDS.map((f) => (
+                <FactRow
+                  key={f}
+                  name={f}
+                  fact={state.record![f] as Fact<unknown>}
+                  t={t}
+                  lang={lang}
+                />
+              ))}
+            </dl>
+          </section>
+        )}
+
+        {state.conditions && (
+          <section>
+            <h2>{t.weather}</h2>
+            <p className="row numbers">
+              <span>{formatNumber(state.conditions.temperature_c, lang, 1)}°C</span>
+              <span>
+                {t.wind} {formatNumber(state.conditions.wind_speed_m_s, lang, 1)} m/s
+              </span>
+              <span>
+                {t.stability} {state.conditions.stability}
+              </span>
+            </p>
+          </section>
+        )}
+
+        {state.exposure && (
+          <section>
+            <h2>{t.zones}</h2>
+            <ul className="zones">
+              {state.exposure.zones.map((z, i) => {
+                const zone = zones[i];
+                return (
+                  <li key={`${z.model}-${z.level}`} className={`zone zone-${z.kind}-${z.level}`}>
+                    <span className="zone-name">
+                      {z.kind === "cordon" ? t.cordon : t.advisory}
+                      {zone?.distance_m != null &&
+                        ` ${formatNumber(zone.distance_m, lang)} m`}
+                    </span>
+                    <span className="numbers">
+                      {formatNumber(z.population_low, lang)}–
+                      {formatNumber(z.population_high, lang)} {t.people}
+                    </span>
+                    {z.closed_roads.length > 0 && (
+                      <span className="zone-roads">
+                        {t.closedRoads}: {z.closed_roads.join("، ")}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {state.medical && (
+          <section>
+            <h2>{t.hospitals}</h2>
+            {state.medical.casualties_planned === 0 && <p className="muted">{t.noCasualties}</p>}
+            <ul className="hospitals">
+              {hospitals.map((h) => (
+                <li key={h.hospital_id}>
+                  <span className="hospital-name">{h.name}</span>
+                  <span className="row numbers">
+                    <span>
+                      {formatNumber(h.patients, lang)} {t.patients}
+                    </span>
+                    <span>
+                      {minutes(h.travel_time_s)} {t.minutes}
+                    </span>
+                    {h.burn_capable && <span>{t.burnUnit}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {state.medical.unassigned > 0 && (
+              <p className="error">
+                {formatNumber(state.medical.unassigned, lang)} {t.unassigned}
+              </p>
+            )}
+          </section>
+        )}
+
+        {state.verdicts.length > 0 && (
+          <section>
+            <h2>{t.checks}</h2>
+            <ul className="verdicts">
+              {state.verdicts.map((v, i) => (
+                <li key={i} className={`verdict verdict-${v.status}`}>
+                  {t.steps[v.gate as NodeName] ?? v.gate}: {t[v.status]}
+                  {v.reasons.length > 0 && <span className="muted"> {v.reasons.join("; ")}</span>}
+                </li>
+              ))}
+            </ul>
+            {state.unresolved.length > 0 && (
+              <>
+                <h3>{t.unresolved}</h3>
+                <ul className="unresolved">
+                  {state.unresolved.map((u) => (
+                    <li key={u}>{u}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <p className="muted small">{t.screening}</p>
+          </section>
+        )}
+      </aside>
+      <main className="stage">
+        <MapView
+          pin={pinShown}
+          zones={zones}
+          hospitals={hospitals}
+          onPick={(p) => !busy && setPin(p)}
+          label={t.pinHint}
+        />
+      </main>
+    </div>
+  );
 }
