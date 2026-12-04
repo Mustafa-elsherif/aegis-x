@@ -1,0 +1,26 @@
+"""Runtime configuration, read once from the environment."""
+
+from functools import lru_cache
+from importlib.metadata import version
+from pathlib import Path
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=REPO_ROOT / ".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    gemini_api_key: SecretStr | None = None
+    traffic_api_key: SecretStr | None = None
+    data_dir: Path = REPO_ROOT / "data"
+    version: str = version("aegis-x")
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()
