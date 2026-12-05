@@ -1,0 +1,204 @@
+{
+  "timestamp": "2026-12-05T09:38:20.319599+00:00",
+  "summary": {
+    "all_success": true,
+    "avg_latency_s": 3.6,
+    "all_gates_pass": true,
+    "classification_correct": 2,
+    "classification_total": 5,
+    "classification_accuracy": 0.4,
+    "total_unresolved_items": 1
+  },
+  "results": [
+    {
+      "incident_id": "aqaba-2022",
+      "incident_title": "Aqaba port chlorine gas release",
+      "success": true,
+      "total_latency_s": 4.8,
+      "gates_reached": [
+        "gate1",
+        "gate2",
+        "gate3"
+      ],
+      "gate_statuses": {
+        "gate1": "pass",
+        "gate2": "pass",
+        "gate3": "pass"
+      },
+      "hazard_zones": [
+        "red",
+        "orange",
+        "yellow"
+      ],
+      "casualties_planned": 265,
+      "hospitals_used": 2,
+      "communications_generated": true,
+      "languages_generated": [
+        "ar",
+        "ar-EG",
+        "de",
+        "en",
+        "fr",
+        "it"
+      ],
+      "errors": [],
+      "unresolved_items": 0,
+      "ledger_entries": 22,
+      "expected_class": "toxic_release",
+      "classified_class": "toxic_release"
+    },
+    {
+      "incident_id": "majiya-2024",
+      "incident_title": "Majiya fuel tanker explosion",
+      "success": true,
+      "total_latency_s": 4.0,
+      "gates_reached": [
+        "gate1",
+        "gate2",
+        "gate3"
+      ],
+      "gate_statuses": {
+        "gate1": "pass",
+        "gate2": "pass",
+        "gate3": "pass"
+      },
+      "hazard_zones": [
+        "red",
+        "orange",
+        "yellow",
+        "red",
+        "orange",
+        "yellow",
+        "red",
+        "orange",
+        "yellow"
+      ],
+      "casualties_planned": 99,
+      "hospitals_used": 3,
+      "communications_generated": true,
+      "languages_generated": [
+        "ar",
+        "ar-EG",
+        "de",
+        "en",
+        "fr",
+        "it"
+      ],
+      "errors": [],
+      "unresolved_items": 1,
+      "ledger_entries": 23,
+      "expected_class": "flammable_liquid_fire",
+      "classified_class": "explosion"
+    },
+    {
+      "incident_id": "ramses-2019",
+      "incident_title": "Ramses Station locomotive crash and fire",
+      "success": true,
+      "total_latency_s": 2.3,
+      "gates_reached": [
+        "gate1",
+        "gate2",
+        "gate3"
+      ],
+      "gate_statuses": {
+        "gate1": "pass",
+        "gate2": "pass",
+        "gate3": "pass"
+      },
+      "hazard_zones": [],
+      "casualties_planned": 40,
+      "hospitals_used": 8,
+      "communications_generated": true,
+      "languages_generated": [
+        "ar",
+        "ar-EG",
+        "de",
+        "en",
+        "fr",
+        "it"
+      ],
+      "errors": [],
+      "unresolved_items": 0,
+      "ledger_entries": 20,
+      "expected_class": "flammable_liquid_fire",
+      "classified_class": null
+    },
+    {
+      "incident_id": "tleil-2021",
+      "incident_title": "Al-Tleil fuel tank explosion, Akkar",
+      "success": true,
+      "total_latency_s": 4.3,
+      "gates_reached": [
+        "gate1",
+        "gate2",
+        "gate3"
+      ],
+      "gate_statuses": {
+        "gate1": "pass",
+        "gate2": "pass",
+        "gate3": "pass"
+      },
+      "hazard_zones": [
+        "red",
+        "orange",
+        "yellow"
+      ],
+      "casualties_planned": 79,
+      "hospitals_used": 2,
+      "communications_generated": true,
+      "languages_generated": [
+        "ar",
+        "ar-EG",
+        "de",
+        "en",
+        "fr",
+        "it"
+      ],
+      "errors": [],
+      "unresolved_items": 0,
+      "ledger_entries": 22,
+      "expected_class": "explosion",
+      "classified_class": "flammable_liquid_fire"
+    },
+    {
+      "incident_id": "warraq-2026",
+      "incident_title": "Al-Warraq Ring Road fuel tanker fire",
+      "success": true,
+      "total_latency_s": 2.5,
+      "gates_reached": [
+        "gate1",
+        "gate2",
+        "gate3"
+      ],
+      "gate_statuses": {
+        "gate1": "pass",
+        "gate2": "pass",
+        "gate3": "pass"
+      },
+      "hazard_zones": [
+        "red",
+        "orange",
+        "yellow",
+        "red",
+        "orange",
+        "yellow"
+      ],
+      "casualties_planned": 26,
+      "hospitals_used": 6,
+      "communications_generated": true,
+      "languages_generated": [
+        "ar",
+        "ar-EG",
+        "de",
+        "en",
+        "fr",
+        "it"
+      ],
+      "errors": [],
+      "unresolved_items": 0,
+      "ledger_entries": 22,
+      "expected_class": "flammable_liquid_fire",
+      "classified_class": "flammable_liquid_fire"
+    }
+  ]
+}

@@ -128,10 +128,10 @@ def run_incident_evaluation(engine: Engine, incident: dict[str, Any]) -> Evaluat
     classified_class: str | None = None
 
     try:
-        for _ in range(max_wait):
+        for _ in range(max_wait * 4):
             run = engine.store.run(run_id)
             if run is None:
-                time.sleep(1)
+                time.sleep(0.25)
                 continue
 
             status = run.get("status", "unknown")
@@ -158,15 +158,14 @@ def run_incident_evaluation(engine: Engine, incident: dict[str, Any]) -> Evaluat
 
                 communications = state.get("communications", {})
                 if communications:
-                    comms_data = communications.get("public_alerts", {})
-                    communications_generated = True
-                    languages_generated = (
-                        list(comms_data.keys()) if isinstance(comms_data, dict) else []
+                    alerts = communications.get("public_alerts") or []
+                    communications_generated = bool(alerts)
+                    languages_generated = sorted(
+                        {a.get("lang", "") for a in alerts if isinstance(a, dict)} - {""}
                     )
 
                 # Count ledger entries
-                ledger = state.get("ledger", [])
-                ledger_entries = len(ledger) if ledger else 0
+                ledger_entries = len(engine.store.ledger_entries(run_id))
 
                 # Items the guardian left unresolved (not a count of unsupported claims)
                 unresolved = state.get("unresolved", [])
@@ -177,7 +176,7 @@ def run_incident_evaluation(engine: Engine, incident: dict[str, Any]) -> Evaluat
 
                 break
 
-            time.sleep(1)
+            time.sleep(0.25)
         else:
             errors.append(f"Timeout after {max_wait}s")
 

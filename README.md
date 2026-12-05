@@ -226,18 +226,22 @@ The evaluation harness runs the five reference incidents end to end and writes
 make eval
 ```
 
-| Measure | Target |
-|---|---|
-| Guardian checks | 100 % pass |
-| Physics validation | 100 % of published rows within tolerance |
-| Twin coverage | at least 95 % of arterial roads |
-| End-to-end latency | at most 60 s per incident |
-| Incident classification | at least 95 % correct |
-| Unsupported claims | 0 |
+Measured on 2026-12-05 over the five reference incidents (`backend/evaluation_results.json`):
 
-The interface shows only values measured from a real run of this harness; until a run is
-published, each row reads "not measured" rather than showing an estimate. What is measured on
-every commit:
+| Measure | Target | Measured |
+|---|---|---|
+| Guardian checks | 100 % pass | 15 / 15 gates passed (5 incidents × 3) |
+| Physics validation | 100 % of published rows within tolerance | 57 / 57 physics and validation tests pass |
+| Twin coverage | at least 95 % of arterial roads | not measured by the harness |
+| End-to-end latency | at most 60 s per incident | 3.6 s average, 4.8 s max |
+| Incident classification | at least 95 % correct | **2 / 5 (40 %), below target** |
+| Unsupported claims | 0 | 1 item left unresolved in 5 runs (Majiya) |
+
+The latency figure uses the recorded LLM response cache that ships with the repo. The first
+run with an empty runtime cache averaged 11.6 s, and its slowest incident took 36 s. Classification
+is the weak point. Majiya was read as an explosion and Al-Tleil as a liquid fire. Ramses was
+left unclassified because its first report is ambiguous: intake leaves the class empty rather
+than guess. What is measured on every commit:
 
 - **142 backend tests** (`pytest -m "not network"`), including the physics validation rows above.
 - **Lint, format and static types**: ruff and mypy on the backend, TypeScript build on the frontend.
@@ -245,7 +249,7 @@ every commit:
 
 <div align="center">
 <img src="frontend/screenshots/evaluation-en.png" alt="Evaluation view" width="880">
-<br><sub>Evaluation view: targets from the brief and the measured column, filled only from a real run.</sub>
+<br><sub>Evaluation view: targets from the brief beside the measured values from the run above.</sub>
 </div>
 
 ## Interface

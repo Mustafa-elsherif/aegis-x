@@ -1353,3 +1353,19 @@ button.quiet {
     font-size: 0.85rem;
   }
 }
+
+.eval-actual {
+  font-family: "IBM Plex Mono", monospace;
+}
+
+.status-badge.status-pass {
+  color: var(--confirmed);
+}
+
+.status-badge.status-fail {
+  color: var(--red);
+}
+
+.status-badge.status-none {
+  color: var(--muted);
+}
