@@ -371,23 +371,41 @@ export interface CityProfile {
 export const getCity = (lat: number, lon: number): Promise<CityProfile> =>
   fetch(`/api/v1/city?lat=${lat}&lon=${lon}`).then(json<CityProfile>);
 
-export interface EvaluationMetric {
-  key: string;
-  label: { en: string; ar: string };
-  value: number;
-  unit: string;
-  cases: number;
+export interface EvaluationCase {
+  incident_id: string;
+  incident_title: string;
+  success: boolean;
+  total_latency_s: number;
+  gates_reached: number;
+  gate_statuses: Record<string, string>;
+  hazard_zones: number;
+  casualties_planned: number;
+  hospitals_used: number;
+  communications_generated: number;
+  languages_generated: string[];
+  errors: string[];
+  unresolved_items: number;
+  ledger_entries: number;
+  expected_class: string;
+  classified_class: string;
 }
 
-export interface EvaluationReport {
-  run_at: string;
-  cases: number;
-  metrics: EvaluationMetric[];
-  per_case: { id: string; title: { en: string; ar: string }; passed: boolean; notes: string[] }[];
+export interface EvaluationRun {
+  timestamp: string;
+  summary: {
+    all_success: boolean;
+    avg_latency_s: number;
+    all_gates_pass: boolean;
+    classification_correct: number;
+    classification_total: number;
+    classification_accuracy: number;
+    total_unresolved_items: number;
+  };
+  results: EvaluationCase[];
 }
 
 /** The latest offline evaluation over the reference incidents, or null if none has been run. */
-export async function getEvaluation(): Promise<EvaluationReport | null> {
+export async function getEvaluation(): Promise<EvaluationRun | null> {
   const resp = await fetch("/api/v1/evaluation");
   if (resp.status === 404) return null;
   return json(resp);
