@@ -146,4 +146,4 @@ RTL: entire layout mirrors. Map stays LTR (geographic), panel mirrors. Panel lef
 9. Alerts screen + Assistant panel
 10. Landing + Evaluation + About
 11. i18n files for fr, de, it (reviewed)
-12. Playwright screenshots → Impeccable critique → fix → final screenshots to `docs/screenshots/`
+12. Playwright screenshots → design critique → fix → final screenshots to `docs/screenshots/`
