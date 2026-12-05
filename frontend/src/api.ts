@@ -255,7 +255,13 @@ export async function sendChatMessage(
   runId: string,
   messages: ChatMessage[],
   lang: string = "ar"
-): Promise<{ response: string; sources: string[]; what_if_triggered: boolean }> {
+): Promise<{
+  response: string;
+  sources: string[];
+  what_if_triggered: boolean;
+  model?: boolean;
+  note?: string;
+}> {
   const resp = await fetch(`/api/v1/incidents/${runId}/chat`, {
     method: "POST",
     headers: { "content-type": "application/json" },
