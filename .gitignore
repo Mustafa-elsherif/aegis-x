@@ -4,8 +4,6 @@
 !.env.example
 
 # Local assistant and editor config
-.claude/
-CLAUDE.md
 .vscode/
 .idea/
 *.swp
@@ -54,3 +52,15 @@ data/**/*.pdf
 logs/
 *.log
 *.arrow
+
+# Twin data (built artifacts - only manifest.json tracked via build script)
+data/twin/*/edges.parquet
+data/twin/*/facilities.parquet
+data/twin/*/nodes.parquet
+data/twin/*/population_h3r9.parquet
+
+# LLM cache
+data/llm_cache/
+
+# Duplicate backend directory (artifact)
+backend/backend/
