@@ -1,6 +1,6 @@
 # AEGIS X design plan
 
-This document is the single source of truth for how AEGIS X looks, reads and moves. It replaces the earlier slate-blue plan. Every value here becomes a token in `frontend/src/design/tokens.css`. Components use tokens, never raw values.
+This document is the single source of truth for how AEGIS X looks, reads and moves. It replaces the earlier slate-blue plan. Every value here is a CSS custom property declared at the top of `frontend/src/styles.css`. Components use those properties, never raw values.
 
 ## 1. Identity
 
@@ -298,20 +298,21 @@ Each line is checked by eye in the Phase 3 and 5 screenshots before a commit.
 
 ```
 frontend/src/
-  app/            App shell, router, providers, language and direction
-  design/
-    tokens.css    every token in this document
-    fonts/        WOFF2 subsets + OFL licences
-    base.css      reset, type, focus ring, reduced-motion rules
-  components/     Button, Pill, Tile, Placard, StatusLabel, FormRow, Sheet, Overlay, Icon
-  features/
-    console/  agents/  map/  whatif/  replay/  alerts/  assistant/
-    your-city/  evaluation/  how-it-works/  about/  landing/
-  i18n/           ar.ts en.ts fr.ts de.ts it.ts index.ts
-  lib/            api client, formatting (numbers, dates, digits), hooks
+  main.tsx            entry point
+  App.tsx             app shell, routing between screens, language and direction
+  styles.css          every token in this document (CSS custom properties) + all styles
+  ui.tsx              shared pieces: buttons, pills, tiles, status labels
+  shell.ts  copy.ts   shell helpers and shared copy
+  i18n.ts             strings for ar, en, fr, de, it
+  api.ts  useLoad.ts  API client and data-loading hook
+  views/              Landing.tsx, Console.tsx, About.tsx
+  LandingView.tsx  MapView.tsx  AgentTraceView.tsx  WhatIfView.tsx  ReplayView.tsx
+  AlertsPanel.tsx  AssistantChat.tsx  EvaluationView.tsx  AboutView.tsx
+  LanguageMenu.tsx  Logo.tsx  IapButton.tsx
+frontend/public/licences/   font licences
 ```
 
-Each feature folder owns its components, styles (CSS modules against the tokens) and strings. Shared pieces only move to `components/` once two features use them.
+Screens are flat files in `src/` (plus the three top-level views in `views/`); there is no separate tokens file. All styling lives in `styles.css` against the custom properties defined there.
 
 ## 10. Implementation order (Phase 3)
 
