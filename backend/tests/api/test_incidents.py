@@ -99,3 +99,17 @@ def test_reference_incidents(api: TestClient) -> None:
     one = api.get("/api/v1/reference-incidents/warraq-2026").json()
     assert one["timeline"]
     assert api.get("/api/v1/reference-incidents/..%2Fsecrets").status_code == 404
+
+
+def test_city_profile_reports_real_twin_figures(api: TestClient) -> None:
+    body = api.get("/api/v1/city", params={"lat": 30.11, "lon": 31.21}).json()
+    assert body["twin_id"] == "tiny"
+    assert body["road_segments"] > 0
+    assert body["residents"] >= 0
+    assert [h["id"] for h in body["hospitals"]] == ["osm-node-9"]
+    assert body["hospital_count"] == 1
+    assert body["hospitals"][0]["distance_m"] >= 0
+
+
+def test_city_rejects_out_of_range_coordinates(api: TestClient) -> None:
+    assert api.get("/api/v1/city", params={"lat": 95, "lon": 31.21}).status_code == 422

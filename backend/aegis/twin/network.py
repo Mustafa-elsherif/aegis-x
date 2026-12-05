@@ -98,6 +98,11 @@ class RoadNetwork:
         self._strtree = STRtree(geometries)
         self._base: tuple[csr_matrix, dict[tuple[int, int], int]] | None = None
 
+    @property
+    def segment_count(self) -> int:
+        """Directed road segments (graph edges) in the twin."""
+        return len(self._time)
+
     @classmethod
     def load(cls, root: Path) -> RoadNetwork:
         if not (root / RUNTIME_EDGES).is_file() or not (root / RUNTIME_NODES).is_file():

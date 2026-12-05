@@ -345,7 +345,7 @@ function CapabilityVisual({
                 <em>{copy.cityRoads}</em>
               </span>
               <span>
-                <strong>{formatNumber(city.hospitals.length, lang)}</strong>
+                <strong>{formatNumber(city.hospital_count, lang)}</strong>
                 <em>{copy.cityHospitals}</em>
               </span>
             </p>

@@ -363,6 +363,8 @@ export interface CityProfile {
   lon: number;
   road_segments: number;
   residents: number;
+  hospital_count: number;
+  radius_m: number;
   hospitals: CityHospital[];
   twin_id: string;
 }

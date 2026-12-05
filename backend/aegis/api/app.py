@@ -12,6 +12,7 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from aegis.api.city import CityProfile, city_profile
 from aegis.api.engine import Engine
 from aegis.api.incidents import incidents_router
 from aegis.config import Settings, get_settings
@@ -74,6 +75,15 @@ def _health_router(settings: Settings, engine: Engine) -> APIRouter:
             raise HTTPException(status_code=404, detail="No evaluation has been run yet.")
         data: dict[str, Any] = json.loads(EVALUATION_FILE.read_text(encoding="utf-8"))
         return data
+
+    @router.get("/city")
+    def city(lat: float, lon: float) -> CityProfile:
+        """Real twin figures around a point: road segments, residents, nearest hospitals."""
+        try:
+            twin = engine.twin_for_location(lat, lon)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return city_profile(twin, engine.capabilities, lat, lon)
 
     return router
 
