@@ -16,6 +16,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from aegis.api.chat import run_chat
 from aegis.api.engine import Engine
 from aegis.state.incident import Channel, Lang, Report
 
@@ -201,8 +202,10 @@ def incidents_router(engine: Engine) -> APIRouter:
             raise HTTPException(404, "Run not found.")
         messages = body.get("messages", [])
         lang = body.get("lang", "ar")
-        response = await asyncio.to_thread(run_chat, run, messages, lang)
-        return response
+        if not isinstance(messages, list):
+            raise HTTPException(422, "messages must be a list.")
+        lang = lang if isinstance(lang, str) else "en"
+        return await asyncio.to_thread(run_chat, run, messages[-12:], lang, engine.llm)
 
     @router.get("/incidents/{run_id}/trace")
     def get_trace(run_id: str) -> dict[str, Any]:
@@ -589,131 +592,6 @@ def generate_iap_pdf(iap: dict[str, Any], run: dict[str, Any]) -> bytes:
     pdf_bytes = buffer.getvalue()
     buffer.close()
     return pdf_bytes
-
-
-def run_chat(run: dict[str, Any], messages: list[dict[str, Any]], lang: str) -> dict[str, Any]:
-    """Run the assistant chat with access to incident context."""
-
-    from pydantic import BaseModel, Field
-
-    from aegis.config import Settings
-    from aegis.llm.cache import ResponseCache
-    from aegis.llm.client import LlmClient, LlmInvalidOutputError, LlmUnavailableError, Prompt
-
-    # Build context from run
-    state = run.get("state", {})
-    record = state.get("record", {})
-    hazard = state.get("hazard", {})
-    medical = state.get("medical", {})
-    iap = state.get("iap", {})
-    counterfactual = state.get("counterfactual_plans", [])
-
-    # Build system prompt with incident context
-    context_parts = []
-    place = record.get("place", {}).get("value", "غير معروف")
-    iclass = record.get("incident_class", {}).get("value", "غير معروف")
-    substance = record.get("substance", {}).get("value", "غير معروف")
-    un_num = record.get("un_number", {}).get("value", "غير معروف")
-    casualties = record.get("casualties_reported", {}).get("value", 0)
-
-    context_parts.append(f"Incident: {iclass} at {place}")
-    context_parts.append(f"Substance: {substance} (UN {un_num})")
-    context_parts.append(f"Reported casualties: {casualties}")
-
-    if hazard:
-        zones = hazard.get("zones", [])
-        for z in zones:
-            if z.get("kind") == "cordon":
-                level = z.get("level", "")
-                dist = z.get("distance_m", 0)
-                context_parts.append(f"Zone: {level} cordon at {dist:.0f}m ({z.get('model', '')})")
-
-    if medical:
-        for a in medical.get("assignments", []):
-            if a.get("patients", 0) > 0:
-                context_parts.append(
-                    f"Hospital: {a.get('name')} - {a.get('patients')} patients, "
-                    f"{a.get('travel_time_s', 0) / 60:.1f} min"
-                )
-
-    if iap:
-        context_parts.append(f"IAP closures: {len(iap.get('closures', []))}")
-        context_parts.append(f"IAP detours: {len(iap.get('detours', []))}")
-        context_parts.append(f"IAP sectors: {len(iap.get('sector_assignments', []))}")
-
-    if counterfactual:
-        best = counterfactual[0]
-        context_parts.append(
-            f"Best intervention: {best.get('intervention')} (score: {best.get('score', 0):.2f})"
-        )
-
-    system_prompt = (
-        "You are the AEGIS X assistant for emergency commanders in Greater Cairo. "
-        "Answer in the user's language. Be concise, factual, and cite sources from the "
-        "incident data. If asked about what-if scenarios, explain the interventions and "
-        "their scores. "
-        "If the user wants to launch a what-if analysis, respond with WHAT_IF_TRIGGERED "
-        "at the end.\n\n"
-        "Incident context:\n" + "\n".join(context_parts)
-    )
-
-    settings = Settings()
-    cache = ResponseCache(
-        recorded_dir=settings.data_dir / "llm_cache",
-        runtime_dir=settings.runtime_dir / "llm_cache",
-    )
-    key = settings.gemini_api_key
-    from aegis.llm.gemini import GeminiTransport
-
-    transport = (
-        GeminiTransport(key.get_secret_value()) if key and not settings.llm_offline else None
-    )
-    client = LlmClient(
-        transport=transport,
-        cache=cache,
-        tiers={"fast": settings.llm_fast_models, "strong": settings.llm_strong_models},
-        offline=settings.llm_offline,
-    )
-
-    # Build conversation for the LLM - use the last user message as the user input
-    user_content = ""
-    for m in reversed(messages):
-        if m.get("role") == "user":
-            user_content = m.get("content", "")
-            break
-    if not user_content and messages:
-        user_content = messages[-1].get("content", "")
-
-    # Define response schema
-    class ChatResponse(BaseModel):
-        response: str = Field(description="The assistant's response in the user's language")
-        what_if_triggered: bool = Field(
-            default=False, description="Whether the user requested a what-if analysis"
-        )
-
-    # Create prompt
-    prompt = Prompt(
-        id="aegis_assistant_chat",
-        version="1",
-        system=system_prompt,
-    )
-
-    try:
-        result = client.generate(prompt, user=user_content, schema=ChatResponse, tier="fast")
-        what_if_triggered = (
-            result.data.what_if_triggered or "WHAT_IF_TRIGGERED" in result.data.response
-        )
-        response_text = result.data.response.replace("WHAT_IF_TRIGGERED", "").strip()
-    except (LlmUnavailableError, LlmInvalidOutputError):
-        # Fallback response
-        response_text = "I'm unable to process your request at the moment. Please try again later."
-        what_if_triggered = False
-
-    return {
-        "response": response_text,
-        "sources": [],  # Would include ledger IDs
-        "what_if_triggered": what_if_triggered,
-    }
 
 
 def build_trace(run_id: str, engine: Engine) -> dict[str, Any]:

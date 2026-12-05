@@ -1,0 +1,51 @@
+import re
+
+from fastapi.testclient import TestClient
+
+from tests.api.test_incidents import REPORT, api, wait_done  # noqa: F401
+
+ARABIC = re.compile(r"[؀-ۿ]")
+
+
+def _run(api: TestClient) -> str:  # noqa: F811
+    run_id = api.post("/api/v1/incidents", json={"reports": [REPORT]}).json()["id"]
+    assert wait_done(api, run_id)["status"] == "done"
+    return run_id  # type: ignore[no-any-return]
+
+
+def _ask(api: TestClient, run_id: str, text: str, lang: str) -> dict:  # noqa: F811
+    resp = api.post(
+        f"/api/v1/incidents/{run_id}/chat",
+        json={"messages": [{"role": "user", "content": text}], "lang": lang},
+    )
+    assert resp.status_code == 200
+    return resp.json()  # type: ignore[no-any-return]
+
+
+def test_chat_answers_with_sources_in_english(api: TestClient) -> None:  # noqa: F811
+    run_id = _run(api)
+    body = _ask(api, run_id, "What is burning and how many are hurt?", "en")
+    assert body["response"].strip()
+    assert body["sources"]
+    assert body["lang"] == "en"
+
+
+def test_chat_answers_in_arabic_and_dialect(api: TestClient) -> None:  # noqa: F811
+    run_id = _run(api)
+    for lang, text in (("ar", "ما هي المناطق؟"), ("ar-EG", "طب لو الريح غيرت اتجاهها؟")):
+        body = _ask(api, run_id, text, lang)
+        assert ARABIC.search(body["response"])
+        assert body["sources"]
+    assert _ask(api, run_id, "طب لو الريح غيرت اتجاهها؟", "ar-EG")["what_if_triggered"]
+
+
+def test_chat_other_languages(api: TestClient) -> None:  # noqa: F811
+    run_id = _run(api)
+    for lang in ("fr", "de", "it"):
+        body = _ask(api, run_id, "zones?", lang)
+        assert body["response"].strip() and body["lang"] == lang
+
+
+def test_chat_unknown_run_is_404(api: TestClient) -> None:  # noqa: F811
+    resp = api.post("/api/v1/incidents/nope/chat", json={"messages": [], "lang": "en"})
+    assert resp.status_code == 404
