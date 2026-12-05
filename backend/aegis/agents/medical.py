@@ -8,6 +8,7 @@ Only reported casualty counts are planned for; the system never forecasts deaths
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -24,6 +25,12 @@ from aegis.state.incident import (
     MedicalPlan,
 )
 from aegis.twin.network import Snap
+
+log = logging.getLogger(__name__)
+
+# Synthetic hospitals have no surveyed capability: assume no burn unit and a small surge.
+FALLBACK_CAPABILITY_SOURCE = "fallback-default"
+FALLBACK_SURGE_CAPACITY = 10
 
 PRODUCER = "medical"
 CANDIDATES = 25
@@ -56,13 +63,13 @@ def load_capabilities(path: Path) -> dict[str, Capability]:
             source=str(row.get("capacity_source", "")),
         )
         # Index by hospital_id, name, name_en, name_ar for flexible matching
-        out[str(row["hospital_id"])] = cap
-        if row.get("name"):
-            out[row["name"]] = cap
-        if row.get("name_en"):
-            out[row["name_en"]] = cap
-        if row.get("name_ar"):
-            out[row["name_ar"]] = cap
+        hospital_id = str(row["hospital_id"])
+        for key in (hospital_id, row.get("name"), row.get("name_en"), row.get("name_ar")):
+            if not key:
+                continue
+            if key in out and out[key] is not cap:
+                log.warning("Duplicate capability key %r (hospital %s); last entry wins", key, hospital_id)
+            out[key] = cap
     return out
 
 
@@ -112,6 +119,12 @@ def run_medical(
                     lon=lon,
                 ))
             hospitals = fallback_hospitals
+            fallback_cap = Capability(
+                burn_unit=False,
+                surge_capacity=FALLBACK_SURGE_CAPACITY,
+                source=FALLBACK_CAPABILITY_SOURCE,
+            )
+            capabilities = {**capabilities, **{h.fac_id: fallback_cap for h in fallback_hospitals}}
 
     nearby = sorted(hospitals, key=lambda f: (f.lat - src.lat) ** 2 + (f.lon - src.lon) ** 2)
     nearby = nearby[: CANDIDATES * 2]
