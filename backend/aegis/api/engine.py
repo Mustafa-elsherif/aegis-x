@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import logging
 import threading
 import uuid
@@ -87,6 +88,10 @@ class Engine:
 
     def twin_for_location(self, lat: float, lon: float) -> Twin:
         """Get the appropriate twin for a given location."""
+        if not (-90 <= lat <= 90) or not (-180 <= lon <= 180):
+            raise ValueError(f"Invalid coordinates: lat={lat}, lon={lon}")
+        if math.isnan(lat) or math.isnan(lon) or math.isinf(lat) or math.isinf(lon):
+            raise ValueError(f"Non-finite coordinates: lat={lat}, lon={lon}")
         for twin_id, coverage in TWINS.items():
             west, south, east, north = coverage.bbox
             if west <= lon <= east and south <= lat <= north:
