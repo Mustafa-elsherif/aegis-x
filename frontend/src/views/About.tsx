@@ -25,7 +25,8 @@ const LICENCES = [
   { name: "WorldPop population grid", licence: "CC BY 4.0", url: "https://www.worldpop.org" },
   { name: "Open-Meteo weather", licence: "CC BY 4.0", url: "https://open-meteo.com" },
   { name: "MapLibre GL JS", licence: "BSD-3-Clause", url: "https://maplibre.org" },
-  { name: "Readex Pro", licence: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Readex+Pro" },
+  { name: "Readex Pro", licence: "SIL OFL 1.1", url: "/licences/OFL-ReadexPro.txt" },
+  { name: "IBM Plex Mono", licence: "SIL OFL 1.1", url: "/licences/OFL-IBMPlexMono.txt" },
 ];
 
 export function About() {
