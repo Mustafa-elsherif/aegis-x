@@ -90,7 +90,7 @@ export function EvaluationView({ t, lang }: { t: Strings; lang: Lang }) {
       <section className="evaluation-notes">
         <h3>{t.evaluationDetails}</h3>
         <ul>
-          <li>Reference incidents:Aqaba 2022, Majiya 2024, Ramses 2019, Al-Tleil 2021, Al-Warraq 2026</li>
+          <li>Reference incidents: Aqaba 2022, Majiya 2024, Ramses 2019, Al-Tleil 2021, Al-Warraq 2026</li>
           <li>Three Guardian gates: gate1 record validation, gate2 hazard/exposure/medical, gate3 IAP feasibility</li>
           <li>Measured values come from backend/scripts/run_evaluation.py; none are shown until a run is published</li>
           <li>Physics models: pool fire (Thomas), explosion (TNO multi-energy), fireball, jet fire, Gaussian dispersion, smoke (Briggs)</li>

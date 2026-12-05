@@ -4,7 +4,7 @@ setup:
 	cd backend && uv sync --all-groups
 
 dev:
-	cd backend && uv run uvicorn aegis.api.app:app --reload --port 7860
+	cd backend && uv run uvicorn aegis.api.app:create_app --factory --reload --port 7860
 
 test:
 	cd backend && uv run pytest
@@ -16,7 +16,7 @@ build-twin:
 	cd backend && uv run --group twin python -m aegis.twin.build --twin cairo
 
 eval:
-	cd backend && uv run python -m eval.run
+	cd backend && uv run python scripts/run_evaluation.py
 
 docker:
 	docker compose up --build

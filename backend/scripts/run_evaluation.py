@@ -311,8 +311,7 @@ def main():
         "results": [asdict(r) for r in results],
     }
 
-    out_path = Path("backend/evaluation_results.json")
-    out_path.parent.mkdir(exist_ok=True)
+    out_path = Path(__file__).resolve().parent.parent / "evaluation_results.json"
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(output, f, indent=2, ensure_ascii=False)
 
