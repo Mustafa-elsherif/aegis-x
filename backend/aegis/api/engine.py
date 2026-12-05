@@ -74,9 +74,8 @@ class Engine:
     def twin_status(self) -> str:
         if not self._twin_ready.is_set():
             return "loading"
-        failed = [f"{tid} ({err})" for tid, err in self._twin_errors.items()]
-        if failed:
-            return f"ready (partial: {', '.join(failed)})"
+        if self._twin_errors:
+            return f"ready (partial: {len(self._twin_errors)} twin(s) failed)"
         return "ready"
 
     def twin(self, timeout: float = 120.0) -> Twin:
