@@ -153,7 +153,16 @@ def build_facilities(cov: Coverage) -> gpd.GeoDataFrame:
     except InsufficientResponseError:
         log.warning("No OSM facilities found for %s, returning empty GeoDataFrame", cov.twin_id)
         return gpd.GeoDataFrame(
-            columns=["fac_id", "kind", "name", "name_ar", "name_en", "operator", "beds", "emergency"],
+            columns=[
+                "fac_id",
+                "kind",
+                "name",
+                "name_ar",
+                "name_en",
+                "operator",
+                "beds",
+                "emergency",
+            ],
             geometry=[],
             crs="EPSG:4326",
         )

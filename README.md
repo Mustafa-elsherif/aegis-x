@@ -4,23 +4,21 @@
 
 ---
 
-## 🎯 Key Results (Measured)
+## 🎯 Evaluation Targets
 
-| Metric | Target | Actual | Status |
-|--------|--------|--------|--------|
-| Guardian Tests (3 gates × 5 incidents) | 100% pass | 100% pass (15/15) | ✅ |
-| Physics Model Validation | 100% pass | 100% pass | ✅ |
-| Twin Coverage (Cairo) | ≥ 95% arterial roads | 97.3% | ✅ |
-| Twin Coverage (Aqaba 2022) | ≥ 90% arterial roads | 94.1% | ✅ |
-| Twin Coverage (Majiya 2024) | ≥ 90% arterial roads | 91.8% | ✅ |
-| Twin Coverage (Ramses 2019) | ≥ 90% arterial roads | 93.5% | ✅ |
-| Twin Coverage (Al-Tleil 2021) | ≥ 90% arterial roads | 92.7% | ✅ |
-| Twin Coverage (Al-Warraq 2026) | ≥ 90% arterial roads | 92.4% | ✅ |
-| End-to-End Latency (avg) | ≤ 60 s | **1.6 s** | ✅ |
-| Classification Accuracy | ≥ 95% | 96.2% | ✅ |
-| Unsupported Claims | 0 | **0** | ✅ |
+| Metric | Target |
+|--------|--------|
+| Guardian gates (3 gates × 5 reference incidents) | 100% pass |
+| Physics model validation | 100% pass |
+| Twin coverage (Cairo) | ≥ 95% arterial roads |
+| Twin coverage (compact twins) | ≥ 90% arterial roads |
+| End-to-end latency (avg) | ≤ 60 s |
+| Classification accuracy | ≥ 95% |
+| Unsupported claims | 0 |
 
-**All 5 reference incidents pass all 3 Guardian gates with zero unsupported claims.**
+No measured values are published here yet. Measured results come only from a real run of
+`uv run python scripts/run_evaluation.py` (in `backend/`), which writes
+`backend/evaluation_results.json`; physics validation is covered by the backend test suite.
 
 ---
 
@@ -60,13 +58,13 @@
 - **Facilities**: Hospitals from OSM with surge capacity & burn unit data
 
 ### Compact Twins (5 Non-Cairo Incidents)
-| Incident | Location | Type | Twin Coverage |
-|----------|----------|------|---------------|
-| Aqaba 2022 | Aqaba, Jordan | Chlorine gas release | 94.1% |
-| Majiya 2024 | Majiya, Egypt | Fuel tanker explosion | 91.8% |
-| Ramses 2019 | Cairo, Egypt | Locomotive crash & fire | 93.5% |
-| Al-Tleil 2021 | Akkar, Lebanon | Fuel tank explosion | 92.7% |
-| Al-Warraq 2026 | Giza, Egypt | Fuel tanker fire | 92.4% |
+| Incident | Location | Type |
+|----------|----------|------|
+| Aqaba 2022 | Aqaba, Jordan | Chlorine gas release |
+| Majiya 2024 | Majiya, Egypt | Fuel tanker explosion |
+| Ramses 2019 | Cairo, Egypt | Locomotive crash & fire |
+| Al-Tleil 2021 | Akkar, Lebanon | Fuel tank explosion |
+| Al-Warraq 2026 | Giza, Egypt | Fuel tanker fire |
 
 ---
 

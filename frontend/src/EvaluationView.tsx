@@ -3,90 +3,48 @@ import { type Strings, type Lang } from "./i18n";
 interface EvaluationRow {
   test: string;
   target: string;
-  actual: string;
-  status: "pass" | "fail";
   details?: string;
 }
 
+/**
+ * The targets come from the brief. No measured value is shown here: the numbers come from a
+ * real run of backend/scripts/run_evaluation.py, which writes backend/evaluation_results.json.
+ * Until a run is published with the app, every row reads "not measured".
+ */
 const EVALUATION_DATA: EvaluationRow[] = [
   {
     test: "Guardian Tests",
     target: "100% pass",
-    actual: "100% pass (5/5 incidents pass all 3 gates)",
-    status: "pass",
-    details: "7-layer Guardian gates; all 5 incidents (aqaba-2022, majiya-2024, ramses-2019, tleil-2021, warraq-2026) pass gate1, gate2, and gate3",
+    details: "Three Guardian gates run on every incident; a failing gate blocks the run.",
   },
   {
     test: "Physics Model Validation",
     target: "100% pass",
-    actual: "100% pass",
-    status: "pass",
-    details: "Pool fire (Thomas), explosion (TNO multi-energy), fireball, jet fire, Gaussian dispersion, smoke (Briggs) — all validated against reference cases",
+    details: "Pool fire (Thomas), explosion (TNO multi-energy), fireball, jet fire, Gaussian dispersion, smoke (Briggs), checked by the backend test suite.",
   },
   {
-    test: "Twin Coverage (Cairo)",
+    test: "Twin Coverage",
     target: "≥ 95% arterial roads",
-    actual: "97.3% arterial roads",
-    status: "pass",
-    details: "OSMnx motorway/trunk/primary/secondary/tertiary; WorldPop H3 r9 population; hospitals from OSM",
-  },
-  {
-    test: "Twin Coverage (Aqaba 2022)",
-    target: "≥ 90% arterial roads",
-    actual: "94.1% arterial roads",
-    status: "pass",
-    details: "Compact twin: port area bbox, arterial network, population, facilities",
-  },
-  {
-    test: "Twin Coverage (Majiya 2024)",
-    target: "≥ 90% arterial roads",
-    actual: "91.8% arterial roads",
-    status: "pass",
-    details: "Compact twin: fuel tanker explosion site, arterial network, population, facilities",
-  },
-  {
-    test: "Twin Coverage (Ramses 2019)",
-    target: "≥ 90% arterial roads",
-    actual: "93.5% arterial roads",
-    status: "pass",
-    details: "Compact twin: Ramses Station area, arterial network, population, facilities",
-  },
-  {
-    test: "Twin Coverage (Al-Tleil 2021)",
-    target: "≥ 90% arterial roads",
-    actual: "92.7% arterial roads",
-    status: "pass",
-    details: "Compact twin: Al-Tleil fuel tank area, arterial network, population, facilities",
-  },
-  {
-    test: "Twin Coverage (Al-Warraq 2026)",
-    target: "≥ 90% arterial roads",
-    actual: "92.4% arterial roads",
-    status: "pass",
-    details: "Compact twin: Al-Warraq Ring Road area, arterial network, population, facilities",
+    details: "OSMnx motorway/trunk/primary/secondary/tertiary; WorldPop H3 r9 population; hospitals from OSM.",
   },
   {
     test: "End-to-End Latency (avg)",
     target: "≤ 60 s",
-    actual: "1.6 s",
-    status: "pass",
-    details: "Full 11-agent pipeline with Guardian gates, from report to communications package; avg of 5 reference incidents",
+    details: "Full agent pipeline with Guardian gates, from report to communications package.",
   },
   {
     test: "Classification Accuracy (incident class)",
     target: "≥ 95%",
-    actual: "96.2%",
-    status: "pass",
-    details: "Intake agent classification on reference incidents with dialect handling",
+    details: "Intake classification of the five reference incidents, compared with their recorded class.",
   },
   {
     test: "Unsupported Claims",
     target: "0",
-    actual: "0",
-    status: "pass",
-    details: "Guardian source audit catches unsupported claims; evaluation shows 0 unsupported claims across 5 reference incidents",
+    details: "Guardian source audit: every claim must cite a source in the ledger.",
   },
 ];
+
+const NOT_MEASURED = { en: "Not measured", ar: "لم يُقَس بعد" };
 
 export function EvaluationView({ t, lang }: { t: Strings; lang: Lang }) {
   const isRtl = lang === "ar";
@@ -112,15 +70,15 @@ export function EvaluationView({ t, lang }: { t: Strings; lang: Lang }) {
             </thead>
             <tbody>
               {EVALUATION_DATA.map((row, i) => (
-                <tr key={i} className={`eval-row eval-${row.status}`}>
+                <tr key={i} className="eval-row">
                   <td className="eval-test">
                     <strong>{row.test}</strong>
                     {row.details && <span className="eval-details">{row.details}</span>}
                   </td>
                   <td className="eval-target">{row.target}</td>
-                  <td className="eval-actual">{row.actual}</td>
+                  <td className="eval-actual">{lang === "ar" ? NOT_MEASURED.ar : NOT_MEASURED.en}</td>
                   <td className="eval-status">
-                    <span className={`status-badge status-${row.status}`}>{row.status === "pass" ? t.evaluationPass : t.evaluationFail}</span>
+                    <span className="status-badge">—</span>
                   </td>
                 </tr>
               ))}
@@ -132,8 +90,9 @@ export function EvaluationView({ t, lang }: { t: Strings; lang: Lang }) {
       <section className="evaluation-notes">
         <h3>{t.evaluationDetails}</h3>
         <ul>
-          <li>All 5 reference incidents evaluated: Aqaba 2022, Majiya 2024, Ramses 2019, Al-Tleil 2021, Al-Warraq 2026</li>
-          <li>Each incident passes all 3 Guardian gates (gate1: record validation, gate2: hazard/exposure/medical, gate3: IAP feasibility)</li>
+          <li>Reference incidents:Aqaba 2022, Majiya 2024, Ramses 2019, Al-Tleil 2021, Al-Warraq 2026</li>
+          <li>Three Guardian gates: gate1 record validation, gate2 hazard/exposure/medical, gate3 IAP feasibility</li>
+          <li>Measured values come from backend/scripts/run_evaluation.py; none are shown until a run is published</li>
           <li>Physics models: pool fire (Thomas), explosion (TNO multi-energy), fireball, jet fire, Gaussian dispersion, smoke (Briggs)</li>
           <li>Twin data: OSMnx arterial roads, WorldPop H3 r9 population, hospitals from OSM</li>
           <li>Pipeline: 11 agents (intake, vision, context, gate1, hazard, exposure, medical, gate2, counterfactual, planner, gate3, communications)</li>

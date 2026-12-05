@@ -222,22 +222,29 @@ def _load_yaml(path: Path) -> dict[str, Any]:
 
 def generate_iap_pdf(iap: dict[str, Any], run: dict[str, Any]) -> bytes:
     """Generate IAP PDF using reportlab with Arabic support."""
+    import os
     from io import BytesIO
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import mm
+
     from reportlab.lib.colors import HexColor
-    from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        PageBreak, KeepTogether
-    )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.enums import TA_RIGHT, TA_LEFT, TA_CENTER
+    from reportlab.lib.enums import TA_CENTER, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import mm
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
-    import os
+    from reportlab.platypus import (
+        Flowable,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
 
     # Register Arabic font if available
-    font_path = os.path.join(os.path.dirname(__file__), "..", "..", "data", "fonts", "ReadexPro-VariableFont_wght.ttf")
+    font_path = os.path.join(
+        os.path.dirname(__file__), "..", "..", "data", "fonts", "ReadexPro-VariableFont_wght.ttf"
+    )
     if os.path.exists(font_path):
         pdfmetrics.registerFont(TTFont("ReadexPro", font_path))
         pdfmetrics.registerFont(TTFont("ReadexPro-Bold", font_path))
@@ -247,48 +254,76 @@ def generate_iap_pdf(iap: dict[str, Any], run: dict[str, Any]) -> bytes:
 
     buffer = BytesIO()
     doc = SimpleDocTemplate(
-        buffer, pagesize=A4,
-        rightMargin=20*mm, leftMargin=20*mm,
-        topMargin=20*mm, bottomMargin=20*mm,
+        buffer,
+        pagesize=A4,
+        rightMargin=20 * mm,
+        leftMargin=20 * mm,
+        topMargin=20 * mm,
+        bottomMargin=20 * mm,
     )
     styles = getSampleStyleSheet()
 
     # Custom styles
-    styles.add(ParagraphStyle(
-        'ArabicTitle', parent=styles['Title'],
-        fontName=arabic_font, fontSize=18, alignment=TA_CENTER,
-        spaceAfter=12, textColor=HexColor('#12202B'),
-    ))
-    styles.add(ParagraphStyle(
-        'ArabicHeading', parent=styles['Heading1'],
-        fontName=arabic_font, fontSize=14, alignment=TA_RIGHT,
-        spaceBefore=12, spaceAfter=6, textColor=HexColor('#12202B'),
-    ))
-    styles.add(ParagraphStyle(
-        'ArabicBody', parent=styles['Normal'],
-        fontName=arabic_font, fontSize=10, alignment=TA_RIGHT,
-        leading=14, spaceAfter=6,
-    ))
-    styles.add(ParagraphStyle(
-        'ArabicSmall', parent=styles['Normal'],
-        fontName=arabic_font, fontSize=8, alignment=TA_RIGHT,
-        leading=10, spaceAfter=4, textColor=HexColor('#666666'),
-    ))
+    styles.add(
+        ParagraphStyle(
+            "ArabicTitle",
+            parent=styles["Title"],
+            fontName=arabic_font,
+            fontSize=18,
+            alignment=TA_CENTER,
+            spaceAfter=12,
+            textColor=HexColor("#12202B"),
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            "ArabicHeading",
+            parent=styles["Heading1"],
+            fontName=arabic_font,
+            fontSize=14,
+            alignment=TA_RIGHT,
+            spaceBefore=12,
+            spaceAfter=6,
+            textColor=HexColor("#12202B"),
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            "ArabicBody",
+            parent=styles["Normal"],
+            fontName=arabic_font,
+            fontSize=10,
+            alignment=TA_RIGHT,
+            leading=14,
+            spaceAfter=6,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            "ArabicSmall",
+            parent=styles["Normal"],
+            fontName=arabic_font,
+            fontSize=8,
+            alignment=TA_RIGHT,
+            leading=10,
+            spaceAfter=4,
+            textColor=HexColor("#666666"),
+        )
+    )
 
-    story = []
+    story: list[Flowable] = []
     record = run.get("record", {})
     incident_id = iap.get("incident_id", "unknown")
     timestamp = iap.get("timestamp", "")
 
     # Title
-    story.append(Paragraph("خطة إجراءات الحادث", styles['ArabicTitle']))
-    story.append(Paragraph(f"#{incident_id}", styles['ArabicHeading']))
-    story.append(Paragraph(timestamp, styles['ArabicSmall']))
-    story.append(Spacer(1, 10*mm))
+    story.append(Paragraph("خطة إجراءات الحادث", styles["ArabicTitle"]))
+    story.append(Paragraph(f"#{incident_id}", styles["ArabicHeading"]))
+    story.append(Paragraph(timestamp, styles["ArabicSmall"]))
+    story.append(Spacer(1, 10 * mm))
 
     # Incident Summary
-    story.append(Paragraph("ملخص الحادث", styles['ArabicHeading']))
-    loc = record.get("location", {}).get("value", {})
+    story.append(Paragraph("ملخص الحادث", styles["ArabicHeading"]))
     place = record.get("place", {}).get("value", "غير معروف")
     iclass = record.get("incident_class", {}).get("value", "غير معروف")
     substance = record.get("substance", {}).get("value", "غير معروف")
@@ -312,137 +347,183 @@ def generate_iap_pdf(iap: dict[str, Any], run: dict[str, Any]) -> bytes:
         ["الكمية", qty_text],
         ["المصابون المبلغ عنهم", str(casualties)],
     ]
-    t = Table(summary_data, colWidths=[50*mm, 120*mm])
-    t.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), arabic_font),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('ALIGN', (1, 0), (1, -1), 'RIGHT'),
-        ('TEXTCOLOR', (0, 0), (-1, -1), HexColor('#12202B')),
-        ('BACKGROUND', (0, 0), (0, -1), HexColor('#E8EEF3')),
-        ('GRID', (0, 0), (-1, -1), 0.5, HexColor('#CCCCCC')),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-    ]))
+    t = Table(summary_data, colWidths=[50 * mm, 120 * mm])
+    t.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), arabic_font),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("ALIGN", (1, 0), (1, -1), "RIGHT"),
+                ("TEXTCOLOR", (0, 0), (-1, -1), HexColor("#12202B")),
+                ("BACKGROUND", (0, 0), (0, -1), HexColor("#E8EEF3")),
+                ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#CCCCCC")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ]
+        )
+    )
     story.append(t)
-    story.append(Spacer(1, 6*mm))
+    story.append(Spacer(1, 6 * mm))
 
     # Hazard Zones
-    story.append(Paragraph("مناطق الخطر", styles['ArabicHeading']))
+    story.append(Paragraph("مناطق الخطر", styles["ArabicHeading"]))
     zones = iap.get("hazard_zones", [])
     if zones:
         zone_data = [["المنطقة", "المستوى", "النوع", "المسافة (م)", "السكان"]]
         for z in zones:
-            level_ar = {"red": "أحمر", "orange": "برتقالي", "yellow": "أصفر"}.get(z.get("level", ""), z.get("level", ""))
+            level_ar = {"red": "أحمر", "orange": "برتقالي", "yellow": "أصفر"}.get(
+                z.get("level", ""), z.get("level", "")
+            )
             kind_ar = "طوق" if z.get("kind") == "cordon" else "البقاء في المباني"
             dist = z.get("distance_m", 0)
             pop = z.get("population_central", 0)
-            zone_data.append([z.get("model", ""), level_ar, kind_ar, str(int(dist)), f"{int(pop):,}"])
-        t = Table(zone_data, colWidths=[40*mm, 25*mm, 30*mm, 30*mm, 40*mm])
-        t.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), arabic_font),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BACKGROUND', (0, 0), (-1, 0), HexColor('#12202B')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), HexColor('#FFFFFF')),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('GRID', (0, 0), (-1, -1), 0.5, HexColor('#CCCCCC')),
-        ]))
+            zone_data.append(
+                [z.get("model", ""), level_ar, kind_ar, str(int(dist)), f"{int(pop):,}"]
+            )
+        t = Table(zone_data, colWidths=[40 * mm, 25 * mm, 30 * mm, 30 * mm, 40 * mm])
+        t.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), arabic_font),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BACKGROUND", (0, 0), (-1, 0), HexColor("#12202B")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), HexColor("#FFFFFF")),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#CCCCCC")),
+                ]
+            )
+        )
         story.append(t)
     else:
-        story.append(Paragraph("لا توجد مناطق خطر", styles['ArabicBody']))
-    story.append(Spacer(1, 6*mm))
+        story.append(Paragraph("لا توجد مناطق خطر", styles["ArabicBody"]))
+    story.append(Spacer(1, 6 * mm))
 
     # Road Closures
-    story.append(Paragraph("إغلاقات الطرق", styles['ArabicHeading']))
+    story.append(Paragraph("إغلاقات الطرق", styles["ArabicHeading"]))
     closures = iap.get("closures", [])
     if closures:
         clos_data = [["الطريق", "خط العرض", "خط الطول"]]
         for c in closures:
-            clos_data.append([c.get("road_name", ""), f"{c.get('lat', 0):.4f}", f"{c.get('lon', 0):.4f}"])
-        t = Table(clos_data, colWidths=[100*mm, 40*mm, 40*mm])
-        t.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), arabic_font),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BACKGROUND', (0, 0), (-1, 0), HexColor('#12202B')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), HexColor('#FFFFFF')),
-            ('GRID', (0, 0), (-1, -1), 0.5, HexColor('#CCCCCC')),
-        ]))
+            clos_data.append(
+                [c.get("road_name", ""), f"{c.get('lat', 0):.4f}", f"{c.get('lon', 0):.4f}"]
+            )
+        t = Table(clos_data, colWidths=[100 * mm, 40 * mm, 40 * mm])
+        t.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), arabic_font),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BACKGROUND", (0, 0), (-1, 0), HexColor("#12202B")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), HexColor("#FFFFFF")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#CCCCCC")),
+                ]
+            )
+        )
         story.append(t)
     else:
-        story.append(Paragraph("لا توجد إغلاقات", styles['ArabicBody']))
-    story.append(Spacer(1, 6*mm))
+        story.append(Paragraph("لا توجد إغلاقات", styles["ArabicBody"]))
+    story.append(Spacer(1, 6 * mm))
 
     # Detours
-    story.append(Paragraph("المسارات البديلة", styles['ArabicHeading']))
+    story.append(Paragraph("المسارات البديلة", styles["ArabicHeading"]))
     detours = iap.get("detours", [])
     if detours:
         det_data = [["الطريق المغلق", "المسار البديل", "التأخير (دقيقة)"]]
         for d in detours:
-            det_data.append([d.get("closed_road", ""), d.get("detour_via", ""), str(d.get("estimated_delay_min", 0))])
-        t = Table(det_data, colWidths=[50*mm, 80*mm, 30*mm])
-        t.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), arabic_font),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BACKGROUND', (0, 0), (-1, 0), HexColor('#12202B')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), HexColor('#FFFFFF')),
-            ('GRID', (0, 0), (-1, -1), 0.5, HexColor('#CCCCCC')),
-        ]))
+            det_data.append(
+                [
+                    d.get("closed_road", ""),
+                    d.get("detour_via", ""),
+                    str(d.get("estimated_delay_min", 0)),
+                ]
+            )
+        t = Table(det_data, colWidths=[50 * mm, 80 * mm, 30 * mm])
+        t.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), arabic_font),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BACKGROUND", (0, 0), (-1, 0), HexColor("#12202B")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), HexColor("#FFFFFF")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#CCCCCC")),
+                ]
+            )
+        )
         story.append(t)
     else:
-        story.append(Paragraph("لا توجد مسارات بديلة", styles['ArabicBody']))
-    story.append(Spacer(1, 6*mm))
+        story.append(Paragraph("لا توجد مسارات بديلة", styles["ArabicBody"]))
+    story.append(Spacer(1, 6 * mm))
 
     # Response Routes
-    story.append(Paragraph("مسارات الاستجابة", styles['ArabicHeading']))
+    story.append(Paragraph("مسارات الاستجابة", styles["ArabicHeading"]))
     routes = iap.get("response_routes", [])
     if routes:
         route_data = [["من", "إلى", "الوقت (دقيقة)", "المصابون", "وحدة حروق"]]
         for r in routes:
-            route_data.append([
-                r.get("from", ""), r.get("to", ""),
-                str(r.get("travel_time_min", 0)), str(r.get("patients", 0)),
-                "نعم" if r.get("burn_capable") else "لا"
-            ])
-        t = Table(route_data, colWidths=[50*mm, 50*mm, 25*mm, 20*mm, 25*mm])
-        t.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), arabic_font),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BACKGROUND', (0, 0), (-1, 0), HexColor('#12202B')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), HexColor('#FFFFFF')),
-            ('GRID', (0, 0), (-1, -1), 0.5, HexColor('#CCCCCC')),
-        ]))
+            route_data.append(
+                [
+                    r.get("from", ""),
+                    r.get("to", ""),
+                    str(r.get("travel_time_min", 0)),
+                    str(r.get("patients", 0)),
+                    "نعم" if r.get("burn_capable") else "لا",
+                ]
+            )
+        t = Table(route_data, colWidths=[50 * mm, 50 * mm, 25 * mm, 20 * mm, 25 * mm])
+        t.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), arabic_font),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BACKGROUND", (0, 0), (-1, 0), HexColor("#12202B")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), HexColor("#FFFFFF")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#CCCCCC")),
+                ]
+            )
+        )
         story.append(t)
     else:
-        story.append(Paragraph("لا توجد مسارات استجابة", styles['ArabicBody']))
-    story.append(Spacer(1, 6*mm))
+        story.append(Paragraph("لا توجد مسارات استجابة", styles["ArabicBody"]))
+    story.append(Spacer(1, 6 * mm))
 
     # Sector Assignments
-    story.append(Paragraph("توزيع القطاعات", styles['ArabicHeading']))
+    story.append(Paragraph("توزيع القطاعات", styles["ArabicHeading"]))
     sectors = iap.get("sector_assignments", [])
     if sectors:
         sec_data = [["القطاع", "النموذج", "الخطر", "المسافة", "السكان", "الطرق المغلقة", "الفرق"]]
         for s in sectors:
-            sec_data.append([
-                s.get("sector", ""), s.get("model", ""), s.get("hazard", ""),
-                f"{int(s.get('distance_m', 0))} م" if s.get('distance_m') else "—",
-                f"{int(s.get('population', 0)):,}",
-                ", ".join(s.get("closed_roads", [])),
-                ", ".join(s.get("teams", [])),
-            ])
-        t = Table(sec_data, colWidths=[30*mm, 25*mm, 25*mm, 20*mm, 20*mm, 40*mm, 30*mm])
-        t.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), arabic_font),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('BACKGROUND', (0, 0), (-1, 0), HexColor('#12202B')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), HexColor('#FFFFFF')),
-            ('GRID', (0, 0), (-1, -1), 0.5, HexColor('#CCCCCC')),
-        ]))
+            sec_data.append(
+                [
+                    s.get("sector", ""),
+                    s.get("model", ""),
+                    s.get("hazard", ""),
+                    f"{int(s.get('distance_m', 0))} م" if s.get("distance_m") else "—",
+                    f"{int(s.get('population', 0)):,}",
+                    ", ".join(s.get("closed_roads", [])),
+                    ", ".join(s.get("teams", [])),
+                ]
+            )
+        t = Table(
+            sec_data, colWidths=[30 * mm, 25 * mm, 25 * mm, 20 * mm, 20 * mm, 40 * mm, 30 * mm]
+        )
+        t.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), arabic_font),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("BACKGROUND", (0, 0), (-1, 0), HexColor("#12202B")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), HexColor("#FFFFFF")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#CCCCCC")),
+                ]
+            )
+        )
         story.append(t)
     else:
-        story.append(Paragraph("لا توجد قطاعات محددة", styles['ArabicBody']))
-    story.append(Spacer(1, 6*mm))
+        story.append(Paragraph("لا توجد قطاعات محددة", styles["ArabicBody"]))
+    story.append(Spacer(1, 6 * mm))
 
     # Resources & Command
-    story.append(Paragraph("الموارد والقيادة", styles['ArabicHeading']))
+    story.append(Paragraph("الموارد والقيادة", styles["ArabicHeading"]))
     resources = iap.get("resources", {})
     command = iap.get("command", {})
     res_data = [
@@ -451,15 +532,19 @@ def generate_iap_pdf(iap: dict[str, Any], run: dict[str, Any]) -> bytes:
         ["مستشفيات قادرة على الحروق", str(resources.get("burn_capable_hospitals", 0))],
         ["نقاط الإغلاق", str(resources.get("closure_points", 0))],
     ]
-    t = Table(res_data, colWidths=[80*mm, 40*mm])
-    t.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), arabic_font),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('BACKGROUND', (0, 0), (-1, -1), HexColor('#F8F8F8')),
-        ('GRID', (0, 0), (-1, -1), 0.5, HexColor('#CCCCCC')),
-    ]))
+    t = Table(res_data, colWidths=[80 * mm, 40 * mm])
+    t.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), arabic_font),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("BACKGROUND", (0, 0), (-1, -1), HexColor("#F8F8F8")),
+                ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#CCCCCC")),
+            ]
+        )
+    )
     story.append(t)
-    story.append(Spacer(1, 4*mm))
+    story.append(Spacer(1, 4 * mm))
 
     cmd_data = [
         ["قائد الحادث", command.get("incident_commander", "لم يُعين")],
@@ -467,32 +552,38 @@ def generate_iap_pdf(iap: dict[str, Any], run: dict[str, Any]) -> bytes:
         ["ضابط السلامة", command.get("safety_officer", "لم يُعين")],
         ["ضابط الارتباط", command.get("liaison_officer", "لم يُعين")],
     ]
-    t = Table(cmd_data, colWidths=[80*mm, 90*mm])
-    t.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), arabic_font),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('BACKGROUND', (0, 0), (-1, -1), HexColor('#F8F8F8')),
-        ('GRID', (0, 0), (-1, -1), 0.5, HexColor('#CCCCCC')),
-    ]))
+    t = Table(cmd_data, colWidths=[80 * mm, 90 * mm])
+    t.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), arabic_font),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("BACKGROUND", (0, 0), (-1, -1), HexColor("#F8F8F8")),
+                ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#CCCCCC")),
+            ]
+        )
+    )
     story.append(t)
-    story.append(Spacer(1, 6*mm))
+    story.append(Spacer(1, 6 * mm))
 
     # Weather
     weather = iap.get("weather_summary", "")
     if weather:
-        story.append(Paragraph("الطقس", styles['ArabicHeading']))
-        story.append(Paragraph(weather, styles['ArabicBody']))
+        story.append(Paragraph("الطقس", styles["ArabicHeading"]))
+        story.append(Paragraph(weather, styles["ArabicBody"]))
 
     # Notes
     notes = iap.get("notes", [])
     if notes:
-        story.append(Paragraph("ملاحظات", styles['ArabicHeading']))
+        story.append(Paragraph("ملاحظات", styles["ArabicHeading"]))
         for n in notes:
-            story.append(Paragraph(f"• {n}", styles['ArabicBody']))
+            story.append(Paragraph(f"• {n}", styles["ArabicBody"]))
 
     # Disclaimer
-    story.append(Spacer(1, 10*mm))
-    story.append(Paragraph("تنبيه: هذه تقديرات أولية. لا تغني عن تقييم الموقع.", styles['ArabicSmall']))
+    story.append(Spacer(1, 10 * mm))
+    story.append(
+        Paragraph("تنبيه: هذه تقديرات أولية. لا تغني عن تقييم الموقع.", styles["ArabicSmall"])
+    )
 
     doc.build(story)
     pdf_bytes = buffer.getvalue()
@@ -502,24 +593,23 @@ def generate_iap_pdf(iap: dict[str, Any], run: dict[str, Any]) -> bytes:
 
 def run_chat(run: dict[str, Any], messages: list[dict[str, Any]], lang: str) -> dict[str, Any]:
     """Run the assistant chat with access to incident context."""
-    from aegis.llm.client import LlmClient, Prompt, LlmUnavailableError, LlmInvalidOutputError
-    from aegis.llm.cache import ResponseCache
-    from aegis.config import Settings
+
     from pydantic import BaseModel, Field
-    from typing import Literal
+
+    from aegis.config import Settings
+    from aegis.llm.cache import ResponseCache
+    from aegis.llm.client import LlmClient, LlmInvalidOutputError, LlmUnavailableError, Prompt
 
     # Build context from run
     state = run.get("state", {})
     record = state.get("record", {})
     hazard = state.get("hazard", {})
-    exposure = state.get("exposure", {})
     medical = state.get("medical", {})
     iap = state.get("iap", {})
     counterfactual = state.get("counterfactual_plans", [])
 
     # Build system prompt with incident context
     context_parts = []
-    loc = record.get("location", {}).get("value", {})
     place = record.get("place", {}).get("value", "غير معروف")
     iclass = record.get("incident_class", {}).get("value", "غير معروف")
     substance = record.get("substance", {}).get("value", "غير معروف")
@@ -541,7 +631,10 @@ def run_chat(run: dict[str, Any], messages: list[dict[str, Any]], lang: str) -> 
     if medical:
         for a in medical.get("assignments", []):
             if a.get("patients", 0) > 0:
-                context_parts.append(f"Hospital: {a.get('name')} - {a.get('patients')} patients, {a.get('travel_time_s', 0)/60:.1f} min")
+                context_parts.append(
+                    f"Hospital: {a.get('name')} - {a.get('patients')} patients, "
+                    f"{a.get('travel_time_s', 0) / 60:.1f} min"
+                )
 
     if iap:
         context_parts.append(f"IAP closures: {len(iap.get('closures', []))}")
@@ -550,13 +643,17 @@ def run_chat(run: dict[str, Any], messages: list[dict[str, Any]], lang: str) -> 
 
     if counterfactual:
         best = counterfactual[0]
-        context_parts.append(f"Best intervention: {best.get('intervention')} (score: {best.get('score', 0):.2f})")
+        context_parts.append(
+            f"Best intervention: {best.get('intervention')} (score: {best.get('score', 0):.2f})"
+        )
 
     system_prompt = (
         "You are the AEGIS X assistant for emergency commanders in Greater Cairo. "
-        "Answer in the user's language. Be concise, factual, and cite sources from the incident data. "
-        "If asked about what-if scenarios, explain the interventions and their scores. "
-        "If the user wants to launch a what-if analysis, respond with WHAT_IF_TRIGGERED at the end.\n\n"
+        "Answer in the user's language. Be concise, factual, and cite sources from the "
+        "incident data. If asked about what-if scenarios, explain the interventions and "
+        "their scores. "
+        "If the user wants to launch a what-if analysis, respond with WHAT_IF_TRIGGERED "
+        "at the end.\n\n"
         "Incident context:\n" + "\n".join(context_parts)
     )
 
@@ -567,7 +664,10 @@ def run_chat(run: dict[str, Any], messages: list[dict[str, Any]], lang: str) -> 
     )
     key = settings.gemini_api_key
     from aegis.llm.gemini import GeminiTransport
-    transport = GeminiTransport(key.get_secret_value()) if key and not settings.llm_offline else None
+
+    transport = (
+        GeminiTransport(key.get_secret_value()) if key and not settings.llm_offline else None
+    )
     client = LlmClient(
         transport=transport,
         cache=cache,
@@ -587,7 +687,9 @@ def run_chat(run: dict[str, Any], messages: list[dict[str, Any]], lang: str) -> 
     # Define response schema
     class ChatResponse(BaseModel):
         response: str = Field(description="The assistant's response in the user's language")
-        what_if_triggered: bool = Field(default=False, description="Whether the user requested a what-if analysis")
+        what_if_triggered: bool = Field(
+            default=False, description="Whether the user requested a what-if analysis"
+        )
 
     # Create prompt
     prompt = Prompt(
@@ -598,7 +700,9 @@ def run_chat(run: dict[str, Any], messages: list[dict[str, Any]], lang: str) -> 
 
     try:
         result = client.generate(prompt, user=user_content, schema=ChatResponse, tier="fast")
-        what_if_triggered = result.data.what_if_triggered or "WHAT_IF_TRIGGERED" in result.data.response
+        what_if_triggered = (
+            result.data.what_if_triggered or "WHAT_IF_TRIGGERED" in result.data.response
+        )
         response_text = result.data.response.replace("WHAT_IF_TRIGGERED", "").strip()
     except (LlmUnavailableError, LlmInvalidOutputError):
         # Fallback response
@@ -618,13 +722,15 @@ def build_trace(run_id: str, engine: Engine) -> dict[str, Any]:
     ledger_entries_raw = engine.store.ledger_entries(run_id)
     ledger_entries = []
     for e in ledger_entries_raw:
-        ledger_entries.append({
-            "id": e.id,
-            "type": e.kind,
-            "producer": e.producer,
-            "timestamp": e.at.isoformat(),
-            "payload": e.payload,
-        })
+        ledger_entries.append(
+            {
+                "id": e.id,
+                "type": e.kind,
+                "producer": e.producer,
+                "timestamp": e.at.isoformat(),
+                "payload": e.payload,
+            }
+        )
 
     # Get events (for node.started, node.finished, etc.)
     events = engine.store.events_since(run_id, 0)
@@ -663,9 +769,7 @@ def build_trace(run_id: str, engine: Engine) -> dict[str, Any]:
             if gate in node_map:
                 node_map[gate]["verdicts"].append(e.payload)
 
-    nodes = []
-    for name, node in node_map.items():
-        nodes.append(node)
+    nodes = list(node_map.values())
 
     # Sort by start time
     nodes.sort(key=lambda n: n["start"] if n["start"] != float("inf") else 0)

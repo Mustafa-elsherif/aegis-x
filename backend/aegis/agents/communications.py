@@ -5,7 +5,11 @@ from __future__ import annotations
 from typing import Any
 
 from aegis.agents.context import RunContext
+from aegis.config import get_settings
 from aegis.state.incident import (
+    AlertAudience,
+    AlertChannel,
+    AlertMessage,
     CommunicationsPackage,
     Exposure,
     HazardAssessment,
@@ -13,7 +17,6 @@ from aegis.state.incident import (
     IncidentRecord,
     MedicalPlan,
 )
-from aegis.state.incident import AlertAudience, AlertChannel, AlertMessage
 
 PRODUCER = "communications"
 
@@ -43,9 +46,15 @@ TEMPLATES = {
             ),
         },
         "public": {
-            "sms": "تنبيه طوارئ: {incident_class} في {place}. {action}. ابقوا في أماكنكم وأغلقوا النوافذ. تفاصيل: {url}",
+            "sms": (
+                "تنبيه طوارئ: {incident_class} في {place}. {action}. "
+                "ابقوا في أماكنكم وأغلقوا النوافذ. تفاصيل: {url}"
+            ),
             "push": "⚠️ طوارئ في {place}: {incident_class}. {action}. اتبعوا تعليمات السلطات.",
-            "social": "🚨 تنبيه طوارئ: {incident_class} في {place}. المادة: {substance}. {action}. #طوارئ #القاهرة",
+            "social": (
+                "🚨 تنبيه طوارئ: {incident_class} في {place}. "
+                "المادة: {substance}. {action}. #طوارئ #القاهرة"
+            ),
         },
     },
     "en": {
@@ -68,9 +77,17 @@ TEMPLATES = {
             ),
         },
         "public": {
-            "sms": "Emergency alert: {incident_class} at {place}. {action}. Stay indoors, close windows. Details: {url}",
-            "push": "⚠️ Emergency at {place}: {incident_class}. {action}. Follow authority instructions.",
-            "social": "🚨 Emergency alert: {incident_class} at {place}. Substance: {substance}. {action}. #Emergency #Cairo",
+            "sms": (
+                "Emergency alert: {incident_class} at {place}. "
+                "{action}. Stay indoors, close windows. Details: {url}"
+            ),
+            "push": (
+                "⚠️ Emergency at {place}: {incident_class}. {action}. Follow authority instructions."
+            ),
+            "social": (
+                "🚨 Emergency alert: {incident_class} at {place}. "
+                "Substance: {substance}. {action}. #Emergency #Cairo"
+            ),
         },
     },
     "fr": {
@@ -93,9 +110,18 @@ TEMPLATES = {
             ),
         },
         "public": {
-            "sms": "Alerte urgence : {incident_class} à {place}. {action}. Restez à l'intérieur, fermez les fenêtres. Détails : {url}",
-            "push": "⚠️ Urgence à {place} : {incident_class}. {action}. Suivez les instructions des autorités.",
-            "social": "🚨 Alerte urgence : {incident_class} à {place}. Substance : {substance}. {action}. #Urgence #LeCaire",
+            "sms": (
+                "Alerte urgence : {incident_class} à {place}. {action}. "
+                "Restez à l'intérieur, fermez les fenêtres. Détails : {url}"
+            ),
+            "push": (
+                "⚠️ Urgence à {place} : {incident_class}. "
+                "{action}. Suivez les instructions des autorités."
+            ),
+            "social": (
+                "🚨 Alerte urgence : {incident_class} à {place}. "
+                "Substance : {substance}. {action}. #Urgence #LeCaire"
+            ),
         },
     },
     "de": {
@@ -118,9 +144,18 @@ TEMPLATES = {
             ),
         },
         "public": {
-            "sms": "Notfallwarnung: {incident_class} in {place}. {action}. Bleiben Sie drinnen, schließen Sie Fenster. Details: {url}",
-            "push": "⚠️ Notfall in {place}: {incident_class}. {action}. Folgen Sie den Anweisungen der Behörden.",
-            "social": "🚨 Notfallwarnung: {incident_class} in {place}. Stoff: {substance}. {action}. #Notfall #Kairo",
+            "sms": (
+                "Notfallwarnung: {incident_class} in {place}. {action}. "
+                "Bleiben Sie drinnen, schließen Sie Fenster. Details: {url}"
+            ),
+            "push": (
+                "⚠️ Notfall in {place}: {incident_class}. "
+                "{action}. Folgen Sie den Anweisungen der Behörden."
+            ),
+            "social": (
+                "🚨 Notfallwarnung: {incident_class} in {place}. "
+                "Stoff: {substance}. {action}. #Notfall #Kairo"
+            ),
         },
     },
     "it": {
@@ -143,9 +178,18 @@ TEMPLATES = {
             ),
         },
         "public": {
-            "sms": "Allarme emergenza: {incident_class} a {place}. {action}. Rimanete in casa, chiudete le finestre. Dettagli: {url}",
-            "push": "⚠️ Emergenza a {place}: {incident_class}. {action}. Seguite le istruzioni delle autorità.",
-            "social": "🚨 Allarme emergenza: {incident_class} a {place}. Sostanza: {substance}. {action}. #Emergenza #IlCairo",
+            "sms": (
+                "Allarme emergenza: {incident_class} a {place}. {action}. "
+                "Rimanete in casa, chiudete le finestre. Dettagli: {url}"
+            ),
+            "push": (
+                "⚠️ Emergenza a {place}: {incident_class}. "
+                "{action}. Seguite le istruzioni delle autorità."
+            ),
+            "social": (
+                "🚨 Allarme emergenza: {incident_class} a {place}. "
+                "Sostanza: {substance}. {action}. #Emergenza #IlCairo"
+            ),
         },
     },
 }
@@ -155,7 +199,11 @@ def _format_zones(hazard: HazardAssessment, lang: str) -> str:
     lines = []
     for zone in hazard.zones:
         if zone.kind == "cordon":
-            level_name = {"red": "الأحمر" if lang == "ar" else "RED", "orange": "البرتقالي" if lang == "ar" else "ORANGE", "yellow": "الأصفر" if lang == "ar" else "YELLOW"}.get(zone.level, zone.level.upper())
+            level_name = {
+                "red": "الأحمر" if lang == "ar" else "RED",
+                "orange": "البرتقالي" if lang == "ar" else "ORANGE",
+                "yellow": "الأصفر" if lang == "ar" else "YELLOW",
+            }.get(zone.level, zone.level.upper())
             lines.append(f"  {level_name}: {zone.model} at {zone.distance_m:.0f}m ({zone.kind})")
     return "\n".join(lines) if lines else "  None"
 
@@ -164,8 +212,12 @@ def _format_hospitals(medical: MedicalPlan, lang: str) -> str:
     lines = []
     for a in medical.assignments:
         if a.patients > 0:
-            burn = " (وحدة حروق)" if lang == "ar" and a.burn_capable else (" (Burn unit)" if a.burn_capable else "")
-            lines.append(f"  {a.name}: {a.patients} patients, {a.travel_time_s/60:.1f} min{burn}")
+            burn = (
+                " (وحدة حروق)"
+                if lang == "ar" and a.burn_capable
+                else (" (Burn unit)" if a.burn_capable else "")
+            )
+            lines.append(f"  {a.name}: {a.patients} patients, {a.travel_time_s / 60:.1f} min{burn}")
     return "\n".join(lines) if lines else "  None"
 
 
@@ -199,7 +251,9 @@ def _get_action_text(incident_class: str, lang: str) -> str:
             "flammable_liquid_fire": "Meiden Sie den Bereich, vermeiden Sie offenes Feuer",
             "pressurised_gas": "Entfernen Sie sich sofort, vermeiden Sie Funken",
             "explosion": "Bleiben Sie fern von Fenstern und Glas",
-            "toxic_release": "Bleiben Sie drinnen, schließen Sie Fenster, schalten Sie Klimaanlage aus",
+            "toxic_release": (
+                "Bleiben Sie drinnen, schließen Sie Fenster, schalten Sie Klimaanlage aus"
+            ),
             "large_fire_smoke": "Bleiben Sie drinnen, schließen Sie Fenster",
             "mass_casualty": "Evakuieren Sie den Bereich, folgen Sie den Anweisungen der Sanitäter",
         },
@@ -215,12 +269,20 @@ def _get_action_text(incident_class: str, lang: str) -> str:
     return actions.get(lang, actions["en"]).get(incident_class, actions["en"]["toxic_release"])
 
 
-def _render_template(template: str, **kwargs) -> str:
-    """Simple template rendering."""
+def _render_template(template: str, **kwargs: Any) -> str:
+    """Fills {name} placeholders. A template ending in an empty {url} loses its last sentence."""
     result = template
     for key, value in kwargs.items():
         result = result.replace(f"{{{key}}}", str(value))
+    if kwargs.get("url") == "" and template.endswith("{url}"):
+        result = result.rsplit(". ", 1)[0] + "."
     return result
+
+
+def _details_link() -> str:
+    """Link to the live console, or empty when no public address is configured."""
+    base = get_settings().public_url.rstrip("/")
+    return f"{base}/#/console" if base else ""
 
 
 def run_communications(
@@ -299,7 +361,7 @@ def run_communications(
                 place=place,
                 substance=substance,
                 action=action,
-                url=f"https://aegis-x.example/incident/{incident_id}",
+                url=_details_link(),
             )
 
             alerts.append(
@@ -315,7 +377,14 @@ def run_communications(
 
     # Egyptian Arabic dialect variant for public SMS
     dialect_action = _get_action_text(incident_class, "ar")
-    dialect_sms = f"تنبيه طوارئ: {incident_class} في {place}. {dialect_action}. خليكوا في أماكنكم وأقفلوا الشباك. تفاصيل: https://aegis-x.example/incident/{incident_id}"
+    dialect_sms = _render_template(
+        "تنبيه طوارئ: {incident_class} في {place}. {action}. "
+        "خليكوا في أماكنكم وأقفلوا الشباك. تفاصيل: {url}",
+        incident_class=incident_class,
+        place=place,
+        action=dialect_action,
+        url=_details_link(),
+    )
     alerts.append(
         AlertMessage(
             audience=AlertAudience.public,

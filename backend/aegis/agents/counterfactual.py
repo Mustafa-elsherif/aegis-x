@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
 
 from aegis.agents.context import RunContext
 from aegis.state.incident import (
@@ -14,8 +13,21 @@ from aegis.state.incident import (
     MedicalPlan,
 )
 
-
 PRODUCER = "counterfactual"
+
+# The intervention effects below are planning heuristics, not measured or calibrated values.
+# They only order the candidate plans relative to the baseline; every simulator entry in the
+# ledger carries "heuristic": True so nothing downstream presents them as observations.
+HEURISTIC_EFFECTS = {
+    "close_early": {"vehicles": 0.3},
+    "close_late": {"vehicles": 1.5},
+    "dispatch_burn": {"care_minutes": 0.8, "transfers": 0.2},
+    "dispatch_nearest": {"care_minutes": 1.2},
+    "alert_early": {"population": 0.4},
+    "alert_late": {"population": 1.2},
+}
+# Assumed share of patients at non-burn hospitals who need a secondary transfer (heuristic).
+SECONDARY_TRANSFER_SHARE = 0.3
 
 # Interventions that can be simulated
 INTERVENTIONS = {
@@ -48,12 +60,12 @@ def _simulate_plan(
 ) -> SimulationResult:
     """Run the simulator with a specific intervention."""
     net = ctx.twin.network
-    source = hazard.source
 
     # Get red zone polygon
     red_zones = [z for z in hazard.zones if z.level == "red" and z.kind == "cordon"]
-    from shapely.geometry import Polygon
     from shapely import unary_union
+    from shapely.geometry import Polygon
+
     red_poly = unary_union([Polygon(z.polygon) for z in red_zones]) if red_zones else None
 
     # Get orange zone population
@@ -80,53 +92,42 @@ def _simulate_plan(
             flow_per_lane = max(0, 1800 * (1 - maxspeed / 120))  # rough approximation
             vehicles_red += int(lanes * flow_per_lane / 60)  # per minute
 
-    # Adjust for intervention
-    if intervention == "close_early":
-        vehicles_red = int(vehicles_red * 0.3)  # 70% reduction
-    elif intervention == "close_late":
-        vehicles_red = int(vehicles_red * 1.5)  # 50% increase
+    effect = HEURISTIC_EFFECTS.get(intervention, {})
+    vehicles_red = int(vehicles_red * effect.get("vehicles", 1.0))
 
     # Calculate minutes to definitive care
     if medical.assignments:
         travel_times = [a.travel_time_s for a in medical.assignments if a.patients > 0]
         avg_care_min = sum(travel_times) / len(travel_times) / 60 if travel_times else 0
         # Severe casualties (burns) get priority
-        severe_times = [a.travel_time_s for a in medical.assignments if a.burn_capable and a.patients > 0]
+        severe_times = [
+            a.travel_time_s for a in medical.assignments if a.burn_capable and a.patients > 0
+        ]
         definitive_min = min(severe_times) / 60 if severe_times else (avg_care_min * 1.5)
     else:
         avg_care_min = 0
         definitive_min = 0
 
-    if intervention == "dispatch_burn":
-        definitive_min *= 0.8  # Better routing for burns
-    elif intervention == "dispatch_nearest":
-        definitive_min *= 1.2  # Burns may go to non-burn hospitals
+    definitive_min *= effect.get("care_minutes", 1.0)
 
     # Secondary transfers: patients initially sent to non-burn hospitals who need transfer
     secondary = 0
     for a in medical.assignments:
         if a.patients > 0 and not a.burn_capable:
-            # Estimate 30% of patients at non-burn hospitals need transfer
-            secondary += int(a.patients * 0.3)
-
-    if intervention == "dispatch_burn":
-        secondary = int(secondary * 0.2)  # Much fewer secondary transfers
+            secondary += int(a.patients * SECONDARY_TRANSFER_SHARE)
+    secondary = int(secondary * effect.get("transfers", 1.0))
 
     # Population in orange zone (adjust for alert timing)
-    pop_orange_adj = pop_orange
-    pop_orange_high_adj = pop_orange_high
-    if intervention == "alert_early":
-        pop_orange_adj = int(pop_orange * 0.4)  # 60% shelter in place
-        pop_orange_high_adj = int(pop_orange_high * 0.4)
-    elif intervention == "alert_late":
-        pop_orange_adj = int(pop_orange * 1.2)
-        pop_orange_high_adj = int(pop_orange_high * 1.2)
+    pop_factor = effect.get("population", 1.0)
+    pop_orange_adj = int(pop_orange * pop_factor)
+    pop_orange_high_adj = int(pop_orange_high * pop_factor)
 
     entry = ctx.ledger.append(
         "tool",
         producer=PRODUCER,
         payload={
             "tool": "simulator",
+            "heuristic": True,
             "intervention": intervention,
             "vehicles_entering_red": vehicles_red,
             "population_in_orange_low": pop_orange_adj,

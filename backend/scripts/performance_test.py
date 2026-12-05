@@ -2,14 +2,15 @@
 """
 Performance testing for AEGIS X - measures cold start and latency.
 """
-import time
+
 import json
 import subprocess
-import requests
+import time
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
-from dataclasses import dataclass, asdict
+
+import requests
 
 
 @dataclass
@@ -29,7 +30,7 @@ def test_cold_start() -> PerfResult:
     # Start backend
     proc = subprocess.Popen(
         ["python", "-m", "aegis.api.app"],
-        cwd="D:/projects/aegis-x/backend",
+        cwd=Path(__file__).resolve().parent.parent,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
@@ -66,7 +67,7 @@ def test_warm_latency() -> PerfResult:
     print("Testing warm latency...")
 
     latencies = []
-    for i in range(10):
+    for _ in range(10):
         start = time.time()
         try:
             resp = requests.get("http://localhost:8000/health", timeout=5)
@@ -165,18 +166,30 @@ def main():
 
     # Test cold start
     results.append(test_cold_start())
-    print(f"  Cold start: {results[-1].cold_start_ms:.0f}ms" if results[-1].success else f"  Cold start: FAILED - {results[-1].error}")
+    print(
+        f"  Cold start: {results[-1].cold_start_ms:.0f}ms"
+        if results[-1].success
+        else f"  Cold start: FAILED - {results[-1].error}"
+    )
 
     # Wait for backend to be ready
     time.sleep(2)
 
     # Test warm latency
     results.append(test_warm_latency())
-    print(f"  Warm latency: {results[-1].warm_latency_ms:.1f}ms" if results[-1].success else f"  Warm latency: FAILED - {results[-1].error}")
+    print(
+        f"  Warm latency: {results[-1].warm_latency_ms:.1f}ms"
+        if results[-1].success
+        else f"  Warm latency: FAILED - {results[-1].error}"
+    )
 
     # Test pipeline latency
     results.append(test_pipeline_latency())
-    print(f"  Pipeline latency: {results[-1].warm_latency_ms:.0f}ms" if results[-1].success else f"  Pipeline latency: FAILED - {results[-1].error}")
+    print(
+        f"  Pipeline latency: {results[-1].warm_latency_ms:.0f}ms"
+        if results[-1].success
+        else f"  Pipeline latency: FAILED - {results[-1].error}"
+    )
 
     # Summary
     print("\n" + "=" * 60)

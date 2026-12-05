@@ -25,6 +25,7 @@ from aegis.state.incident import (
     MedicalPlan,
 )
 from aegis.twin.network import Snap
+from aegis.twin.query import Facility
 
 log = logging.getLogger(__name__)
 
@@ -68,7 +69,9 @@ def load_capabilities(path: Path) -> dict[str, Capability]:
             if not key:
                 continue
             if key in out and out[key] is not cap:
-                log.warning("Duplicate capability key %r (hospital %s); last entry wins", key, hospital_id)
+                log.warning(
+                    "Duplicate capability key %r (hospital %s); last entry wins", key, hospital_id
+                )
             out[key] = cap
     return out
 
@@ -101,23 +104,22 @@ def run_medical(
         # Find the nearest arterial nodes to the incident as fallback hospital locations
         nearby_nodes = net.nodes_outside(src.lat, src.lon, red_poly, count=10)
         if nearby_nodes:
-            # Create synthetic hospital entries at these nodes using a simple object
-            from types import SimpleNamespace
-            fallback_hospitals = []
-            for i, node_id in enumerate(nearby_nodes[:5]):  # up to 5 fallback hospitals
+            # Marked fallback points at reachable road nodes, labelled as such in the plan
+            fallback_hospitals: list[Facility] = []
+            for i, node_id in enumerate(nearby_nodes[:5]):  # up to 5 fallback points
                 lat, lon = net.node_position(node_id)
-                fallback_hospitals.append(SimpleNamespace(
-                    fac_id=f"fallback-{i}",
-                    kind="hospital",
-                    name=f"Fallback Hospital {i+1}",
-                    name_ar=None,
-                    name_en=None,
-                    operator=None,
-                    beds=None,
-                    emergency=None,
-                    lat=lat,
-                    lon=lon,
-                ))
+                name = f"Fallback Hospital {i + 1}"
+                fallback_hospitals.append(
+                    Facility(
+                        fac_id=f"fallback-{i}",
+                        kind="hospital",
+                        name=name,
+                        name_ar=name,
+                        name_en=name,
+                        lat=lat,
+                        lon=lon,
+                    )
+                )
             hospitals = fallback_hospitals
             fallback_cap = Capability(
                 burn_unit=False,

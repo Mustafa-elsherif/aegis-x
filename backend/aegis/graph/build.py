@@ -1,6 +1,7 @@
 """The incident graph: sense (intake, vision, context in parallel), Gate 1, hazard,
 exposure, medical, Gate 2, counterfactual, planner, Gate 3, communications.
-Gates send work back to the producer at most twice, then record the problem as unresolved and continue."""
+Gates send work back to the producer at most twice, then record the problem as unresolved
+and continue."""
 
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ from typing import Annotated, Any, Literal, TypedDict
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel
 
+from aegis.agents.communications import run_communications
 from aegis.agents.context import RunContext
 from aegis.agents.context_agent import run_context
 from aegis.agents.counterfactual import run_counterfactual
@@ -20,7 +22,6 @@ from aegis.agents.hazard import run_hazard
 from aegis.agents.intake import run_intake
 from aegis.agents.medical import Capability, run_medical
 from aegis.agents.planner import run_planner
-from aegis.agents.communications import run_communications
 from aegis.guardian.rules import gate1, gate2, gate3
 from aegis.state.incident import (
     Conditions,
@@ -247,9 +248,17 @@ def build_graph(ctx: RunContext, capabilities: dict[str, Capability]) -> Any:
     g.add_edge("hazard", "exposure")
     g.add_edge("exposure", "medical")
     g.add_edge("medical", "gate2")
-    g.add_conditional_edges("gate2", after_g2, {"medical": "medical", "counterfactual": "counterfactual", "__end__": END})
+    g.add_conditional_edges(
+        "gate2",
+        after_g2,
+        {"medical": "medical", "counterfactual": "counterfactual", "__end__": END},
+    )
     g.add_edge("counterfactual", "planner")
     g.add_edge("planner", "gate3")
-    g.add_conditional_edges("gate3", after_g3, {"planner": "planner", "communications": "communications", "__end__": END})
+    g.add_conditional_edges(
+        "gate3",
+        after_g3,
+        {"planner": "planner", "communications": "communications", "__end__": END},
+    )
     g.add_edge("communications", END)
     return g.compile()

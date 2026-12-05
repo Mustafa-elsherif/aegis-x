@@ -8,8 +8,6 @@ from typing import Any
 from aegis.ledger.ledger import Ledger
 from aegis.physics.substances import BY_KEY, BY_UN
 from aegis.state.incident import (
-    Conditions,
-    CounterfactualPlan,
     Exposure,
     GateStatus,
     HazardAssessment,
@@ -129,8 +127,8 @@ def gate3(
     reasons: list[str] = []
 
     # Check closures are within red zone
-    from shapely.geometry import Polygon, Point
     from shapely import unary_union
+    from shapely.geometry import Point, Polygon
 
     red_zones = [z for z in hazard.zones if z.level == "red" and z.kind == "cordon"]
     if red_zones:
@@ -150,14 +148,23 @@ def gate3(
     hazard_zones = [z for z in hazard.zones if z.level in ("red", "orange") and z.kind == "cordon"]
     assigned_sectors = len(iap.sector_assignments)
     if assigned_sectors < len(hazard_zones):
-        reasons.append(f"Only {assigned_sectors} sectors assigned for {len(hazard_zones)} hazard zones")
+        reasons.append(
+            f"Only {assigned_sectors} sectors assigned for {len(hazard_zones)} hazard zones"
+        )
 
     # Check command structure has incident commander
-    if not iap.command.get("incident_commander") or iap.command.get("incident_commander") == "To be assigned":
+    if (
+        not iap.command.get("incident_commander")
+        or iap.command.get("incident_commander") == "To be assigned"
+    ):
         reasons.append("Incident commander not assigned")
 
     # Check resources are reasonable
-    if iap.resources.get("ambulances", 0) == 0 and record.casualties_reported.effective and record.casualties_reported.effective > 0:
+    if (
+        iap.resources.get("ambulances", 0) == 0
+        and record.casualties_reported.effective
+        and record.casualties_reported.effective > 0
+    ):
         reasons.append("Casualties reported but no ambulances in plan")
 
     status: GateStatus = "return" if reasons else "pass"

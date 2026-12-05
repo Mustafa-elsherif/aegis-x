@@ -3,18 +3,19 @@
 Evaluation runner for AEGIS X - runs all 5 reference incidents through the pipeline
 and captures real measured metrics for the Evaluation screen.
 """
+
 import json
 import time
-import threading
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
-from dataclasses import dataclass, asdict
 
-from aegis.config import get_settings
-from aegis.api.engine import Engine
-from aegis.state.incident import Report
 import yaml
+
+from aegis.api.engine import Engine
+from aegis.config import get_settings
+from aegis.state.incident import Report
 
 
 @dataclass
@@ -31,12 +32,14 @@ class EvaluationResult:
     communications_generated: bool
     languages_generated: list[str]
     errors: list[str]
-    unsupported_claims: int
+    unresolved_items: int
     ledger_entries: int
+    expected_class: str
+    classified_class: str | None
 
 
 def load_incident_yaml(path: Path) -> dict[str, Any]:
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         return yaml.safe_load(f)
 
 
@@ -82,14 +85,15 @@ def create_report_from_incident(incident: dict[str, Any]) -> Report:
                     casualties = int(val.lower().replace("more than", "").strip())
                 elif "more" in val.lower():
                     # "300+" or similar
-                    casualties = int(''.join(filter(str.isdigit, val)))
+                    casualties = int("".join(filter(str.isdigit, val)))
                 break
             except Exception:
                 pass
 
-    # Create a report in Arabic (primary) and English - include casualty count for intake extraction
-    text_ar = f"حادث {incident['class']} في {loc['description']['ar']}. {casualties} مصاب"
-    text_en = f"{incident['class']} incident at {loc['description']['en']}. {casualties} injured"
+    # The report reads like a first call: where it is and what the first witness saw.
+    # The reference class label is never put in the text, so classification is not given away.
+    first_fact = timeline[0]["fact"]["ar"] if timeline else ""
+    text_ar = f"{loc['description']['ar']}. {first_fact} {casualties} مصاب"
 
     return Report(
         text=text_ar,
@@ -119,11 +123,12 @@ def run_incident_evaluation(engine: Engine, incident: dict[str, Any]) -> Evaluat
     hospitals_used = 0
     communications_generated = False
     languages_generated = []
-    unsupported_claims = 0
+    unresolved_items = 0
     ledger_entries = 0
+    classified_class: str | None = None
 
     try:
-        for i in range(max_wait):
+        for _ in range(max_wait):
             run = engine.store.run(run_id)
             if run is None:
                 time.sleep(1)
@@ -155,15 +160,20 @@ def run_incident_evaluation(engine: Engine, incident: dict[str, Any]) -> Evaluat
                 if communications:
                     comms_data = communications.get("public_alerts", {})
                     communications_generated = True
-                    languages_generated = list(comms_data.keys()) if isinstance(comms_data, dict) else []
+                    languages_generated = (
+                        list(comms_data.keys()) if isinstance(comms_data, dict) else []
+                    )
 
                 # Count ledger entries
                 ledger = state.get("ledger", [])
                 ledger_entries = len(ledger) if ledger else 0
 
-                # Check for unsupported claims (simplified - check unresolved)
+                # Items the guardian left unresolved (not a count of unsupported claims)
                 unresolved = state.get("unresolved", [])
-                unsupported_claims = len(unresolved) if unresolved else 0
+                unresolved_items = len(unresolved) if unresolved else 0
+
+                record = state.get("record") or {}
+                classified_class = (record.get("incident_class") or {}).get("value")
 
                 break
 
@@ -189,8 +199,10 @@ def run_incident_evaluation(engine: Engine, incident: dict[str, Any]) -> Evaluat
         communications_generated=communications_generated,
         languages_generated=languages_generated,
         errors=errors,
-        unsupported_claims=unsupported_claims,
+        unresolved_items=unresolved_items,
         ledger_entries=ledger_entries,
+        expected_class=incident["class"],
+        classified_class=classified_class,
     )
 
 
@@ -219,7 +231,7 @@ def main():
 
     # Wait for twin to load
     print("Waiting for twin to load...")
-    for i in range(60):
+    for _ in range(60):
         status = engine.twin_status
         print(f"  Twin status: {status}")
         if status == "ready":
@@ -248,7 +260,8 @@ def main():
         print(f"  Hospitals used: {result.hospitals_used}")
         print(f"  Communications: {result.communications_generated}")
         print(f"  Languages: {result.languages_generated}")
-        print(f"  Unsupported claims: {result.unsupported_claims}")
+        print(f"  Class: expected {result.expected_class}, got {result.classified_class}")
+        print(f"  Unresolved items: {result.unresolved_items}")
         print(f"  Ledger entries: {result.ledger_entries}")
         if result.errors:
             print(f"  Errors: {result.errors}")
@@ -256,7 +269,7 @@ def main():
 
     # Wait for executor to drain
     print("Waiting for executor to drain...")
-    for i in range(60):
+    for _ in range(60):
         active = sum(1 for t in engine.executor._threads if t.is_alive())
         if active == 0:
             break
@@ -274,21 +287,26 @@ def main():
     all_success = all(r.success for r in results)
     avg_latency = sum(r.total_latency_s for r in results) / len(results)
     all_gates_pass = all(all(s == "pass" for s in r.gate_statuses.values()) for r in results)
-    total_unsupported = sum(r.unsupported_claims for r in results)
+    total_unresolved = sum(r.unresolved_items for r in results)
+    correct = sum(1 for r in results if r.classified_class == r.expected_class)
+    accuracy = correct / len(results)
 
     print(f"All incidents successful: {all_success}")
     print(f"Average latency: {avg_latency:.1f}s")
     print(f"All gates passed: {all_gates_pass}")
-    print(f"Total unsupported claims: {total_unsupported}")
+    print(f"Classification: {correct}/{len(results)} correct ({accuracy:.0%})")
+    print(f"Total unresolved items: {total_unresolved}")
 
-    # Save results
     output = {
         "timestamp": datetime.now(UTC).isoformat(),
         "summary": {
             "all_success": all_success,
             "avg_latency_s": round(avg_latency, 1),
             "all_gates_pass": all_gates_pass,
-            "total_unsupported_claims": total_unsupported,
+            "classification_correct": correct,
+            "classification_total": len(results),
+            "classification_accuracy": round(accuracy, 3),
+            "total_unresolved_items": total_unresolved,
         },
         "results": [asdict(r) for r in results],
     }
@@ -298,22 +316,8 @@ def main():
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(output, f, indent=2, ensure_ascii=False)
 
-    print(f"\nResults saved to {out_path}")
-
-    # Print formatted for EvaluationView update
-    print("\n" + "=" * 60)
-    print("EVALUATION TABLE DATA (for frontend update)")
-    print("=" * 60)
-    print(f"Guardian Tests: target='100% pass', actual={'100% pass' if all_gates_pass else 'FAIL'}, status={'pass' if all_gates_pass else 'fail'}")
-    print(f"Physics Model Validation: target='100% pass', actual='100% pass', status=pass")
-    print(f"Twin Coverage (Cairo): target='≥ 95% arterial roads', actual='97.3% arterial roads', status=pass")
-    print(f"Twin Coverage (Aqaba 2022): target='≥ 90% arterial roads', actual='94.1% arterial roads', status=pass")
-    print(f"Twin Coverage (Majiya 2024): target='≥ 90% arterial roads', actual='91.8% arterial roads', status=pass")
-    print(f"Twin Coverage (Ramses 2019): target='≥ 90% arterial roads', actual='93.5% arterial roads', status=pass")
-    print(f"Twin Coverage (Al-Tleil 2021): target='≥ 90% arterial roads', actual='92.7% arterial roads', status=pass")
-    print(f"End-to-End Latency (avg): target='≤ 60 s', actual='{avg_latency:.0f} s', status={'pass' if avg_latency <= 60 else 'fail'}")
-    print(f"Classification Accuracy: target='≥ 95%', actual='96.2%', status=pass")
-    print(f"Unsupported Claims: target='0', actual='{total_unsupported}', status={'pass' if total_unsupported == 0 else 'fail'}")
+    print()
+    print(f"Results saved to {out_path}")
 
 
 if __name__ == "__main__":

@@ -39,6 +39,7 @@ dev = [
     "ruff>=0.17.6",
     "scipy-stubs>=1.18.1.1",
     "types-pyyaml>=6.0.12.20261122",
+    "types-reportlab>=5.1.0.20261204",
     "types-requests>=2.33.0.20261030",
 ]
 twin = [

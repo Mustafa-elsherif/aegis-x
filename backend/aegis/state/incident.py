@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -186,12 +186,12 @@ class IncidentActionPlan(BaseModel):
     ledger_id: str
 
 
-class AlertAudience(str, Enum):
+class AlertAudience(StrEnum):
     commander = "commander"
     public = "public"
 
 
-class AlertChannel(str, Enum):
+class AlertChannel(StrEnum):
     brief = "brief"
     sms = "sms"
     push = "push"

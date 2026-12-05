@@ -20,9 +20,9 @@ PRODUCER = "planner"
 
 def _build_closures(hazard: HazardAssessment, network: RoadNetwork) -> list[dict[str, Any]]:
     """Build road closure points from red zones."""
-    closures = []
-    from shapely.geometry import Polygon
+    closures: list[dict[str, Any]] = []
     from shapely import unary_union
+    from shapely.geometry import Polygon
 
     red_zones = [z for z in hazard.zones if z.level == "red" and z.kind == "cordon"]
     if not red_zones:
@@ -58,9 +58,9 @@ def _build_closures(hazard: HazardAssessment, network: RoadNetwork) -> list[dict
 def _build_detours(hazard: HazardAssessment, network: RoadNetwork) -> list[dict[str, Any]]:
     """Build detour routes around red zones."""
     # Simplified: find alternative routes for major roads crossing the red zone
-    detours = []
-    from shapely.geometry import Polygon
+    detours: list[dict[str, Any]] = []
     from shapely import unary_union
+    from shapely.geometry import Polygon
 
     red_zones = [z for z in hazard.zones if z.level == "red" and z.kind == "cordon"]
     if not red_zones:
@@ -110,7 +110,7 @@ def _build_sector_assignments(hazard: HazardAssessment, exposure: Exposure) -> l
             exp = exposure.zones[i] if i < len(exposure.zones) else None
             sectors.append(
                 {
-                    "sector": f"Sector {i+1} ({zone.level.upper()})",
+                    "sector": f"Sector {i + 1} ({zone.level.upper()})",
                     "model": zone.model,
                     "hazard": f"{zone.kind} - {zone.level}",
                     "distance_m": zone.distance_m,
@@ -158,7 +158,9 @@ def run_planner(
     resources = {
         "ambulances": len(medical.assignments),
         "hospitals_in_plan": len([a for a in medical.assignments if a.patients > 0]),
-        "burn_capable_hospitals": len([a for a in medical.assignments if a.burn_capable and a.patients > 0]),
+        "burn_capable_hospitals": len(
+            [a for a in medical.assignments if a.burn_capable and a.patients > 0]
+        ),
         "closure_points": len(closures),
     }
 

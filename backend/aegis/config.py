@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     llm_fast_models: list[str] = ["gemini-3.5-flash-lite", "gemini-4-hydrogen"]
     llm_strong_models: list[str] = ["gemini-4-hydrogen", "gemini-3.5-flash-lite"]
     llm_offline: bool = False
+    # Public address of the deployed app, used for the link in public alerts. Unset: no link.
+    public_url: str = ""
 
 
 @lru_cache(maxsize=1)

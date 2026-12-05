@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import math
 import logging
+import math
 import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
-from pathlib import Path
 from typing import Any
 
 import httpx
@@ -62,9 +61,14 @@ class Engine:
         threading.Thread(target=self._load_twins, name="twin-load", daemon=True).start()
 
     def _load_twins(self) -> None:
-        for twin_id, coverage in TWINS.items():
+        # The configured default twin first, then every other covered incident site.
+        twin_ids = [self.settings.twin_id, *(t for t in TWINS if t != self.settings.twin_id)]
+        for twin_id in twin_ids:
+            path = self.settings.data_dir / "twin" / twin_id
+            if twin_id != self.settings.twin_id and not path.exists():
+                continue
             try:
-                self._twins[twin_id] = Twin.load(self.settings.data_dir / "twin" / twin_id)
+                self._twins[twin_id] = Twin.load(path)
             except Exception as exc:
                 log.exception(f"twin {twin_id} load failed")
                 self._twin_errors[twin_id] = type(exc).__name__
@@ -93,9 +97,8 @@ class Engine:
             raise ValueError(f"Non-finite coordinates: lat={lat}, lon={lon}")
         for twin_id, coverage in TWINS.items():
             west, south, east, north = coverage.bbox
-            if west <= lon <= east and south <= lat <= north:
-                if twin_id in self._twins:
-                    return self._twins[twin_id]
+            if west <= lon <= east and south <= lat <= north and twin_id in self._twins:
+                return self._twins[twin_id]
         # Fall back to default twin
         return self.twin()
 
@@ -127,7 +130,11 @@ class Engine:
         try:
             # Use the first report's location to select the appropriate twin
             first_report = reports[0]
-            twin = self.twin_for_location(first_report.lat, first_report.lon) if first_report.lat and first_report.lon else self.twin()
+            twin = (
+                self.twin_for_location(first_report.lat, first_report.lon)
+                if first_report.lat and first_report.lon
+                else self.twin()
+            )
 
             ctx = RunContext(
                 run_id=run_id,
