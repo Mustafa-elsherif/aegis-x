@@ -53,11 +53,8 @@ logs/
 *.log
 *.arrow
 
-# Twin data (built artifacts - only manifest.json tracked via build script)
-data/twin/*/edges.parquet
-data/twin/*/facilities.parquet
-data/twin/*/nodes.parquet
-data/twin/*/population_h3r9.parquet
+# Twin data: the parquet files are tracked so the single Docker image ships with its twins;
+# the .arrow runtime files are derived at build time and stay ignored (see *.arrow above).
 
 # LLM cache
 data/llm_cache/
