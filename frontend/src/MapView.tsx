@@ -16,6 +16,7 @@ const RTL_PLUGIN = new URL(
   "../node_modules/@mapbox/mapbox-gl-rtl-text/dist/mapbox-gl-rtl-text.js",
   import.meta.url,
 ).href;
+// Use a style that supports 3D buildings and terrain
 const STYLE = "https://tiles.openfreemap.org/styles/fiord";
 const CAIRO: [number, number] = [31.235, 30.044];
 const HAZARD = { red: "#E5484D", orange: "#F08A24", yellow: "#F2C94C" };
@@ -96,11 +97,31 @@ export function MapView({ pin, zones, hospitals, onPick, label }: Props) {
       style: STYLE,
       center: CAIRO,
       zoom: 10.5,
+      pitch: 45,       // 3D tilt
+      bearing: 0,      // North-up
       attributionControl: { compact: true },
     });
     map.current = m;
-    m.addControl(new NavigationControl({ showCompass: false }), "bottom-left");
+    m.addControl(new NavigationControl({ showCompass: true }), "bottom-left");
     m.on("load", () => {
+      // Add terrain source for 3D elevation
+      m.addSource("terrain", {
+        type: "raster-dem",
+        url: "mapbox://mapbox.terrain-rgb",
+        tileSize: 256,
+        maxzoom: 14,
+      });
+      m.setTerrain({ source: "terrain", exaggeration: 1.5 });
+
+      // Add 3D buildings layer from the style (fiord includes building extrusion)
+      // The style already includes building layers, we just ensure they're visible
+      const buildingLayerIds = m.getStyle().layers
+        ?.filter((l) => l.type === "fill-extrusion")
+        .map((l) => l.id) ?? [];
+      buildingLayerIds.forEach((id) => {
+        m.setLayoutProperty(id, "visibility", "visible");
+      });
+
       m.addSource("zones", { type: "geojson", data: empty() });
       m.addSource("points", { type: "geojson", data: empty() });
       m.addLayer({
@@ -185,9 +206,9 @@ export function MapView({ pin, zones, hospitals, onPick, label }: Props) {
         for (const c of z.polygon) bounds.extend(c);
       }
       for (const h of hospitals) bounds.extend([h.lon, h.lat]);
-      if (!bounds.isEmpty()) m.fitBounds(bounds, { padding: 60, maxZoom: 16, duration: 600 });
+      if (!bounds.isEmpty()) m.fitBounds(bounds, { padding: 60, maxZoom: 16, duration: 600, pitch: 45, bearing: 0 });
     } else if (pin) {
-      m.easeTo({ center: [pin.lon, pin.lat], zoom: Math.max(m.getZoom(), 14), duration: 600 });
+      m.easeTo({ center: [pin.lon, pin.lat], zoom: Math.max(m.getZoom(), 14), duration: 600, pitch: 45, bearing: 0 });
     }
   }, [zones, hospitals, pin]);
 

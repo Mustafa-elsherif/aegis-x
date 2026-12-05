@@ -1,0 +1,38 @@
+{
+  "twin_id": "majiya-2024",
+  "built_at": "2026-12-04T21:25:24.098315Z",
+  "bbox": [
+    9.3,
+    12.15,
+    9.65,
+    12.45
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap (Overpass API via OSMnx)",
+      "url": "https://www.openstreetmap.org/copyright",
+      "licence": "ODbL-1.0",
+      "downloaded_at": "2026-12-04T21:25:23.805583Z",
+      "snapshot": null
+    },
+    {
+      "name": "WorldPop 2025_constrained",
+      "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/EGY/v1/100m/constrained/egy_pop_2025_CN_100m_R2025A_v1.tif",
+      "licence": "CC-BY-4.0",
+      "downloaded_at": "2026-12-04T21:25:23.805583Z",
+      "snapshot": null
+    },
+    {
+      "name": "WorldPop 2020_unconstrained_unadj",
+      "url": "https://data.worldpop.org/GIS/Population/Global_2000_2020/2020/EGY/egy_ppp_2020_UNadj.tif",
+      "licence": "CC-BY-4.0",
+      "downloaded_at": "2026-12-04T21:25:23.805583Z",
+      "snapshot": null
+    }
+  ],
+  "notes": [
+    "Roads: motorway, motorway_link, trunk, trunk_link, primary, primary_link, secondary, secondary_link, tertiary, tertiary_link.",
+    "speed_kph comes from OSM maxspeed where tagged; elsewhere OSMnx imputes the mean tagged speed of the same road class (speed_source says which).",
+    "Population: pop_central is WorldPop 2025 constrained; pop_low and pop_high are the minimum and maximum of that and WorldPop 2020 unconstrained UN-adjusted, per H3 resolution 9 cell."
+  ]
+}
