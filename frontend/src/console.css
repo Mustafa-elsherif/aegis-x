@@ -1,0 +1,610 @@
+/* Console: the map fills the screen; rails, timeline and the Ask pill float over it. */
+
+.console {
+  --rail: 320px;
+  --rail-top: 72px;
+  --rail-bottom: 140px;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--surface-0);
+  color: var(--text);
+}
+
+@media (min-width: 1920px) {
+  .console {
+    --rail: 380px;
+  }
+}
+
+.console-map {
+  position: absolute;
+  inset: 0;
+}
+
+.console-map .maplibregl-ctrl-attrib {
+  background: color-mix(in srgb, var(--surface-0) 80%, transparent);
+  color: var(--text-faint);
+}
+
+.console-map .maplibregl-ctrl-attrib a {
+  color: var(--text-muted);
+}
+
+/* Header over the map */
+.console-header {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 20;
+}
+
+.console-header-middle {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.console-modes {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-1);
+}
+
+.console-modes a {
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
+}
+
+.console-modes a:hover {
+  color: var(--text);
+}
+
+.console-modes a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* Rails */
+.console-rail {
+  position: absolute;
+  top: var(--rail-top);
+  bottom: var(--rail-bottom);
+  z-index: 10;
+  width: var(--rail);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.console-rail-start {
+  inset-inline-start: 16px;
+}
+
+.console-rail-end {
+  inset-inline-end: 16px;
+}
+
+.console-rail.is-collapsed {
+  bottom: auto;
+  width: auto;
+}
+
+.console-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.console-rail.is-collapsed .console-rail-head {
+  border-bottom: 0;
+}
+
+.console-rail-head h2 {
+  margin: 0;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.console-rail-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-label);
+  cursor: pointer;
+}
+
+.console-rail-toggle:hover {
+  color: var(--text);
+  border-color: var(--text-faint);
+}
+
+.console-rail-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-3) transparent;
+}
+
+/* Report form */
+.console-report {
+  display: grid;
+  gap: 10px;
+}
+
+.console-report label {
+  font-weight: 600;
+}
+
+.console-report textarea {
+  width: 100%;
+  min-height: 140px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-0);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.console-report textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.console-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+
+.console-status {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+}
+
+.console-error {
+  margin: 8px 0 0;
+  color: var(--zone-hot);
+  font-size: var(--fs-small);
+}
+
+.console-start {
+  justify-self: start;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+
+.console-start:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.console-reset {
+  margin-top: 16px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+/* Label/value form */
+.console-facts section + section {
+  margin-top: 20px;
+}
+
+.console-facts h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.console-dl {
+  margin: 0;
+}
+
+.console-fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  animation: console-fact-in var(--t-fast) var(--ease-out) both;
+}
+
+.console-fact:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.console-fact dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+}
+
+.console-fact dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.console-sub {
+  flex-basis: 100%;
+  color: var(--text-faint);
+  font-size: var(--fs-label);
+  font-weight: 400;
+}
+
+a.console-sub {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes console-fact-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Status labels: words first, colour second */
+.console-chip {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.status-confirmed,
+.verdict-pass {
+  color: var(--status-confirmed);
+}
+
+.status-reported {
+  color: var(--status-reported);
+}
+
+.status-conflicting,
+.verdict-return {
+  color: var(--status-conflicting);
+}
+
+.status-unknown {
+  color: var(--status-unknown);
+}
+
+.verdict-block {
+  color: var(--zone-hot);
+}
+
+.console-swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--text-muted);
+}
+
+.console-swatch.zone-red {
+  background: var(--zone-hot);
+}
+
+.console-swatch.zone-orange {
+  background: var(--zone-warm);
+}
+
+.console-swatch.zone-yellow {
+  background: var(--zone-cold);
+}
+
+.console-swatch.zone-advisory {
+  background: transparent;
+  border: 1px dashed var(--text-muted);
+}
+
+.console-unresolved {
+  margin: 0;
+  padding-inline-start: 18px;
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+  line-height: 1.6;
+}
+
+/* Agent rail */
+.console-agents {
+  list-style: none;
+  margin: -8px 0 0;
+  padding: 0;
+}
+
+.console-agents li {
+  border-bottom: 1px solid var(--line);
+}
+
+.console-agents.is-settled li {
+  animation: console-agent-in 150ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 40ms);
+}
+
+@keyframes console-agent-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.console-agent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.console-agent:hover .console-agent-sign {
+  color: var(--accent);
+}
+
+.console-agent:disabled {
+  cursor: default;
+}
+
+.console-agent:disabled:hover .console-agent-sign {
+  color: var(--text);
+}
+
+.console-agent-sign {
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: start;
+  transition: color var(--t-fast) var(--ease-out);
+}
+
+.console-agent-state {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  transition: color 150ms var(--ease-out);
+}
+
+.console-agent-action {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+  font-size: var(--fs-label);
+  line-height: 1.5;
+}
+
+.state-idle {
+  color: var(--text-faint);
+}
+
+.state-working {
+  color: var(--accent);
+}
+
+.state-done {
+  color: var(--status-confirmed);
+}
+
+.state-failed {
+  color: var(--zone-hot);
+}
+
+/* Mode panel: replay, what-if, city, alerts */
+.console-panel {
+  position: absolute;
+  top: var(--rail-top);
+  inset-inline: calc(var(--rail) + 32px);
+  z-index: 9;
+  max-height: calc(100% - var(--rail-top) - var(--rail-bottom));
+  overflow-y: auto;
+  padding: 20px;
+  background: color-mix(in srgb, var(--surface-1) 94%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.console-city h2 {
+  margin: 0 0 8px;
+  font-size: var(--fs-h3);
+}
+
+.console-city .console-dl {
+  max-width: 420px;
+}
+
+/* Agent trace drawer */
+.console-trace {
+  position: absolute;
+  top: var(--rail-top);
+  bottom: 24px;
+  inset-inline-end: 16px;
+  z-index: 30;
+  width: min(560px, calc(100% - 32px));
+  overflow-y: auto;
+  padding: 20px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
+}
+
+.console-trace-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+
+/* Timeline strip */
+.console-timeline {
+  position: absolute;
+  bottom: 88px;
+  inset-inline: 16px;
+  z-index: 10;
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow-x: auto;
+  background: color-mix(in srgb, var(--surface-1) 92%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  scrollbar-width: none;
+}
+
+.console-timeline li {
+  flex: 1 1 0;
+  min-width: 84px;
+  padding: 6px 8px 4px;
+  border-top: 3px solid currentColor;
+  font-size: var(--fs-label);
+  line-height: 1.3;
+  text-align: center;
+  transition: color 150ms var(--ease-out);
+}
+
+.console-timeline li span {
+  color: var(--text-muted);
+}
+
+.console-timeline li.state-working span,
+.console-timeline li.state-done span {
+  color: var(--text);
+}
+
+/* Narrow screens: rails become a bottom sheet */
+.console.is-narrow {
+  --rail-top: 64px;
+}
+
+.console.is-narrow .console-header {
+  grid-template-columns: auto 1fr auto;
+  padding: 10px 12px;
+}
+
+.console.is-narrow .console-header-middle {
+  justify-content: center;
+}
+
+.console.is-narrow .console-header-middle .site-placard,
+.console.is-narrow .console-header-middle .site-mark span {
+  display: none;
+}
+
+.console.is-narrow .console-modes {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.console.is-narrow .console-rail {
+  top: auto;
+  bottom: 88px;
+  inset-inline: 8px;
+  width: auto;
+  max-height: 260px;
+  border-radius: 12px 12px 0 0;
+}
+
+.console.is-narrow .console-rail-end {
+  display: none;
+}
+
+.console.is-narrow .console-rail-start.is-collapsed {
+  max-height: none;
+}
+
+.console.is-narrow .console-panel {
+  inset-inline: 8px;
+  max-height: calc(100% - 64px - 360px);
+}
+
+.console.is-narrow .console-timeline {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .console-fact,
+  .console-agents.is-settled li {
+    animation: none;
+  }
+
+  .console-modes a,
+  .console-agent-sign,
+  .console-agent-state,
+  .console-timeline li,
+  .console-start {
+    transition: none;
+  }
+}

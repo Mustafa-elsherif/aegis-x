@@ -1,0 +1,317 @@
+import type { Lang } from "./i18n";
+
+/** Words the console uses that the older string table does not carry. */
+export interface ConsoleCopy {
+  map: string;
+  live: string;
+  incidentRail: string;
+  agentRail: string;
+  collapse: string;
+  expand: string;
+  report: string;
+  reportHint: string;
+  pinSet: string;
+  pinNone: string;
+  noRun: string;
+  facts: string;
+  zones: string;
+  conditions: string;
+  hospitals: string;
+  checks: string;
+  unresolved: string;
+  ledger: string;
+  beds: string;
+  burn: string;
+  people: string;
+  state: { idle: string; working: string; done: string; failed: string };
+  factStatus: { confirmed: string; reported: string; conflicting: string; unknown: string };
+  zoneLevel: { red: string; orange: string; yellow: string; advisory: string };
+  openTrace: string;
+  closeTrace: string;
+  timeline: string;
+  city: { title: string; hint: string; roads: string; residents: string; hospitals: string; radius: string; twin: string };
+  whatIfWaiting: string;
+  alertsWaiting: string;
+  /** One-line "last action" summaries, built only from values the run produced. */
+  action: {
+    intake: (cls: string, substance: string) => string;
+    vision: string;
+    context: (speed: string, from: string, stability: string) => string;
+    hazard: (zones: number, farthest: string) => string;
+    exposure: (low: string, high: string) => string;
+    medical: (patients: number, hospitals: number) => string;
+    whatif: (plans: number) => string;
+    plan: (closures: number, routes: number) => string;
+    comms: (messages: number, langs: number) => string;
+    guardian: (passed: number, total: number) => string;
+    ledger: (entries: number) => string;
+  };
+}
+
+export const CONSOLE: Record<Lang, ConsoleCopy> = {
+  ar: {
+    map: "خريطة الحادث",
+    live: "مباشر",
+    incidentRail: "الحادث",
+    agentRail: "الوكلاء",
+    collapse: "طي اللوحة",
+    expand: "فتح اللوحة",
+    report: "بلاغ جديد",
+    reportHint: "اكتب ما يحدث، ثم اضغط على الخريطة لتحديد الموقع.",
+    pinSet: "الموقع",
+    pinNone: "لم يحدد موقع بعد",
+    noRun: "لا يوجد حادث نشط",
+    facts: "الحقائق",
+    zones: "المناطق",
+    conditions: "الطقس",
+    hospitals: "المستشفيات",
+    checks: "فحوص الحارس",
+    unresolved: "بنود معلقة",
+    ledger: "السجل",
+    beds: "أسرة",
+    burn: "حروق",
+    people: "نسمة",
+    state: { idle: "خامل", working: "يعمل", done: "تم", failed: "فشل" },
+    factStatus: { confirmed: "مؤكد", reported: "مبلغ عنه", conflicting: "متعارض", unknown: "غير معروف" },
+    zoneLevel: { red: "ساخنة", orange: "دافئة", yellow: "باردة", advisory: "تحذيرية" },
+    openTrace: "عرض أثر الوكيل",
+    closeTrace: "إغلاق الأثر",
+    timeline: "مسار التشغيل",
+    city: {
+      title: "توأم المدينة",
+      hint: "اضغط على أي نقطة في الخريطة لقراءة ما يعرفه التوأم عنها.",
+      roads: "مقاطع طرق",
+      residents: "سكان",
+      hospitals: "مستشفيات",
+      radius: "نصف القطر",
+      twin: "نسخة التوأم",
+    },
+    whatIfWaiting: "تظهر البدائل بعد انتهاء التشغيل.",
+    alertsWaiting: "تظهر الرسائل بعد أن يكتب وكيل الاتصالات.",
+    action: {
+      intake: (c, s) => `صنف الحادث ${c} · ${s}`,
+      vision: "لا توجد صورة في البلاغ",
+      context: (v, d, st) => `رياح ${v} م/ث من ${d}° · ثبات ${st}`,
+      hazard: (n, far) => `${n} مناطق · أبعدها ${far} م`,
+      exposure: (lo, hi) => `${lo}–${hi} نسمة في المنطقة الدافئة`,
+      medical: (p, h) => `${p} مصاب على ${h} مستشفيات`,
+      whatif: (n) => `قارن ${n} خطط`,
+      plan: (c, r) => `${c} نقاط إغلاق · ${r} مسارات`,
+      comms: (m, l) => `${m} رسائل بـ ${l} لغات`,
+      guardian: (p, t) => `${p} من ${t} فحوص ناجحة`,
+      ledger: (n) => `${n} قيود موقعة`,
+    },
+  },
+  en: {
+    map: "Incident map",
+    live: "Live",
+    incidentRail: "Incident",
+    agentRail: "Agents",
+    collapse: "Collapse panel",
+    expand: "Expand panel",
+    report: "New report",
+    reportHint: "Describe what is happening, then click the map to set the location.",
+    pinSet: "Location",
+    pinNone: "No location set yet",
+    noRun: "No active incident",
+    facts: "Facts",
+    zones: "Zones",
+    conditions: "Weather",
+    hospitals: "Hospitals",
+    checks: "Guardian checks",
+    unresolved: "Unresolved",
+    ledger: "Ledger",
+    beds: "beds",
+    burn: "burn",
+    people: "people",
+    state: { idle: "idle", working: "working", done: "done", failed: "failed" },
+    factStatus: { confirmed: "confirmed", reported: "reported", conflicting: "conflicting", unknown: "unknown" },
+    zoneLevel: { red: "hot", orange: "warm", yellow: "cold", advisory: "advisory" },
+    openTrace: "Open agent trace",
+    closeTrace: "Close trace",
+    timeline: "Run timeline",
+    city: {
+      title: "City twin",
+      hint: "Click any point on the map to read what the twin knows about it.",
+      roads: "Road segments",
+      residents: "Residents",
+      hospitals: "Hospitals",
+      radius: "Radius",
+      twin: "Twin build",
+    },
+    whatIfWaiting: "Alternatives appear once the run finishes.",
+    alertsWaiting: "Messages appear once the communications agent has written them.",
+    action: {
+      intake: (c, s) => `Classified ${c} · ${s}`,
+      vision: "No image in the report",
+      context: (v, d, st) => `Wind ${v} m/s from ${d}° · class ${st}`,
+      hazard: (n, far) => `${n} zones · farthest ${far} m`,
+      exposure: (lo, hi) => `${lo}–${hi} people in the warm zone`,
+      medical: (p, h) => `${p} patients to ${h} hospitals`,
+      whatif: (n) => `Compared ${n} plans`,
+      plan: (c, r) => `${c} closures · ${r} routes`,
+      comms: (m, l) => `${m} messages in ${l} languages`,
+      guardian: (p, t) => `${p} of ${t} checks passed`,
+      ledger: (n) => `${n} signed entries`,
+    },
+  },
+  fr: {
+    map: "Carte de l'incident",
+    live: "En direct",
+    incidentRail: "Incident",
+    agentRail: "Agents",
+    collapse: "Replier le panneau",
+    expand: "Déplier le panneau",
+    report: "Nouveau signalement",
+    reportHint: "Décrivez la situation, puis cliquez sur la carte pour placer le lieu.",
+    pinSet: "Lieu",
+    pinNone: "Aucun lieu défini",
+    noRun: "Aucun incident actif",
+    facts: "Faits",
+    zones: "Zones",
+    conditions: "Météo",
+    hospitals: "Hôpitaux",
+    checks: "Contrôles du gardien",
+    unresolved: "Points ouverts",
+    ledger: "Registre",
+    beds: "lits",
+    burn: "brûlés",
+    people: "personnes",
+    state: { idle: "inactif", working: "en cours", done: "terminé", failed: "échec" },
+    factStatus: { confirmed: "confirmé", reported: "signalé", conflicting: "contradictoire", unknown: "inconnu" },
+    zoneLevel: { red: "chaude", orange: "tiède", yellow: "froide", advisory: "vigilance" },
+    openTrace: "Ouvrir la trace de l'agent",
+    closeTrace: "Fermer la trace",
+    timeline: "Déroulé de l'exécution",
+    city: {
+      title: "Jumeau de la ville",
+      hint: "Cliquez sur un point de la carte pour lire ce que le jumeau en sait.",
+      roads: "Tronçons de route",
+      residents: "Habitants",
+      hospitals: "Hôpitaux",
+      radius: "Rayon",
+      twin: "Version du jumeau",
+    },
+    whatIfWaiting: "Les alternatives apparaissent à la fin de l'exécution.",
+    alertsWaiting: "Les messages apparaissent une fois rédigés par l'agent de communication.",
+    action: {
+      intake: (c, s) => `Classé ${c} · ${s}`,
+      vision: "Aucune image dans le signalement",
+      context: (v, d, st) => `Vent ${v} m/s du ${d}° · classe ${st}`,
+      hazard: (n, far) => `${n} zones · la plus loin à ${far} m`,
+      exposure: (lo, hi) => `${lo}–${hi} personnes en zone tiède`,
+      medical: (p, h) => `${p} patients vers ${h} hôpitaux`,
+      whatif: (n) => `${n} plans comparés`,
+      plan: (c, r) => `${c} fermetures · ${r} itinéraires`,
+      comms: (m, l) => `${m} messages en ${l} langues`,
+      guardian: (p, t) => `${p} contrôles réussis sur ${t}`,
+      ledger: (n) => `${n} entrées signées`,
+    },
+  },
+  de: {
+    map: "Einsatzkarte",
+    live: "Live",
+    incidentRail: "Einsatz",
+    agentRail: "Agenten",
+    collapse: "Leiste einklappen",
+    expand: "Leiste ausklappen",
+    report: "Neue Meldung",
+    reportHint: "Beschreiben Sie die Lage und klicken Sie dann auf die Karte, um den Ort zu setzen.",
+    pinSet: "Ort",
+    pinNone: "Noch kein Ort gesetzt",
+    noRun: "Kein aktiver Einsatz",
+    facts: "Fakten",
+    zones: "Zonen",
+    conditions: "Wetter",
+    hospitals: "Kliniken",
+    checks: "Wächter-Prüfungen",
+    unresolved: "Offene Punkte",
+    ledger: "Protokoll",
+    beds: "Betten",
+    burn: "Verbrennung",
+    people: "Personen",
+    state: { idle: "bereit", working: "arbeitet", done: "fertig", failed: "Fehler" },
+    factStatus: { confirmed: "bestätigt", reported: "gemeldet", conflicting: "widersprüchlich", unknown: "unbekannt" },
+    zoneLevel: { red: "heiß", orange: "warm", yellow: "kalt", advisory: "Hinweis" },
+    openTrace: "Agentenspur öffnen",
+    closeTrace: "Spur schließen",
+    timeline: "Ablauf",
+    city: {
+      title: "Stadtzwilling",
+      hint: "Klicken Sie auf einen Punkt der Karte, um zu sehen, was der Zwilling darüber weiß.",
+      roads: "Straßenabschnitte",
+      residents: "Einwohner",
+      hospitals: "Kliniken",
+      radius: "Radius",
+      twin: "Zwilling-Stand",
+    },
+    whatIfWaiting: "Alternativen erscheinen, sobald der Lauf fertig ist.",
+    alertsWaiting: "Meldungen erscheinen, sobald der Kommunikationsagent sie geschrieben hat.",
+    action: {
+      intake: (c, s) => `Eingestuft als ${c} · ${s}`,
+      vision: "Kein Bild in der Meldung",
+      context: (v, d, st) => `Wind ${v} m/s aus ${d}° · Klasse ${st}`,
+      hazard: (n, far) => `${n} Zonen · weiteste ${far} m`,
+      exposure: (lo, hi) => `${lo}–${hi} Personen in der warmen Zone`,
+      medical: (p, h) => `${p} Patienten auf ${h} Kliniken`,
+      whatif: (n) => `${n} Pläne verglichen`,
+      plan: (c, r) => `${c} Sperrungen · ${r} Routen`,
+      comms: (m, l) => `${m} Meldungen in ${l} Sprachen`,
+      guardian: (p, t) => `${p} von ${t} Prüfungen bestanden`,
+      ledger: (n) => `${n} signierte Einträge`,
+    },
+  },
+  it: {
+    map: "Mappa dell'incidente",
+    live: "Dal vivo",
+    incidentRail: "Incidente",
+    agentRail: "Agenti",
+    collapse: "Comprimi pannello",
+    expand: "Espandi pannello",
+    report: "Nuova segnalazione",
+    reportHint: "Descrivi cosa succede, poi clicca sulla mappa per fissare il luogo.",
+    pinSet: "Luogo",
+    pinNone: "Nessun luogo ancora",
+    noRun: "Nessun incidente attivo",
+    facts: "Fatti",
+    zones: "Zone",
+    conditions: "Meteo",
+    hospitals: "Ospedali",
+    checks: "Controlli del guardiano",
+    unresolved: "Punti aperti",
+    ledger: "Registro",
+    beds: "letti",
+    burn: "ustioni",
+    people: "persone",
+    state: { idle: "inattivo", working: "al lavoro", done: "fatto", failed: "errore" },
+    factStatus: { confirmed: "confermato", reported: "segnalato", conflicting: "in conflitto", unknown: "sconosciuto" },
+    zoneLevel: { red: "calda", orange: "tiepida", yellow: "fredda", advisory: "avviso" },
+    openTrace: "Apri la traccia dell'agente",
+    closeTrace: "Chiudi traccia",
+    timeline: "Sequenza dell'esecuzione",
+    city: {
+      title: "Gemello della città",
+      hint: "Clicca su un punto della mappa per leggere cosa ne sa il gemello.",
+      roads: "Tratti stradali",
+      residents: "Residenti",
+      hospitals: "Ospedali",
+      radius: "Raggio",
+      twin: "Versione del gemello",
+    },
+    whatIfWaiting: "Le alternative compaiono a fine esecuzione.",
+    alertsWaiting: "I messaggi compaiono quando l'agente di comunicazione li ha scritti.",
+    action: {
+      intake: (c, s) => `Classificato ${c} · ${s}`,
+      vision: "Nessuna immagine nella segnalazione",
+      context: (v, d, st) => `Vento ${v} m/s da ${d}° · classe ${st}`,
+      hazard: (n, far) => `${n} zone · la più lontana a ${far} m`,
+      exposure: (lo, hi) => `${lo}–${hi} persone in zona tiepida`,
+      medical: (p, h) => `${p} pazienti verso ${h} ospedali`,
+      whatif: (n) => `${n} piani confrontati`,
+      plan: (c, r) => `${c} chiusure · ${r} percorsi`,
+      comms: (m, l) => `${m} messaggi in ${l} lingue`,
+      guardian: (p, t) => `${p} controlli superati su ${t}`,
+      ledger: (n) => `${n} voci firmate`,
+    },
+  },
+};

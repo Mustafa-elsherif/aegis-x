@@ -9,4 +9,6 @@ export default defineConfig({
   plugins: [react()],
   define: { __APP_VERSION__: JSON.stringify(version) },
   server: { proxy: { '/api': 'http://127.0.0.1:8000' } },
+  // maplibre-gl v6 resolves its worker next to its own module; pre-bundling breaks that path.
+  optimizeDeps: { exclude: ['maplibre-gl'] },
 })

@@ -1,0 +1,329 @@
+import {
+  type GeoJSONSource,
+  getRTLTextPluginStatus,
+  LngLatBounds,
+  Map as MlMap,
+  type MapMouseEvent,
+  setRTLTextPlugin,
+} from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import { useEffect, useRef } from "react";
+import type { Conditions, GeoZone, HospitalAssignment, LatLon } from "./api";
+import { warmBasemap } from "./mapTheme";
+
+// MapLibre loads this self-contained build in its workers to shape Arabic labels.
+const RTL_PLUGIN = new URL(
+  "../node_modules/@mapbox/mapbox-gl-rtl-text/dist/mapbox-gl-rtl-text.js",
+  import.meta.url,
+).href;
+
+// OpenFreeMap "fiord": a dark vector basemap whose openmaptiles source carries
+// building footprints with render_height, which the console raises into 3D.
+const STYLE = "https://tiles.openfreemap.org/styles/fiord";
+
+/** The opening frames Greater Cairo, then settles on the Al-Warraq reference incident. */
+const REGION = { center: [31.235, 30.044] as [number, number], zoom: 9.2, pitch: 0, bearing: 0 };
+export const WARRAQ = {
+  center: [31.2017, 30.101] as [number, number],
+  zoom: 15.4,
+  pitch: 55,
+  bearing: -18,
+};
+
+const HAZARD = { red: "#E5484D", orange: "#F08A24", yellow: "#F2C94C" };
+const ADVISORY = "#A39C90";
+// Hot zones stand tallest so the rings read as a stack from the side.
+const HEIGHT = { red: 90, orange: 55, yellow: 25 };
+const GROW_ORDER: GeoZone["level"][] = ["red", "orange", "yellow"];
+
+type Collection = GeoJSON.FeatureCollection;
+const empty = (): Collection => ({ type: "FeatureCollection", features: [] });
+
+function zonesGeoJson(zones: GeoZone[]): Collection {
+  return {
+    type: "FeatureCollection",
+    features: zones.map((z) => ({
+      type: "Feature",
+      properties: {
+        level: z.level,
+        kind: z.kind,
+        color: z.kind === "advisory" ? ADVISORY : HAZARD[z.level],
+        height: z.kind === "advisory" ? 8 : HEIGHT[z.level],
+      },
+      geometry: { type: "Polygon", coordinates: [[...z.polygon, z.polygon[0]]] },
+    })),
+  };
+}
+
+function pointsGeoJson(pin: LatLon | null, hospitals: HospitalAssignment[]): Collection {
+  const features: GeoJSON.Feature[] = hospitals.map((h) => ({
+    type: "Feature",
+    properties: { kind: "hospital", label: h.patients > 0 ? String(h.patients) : "" },
+    geometry: { type: "Point", coordinates: [h.lon, h.lat] },
+  }));
+  if (pin) {
+    features.push({
+      type: "Feature",
+      properties: { kind: "incident", label: "" },
+      geometry: { type: "Point", coordinates: [pin.lon, pin.lat] },
+    });
+  }
+  return { type: "FeatureCollection", features };
+}
+
+/** Metres to degrees around a latitude, for drawing the wind cone. */
+function offset(p: LatLon, metres: number, bearingDeg: number): [number, number] {
+  const b = (bearingDeg * Math.PI) / 180;
+  const dLat = (metres * Math.cos(b)) / 111_320;
+  const dLon = (metres * Math.sin(b)) / (111_320 * Math.cos((p.lat * Math.PI) / 180));
+  return [p.lon + dLon, p.lat + dLat];
+}
+
+/**
+ * A cone that opens downwind of the source, as long as the farthest hazard zone.
+ * It shows where the measured wind carries the release; the zones themselves come
+ * from the hazard models.
+ */
+function plumeGeoJson(source: LatLon | null, wind: Conditions | null, zones: GeoZone[]): Collection {
+  if (!source || !wind || zones.length === 0) return empty();
+  const reach = Math.max(...zones.map((z) => z.distance_m ?? 0), 400);
+  const downwind = (wind.wind_from_deg + 180) % 360;
+  const half = wind.wind_speed_m_s < 2 ? 35 : 22;
+  const ring: [number, number][] = [[source.lon, source.lat]];
+  for (let a = -half; a <= half; a += 4) ring.push(offset(source, reach, downwind + a));
+  ring.push([source.lon, source.lat]);
+  return {
+    type: "FeatureCollection",
+    features: [{ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [ring] } }],
+  };
+}
+
+interface Props {
+  pin: LatLon | null;
+  zones: GeoZone[];
+  hospitals: HospitalAssignment[];
+  wind: Conditions | null;
+  /** Space the rails cover on each side, so fitted views stay in the open middle. */
+  padding: { left: number; right: number; top: number; bottom: number };
+  reduced: boolean;
+  onPick: (p: LatLon) => void;
+  /** Called once the opening has finished or was skipped. */
+  onSettled: () => void;
+  label: string;
+}
+
+export function ConsoleMap({ pin, zones, hospitals, wind, padding, reduced, onPick, onSettled, label }: Props) {
+  const container = useRef<HTMLDivElement>(null);
+  const map = useRef<MlMap | null>(null);
+  const ready = useRef(false);
+  const handlers = useRef({ onPick, onSettled });
+  const latest = useRef({ pin, zones, hospitals, wind, padding });
+  useEffect(() => {
+    handlers.current = { onPick, onSettled };
+    latest.current = { pin, zones, hospitals, wind, padding };
+  });
+
+  useEffect(() => {
+    if (!container.current) return;
+    if (getRTLTextPluginStatus() === "unavailable") {
+      void setRTLTextPlugin(RTL_PLUGIN, true);
+    }
+    const start = reduced ? WARRAQ : REGION;
+    const m = new MlMap({
+      container: container.current,
+      style: STYLE,
+      center: start.center,
+      zoom: start.zoom,
+      pitch: start.pitch,
+      bearing: start.bearing,
+      maxPitch: 70,
+      attributionControl: { compact: true },
+    });
+    map.current = m;
+
+    let settled = false;
+    const settle = () => {
+      if (settled) return;
+      settled = true;
+      for (const ev of SKIP_EVENTS) window.removeEventListener(ev, skip, true);
+      handlers.current.onSettled();
+    };
+    const skip = () => {
+      if (settled) return;
+      m.stop();
+      m.jumpTo(WARRAQ);
+      settle();
+    };
+    const SKIP_EVENTS = ["mousedown", "wheel", "touchstart", "keydown"] as const;
+
+    m.on("load", () => {
+      warmBasemap(m);
+      const firstSymbol = m.getStyle().layers.find((l) => l.type === "symbol")?.id;
+      if (m.getSource("openmaptiles")) {
+        m.addLayer(
+          {
+            id: "buildings-3d",
+            type: "fill-extrusion",
+            source: "openmaptiles",
+            "source-layer": "building",
+            minzoom: 13,
+            paint: {
+              "fill-extrusion-color": "#2C2823",
+              "fill-extrusion-height": ["coalesce", ["get", "render_height"], 6],
+              "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+              "fill-extrusion-opacity": 0.88,
+            },
+          },
+          firstSymbol,
+        );
+      }
+      m.addSource("plume", { type: "geojson", data: empty() });
+      m.addSource("zones", { type: "geojson", data: empty() });
+      m.addSource("points", { type: "geojson", data: empty() });
+      m.addLayer({
+        id: "plume-fill",
+        type: "fill",
+        source: "plume",
+        paint: { "fill-color": "#EDE9E2", "fill-opacity": 0.06 },
+      });
+      m.addLayer({
+        id: "plume-line",
+        type: "line",
+        source: "plume",
+        paint: { "line-color": "#EDE9E2", "line-opacity": 0.45, "line-width": 1, "line-dasharray": [2, 3] },
+      });
+      m.addLayer({
+        id: "zone-extrusion",
+        type: "fill-extrusion",
+        source: "zones",
+        filter: ["==", ["get", "kind"], "cordon"],
+        paint: {
+          "fill-extrusion-color": ["get", "color"],
+          "fill-extrusion-height": ["get", "height"],
+          "fill-extrusion-opacity": 0.22,
+        },
+      });
+      m.addLayer({
+        id: "zone-ring",
+        type: "line",
+        source: "zones",
+        filter: ["==", ["get", "kind"], "cordon"],
+        paint: {
+          "line-color": ["get", "color"],
+          "line-width": 2,
+          "line-opacity": 0.95,
+          "line-opacity-transition": { duration: reduced ? 0 : 400, delay: 0 },
+        },
+      });
+      m.addLayer({
+        id: "zone-advisory-line",
+        type: "line",
+        source: "zones",
+        filter: ["==", ["get", "kind"], "advisory"],
+        paint: { "line-color": ADVISORY, "line-width": 1.5, "line-dasharray": [3, 2] },
+      });
+      m.addLayer({
+        id: "hospital",
+        type: "circle",
+        source: "points",
+        filter: ["==", ["get", "kind"], "hospital"],
+        paint: {
+          "circle-radius": 7,
+          "circle-color": "#EDE9E2",
+          "circle-stroke-color": "#0E0D0B",
+          "circle-stroke-width": 2,
+        },
+      });
+      m.addLayer({
+        id: "hospital-label",
+        type: "symbol",
+        source: "points",
+        filter: ["==", ["get", "kind"], "hospital"],
+        layout: {
+          "text-field": ["get", "label"],
+          "text-font": ["Noto Sans Bold"],
+          "text-size": 12,
+          "text-offset": [0, 1.4],
+        },
+        paint: { "text-color": "#EDE9E2", "text-halo-color": "#0E0D0B", "text-halo-width": 1.5 },
+      });
+      m.addLayer({
+        id: "incident",
+        type: "circle",
+        source: "points",
+        filter: ["==", ["get", "kind"], "incident"],
+        paint: {
+          "circle-radius": 8,
+          "circle-color": "#F2A007",
+          "circle-stroke-color": "#0E0D0B",
+          "circle-stroke-width": 2,
+        },
+      });
+      ready.current = true;
+      draw(m, latest.current, reduced);
+
+      if (reduced) {
+        settle();
+        return;
+      }
+      for (const ev of SKIP_EVENTS) window.addEventListener(ev, skip, true);
+      m.flyTo({ ...WARRAQ, duration: 3800, curve: 1.3, essential: false });
+      m.once("moveend", settle);
+    });
+    m.on("click", (e: MapMouseEvent) => handlers.current.onPick({ lat: e.lngLat.lat, lon: e.lngLat.lng }));
+
+    return () => {
+      for (const ev of SKIP_EVENTS) window.removeEventListener(ev, skip, true);
+      ready.current = false;
+      m.remove();
+      map.current = null;
+    };
+    // The map is built once; later prop changes are drawn by the effect below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready.current) return;
+    return draw(m, { pin, zones, hospitals, wind, padding }, reduced);
+  }, [pin, zones, hospitals, wind, padding, reduced]);
+
+  return <div ref={container} className="console-map" role="application" aria-label={label} />;
+}
+
+/** Puts the current state on the map; zones grow hot, warm, then cold, 250 ms apart. */
+function draw(
+  m: MlMap,
+  s: { pin: LatLon | null; zones: GeoZone[]; hospitals: HospitalAssignment[]; wind: Conditions | null; padding: Props["padding"] },
+  reduced: boolean,
+): () => void {
+  (m.getSource("points") as GeoJSONSource).setData(pointsGeoJson(s.pin, s.hospitals));
+  (m.getSource("plume") as GeoJSONSource).setData(plumeGeoJson(s.pin, s.wind, s.zones));
+  const zonesSource = m.getSource("zones") as GeoJSONSource;
+  const timers: number[] = [];
+  if (reduced || s.zones.length === 0) {
+    zonesSource.setData(zonesGeoJson(s.zones));
+  } else {
+    GROW_ORDER.forEach((_, i) => {
+      const levels = new Set(GROW_ORDER.slice(0, i + 1));
+      timers.push(
+        window.setTimeout(
+          () => zonesSource.setData(zonesGeoJson(s.zones.filter((z) => z.kind === "advisory" || levels.has(z.level)))),
+          i * 250,
+        ),
+      );
+    });
+  }
+  if (s.zones.length > 0) {
+    const bounds = new LngLatBounds();
+    for (const z of s.zones) for (const p of z.polygon) bounds.extend(p);
+    for (const h of s.hospitals) bounds.extend([h.lon, h.lat]);
+    m.fitBounds(bounds, {
+      padding: { left: s.padding.left + 32, right: s.padding.right + 32, top: s.padding.top + 32, bottom: s.padding.bottom + 32 },
+      pitch: 50,
+      maxZoom: 15.5,
+      duration: reduced ? 0 : 1200,
+    });
+  }
+  return () => timers.forEach((t) => window.clearTimeout(t));
+}

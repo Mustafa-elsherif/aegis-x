@@ -26,7 +26,7 @@ const LICENCES_URL = `${GITHUB_URL}/tree/main/frontend/public/licences`;
 const CAPABILITY_ORDER: CapabilityKey[] = ["replay", "agents", "whatIf", "city", "dialect", "photo", "guardian"];
 const FILTERS: InsideFilter[] = ["all", "agents", "modes", "tools", "evaluation", "data", "deployment"];
 
-function useReducedMotion(): boolean {
+export function useReducedMotion(): boolean {
   const query = "(prefers-reduced-motion: reduce)";
   const [reduced, setReduced] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
@@ -137,7 +137,7 @@ export function Site({
   );
 }
 
-function LanguageSwitch({ lang, setLang, label }: { lang: Lang; setLang: (l: Lang) => void; label: string }) {
+export function LanguageSwitch({ lang, setLang, label }: { lang: Lang; setLang: (l: Lang) => void; label: string }) {
   return (
     <div className="site-languages" role="group" aria-label={label}>
       {LANGUAGES.map((l) => (
@@ -156,7 +156,7 @@ function LanguageSwitch({ lang, setLang, label }: { lang: Lang; setLang: (l: Lan
   );
 }
 
-function Menu({
+export function Menu({
   lang,
   copy,
   onClose,
@@ -283,7 +283,7 @@ function Menu({
   );
 }
 
-function Placard({ un }: { un: string }) {
+export function Placard({ un }: { un: string }) {
   return (
     <span className="site-placard" aria-label={`UN ${un}`}>
       {un}

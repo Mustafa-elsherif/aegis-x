@@ -1,0 +1,786 @@
+import { type CSSProperties, type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { AgentTraceView } from "./AgentTraceView";
+import { AlertsPanel } from "./AlertsPanel";
+import {
+  type CityProfile,
+  type CounterfactualPlan,
+  type Fact,
+  type Health,
+  type LatLon,
+  type NodeName,
+  type NodeStatus,
+  type RunState,
+  getAgentTrace,
+  getCity,
+  getHealth,
+  getWhatIfScenarios,
+  postDecision,
+  startIncident,
+  useRun,
+} from "./api";
+import { AskAegis } from "./AskAegis";
+import { ConsoleMap } from "./ConsoleMap";
+import { CONSOLE, type ConsoleCopy } from "./consoleCopy";
+import { formatNumber, type Lang, STRINGS } from "./i18n";
+import { IapButton } from "./IapButton";
+import { IconClose, IconMenu } from "./icons";
+import { LanguageSwitch, Menu, Placard, useReducedMotion } from "./Landing";
+import { LogoMark } from "./Logo";
+import { ReplayView } from "./ReplayView";
+import { CALL_SIGNS, SITE } from "./site";
+import { WhatIfView } from "./WhatIfView";
+import "./console.css";
+
+export type ConsoleMode = "live" | "replay" | "what-if" | "city" | "alerts";
+
+const MODES: { mode: ConsoleMode; hash: string }[] = [
+  { mode: "live", hash: "#/console" },
+  { mode: "replay", hash: "#/console/replay" },
+  { mode: "what-if", hash: "#/console/what-if" },
+  { mode: "city", hash: "#/console/city" },
+  { mode: "alerts", hash: "#/console/alerts" },
+];
+
+/** The graph nodes each call sign answers for. LEDGER is read from the run's trace. */
+const AGENT_NODES: Record<(typeof CALL_SIGNS)[number], NodeName[]> = {
+  "AEGIS-INTAKE": ["intake"],
+  "AEGIS-VISION": ["vision"],
+  "AEGIS-CONTEXT": ["context"],
+  "AEGIS-HAZARD": ["hazard"],
+  "AEGIS-EXPOSURE": ["exposure"],
+  "AEGIS-MED": ["medical"],
+  "AEGIS-WHATIF": ["counterfactual"],
+  "AEGIS-PLAN": ["planner"],
+  "AEGIS-COMMS": ["communications"],
+  "AEGIS-GUARDIAN": ["gate1", "gate2", "gate3"],
+  "AEGIS-LEDGER": [],
+};
+
+/** The ordered pipeline, drawn as the timeline strip. */
+const PIPELINE: NodeName[] = [
+  "intake",
+  "vision",
+  "context",
+  "gate1",
+  "hazard",
+  "exposure",
+  "medical",
+  "gate2",
+  "counterfactual",
+  "planner",
+  "gate3",
+  "communications",
+];
+
+type AgentState = "idle" | "working" | "done" | "failed";
+type Phase = "idle" | "running" | "done" | "blocked" | "failed";
+
+function nodeState(statuses: (NodeStatus | undefined)[], phase: Phase): AgentState {
+  if (statuses.some((s) => s === "failed")) return "failed";
+  if (statuses.some((s) => s === "running")) return "working";
+  if (statuses.length > 0 && statuses.every((s) => s === "done")) return "done";
+  if (statuses.some((s) => s === "done")) return phase === "running" ? "working" : "done";
+  return "idle";
+}
+
+function useRailWidth(): number {
+  const query = "(min-width: 1920px)";
+  const [wide, setWide] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide ? 380 : 320;
+}
+
+function useNarrow(): boolean {
+  const query = "(max-width: 720px)";
+  const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setNarrow(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return narrow;
+}
+
+const metres = (m: number, lang: Lang) => `${formatNumber(m, lang)} m`;
+
+/** One line per agent, built only from what the run produced. */
+function lastAction(
+  sign: (typeof CALL_SIGNS)[number],
+  s: RunState,
+  ledgerEntries: number | null,
+  c: ConsoleCopy,
+  lang: Lang,
+  state: AgentState,
+): string {
+  const unknown = c.factStatus.unknown;
+  const a = c.action;
+  switch (sign) {
+    case "AEGIS-INTAKE":
+      return s.record ? a.intake(s.record.incident_class.value ?? unknown, s.record.substance.value ?? unknown) : "";
+    case "AEGIS-VISION":
+      return state === "done" ? a.vision : "";
+    case "AEGIS-CONTEXT":
+      return s.conditions
+        ? a.context(
+            `${formatNumber(s.conditions.wind_speed_m_s, lang, 1)} m/s`,
+            `${formatNumber(s.conditions.wind_from_deg, lang)}°`,
+            s.conditions.stability,
+          )
+        : "";
+    case "AEGIS-HAZARD": {
+      if (!s.hazard) return "";
+      const far = Math.max(0, ...s.hazard.zones.map((z) => z.distance_m ?? 0));
+      return a.hazard(s.hazard.zones.length, metres(far, lang));
+    }
+    case "AEGIS-EXPOSURE": {
+      if (!s.exposure) return "";
+      const low = s.exposure.zones.reduce((t, z) => t + z.population_low, 0);
+      const high = s.exposure.zones.reduce((t, z) => t + z.population_high, 0);
+      return a.exposure(formatNumber(low, lang), formatNumber(high, lang));
+    }
+    case "AEGIS-MED":
+      return s.medical
+        ? a.medical(s.medical.casualties_planned, s.medical.assignments.filter((h) => h.patients > 0).length)
+        : "";
+    case "AEGIS-WHATIF":
+      return s.counterfactual_plans ? a.whatif(s.counterfactual_plans.length) : "";
+    case "AEGIS-PLAN":
+      return s.iap ? a.plan(s.iap.closures.length, s.iap.response_routes.length) : "";
+    case "AEGIS-COMMS": {
+      if (!s.communications) return "";
+      const all = [...s.communications.commander_brief, ...s.communications.public_alerts];
+      return a.comms(all.length, new Set(all.map((m) => m.lang)).size);
+    }
+    case "AEGIS-GUARDIAN":
+      return s.verdicts.length > 0
+        ? a.guardian(s.verdicts.filter((v) => v.status === "pass").length, s.verdicts.length)
+        : "";
+    case "AEGIS-LEDGER":
+      return ledgerEntries !== null ? a.ledger(ledgerEntries) : "";
+  }
+}
+
+const FACT_KEYS = [
+  "incident_class",
+  "substance",
+  "un_number",
+  "place",
+  "quantity_m3",
+  "quantity_kg",
+  "casualties_reported",
+  "vehicles_involved",
+  "time_reported",
+] as const;
+
+function factValue(f: Fact<unknown>, lang: Lang): string | null {
+  const v = f.value ?? f.planning_value;
+  if (v === null || v === undefined) return null;
+  if (typeof v === "number") return formatNumber(v, lang, Number.isInteger(v) ? 0 : 1);
+  return String(v);
+}
+
+interface Props {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  mode: ConsoleMode;
+  incident?: string;
+  runId: string | null;
+  setRunId: (id: string | null) => void;
+}
+
+export function Console({ lang, setLang, mode, incident, runId, setRunId }: Props) {
+  const c = CONSOLE[lang];
+  const site = SITE[lang];
+  const t = STRINGS[lang];
+  const reduced = useReducedMotion();
+  const railWidth = useRailWidth();
+  const narrow = useNarrow();
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [startOpen, setStartOpen] = useState(true);
+  const [endOpen, setEndOpen] = useState(true);
+  const [settled, setSettled] = useState(false);
+  const [health, setHealth] = useState<Health | null>(null);
+  const [healthError, setHealthError] = useState(false);
+  const [text, setText] = useState("");
+  const [picked, setPicked] = useState<LatLon | null>(null);
+  const [referenceTime, setReferenceTime] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [traceOpen, setTraceOpen] = useState(false);
+  const [ledgerEntries, setLedgerEntries] = useState<number | null>(null);
+  const [whatIf, setWhatIf] = useState<{ baseline: CounterfactualPlan; scenarios: CounterfactualPlan[] } | null>(null);
+  const [decision, setDecision] = useState<string | null>(null);
+  const [city, setCity] = useState<CityProfile | null>(null);
+  const [cityError, setCityError] = useState<string | null>(null);
+
+  const { state, nodes, phase } = useRun(runId);
+
+  // The twin loads in the background after the server starts; poll until it is ready.
+  useEffect(() => {
+    let alive = true;
+    let timer = 0;
+    const poll = () => {
+      getHealth()
+        .then((h) => {
+          if (!alive) return;
+          setHealth(h);
+          setHealthError(false);
+          if (h.twin.status !== "ready") timer = window.setTimeout(poll, 3000);
+        })
+        .catch(() => {
+          if (!alive) return;
+          setHealthError(true);
+          timer = window.setTimeout(poll, 3000);
+        });
+    };
+    poll();
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  // Menu links are hash links; leaving the page closes the menu.
+  useEffect(() => {
+    const close = () => setMenuOpen(false);
+    window.addEventListener("hashchange", close);
+    return () => window.removeEventListener("hashchange", close);
+  }, []);
+
+  // Counts the ledger and fetches the what-if scenarios once the run has finished.
+  useEffect(() => {
+    setLedgerEntries(null);
+    setWhatIf(null);
+    setDecision(null);
+    if (!runId || (phase !== "done" && phase !== "blocked")) return;
+    let alive = true;
+    getAgentTrace(runId)
+      .then((tr) => alive && setLedgerEntries(tr.ledger_entries.length))
+      .catch(() => undefined);
+    getWhatIfScenarios(runId)
+      .then((w) => alive && setWhatIf(w))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [runId, phase]);
+
+  const twinReady = health?.twin.status === "ready";
+  const statusLine = healthError
+    ? t.serverDown
+    : !health
+      ? t.checking
+      : !twinReady
+        ? t.twinLoading
+        : health.models.configured
+          ? t.modelsLive
+          : t.modelsCached;
+
+  const pin = state.record?.location.value ?? picked;
+  const zones = useMemo(() => state.hazard?.zones ?? [], [state.hazard]);
+  const hospitals = useMemo(() => state.medical?.assignments ?? [], [state.medical]);
+  const padding = useMemo(
+    () =>
+      narrow
+        ? { left: 0, right: 0, top: 64, bottom: 260 }
+        : {
+            left: startOpen ? railWidth : 0,
+            right: endOpen ? railWidth : 0,
+            top: 72,
+            bottom: 140,
+          },
+    [narrow, startOpen, endOpen, railWidth],
+  );
+  // Rails sit on the start side and end side; in Arabic those are right and left.
+  const mapPadding = useMemo(
+    () => (lang === "ar" ? { ...padding, left: padding.right, right: padding.left } : padding),
+    [padding, lang],
+  );
+
+  const onPick = useCallback(
+    (p: LatLon) => {
+      setPicked(p);
+      if (mode === "city") {
+        setCity(null);
+        setCityError(null);
+        getCity(p.lat, p.lon)
+          .then(setCity)
+          .catch((e: Error) => setCityError(e.message));
+      }
+    },
+    [mode],
+  );
+  const onSettled = useCallback(() => setSettled(true), []);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!text.trim() || !twinReady) return;
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const id = await startIncident({
+        reports: [{ text: text.trim(), lang, lat: picked?.lat ?? null, lon: picked?.lon ?? null }],
+        mode: referenceTime ? "replay" : "live",
+        reference_time: referenceTime ?? undefined,
+      });
+      setRunId(id);
+    } catch (err) {
+      setSubmitError((err as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const reset = () => {
+    setRunId(null);
+    setText("");
+    setReferenceTime(null);
+    setTraceOpen(false);
+  };
+
+  const launchPlan = async (intervention: string) => {
+    if (!runId) return;
+    try {
+      const rec = await postDecision(runId, { decision: "approve", note: `plan:${intervention}` });
+      setDecision(rec.ledger_id);
+    } catch (err) {
+      setDecision((err as Error).message);
+    }
+  };
+
+  const agents = CALL_SIGNS.map((sign) => {
+    const names = AGENT_NODES[sign];
+    let st: AgentState;
+    if (sign === "AEGIS-LEDGER") {
+      st = ledgerEntries !== null ? "done" : phase === "running" ? "working" : phase === "failed" ? "failed" : "idle";
+    } else {
+      st = nodeState(
+        names.map((n) => nodes[n]),
+        phase,
+      );
+    }
+    return { sign, state: st, action: lastAction(sign, state, ledgerEntries, c, lang, st) };
+  });
+
+  const un = state.record?.un_number.value ?? null;
+  const hasRun = runId !== null;
+
+  const incidentRail = (
+    <aside
+      className={`console-rail console-rail-start${startOpen ? "" : " is-collapsed"}`}
+      aria-label={c.incidentRail}
+    >
+      <div className="console-rail-head">
+        <h2>{c.incidentRail}</h2>
+        <button
+          type="button"
+          className="console-rail-toggle"
+          onClick={() => setStartOpen((o) => !o)}
+          aria-expanded={startOpen}
+        >
+          {startOpen ? c.collapse : c.expand}
+        </button>
+      </div>
+      {startOpen && (
+        <div className="console-rail-body">
+          {!hasRun ? (
+            <form className="console-report" onSubmit={submit}>
+              <label htmlFor="console-report-text">{c.report}</label>
+              <p className="console-hint">{c.reportHint}</p>
+              <textarea
+                id="console-report-text"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={t.reportPlaceholder}
+                rows={5}
+                dir="auto"
+              />
+              <p className="console-hint">
+                {picked
+                  ? `${c.pinSet} ${formatNumber(picked.lat, lang, 4)}, ${formatNumber(picked.lon, lang, 4)}`
+                  : c.pinNone}
+              </p>
+              <button type="submit" className="console-start" disabled={!twinReady || submitting || !text.trim()}>
+                {submitting ? t.starting : t.start}
+              </button>
+              <p className="console-status" role="status">
+                {statusLine}
+              </p>
+              {submitError && <p className="console-error">{submitError}</p>}
+            </form>
+          ) : (
+            <IncidentFacts state={state} c={c} t={t} lang={lang} onReset={reset} phase={phase} />
+          )}
+        </div>
+      )}
+    </aside>
+  );
+
+  const agentRail = (
+    <aside className={`console-rail console-rail-end${endOpen ? "" : " is-collapsed"}`} aria-label={c.agentRail}>
+      <div className="console-rail-head">
+        <h2>{c.agentRail}</h2>
+        <button
+          type="button"
+          className="console-rail-toggle"
+          onClick={() => setEndOpen((o) => !o)}
+          aria-expanded={endOpen}
+        >
+          {endOpen ? c.collapse : c.expand}
+        </button>
+      </div>
+      {endOpen && (
+        <ol className={`console-agents${settled ? " is-settled" : ""}`}>
+          {agents.map((a, i) => (
+            <li key={a.sign} style={{ "--i": i } as CSSProperties}>
+              <button
+                type="button"
+                className="console-agent"
+                onClick={() => runId && setTraceOpen(true)}
+                disabled={!runId}
+                aria-label={`${a.sign}: ${c.state[a.state]}. ${c.openTrace}`}
+              >
+                <span className="console-agent-sign" dir="ltr">
+                  {a.sign}
+                </span>
+                <span className={`console-agent-state state-${a.state}`}>{c.state[a.state]}</span>
+                <span className="console-agent-action">{a.action}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+    </aside>
+  );
+
+  const modePanel =
+    mode === "live" ? null : (
+      <section className="console-panel" aria-label={modeLabel(mode, c, site)}>
+        {mode === "replay" && (
+          <ReplayView
+            incidentId={incident ?? "warraq-2026"}
+            lang={lang}
+            onClose={() => (window.location.hash = "#/console")}
+            onReplayAtTime={(_time, factText, ref) => {
+              setRunId(null);
+              setText(factText);
+              setReferenceTime(ref);
+              setStartOpen(true);
+              window.location.hash = "#/console";
+            }}
+          />
+        )}
+        {mode === "what-if" &&
+          (whatIf ? (
+            <>
+              <WhatIfView baseline={whatIf.baseline} scenarios={whatIf.scenarios} onLaunch={launchPlan} t={t} />
+              {decision && (
+                <p className="console-hint" dir="ltr">
+                  {decision}
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="console-hint">{c.whatIfWaiting}</p>
+          ))}
+        {mode === "city" && (
+          <div className="console-city">
+            <h2>{c.city.title}</h2>
+            {!city && !cityError && <p className="console-hint">{c.city.hint}</p>}
+            {cityError && <p className="console-error">{cityError}</p>}
+            {city && (
+              <dl className="console-dl">
+                <div>
+                  <dt>{c.city.roads}</dt>
+                  <dd>{formatNumber(city.road_segments, lang)}</dd>
+                </div>
+                <div>
+                  <dt>{c.city.residents}</dt>
+                  <dd>{formatNumber(city.residents, lang)}</dd>
+                </div>
+                <div>
+                  <dt>{c.city.hospitals}</dt>
+                  <dd>{formatNumber(city.hospital_count, lang)}</dd>
+                </div>
+                <div>
+                  <dt>{c.city.radius}</dt>
+                  <dd>{metres(city.radius_m, lang)}</dd>
+                </div>
+                <div>
+                  <dt>{c.city.twin}</dt>
+                  <dd dir="ltr">{city.twin_id}</dd>
+                </div>
+              </dl>
+            )}
+          </div>
+        )}
+        {mode === "alerts" &&
+          (state.communications && runId ? (
+            <>
+              <AlertsPanel comms={state.communications} t={t} />
+              <IapButton runId={runId} t={t} />
+            </>
+          ) : (
+            <p className="console-hint">{c.alertsWaiting}</p>
+          ))}
+      </section>
+    );
+
+  return (
+    <div className={`console${narrow ? " is-narrow" : ""}`}>
+      <ConsoleMap
+        pin={pin}
+        zones={zones}
+        hospitals={hospitals}
+        wind={state.conditions ?? null}
+        padding={mapPadding}
+        reduced={reduced}
+        onPick={onPick}
+        onSettled={onSettled}
+        label={c.map}
+      />
+
+      <header className="site-header console-header">
+        <button
+          type="button"
+          className="site-menu-button"
+          onClick={() => setMenuOpen(true)}
+          aria-expanded={menuOpen}
+          aria-controls="site-menu"
+        >
+          <IconMenu />
+          <span>{site.menu}</span>
+        </button>
+        <div className="console-header-middle">
+          <a href="#/" className="site-mark" aria-label={site.home}>
+            <LogoMark size={28} />
+            <span>AEGIS X</span>
+          </a>
+          {un && <Placard un={un} />}
+          <nav className="console-modes" aria-label={c.map}>
+            {MODES.map((m) => (
+              <a key={m.mode} href={m.hash} aria-current={m.mode === mode ? "page" : undefined}>
+                {modeLabel(m.mode, c, site)}
+              </a>
+            ))}
+          </nav>
+        </div>
+        <LanguageSwitch lang={lang} setLang={setLang} label={site.language} />
+      </header>
+      {menuOpen && (
+        <Menu
+          lang={lang}
+          copy={site}
+          onClose={() => setMenuOpen(false)}
+          onInside={() => {
+            setMenuOpen(false);
+            window.location.hash = "#/";
+          }}
+        />
+      )}
+
+      {incidentRail}
+      {agentRail}
+      {modePanel}
+
+      {traceOpen && runId && (
+        <div className="console-trace" role="dialog" aria-modal="true" aria-label={c.openTrace}>
+          <button type="button" className="console-trace-close" onClick={() => setTraceOpen(false)}>
+            <IconClose />
+            <span>{c.closeTrace}</span>
+          </button>
+          <AgentTraceView runId={runId} t={t} />
+        </div>
+      )}
+
+      <ol className="console-timeline" aria-label={c.timeline}>
+        {PIPELINE.map((n) => {
+          const st = nodeState([nodes[n]], phase);
+          return (
+            <li key={n} className={`state-${st}`} title={`${t.steps[n]}: ${c.state[st]}`}>
+              <span>{t.steps[n]}</span>
+            </li>
+          );
+        })}
+      </ol>
+
+      <AskAegis lang={lang} runId={runId} onRun={(id) => setRunId(id)} />
+    </div>
+  );
+}
+
+function modeLabel(mode: ConsoleMode, c: ConsoleCopy, site: (typeof SITE)[Lang]): string {
+  switch (mode) {
+    case "live":
+      return c.live;
+    case "replay":
+      return site.modeNames.replay;
+    case "what-if":
+      return site.modeNames.whatIf;
+    case "city":
+      return site.modeNames.city;
+    case "alerts":
+      return site.modeNames.alerts;
+  }
+}
+
+function IncidentFacts({
+  state,
+  c,
+  t,
+  lang,
+  phase,
+  onReset,
+}: {
+  state: RunState;
+  c: ConsoleCopy;
+  t: (typeof STRINGS)[Lang];
+  lang: Lang;
+  phase: Phase;
+  onReset: () => void;
+}) {
+  const record = state.record;
+  const exposureByLevel = new Map(
+    (state.exposure?.zones ?? []).filter((z) => z.kind === "cordon").map((z) => [z.level, z]),
+  );
+  return (
+    <div className="console-facts">
+      {record && (
+        <section>
+          <h3>{c.facts}</h3>
+          <dl className="console-dl">
+            {FACT_KEYS.map((k) => {
+              const f = record[k] as Fact<unknown>;
+              const v = factValue(f, lang);
+              if (v === null && f.status === "unknown") return null;
+              return (
+                <div key={k} className="console-fact">
+                  <dt>{t.fields[k]}</dt>
+                  <dd>
+                    <span dir="auto">{v ?? c.factStatus.unknown}</span>
+                    <span className={`console-chip status-${f.status}`}>{c.factStatus[f.status]}</span>
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        </section>
+      )}
+      {state.hazard && state.hazard.zones.length > 0 && (
+        <section>
+          <h3>{c.zones}</h3>
+          <dl className="console-dl">
+            {state.hazard.zones.map((z, i) => {
+              const level = z.kind === "advisory" ? "advisory" : z.level;
+              const exp = z.kind === "cordon" ? exposureByLevel.get(z.level) : undefined;
+              return (
+                <div key={`${z.model}-${z.level}-${i}`} className="console-fact">
+                  <dt>
+                    <span className={`console-swatch zone-${level}`} aria-hidden="true" />
+                    {c.zoneLevel[level]}
+                  </dt>
+                  <dd>
+                    <span>{z.distance_m !== null ? metres(z.distance_m, lang) : c.factStatus.unknown}</span>
+                    {exp && (
+                      <span className="console-sub">
+                        {c.people}: {formatNumber(exp.population_low, lang)}–{formatNumber(exp.population_high, lang)}
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        </section>
+      )}
+      {state.conditions && (
+        <section>
+          <h3>{c.conditions}</h3>
+          <dl className="console-dl">
+            <div className="console-fact">
+              <dt>{state.conditions.stability}</dt>
+              <dd>
+                <span>
+                  {formatNumber(state.conditions.wind_speed_m_s, lang, 1)} m/s ·{" "}
+                  {formatNumber(state.conditions.wind_from_deg, lang)}° ·{" "}
+                  {formatNumber(state.conditions.temperature_c, lang, 1)} °C
+                </span>
+                <a className="console-sub" href={state.conditions.source_url} target="_blank" rel="noreferrer">
+                  {state.conditions.source}
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </section>
+      )}
+      {state.medical && state.medical.assignments.length > 0 && (
+        <section>
+          <h3>{c.hospitals}</h3>
+          <dl className="console-dl">
+            {state.medical.assignments
+              .filter((h) => h.patients > 0)
+              .map((h) => (
+                <div key={h.hospital_id} className="console-fact">
+                  <dt dir="auto">{h.name}</dt>
+                  <dd>
+                    <span>
+                      {formatNumber(h.patients, lang)} / {formatNumber(h.capacity, lang)} {c.beds}
+                    </span>
+                    <span className="console-sub">
+                      {formatNumber(Math.round(h.travel_time_s / 60), lang)} min
+                      {h.burn_capable ? ` · ${c.burn}` : ""}
+                    </span>
+                  </dd>
+                </div>
+              ))}
+          </dl>
+        </section>
+      )}
+      {state.verdicts.length > 0 && (
+        <section>
+          <h3>{c.checks}</h3>
+          <dl className="console-dl">
+            {state.verdicts.map((v, i) => (
+              <div key={`${v.gate}-${i}`} className="console-fact">
+                <dt dir="ltr">{v.gate}</dt>
+                <dd>
+                  <span className={`console-chip verdict-${v.status}`}>{t[v.status]}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      {state.unresolved.length > 0 && (
+        <section>
+          <h3>{c.unresolved}</h3>
+          <ul className="console-unresolved">
+            {state.unresolved.map((u, i) => (
+              <li key={i} dir="auto">
+                {u}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {phase !== "running" && (
+        <button type="button" className="console-start console-reset" onClick={onReset}>
+          {c.report}
+        </button>
+      )}
+      {phase === "running" && (
+        <p className="console-status" role="status">
+          {t.traceStatuses.running}
+        </p>
+      )}
+      {phase === "blocked" && <p className="console-error">{t.blocked}</p>}
+    </div>
+  );
+}

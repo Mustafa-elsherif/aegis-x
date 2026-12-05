@@ -378,18 +378,18 @@ export interface EvaluationCase {
   incident_title: string;
   success: boolean;
   total_latency_s: number;
-  gates_reached: number;
+  gates_reached: string[];
   gate_statuses: Record<string, string>;
-  hazard_zones: number;
+  hazard_zones: string[];
   casualties_planned: number;
   hospitals_used: number;
-  communications_generated: number;
+  communications_generated: boolean;
   languages_generated: string[];
   errors: string[];
   unresolved_items: number;
   ledger_entries: number;
   expected_class: string;
-  classified_class: string;
+  classified_class: string | null;
 }
 
 export interface EvaluationRun {
