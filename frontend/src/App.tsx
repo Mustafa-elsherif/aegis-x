@@ -26,6 +26,7 @@ import { ReplayView } from "./ReplayView";
 import { LandingView } from "./LandingView";
 import { EvaluationView } from "./EvaluationView";
 import { AboutView } from "./AboutView";
+import { LanguageMenu } from "./LanguageMenu";
 
 const SENSE: NodeName[] = ["intake", "vision", "context"];
 const ASSESS: NodeName[] = ["hazard", "exposure", "medical"];
@@ -113,8 +114,6 @@ function Step({ name, status, t }: { name: NodeName; status?: NodeStatus; t: Str
 export default function App() {
   const [lang, setLang] = useState<Lang>("ar");
   const t = STRINGS[lang];
-  const LANGS: Lang[] = ["ar", "en", "fr", "de", "it"];
-  const nextLang = () => setLang((l) => LANGS[(LANGS.indexOf(l) + 1) % LANGS.length]);
   const [health, setHealth] = useState<Health | null>(null);
   const [healthError, setHealthError] = useState(false);
   const [references, setReferences] = useState<ReferenceIncident[]>([]);
@@ -249,14 +248,7 @@ export default function App() {
               <h1>{t.appName}</h1>
               <p className="tagline">{t.tagline}</p>
             </div>
-            <button
-              type="button"
-              className="quiet"
-              onClick={nextLang}
-              lang={LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]}
-            >
-              {t.language}
-            </button>
+            <LanguageMenu lang={lang} onChange={setLang} t={t} />
           </header>
           <p className={`server ${healthError ? "server-down" : ""}`} role="status">
             {statusLine}
@@ -292,14 +284,7 @@ export default function App() {
               <p className="tagline">{t.tagline}</p>
             </div>
             <div className="masthead-actions">
-              <button
-                type="button"
-                className="quiet"
-                onClick={nextLang}
-                lang={LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]}
-              >
-                {t.language}
-              </button>
+              <LanguageMenu lang={lang} onChange={setLang} t={t} />
               <button
                 type="button"
                 className="quiet"
@@ -338,14 +323,7 @@ export default function App() {
               <p className="tagline">{t.tagline}</p>
             </div>
             <div className="masthead-actions">
-              <button
-                type="button"
-                className="quiet"
-                onClick={nextLang}
-                lang={LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]}
-              >
-                {t.language}
-              </button>
+              <LanguageMenu lang={lang} onChange={setLang} t={t} />
               <button
                 type="button"
                 className="quiet"
@@ -403,14 +381,7 @@ export default function App() {
             >
               {t.aboutTitle}
             </button>
-            <button
-              type="button"
-              className="quiet"
-              onClick={nextLang}
-              lang={LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]}
-            >
-              {t.language}
-            </button>
+            <LanguageMenu lang={lang} onChange={setLang} t={t} />
           </div>
         </header>
         <p className={`server ${healthError ? "server-down" : ""}`} role="status">

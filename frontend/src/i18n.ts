@@ -221,13 +221,13 @@ const ar = {
   aboutSubtitle: "نظام قيادة طوارئ موثق لحوادث المواد الخطرة",
   aboutVersion: "الإصدار",
   aboutBuiltWith: "مبني بـ",
-  aboutTechStack: "React 18 + TypeScript + MapLibre GL + LangGraph + Python/FastAPI",
+  aboutTechStack: "React 19 + TypeScript + MapLibre GL + LangGraph + Python/FastAPI",
   aboutPhysicsModels: "نماذج فيزيائية",
   aboutPhysicsList: "بركة حريق (Thomas)، انفجار (TNO multi-energy)، كرة نارية، لهب نفاث، تشتت غاوسي، دخان (Briggs)",
   aboutTwinData: "بيانات التوأم",
   aboutTwinList: "OSMnx (شبكة طرق)، WorldPop H3 r9 (سكان)، مستشفيات من OSM",
   aboutGuardian: "الحارس (7 طبقات)",
-  aboutGuardianList: "تثبيت السياق، قيود الأرقام، تحقق الوحدات، تحقق النطاق، منع التزييف، تدقيق المصادر، مراجعة الخطة",
+  aboutGuardianList: "الأرقام من الأدوات، تسليمات مُنمّطة، سجل الأدلة، مفردات مغلقة، فحوص الاتفاق، حق الامتناع، بوابات الحارس",
   aboutLanguages: "اللغات المدعومة",
   aboutLanguagesList: "العربية (افتراضية، RTL)، الإنجليزية، الفرنسية، الألمانية، الإيطالية",
   aboutReferenceIncidents: "الحوادث المرجعية",
@@ -237,7 +237,7 @@ const ar = {
   aboutAttribution: "إسناد",
   aboutAttributionList: "OpenFreeMap، MapLibre، Readex Pro Variable، WorldPop، OSM، OSMnx، LangGraph، Gemini",
   aboutContact: "فريق التطوير",
-  aboutContactText: "مصطفى الشريفي — إشراف: د. هاني محفوظ",
+  aboutContactText: "مصطفى نبيل عبد الرحيم، محمود هشام، حازم هشام إبراهيم، ملك تامر، ياسين أسامة — إشراف: د. نهال أنيس، رئيسة برنامج علوم البيانات والذكاء الاصطناعي، جامعة السويدي للتكنولوجيا (بوليتكنك مصر)",
 };
 
 export type Strings = typeof ar;
@@ -463,13 +463,13 @@ const en: Strings = {
   aboutSubtitle: "Verified emergency command system for hazmat incidents",
   aboutVersion: "Version",
   aboutBuiltWith: "Built with",
-  aboutTechStack: "React 18 + TypeScript + MapLibre GL + LangGraph + Python/FastAPI",
+  aboutTechStack: "React 19 + TypeScript + MapLibre GL + LangGraph + Python/FastAPI",
   aboutPhysicsModels: "Physics Models",
   aboutPhysicsList: "Pool fire (Thomas), explosion (TNO multi-energy), fireball, jet fire, Gaussian dispersion, smoke (Briggs)",
   aboutTwinData: "Twin Data",
   aboutTwinList: "OSMnx (road network), WorldPop H3 r9 (population), hospitals from OSM",
   aboutGuardian: "Guardian (7 layers)",
-  aboutGuardianList: "Context grounding, numeric constraints, unit checks, range checks, fabrication guards, source audit, plan review",
+  aboutGuardianList: "Numbers come from tools, typed handoffs, evidence ledger, closed vocabularies, agreement checks, permission to abstain, Guardian gates",
   aboutLanguages: "Supported Languages",
   aboutLanguagesList: "Arabic (default, RTL), English, French, German, Italian",
   aboutReferenceIncidents: "Reference Incidents",
@@ -479,7 +479,7 @@ const en: Strings = {
   aboutAttribution: "Attribution",
   aboutAttributionList: "OpenFreeMap, MapLibre, Readex Pro Variable, WorldPop, OSM, OSMnx, LangGraph, Gemini",
   aboutContact: "Development Team",
-  aboutContactText: "Mustafa ElSherif — Supervised by Dr. Hany Mahfouz",
+  aboutContactText: "Mustafa Nabil Abdelraheem, Mahmoud Hesham, Hazem Hisham Ibrahim, Malak Tamer, Yassin Osama — Supervised by Dr. Nehal Anees, Head of the Data Science and AI Program, Elsewedy University of Technology (Polytechnic of Egypt)",
 };
 
 const fr: Strings = {
@@ -703,13 +703,13 @@ const fr: Strings = {
   aboutSubtitle: "Système de commandement d'urgence vérifié pour incidents matières dangereuses",
   aboutVersion: "Version",
   aboutBuiltWith: "Construit avec",
-  aboutTechStack: "React 18 + TypeScript + MapLibre GL + LangGraph + Python/FastAPI",
+  aboutTechStack: "React 19 + TypeScript + MapLibre GL + LangGraph + Python/FastAPI",
   aboutPhysicsModels: "Modèles physiques",
   aboutPhysicsList: "Feu de nappe (Thomas), explosion (TNO multi-énergie), boule de feu, jet de flamme, dispersion gaussienne, fumée (Briggs)",
   aboutTwinData: "Données jumeau",
   aboutTwinList: "OSMnx (réseau routier), WorldPop H3 r9 (population), hôpitaux depuis OSM",
   aboutGuardian: "Gardien (7 couches)",
-  aboutGuardianList: "Ancrage contexte, contraintes numériques, vérification unités, vérification plages, garde fabrication, audit sources, revue plan",
+  aboutGuardianList: "Chiffres issus des outils, transferts typés, registre de preuves, vocabulaires fermés, contrôles de concordance, droit de s'abstenir, portes du Gardien",
   aboutLanguages: "Langues supportées",
   aboutLanguagesList: "Arabe (défaut, RTL), anglais, français, allemand, italien",
   aboutReferenceIncidents: "Incidents de référence",
@@ -719,7 +719,7 @@ const fr: Strings = {
   aboutAttribution: "Attribution",
   aboutAttributionList: "OpenFreeMap, MapLibre, Readex Pro Variable, WorldPop, OSM, OSMnx, LangGraph, Gemini",
   aboutContact: "Équipe de développement",
-  aboutContactText: "Mustafa ElSherif — Supervisé par Dr. Hany Mahfouz",
+  aboutContactText: "Mustafa Nabil Abdelraheem, Mahmoud Hesham, Hazem Hisham Ibrahim, Malak Tamer, Yassin Osama — Supervision : Dr. Nehal Anees, directrice du programme Data Science et IA, Elsewedy University of Technology (Polytechnic of Egypt)",
 };
 
 const de: Strings = {
@@ -943,13 +943,13 @@ const de: Strings = {
   aboutSubtitle: "Verifiziertes Einsatzleitsystem für Gefahrgutunfälle",
   aboutVersion: "Version",
   aboutBuiltWith: "Entwickelt mit",
-  aboutTechStack: "React 18 + TypeScript + MapLibre GL + LangGraph + Python/FastAPI",
+  aboutTechStack: "React 19 + TypeScript + MapLibre GL + LangGraph + Python/FastAPI",
   aboutPhysicsModels: "Physikmodelle",
   aboutPhysicsList: "Bodenbrand (Thomas), Explosion (TNO Multi-Energie), Feuerball, Strahlbrand, Gauß-Dispersion, Rauch (Briggs)",
   aboutTwinData: "Zwilling-Daten",
   aboutTwinList: "OSMnx (Straßennetz), WorldPop H3 r9 (Bevölkerung), Krankenhäuser aus OSM",
   aboutGuardian: "Hüter (7 Ebenen)",
-  aboutGuardianList: "Kontextverankerung, numerische Constraints, Einheitsprüfung, Bereichsprüfung, Fiktionsschutz, Quellen-Audit, Planprüfung",
+  aboutGuardianList: "Zahlen aus Werkzeugen, typisierte Übergaben, Beweisregister, geschlossene Vokabulare, Übereinstimmungsprüfungen, Recht auf Enthaltung, Guardian-Schranken",
   aboutLanguages: "Unterstützte Sprachen",
   aboutLanguagesList: "Arabisch (Standard, RTL), Englisch, Französisch, Deutsch, Italienisch",
   aboutReferenceIncidents: "Referenzeinsätze",
@@ -959,7 +959,7 @@ const de: Strings = {
   aboutAttribution: "Danksagung",
   aboutAttributionList: "OpenFreeMap, MapLibre, Readex Pro Variable, WorldPop, OSM, OSMnx, LangGraph, Gemini",
   aboutContact: "Entwicklungsteam",
-  aboutContactText: "Mustafa ElSherif — Betreut durch Dr. Hany Mahfouz",
+  aboutContactText: "Mustafa Nabil Abdelraheem, Mahmoud Hesham, Hazem Hisham Ibrahim, Malak Tamer, Yassin Osama — Betreut von Dr. Nehal Anees, Leiterin des Studiengangs Data Science und KI, Elsewedy University of Technology (Polytechnic of Egypt)",
 };
 
 const it: Strings = {
@@ -1183,13 +1183,13 @@ const it: Strings = {
   aboutSubtitle: "Sistema di comando d'emergenza verificato per incidenti con materiali pericolosi",
   aboutVersion: "Versione",
   aboutBuiltWith: "Costruito con",
-  aboutTechStack: "React 18 + TypeScript + MapLibre GL + LangGraph + Python/FastAPI",
+  aboutTechStack: "React 19 + TypeScript + MapLibre GL + LangGraph + Python/FastAPI",
   aboutPhysicsModels: "Modelli fisici",
   aboutPhysicsList: "Incendio di pozza (Thomas), esplosione (TNO multi-energia), palla di fuoco, getto di fiamma, dispersione gaussiana, fumo (Briggs)",
   aboutTwinData: "Dati gemello",
   aboutTwinList: "OSMnx (rete stradale), WorldPop H3 r9 (popolazione), ospedali da OSM",
   aboutGuardian: "Guardiano (7 livelli)",
-  aboutGuardianList: "Ancora contesto, vincoli numerici, controllo unità, controllo intervalli, guardia fabbricazione, audit fonti, revisione piano",
+  aboutGuardianList: "Numeri dagli strumenti, passaggi tipizzati, registro delle prove, vocabolari chiusi, controlli di concordanza, diritto di astenersi, cancelli del Guardian",
   aboutLanguages: "Lingue supportate",
   aboutLanguagesList: "Arabo (predefinita, RTL), inglese, francese, tedesco, italiano",
   aboutReferenceIncidents: "Incidenti di riferimento",
@@ -1199,7 +1199,7 @@ const it: Strings = {
   aboutAttribution: "Attribuzione",
   aboutAttributionList: "OpenFreeMap, MapLibre, Readex Pro Variable, WorldPop, OSM, OSMnx, LangGraph, Gemini",
   aboutContact: "Team di sviluppo",
-  aboutContactText: "Mustafa ElSherif — Supervisionato da Dr. Hany Mahfouz",
+  aboutContactText: "Mustafa Nabil Abdelraheem, Mahmoud Hesham, Hazem Hisham Ibrahim, Malak Tamer, Yassin Osama — Supervisione: Dr. Nehal Anees, responsabile del programma Data Science e IA, Elsewedy University of Technology (Polytechnic of Egypt)",
 };
 
 export const STRINGS: Record<Lang, Strings> = { ar, en, fr, de, it };

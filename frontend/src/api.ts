@@ -320,3 +320,69 @@ export function useRun(runId: string | null) {
 
   return { state, nodes, phase };
 }
+
+export type Decision = "approve" | "edit" | "reject";
+
+export interface DecisionRecord {
+  decision: Decision;
+  note: string;
+  ledger_id: string;
+  timestamp: string;
+}
+
+/** Records the commander's decision on the plan in the run's ledger. */
+export async function postDecision(
+  runId: string,
+  body: { decision: Decision; note?: string },
+): Promise<DecisionRecord> {
+  const resp = await fetch(`/api/v1/incidents/${runId}/decision`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return json(resp);
+}
+
+export interface CityHospital {
+  id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  distance_m: number;
+  burn_capable: boolean;
+}
+
+export interface CityProfile {
+  lat: number;
+  lon: number;
+  road_segments: number;
+  residents: number;
+  hospitals: CityHospital[];
+  twin_id: string;
+}
+
+/** What the city twin knows about the area around one point. */
+export const getCity = (lat: number, lon: number): Promise<CityProfile> =>
+  fetch(`/api/v1/city?lat=${lat}&lon=${lon}`).then(json<CityProfile>);
+
+export interface EvaluationMetric {
+  key: string;
+  label: { en: string; ar: string };
+  value: number;
+  unit: string;
+  cases: number;
+}
+
+export interface EvaluationReport {
+  run_at: string;
+  cases: number;
+  metrics: EvaluationMetric[];
+  per_case: { id: string; title: { en: string; ar: string }; passed: boolean; notes: string[] }[];
+}
+
+/** The latest offline evaluation over the reference incidents, or null if none has been run. */
+export async function getEvaluation(): Promise<EvaluationReport | null> {
+  const resp = await fetch("/api/v1/evaluation");
+  if (resp.status === 404) return null;
+  return json(resp);
+}
