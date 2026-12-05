@@ -20,7 +20,7 @@ const RTL_PLUGIN = new URL(
 const STYLE = "https://tiles.openfreemap.org/styles/fiord";
 const CAIRO: [number, number] = [31.235, 30.044];
 const HAZARD = { red: "#E5484D", orange: "#F08A24", yellow: "#F2C94C" };
-const ADVISORY = "#9AA3C7";
+const ADVISORY = "#A39C90";
 
 type Collection = GeoJSON.FeatureCollection;
 const empty = (): Collection => ({ type: "FeatureCollection", features: [] });
