@@ -43,7 +43,8 @@ def test_chat_other_languages(api: TestClient) -> None:  # noqa: F811
     run_id = _run(api)
     for lang in ("fr", "de", "it"):
         body = _ask(api, run_id, "zones?", lang)
-        assert body["response"].strip() and body["lang"] == lang
+        assert body["response"].strip()
+        assert body["lang"] == lang
 
 
 def test_chat_unknown_run_is_404(api: TestClient) -> None:  # noqa: F811

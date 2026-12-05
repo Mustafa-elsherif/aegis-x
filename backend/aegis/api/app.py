@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any
 
-from fastapi import APIRouter, FastAPI, Request, Response
+from fastapi import APIRouter, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -16,6 +18,7 @@ from aegis.config import Settings, get_settings
 from aegis.twin.artifacts import MANIFEST_FILE, TwinManifest
 
 API_PREFIX = "/api/v1"
+EVALUATION_FILE = Path(__file__).resolve().parents[2] / "evaluation_results.json"
 CONTENT_SECURITY_POLICY = "; ".join(
     [
         "default-src 'self'",
@@ -63,6 +66,14 @@ def _health_router(settings: Settings, engine: Engine) -> APIRouter:
                 "strong": settings.llm_strong_models,
             },
         }
+
+    @router.get("/evaluation")
+    def evaluation() -> dict[str, Any]:
+        """The latest offline run of scripts/run_evaluation.py over the reference incidents."""
+        if not EVALUATION_FILE.is_file():
+            raise HTTPException(status_code=404, detail="No evaluation has been run yet.")
+        data: dict[str, Any] = json.loads(EVALUATION_FILE.read_text(encoding="utf-8"))
+        return data
 
     return router
 

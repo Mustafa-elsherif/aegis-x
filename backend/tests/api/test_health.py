@@ -53,3 +53,10 @@ def test_security_headers(tmp_path: Path) -> None:
     assert "default-src 'self'" in headers["content-security-policy"]
     assert headers["x-content-type-options"] == "nosniff"
     assert headers["referrer-policy"] == "strict-origin-when-cross-origin"
+
+
+def test_evaluation_serves_the_recorded_run(tmp_path: Path) -> None:
+    body = client(tmp_path).get("/api/v1/evaluation").json()
+    summary = body["summary"]
+    assert summary["classification_total"] == len(body["results"])
+    assert isinstance(summary["avg_latency_s"], float)
