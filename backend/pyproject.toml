@@ -57,7 +57,7 @@ path = "../VERSION"
 pattern = "(?P<version>\\d+\\.\\d+\\.\\d+)"
 
 [tool.hatch.build.targets.wheel]
-packages = ["aegis", "aegis_physics"]
+packages = ["aegis"]
 
 [tool.ruff]
 line-length = 100
