@@ -17,6 +17,8 @@
   --step-2: 1.0625rem;
   --step-3: 1.375rem;
   --gap: 0.75rem;
+  /* Readex Pro has no tnum feature: numeric readouts use Plex Mono. */
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   color-scheme: dark;
   font-family: "Readex Pro Variable", system-ui, sans-serif;
   font-size: 15px;
@@ -502,6 +504,7 @@ button.quiet {
   margin: 0;
   font-size: var(--step-1);
   font-weight: 500;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -765,6 +768,7 @@ button.quiet {
 .trace-duration {
   font-size: 0.7rem;
   color: var(--muted);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -847,7 +851,7 @@ button.quiet {
 }
 
 .trace-ledger-id {
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 0.7rem;
 }
 
