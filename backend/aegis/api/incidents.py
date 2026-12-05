@@ -613,43 +613,39 @@ def build_trace(run_id: str, engine: Engine) -> dict[str, Any]:
     # Get events (for node.started, node.finished, etc.)
     events = engine.store.events_since(run_id, 0)
 
-    # Group by node (look for node.started and node.finished events)
-    node_map = {}
+    # Group by node: node.started and node.finished events give each agent's window.
+    node_map: dict[str, dict[str, Any]] = {}
     for event in events:
-        if event.type in ("node.started", "node.finished") and "node" in event.payload:
-            name = event.payload["node"]
-            if name not in node_map:
-                node_map[name] = {
-                    "name": name,
-                    "start": float("inf"),
-                    "end": 0,
-                    "status": "unknown",
-                    "event_ids": [],
-                    "verdicts": [],
-                }
-            node_map[name]["event_ids"].append(event.seq)
-            try:
-                ts = event.at.timestamp()
-                node_map[name]["start"] = min(node_map[name]["start"], ts)
-                node_map[name]["end"] = max(node_map[name]["end"], ts)
-                # Determine status
-                if event.type == "node.started":
-                    node_map[name]["status"] = "running"
-                elif event.type == "node.finished":
-                    node_map[name]["status"] = "completed"
-            except Exception:
-                pass
+        if event.type not in ("node.started", "node.finished") or "node" not in event.payload:
+            continue
+        name = str(event.payload["node"])
+        ts = event.at.timestamp()
+        node = node_map.setdefault(
+            name,
+            {
+                "name": name,
+                "start": ts,
+                "end": ts,
+                "status": "unknown",
+                "event_ids": [],
+                "ledger_ids": [],
+                "verdicts": [],
+            },
+        )
+        node["event_ids"].append(event.seq)
+        node["start"] = min(node["start"], ts)
+        node["end"] = max(node["end"], ts)
+        node["status"] = "running" if event.type == "node.started" else "done"
 
-    # Get verdicts from ledger entries
+    # Ledger entries each agent produced, and the guardian verdicts on its gate.
     for e in ledger_entries_raw:
-        if e.kind == "verdict" and "gate" in e.payload:
-            gate = e.payload["gate"]
-            if gate in node_map:
-                node_map[gate]["verdicts"].append(e.payload)
+        if e.producer in node_map:
+            node_map[e.producer]["ledger_ids"].append(e.id)
+        if e.kind == "verdict" and e.payload.get("gate") in node_map:
+            verdict = dict(e.payload)
+            verdict.setdefault("reasons", [])
+            node_map[str(e.payload["gate"])]["verdicts"].append(verdict)
 
-    nodes = list(node_map.values())
-
-    # Sort by start time
-    nodes.sort(key=lambda n: n["start"] if n["start"] != float("inf") else 0)
+    nodes = sorted(node_map.values(), key=lambda n: n["start"])
 
     return {"nodes": nodes, "ledger_entries": ledger_entries}

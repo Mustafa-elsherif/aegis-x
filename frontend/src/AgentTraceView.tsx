@@ -91,12 +91,12 @@ export function AgentTraceView({ runId, t }: AgentTraceViewProps) {
 
         <div className="trace-time-scale">
           <span>{t.traceStart}</span>
-          <span>{((maxTime - minTime) / 1000).toFixed(1)} {t.seconds}</span>
+          <span>{(maxTime - minTime).toFixed(1)} {t.seconds}</span>
           <span>{t.traceEnd}</span>
         </div>
 
         {orderedNodes.map((node, index) => {
-          const duration = (node.end - node.start) / 1000;
+          const duration = node.end - node.start;
           const verdictStatus = getVerdictStatus(node.verdicts);
 
           return (
@@ -105,7 +105,7 @@ export function AgentTraceView({ runId, t }: AgentTraceViewProps) {
                 <span className={`trace-node-name trace-node--${node.status}`}>
                   {t.steps[node.name as keyof typeof t.steps] || node.name}
                 </span>
-                <span className="trace-duration">{duration.toFixed(2)}s</span>
+                <span className="trace-duration">{duration.toFixed(2)} {t.seconds}</span>
               </div>
 
               <div className="trace-col trace-col--timeline">
@@ -129,9 +129,9 @@ export function AgentTraceView({ runId, t }: AgentTraceViewProps) {
 
               <div className="trace-col trace-col--ledger">
                 <details className="trace-ledger-details">
-                  <summary>{node.ledger_ids.length} {t.traceEntries}</summary>
+                  <summary>{(node.ledger_ids ?? []).length} {t.traceEntries}</summary>
                   <ul>
-                    {node.ledger_ids.map((id, i) => (
+                    {(node.ledger_ids ?? []).map((id, i) => (
                       <li key={i} className="trace-ledger-id">{id}</li>
                     ))}
                   </ul>
@@ -148,7 +148,7 @@ export function AgentTraceView({ runId, t }: AgentTraceViewProps) {
                       {node.verdicts.map((v, i) => (
                         <li key={i}>
                           <strong>{v.gate}:</strong> {v.status}
-                          {v.reasons.length > 0 && (
+                          {(v.reasons ?? []).length > 0 && (
                             <ul>
                               {v.reasons.map((r, j) => (
                                 <li key={j}>{r}</li>
