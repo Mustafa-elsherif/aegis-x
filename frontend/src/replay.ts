@@ -6,8 +6,13 @@ export interface Timeline {
   fact: Record<string, string>;
 }
 
-/** Turns a local Cairo date and clock time into a UTC ISO timestamp. */
-export function cairoIso(date: string, time: string): string {
+/**
+ * Turns a local Cairo date and clock time into a UTC ISO timestamp. Timeline entries that
+ * carry only a part of the day ("day 0 afternoon") start at local noon.
+ */
+export function cairoIso(date: string, clock: string): string {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(clock.trim());
+  const time = match ? `${match[1].padStart(2, "0")}:${match[2]}` : "12:00";
   const probe = new Date(`${date}T${time}:00Z`);
   const offset =
     new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Cairo", timeZoneName: "longOffset" })

@@ -4,7 +4,7 @@ from functools import lru_cache
 from importlib.metadata import version
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -32,6 +32,14 @@ class Settings(BaseSettings):
     llm_offline: bool = False
     # Public address of the deployed app, used for the link in public alerts. Unset: no link.
     public_url: str = ""
+
+    @field_validator("gemini_api_key", mode="before")
+    @classmethod
+    def _blank_key_is_unset(cls, value: object) -> object:
+        # An empty or whitespace-only GEMINI_API_KEY means "no key", not a key that fails.
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
 
 @lru_cache(maxsize=1)

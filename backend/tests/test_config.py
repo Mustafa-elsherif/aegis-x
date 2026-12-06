@@ -26,3 +26,9 @@ def test_settings_repr_hides_key(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_get_settings_is_cached() -> None:
     assert get_settings() is get_settings()
+
+
+@pytest.mark.parametrize("blank", ["", "   "])
+def test_blank_key_counts_as_unset(monkeypatch: pytest.MonkeyPatch, blank: str) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", blank)
+    assert Settings().gemini_api_key is None
