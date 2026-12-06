@@ -24,6 +24,16 @@ class GeminiTransport:
         )
 
     def __call__(self, *, model: str, system: str, user: str, schema: dict[str, Any]) -> str:
+        return self._generate(model=model, contents=user, system=system, schema=schema)
+
+    def transcribe(
+        self, *, model: str, audio: bytes, mime: str, system: str, schema: dict[str, Any]
+    ) -> str:
+        """Send a recorded report as inline audio; the reply is JSON matching ``schema``."""
+        part = types.Part.from_bytes(data=audio, mime_type=mime)
+        return self._generate(model=model, contents=[part], system=system, schema=schema)
+
+    def _generate(self, *, model: str, contents: Any, system: str, schema: dict[str, Any]) -> str:
         from aegis.llm.client import TransportError
 
         level = THINKING_LEVEL.get(model)
@@ -36,7 +46,7 @@ class GeminiTransport:
         )
         try:
             response = self._client.models.generate_content(
-                model=model, contents=user, config=config
+                model=model, contents=contents, config=config
             )
         except errors.APIError as exc:
             raise TransportError(exc.code, exc.message or "") from exc

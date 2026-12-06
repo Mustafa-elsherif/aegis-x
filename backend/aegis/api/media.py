@@ -1,4 +1,4 @@
-"""Media endpoints: photos for the vision agent, the detector's model card."""
+"""Media endpoints: photos for the vision agent, the detector's model card, voice reports."""
 
 from __future__ import annotations
 
@@ -8,16 +8,45 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
+from starlette.concurrency import run_in_threadpool
 
 from aegis.agents.vision import photos_dir, read_photo_result
 from aegis.api.engine import Engine
 from aegis.api.incidents import RateLimiter
+from aegis.llm.client import TransportError
 from aegis.tools.vision import get_detector, load_image, model_card
 
 API_PREFIX = "/api/v1"
-MEDIA_PATHS = frozenset({f"{API_PREFIX}/photos"})
+MEDIA_PATHS = frozenset({f"{API_PREFIX}/photos", f"{API_PREFIX}/voice"})
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 PHOTO_ID = r"^[0-9a-f]{32}$"
+# Request content type -> the MIME type Gemini expects for inline audio.
+AUDIO_TYPES = {
+    "audio/wav": "audio/wav",
+    "audio/x-wav": "audio/wav",
+    "audio/wave": "audio/wav",
+    "audio/ogg": "audio/ogg",
+    "audio/mpeg": "audio/mp3",
+    "audio/mp3": "audio/mp3",
+    "audio/aac": "audio/aac",
+    "audio/flac": "audio/flac",
+}
+VOICE_LANGUAGES = ["ar-EG", "ar", "en", "fr", "de", "it", "other"]
+VOICE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "transcript": {"type": "string"},
+        "language": {"type": "string", "enum": VOICE_LANGUAGES},
+    },
+    "required": ["transcript", "language"],
+}
+VOICE_SYSTEM = """You transcribe emergency reports recorded by members of the public in Egypt.
+Write down exactly what the speaker says, word for word, in the language and dialect they
+speak. Egyptian Arabic stays Egyptian Arabic in Arabic script: do not turn it into Modern
+Standard Arabic, do not translate, summarise, correct or add anything. Keep street names,
+landmarks, numbers and times as spoken. If no speech can be heard, return an empty transcript.
+Set language to ar-EG for Egyptian Arabic, ar for other Arabic, en, fr, de or it for those
+languages, and other for anything else."""
 
 
 def media_router(engine: Engine) -> APIRouter:
@@ -58,6 +87,43 @@ def media_router(engine: Engine) -> APIRouter:
         payload = {"id": photo_id, **result.model_dump(mode="json")}
         (folder / f"{photo_id}.json").write_text(json.dumps(payload), encoding="utf-8")
         return payload
+
+    @router.post("/voice")
+    async def voice_report(request: Request) -> dict[str, Any]:
+        client = request.client.host if request.client else "unknown"
+        if not limiter.allow(client):
+            raise HTTPException(429, "Too many recordings. Wait a minute and try again.")
+        content_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
+        mime = AUDIO_TYPES.get(content_type)
+        if mime is None:
+            raise HTTPException(415, "Send WAV, OGG, MP3, AAC or FLAC audio as the request body.")
+        body = await request.body()
+        if not body or len(body) > settings.max_media_bytes:
+            raise HTTPException(413, "Recording missing or too long.")
+        transport = engine.gemini
+        if transport is None:
+            raise HTTPException(503, "Voice reports need the language model, which is offline.")
+        failure = "no model configured"
+        for model in settings.llm_fast_models:
+            try:
+                raw = await run_in_threadpool(
+                    transport.transcribe,
+                    model=model,
+                    audio=body,
+                    mime=mime,
+                    system=VOICE_SYSTEM,
+                    schema=VOICE_SCHEMA,
+                )
+                data = json.loads(raw)
+            except (TransportError, ValueError) as exc:
+                failure = str(exc)
+                continue
+            transcript = str(data.get("transcript", "")).strip()
+            language = data.get("language")
+            if language not in VOICE_LANGUAGES:
+                language = "other"
+            return {"transcript": transcript, "language": language, "model": model}
+        raise HTTPException(502, f"Transcription failed: {failure}")
 
     @router.get("/photos/{photo_id}")
     def get_photo(photo_id: str) -> FileResponse:

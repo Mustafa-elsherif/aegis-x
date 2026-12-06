@@ -29,6 +29,7 @@ import { IconClose, IconMenu } from "./icons";
 import { LanguageSwitch, Menu, Placard, useReducedMotion } from "./Landing";
 import { LogoMark } from "./Logo";
 import { ReplayView } from "./ReplayView";
+import { VoiceReport } from "./VoiceReport";
 import { CALL_SIGNS, SITE } from "./site";
 import { WhatIfView } from "./WhatIfView";
 import "./console.css";
@@ -510,6 +511,11 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
                 )}
                 {photoError && <p className="console-error">{photoError}</p>}
               </div>
+              <VoiceReport
+                c={c.voice}
+                onTranscript={(heard) => setText((prev) => (prev.trim() ? `${prev.trim()}
+${heard}` : heard))}
+              />
               <p className="console-hint">
                 {picked
                   ? `${c.pinSet} ${formatNumber(picked.lat, lang, 4)}, ${formatNumber(picked.lon, lang, 4)}`

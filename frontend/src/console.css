@@ -215,6 +215,68 @@
   cursor: pointer;
 }
 
+.console-voice {
+  display: grid;
+  gap: 6px;
+}
+
+.console-voice-button {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.console-voice-button:hover:not(:disabled),
+.console-voice-button:focus-visible {
+  border-color: var(--accent);
+}
+
+.console-voice-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.console-voice-button.is-recording {
+  border-color: var(--accent);
+}
+
+.console-voice-dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: console-voice-pulse 1.2s ease-in-out infinite;
+}
+
+.console-voice-clock {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+@keyframes console-voice-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .console-voice-dot {
+    animation: none;
+  }
+}
+
 .console-photo-preview {
   display: grid;
   gap: 6px;

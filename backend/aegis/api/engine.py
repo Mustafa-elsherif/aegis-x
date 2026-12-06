@@ -46,6 +46,8 @@ class Engine:
         transport = (
             GeminiTransport(key.get_secret_value()) if key and not settings.llm_offline else None
         )
+        # Kept for the voice report, which sends audio rather than text.
+        self.gemini: GeminiTransport | None = transport
         self.llm = LlmClient(
             transport=transport,
             cache=ResponseCache(

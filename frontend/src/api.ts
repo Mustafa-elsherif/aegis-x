@@ -290,6 +290,22 @@ export async function uploadPhoto(file: File): Promise<PhotoUpload> {
   return json<PhotoUpload>(resp);
 }
 
+export interface VoiceTranscript {
+  transcript: string;
+  language: string;
+  model: string;
+}
+
+/** Send a 16 kHz mono WAV recording; returns the verbatim transcript. */
+export async function transcribeVoice(wav: Blob): Promise<VoiceTranscript> {
+  const resp = await fetch("/api/v1/voice", {
+    method: "POST",
+    headers: { "content-type": "audio/wav" },
+    body: wav,
+  });
+  return json<VoiceTranscript>(resp);
+}
+
 export const getVisionModel = (): Promise<{ available: boolean; card: VisionCard | null }> =>
   fetch("/api/v1/vision").then(json<{ available: boolean; card: VisionCard | null }>);
 

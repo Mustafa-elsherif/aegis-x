@@ -43,6 +43,18 @@ export interface ConsoleCopy {
     smoke: string;
     alt: string;
   };
+  voice: {
+    record: string;
+    stop: string;
+    transcribing: string;
+    hint: string;
+    done: string;
+    empty: string;
+    unavailable: string;
+    denied: string;
+    unsupported: string;
+    failed: string;
+  };
   /** One-line "last action" summaries, built only from values the run produced. */
   action: {
     intake: (cls: string, substance: string) => string;
@@ -111,6 +123,18 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       smoke: "دخان",
       alt: "الصورة المرفقة بالبلاغ",
     },
+    voice: {
+      record: "تسجيل بلاغ صوتي",
+      stop: "إيقاف التسجيل",
+      transcribing: "جار تفريغ التسجيل",
+      hint: "تحدث بالعامية المصرية أو بأي لغة، ويُكتب كلامك كما قلته دون ترجمة.",
+      done: "أضيف النص إلى البلاغ",
+      empty: "لم يُسمع كلام في التسجيل",
+      unavailable: "التفريغ الصوتي يحتاج النموذج اللغوي، وهو غير متصل الآن",
+      denied: "لم يُسمح باستخدام الميكروفون",
+      unsupported: "هذا المتصفح لا يدعم التسجيل الصوتي",
+      failed: "تعذر تفريغ التسجيل",
+    },
     action: {
       intake: (c, s) => `صنف الحادث ${c}، ${s}`,
       vision: "لا توجد صورة في البلاغ",
@@ -175,6 +199,18 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       fire: "fire",
       smoke: "smoke",
       alt: "Photo attached to the report",
+    },
+    voice: {
+      record: "Record a voice report",
+      stop: "Stop recording",
+      transcribing: "Transcribing the recording",
+      hint: "Speak in Egyptian Arabic or any language; your words are written down as said, not translated.",
+      done: "Transcript added to the report",
+      empty: "No speech was heard in the recording",
+      unavailable: "Voice reports need the language model, which is offline right now",
+      denied: "Microphone access was not allowed",
+      unsupported: "This browser cannot record audio",
+      failed: "The recording could not be transcribed",
     },
     action: {
       intake: (c, s) => `Classified ${c}, ${s}`,
@@ -241,6 +277,18 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       smoke: "fumée",
       alt: "Photo jointe au signalement",
     },
+    voice: {
+      record: "Enregistrer un signalement vocal",
+      stop: "Arrêter l'enregistrement",
+      transcribing: "Transcription en cours",
+      hint: "Parlez en arabe égyptien ou dans toute autre langue ; vos mots sont écrits tels quels, sans traduction.",
+      done: "Transcription ajoutée au signalement",
+      empty: "Aucune parole n'a été entendue dans l'enregistrement",
+      unavailable: "Les signalements vocaux nécessitent le modèle de langage, actuellement hors ligne",
+      denied: "L'accès au microphone a été refusé",
+      unsupported: "Ce navigateur ne peut pas enregistrer de son",
+      failed: "L'enregistrement n'a pas pu être transcrit",
+    },
     action: {
       intake: (c, s) => `Classé ${c}, ${s}`,
       vision: "Aucune image dans le signalement",
@@ -306,6 +354,18 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       smoke: "Rauch",
       alt: "An die Meldung angehängtes Foto",
     },
+    voice: {
+      record: "Sprachmeldung aufnehmen",
+      stop: "Aufnahme beenden",
+      transcribing: "Aufnahme wird transkribiert",
+      hint: "Sprechen Sie ägyptisches Arabisch oder eine andere Sprache; Ihre Worte werden wörtlich notiert, nicht übersetzt.",
+      done: "Transkript zur Meldung hinzugefügt",
+      empty: "In der Aufnahme war keine Sprache zu hören",
+      unavailable: "Sprachmeldungen brauchen das Sprachmodell, das gerade offline ist",
+      denied: "Der Mikrofonzugriff wurde nicht erlaubt",
+      unsupported: "Dieser Browser kann keinen Ton aufnehmen",
+      failed: "Die Aufnahme konnte nicht transkribiert werden",
+    },
     action: {
       intake: (c, s) => `Eingestuft als ${c}, ${s}`,
       vision: "Kein Bild in der Meldung",
@@ -370,6 +430,18 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       fire: "fuoco",
       smoke: "fumo",
       alt: "Foto allegata alla segnalazione",
+    },
+    voice: {
+      record: "Registra una segnalazione vocale",
+      stop: "Interrompi la registrazione",
+      transcribing: "Trascrizione in corso",
+      hint: "Parla in arabo egiziano o in qualsiasi lingua; le tue parole vengono scritte come le hai dette, senza traduzione.",
+      done: "Trascrizione aggiunta alla segnalazione",
+      empty: "Nella registrazione non si sente alcuna voce",
+      unavailable: "Le segnalazioni vocali richiedono il modello linguistico, ora offline",
+      denied: "L'accesso al microfono non è stato consentito",
+      unsupported: "Questo browser non può registrare audio",
+      failed: "Non è stato possibile trascrivere la registrazione",
     },
     action: {
       intake: (c, s) => `Classificato ${c}, ${s}`,
