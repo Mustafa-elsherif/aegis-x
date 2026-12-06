@@ -23,6 +23,7 @@ COPY VERSION ./
 COPY backend/pyproject.toml backend/uv.lock backend/
 RUN cd backend && uv sync --locked --no-dev --no-install-project
 COPY backend/aegis backend/aegis
+COPY backend/evaluation_results.json backend/
 RUN cd backend && uv sync --locked --no-dev
 COPY data data
 RUN python -c "from pathlib import Path; from aegis.twin.network import prepare_runtime_files as p; [p(d) for d in Path('/app/data/twin').iterdir() if d.is_dir()]"
