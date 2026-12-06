@@ -213,12 +213,6 @@ button:disabled {
     color 200ms;
 }
 
-@keyframes pulse {
-  50% {
-    border-color: var(--line);
-  }
-}
-
 /* Facts */
 
 .facts {
@@ -767,4 +761,15 @@ button:disabled {
 [dir="rtl"] .trace-time-scale,
 [dir="rtl"] .trace-duration {
   font-family: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

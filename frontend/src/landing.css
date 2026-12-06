@@ -1333,3 +1333,26 @@ body.no-scroll {
   min-height: 100vh;
   background: var(--surface-0);
 }
+
+/* Shown when a lazily loaded page fails to arrive or to render. */
+.load-failed {
+  min-height: 60vh;
+  display: grid;
+  place-content: center;
+  justify-items: start;
+  gap: 12px;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 48px 24px;
+  color: var(--text);
+}
+
+.load-failed h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.load-failed p {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+}

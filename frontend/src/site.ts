@@ -12,6 +12,7 @@ export interface SiteCopy {
   home: string;
   loading: string;
   notFound: { title: string; body: string; back: string };
+  failed: { title: string; body: string; retry: string };
   language: string;
   driftLabel: string;
   toolsLabel: string;
@@ -93,6 +94,7 @@ const en: SiteCopy = {
   home: "AEGIS X home",
   loading: "Loading",
   notFound: { title: "Page not found", body: "There is nothing at this address. It may have moved, or the link may be mistyped.", back: "Back to AEGIS X" },
+  failed: { title: "This page did not load", body: "A part of AEGIS X could not be fetched, often because a new version was just released. Reload to get it.", retry: "Reload" },
   language: "Language",
   driftLabel: "What AEGIS X does",
   toolsLabel: "What it is built with",
@@ -223,6 +225,7 @@ const ar: SiteCopy = {
   home: "الصفحة الرئيسية لـ AEGIS X",
   loading: "جارٍ التحميل",
   notFound: { title: "الصفحة غير موجودة", body: "لا يوجد شيء على هذا العنوان. ربما نُقلت الصفحة أو كُتب الرابط بشكل خاطئ.", back: "العودة إلى AEGIS X" },
+  failed: { title: "تعذّر تحميل الصفحة", body: "لم يصل جزء من AEGIS X، وغالبًا لأن نسخة جديدة صدرت للتو. أعد التحميل للحصول عليها.", retry: "إعادة التحميل" },
   language: "اللغة",
   driftLabel: "ما يفعله AEGIS X",
   toolsLabel: "ما بُني به",
@@ -370,6 +373,7 @@ const fr: SiteCopy = {
   home: "Accueil AEGIS X",
   loading: "Chargement",
   notFound: { title: "Page introuvable", body: "Il n'y a rien à cette adresse. La page a peut-être été déplacée, ou le lien est mal saisi.", back: "Retour à AEGIS X" },
+  failed: { title: "La page ne s'est pas chargée", body: "Une partie d'AEGIS X n'a pas pu être récupérée, souvent parce qu'une nouvelle version vient de sortir. Rechargez pour l'obtenir.", retry: "Recharger" },
   language: "Langue",
   driftLabel: "Ce que fait AEGIS X",
   toolsLabel: "Avec quoi il est construit",
@@ -489,6 +493,7 @@ const de: SiteCopy = {
   home: "AEGIS X Startseite",
   loading: "Wird geladen",
   notFound: { title: "Seite nicht gefunden", body: "Unter dieser Adresse gibt es nichts. Die Seite wurde vielleicht verschoben, oder der Link ist falsch geschrieben.", back: "Zurück zu AEGIS X" },
+  failed: { title: "Die Seite wurde nicht geladen", body: "Ein Teil von AEGIS X konnte nicht abgerufen werden, oft weil gerade eine neue Version erschienen ist. Laden Sie neu, um sie zu erhalten.", retry: "Neu laden" },
   language: "Sprache",
   driftLabel: "Was AEGIS X macht",
   toolsLabel: "Womit es gebaut ist",
@@ -608,6 +613,7 @@ const it: SiteCopy = {
   home: "Home di AEGIS X",
   loading: "Caricamento",
   notFound: { title: "Pagina non trovata", body: "Non c'è nulla a questo indirizzo. La pagina potrebbe essere stata spostata, o il link è scritto male.", back: "Torna ad AEGIS X" },
+  failed: { title: "La pagina non si è caricata", body: "Una parte di AEGIS X non è stata scaricata, spesso perché è appena uscita una nuova versione. Ricarica per ottenerla.", retry: "Ricarica" },
   language: "Lingua",
   driftLabel: "Cosa fa AEGIS X",
   toolsLabel: "Con cosa è costruito",

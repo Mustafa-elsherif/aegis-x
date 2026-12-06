@@ -3,6 +3,7 @@ import type { ConsoleMode } from "./Console";
 import { type Lang, STRINGS } from "./i18n";
 import { IconMenu } from "./icons";
 import { LanguageSwitch, Menu, Site } from "./Landing";
+import { LoadBoundary } from "./LoadBoundary";
 import { LogoMark } from "./Logo";
 import { LANGUAGE_KEY, SITE } from "./site";
 import "./landing.css";
@@ -75,16 +76,18 @@ export default function App() {
 
   if (route.page === "console") {
     return (
-      <Suspense fallback={<div className="route-loading" role="status" aria-label={SITE[lang].loading} />}>
-        <Console
-          lang={lang}
-          setLang={setLang}
-          mode={route.mode}
-          incident={route.incident}
-          runId={runId}
-          setRunId={setRunId}
-        />
-      </Suspense>
+      <LoadBoundary key={routeKey(route)} lang={lang}>
+        <Suspense fallback={<div className="route-loading" role="status" aria-label={SITE[lang].loading} />}>
+          <Console
+            lang={lang}
+            setLang={setLang}
+            mode={route.mode}
+            incident={route.incident}
+            runId={runId}
+            setRunId={setRunId}
+          />
+        </Suspense>
+      </LoadBoundary>
     );
   }
   if (route.page === "view") {
@@ -136,15 +139,17 @@ function PageShell({ lang, setLang, view }: { lang: Lang; setLang: (l: Lang) => 
         />
       )}
       <main className="page-shell-main">
-        <Suspense fallback={<div className="route-loading" role="status" aria-label={site.loading} />}>
-          {view === "evaluation" ? (
-            <EvaluationView t={t} lang={lang} />
-          ) : view === "about" ? (
-            <AboutView t={t} lang={lang} />
-          ) : (
-            <NotFoundView lang={lang} />
-          )}
-        </Suspense>
+        <LoadBoundary key={view} lang={lang}>
+          <Suspense fallback={<div className="route-loading" role="status" aria-label={site.loading} />}>
+            {view === "evaluation" ? (
+              <EvaluationView t={t} lang={lang} />
+            ) : view === "about" ? (
+              <AboutView t={t} lang={lang} />
+            ) : (
+              <NotFoundView lang={lang} />
+            )}
+          </Suspense>
+        </LoadBoundary>
       </main>
     </div>
   );
