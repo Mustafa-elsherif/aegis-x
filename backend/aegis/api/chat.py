@@ -13,6 +13,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from aegis.agents.communications import CLASS_LABELS
 from aegis.llm.client import LlmClient, LlmInvalidOutputError, LlmUnavailableError, Prompt
 
 HISTORY_TURNS = 6
@@ -111,14 +112,15 @@ def build_context(state: dict[str, Any]) -> tuple[list[str], set[str]]:
             "medical",
             f"planned casualties {m.get('casualties_planned')} ({m.get('casualties_basis')})",
         )
+        burn = {True: "yes", False: "no", None: "unconfirmed"}
         for a in m.get("assignments", []):
-            if a.get("patients", 0) > 0:
-                add(
-                    "medical",
-                    f"hospital {a.get('name')}: {a.get('patients')} patients, "
-                    f"{round(a.get('travel_time_s', 0) / 60)} min drive, burn unit "
-                    f"{a.get('burn_capable')}, capacity {a.get('capacity')}",
-                )
+            role = f"{a['patients']} patients" if a.get("patients", 0) > 0 else "standby"
+            add(
+                "medical",
+                f"hospital {a.get('name')}: {role}, "
+                f"{round(a.get('travel_time_s', 0) / 60)} min drive, burn unit "
+                f"{burn.get(a.get('burn_capable'), 'unconfirmed')}, capacity {a.get('capacity')}",
+            )
     for p in (state.get("counterfactual_plans") or [])[:3]:
         add(
             "counterfactual",
@@ -133,7 +135,9 @@ def build_context(state: dict[str, Any]) -> tuple[list[str], set[str]]:
         add(
             "iap",
             f"{len(iap.get('closures', []))} closures, {len(iap.get('detours', []))} detours, "
-            f"{r.get('ambulances')} ambulances, {r.get('hospitals_in_plan')} hospitals",
+            f"{r.get('patients_to_transport')} patients to transport, "
+            f"{r.get('hospitals_receiving')} receiving and {r.get('hospitals_on_standby')} "
+            f"standby hospitals, {r.get('burn_capable_hospitals')} with a confirmed burn unit",
         )
         if iap.get("ledger_id"):
             keys.add(iap["ledger_id"])
@@ -298,6 +302,7 @@ T: dict[str, dict[str, str]] = {
         "no_zones": "No hazard zones have been computed yet.",
         "hosp": "{n} patients go to {name}, {min} min away.",
         "no_hosp": "No hospital assignments yet.",
+        "hosp_standby": "{name} is on standby, {min} min away.",
         "sub": "Substance {sub}, UN {un}. Wind {ws} m/s from {wd} degrees, {t} C.",
         "whatif": (
             "The best alternative is {desc}: {red} vehicles enter the red zone and patients "
@@ -319,6 +324,7 @@ T: dict[str, dict[str, str]] = {
         "no_zones": "لم تُحسب مناطق الخطر بعد.",
         "hosp": "يتجه {n} مصابين إلى {name}، على بعد {min} دقيقة.",
         "no_hosp": "لا توزيع على المستشفيات بعد.",
+        "hosp_standby": "{name} في وضع الاستعداد، على بعد {min} دقيقة.",
         "sub": (
             "المادة {sub}، رقم الأمم المتحدة {un}. الرياح {ws} م/ث من {wd} درجة، والحرارة {t} "
             "مئوية."
@@ -344,6 +350,7 @@ T: dict[str, dict[str, str]] = {
         "no_zones": "لسه محسبناش مناطق الخطر.",
         "hosp": "{n} مصابين رايحين {name}، المشوار {min} دقيقة.",
         "no_hosp": "لسه مفيش توزيع على المستشفيات.",
+        "hosp_standby": "{name} مستعد، المشوار {min} دقيقة.",
         "sub": (
             "المادة {sub}، رقم الأمم المتحدة {un}. الهوا {ws} متر في الثانية جاي من {wd} "
             "درجة، والحرارة {t}."
@@ -367,6 +374,7 @@ T: dict[str, dict[str, str]] = {
         "no_zones": "Les zones de danger ne sont pas encore calculées.",
         "hosp": "{n} patients vont à {name}, à {min} min.",
         "no_hosp": "Aucune affectation hospitalière pour l'instant.",
+        "hosp_standby": "{name} est en attente, à {min} min.",
         "sub": "Substance {sub}, ONU {un}. Vent {ws} m/s venant de {wd} degrés, {t} C.",
         "whatif": (
             "La meilleure alternative est {desc} : {red} véhicules entrent en zone rouge et "
@@ -392,6 +400,7 @@ T: dict[str, dict[str, str]] = {
         "no_zones": "Gefahrenzonen sind noch nicht berechnet.",
         "hosp": "{n} Patienten gehen nach {name}, {min} min entfernt.",
         "no_hosp": "Noch keine Krankenhauszuweisung.",
+        "hosp_standby": "{name} ist in Bereitschaft, {min} min entfernt.",
         "sub": "Stoff {sub}, UN {un}. Wind {ws} m/s aus {wd} Grad, {t} C.",
         "whatif": (
             "Die beste Alternative ist {desc}: {red} Fahrzeuge fahren in die rote Zone, "
@@ -415,6 +424,7 @@ T: dict[str, dict[str, str]] = {
         "no_zones": "Le zone di pericolo non sono ancora calcolate.",
         "hosp": "{n} pazienti vanno a {name}, a {min} min.",
         "no_hosp": "Nessuna assegnazione ospedaliera per ora.",
+        "hosp_standby": "{name} è in attesa, a {min} min.",
         "sub": "Sostanza {sub}, ONU {un}. Vento {ws} m/s da {wd} gradi, {t} C.",
         "whatif": (
             "La migliore alternativa è {desc}: {red} veicoli entrano nella zona rossa e i "
@@ -467,12 +477,41 @@ LEVELS: dict[str, dict[str, str]] = {
 }
 
 
-def _v(record: dict[str, Any], name: str, unknown: str) -> Any:
+def _v(record: dict[str, Any], name: str, unknown: Any) -> Any:
     fact = record.get(name) or {}
     value = fact.get("value")
     if value is None:
         value = fact.get("planning_value")
     return unknown if value is None else value
+
+
+def _place(record: dict[str, Any], unknown: str) -> Any:
+    """The named place, else the pin the reports gave."""
+    place = _v(record, "place", None)
+    if place:
+        return place
+    loc = _v(record, "location", None)
+    if isinstance(loc, dict) and loc.get("lat") is not None and loc.get("lon") is not None:
+        return f"{loc['lat']:.4f}, {loc['lon']:.4f}"
+    return unknown
+
+
+def _un(record: dict[str, Any], unknown: str) -> Any:
+    """The UN number without its prefix: the templates already say "UN"."""
+    value = _v(record, "un_number", unknown)
+    if isinstance(value, str) and value.upper().startswith("UN"):
+        return value[2:].strip()
+    return value
+
+
+def _class(state: dict[str, Any], record: dict[str, Any], lang: str) -> str:
+    """The reported class, else the class the hazard model ran for, in the reader's language."""
+    value = _v(record, "incident_class", "")
+    if not value:
+        results = (state.get("hazard") or {}).get("results") or []
+        value = next((r.get("hazard_class") for r in results if r.get("hazard_class")), "")
+    labels = CLASS_LABELS.get(lang, CLASS_LABELS["en"])
+    return labels.get(value, labels[""])
 
 
 def fallback(state: dict[str, Any], question: str, lang: str) -> dict[str, Any]:
@@ -507,12 +546,14 @@ def fallback(state: dict[str, Any], question: str, lang: str) -> dict[str, Any]:
         parts = parts or [t["no_zones"]]
     elif intent == "hospitals":
         med = state.get("medical") or {}
-        for a in [a for a in med.get("assignments", []) if a.get("patients", 0) > 0][:4]:
-            parts.append(
-                t["hosp"].format(
-                    n=a["patients"], name=a.get("name"), min=round(a.get("travel_time_s", 0) / 60)
-                )
-            )
+        assignments = med.get("assignments", [])
+        receiving = [a for a in assignments if a.get("patients", 0) > 0]
+        for a in (receiving or assignments)[:4]:
+            minutes = round(a.get("travel_time_s", 0) / 60)
+            if a.get("patients", 0) > 0:
+                parts.append(t["hosp"].format(n=a["patients"], name=a.get("name"), min=minutes))
+            else:
+                parts.append(t["hosp_standby"].format(name=a.get("name"), min=minutes))
         sources = ["medical", "record.casualties_reported"] if parts else []
         parts = parts or [t["no_hosp"]]
     elif intent == "substance":
@@ -520,7 +561,7 @@ def fallback(state: dict[str, Any], question: str, lang: str) -> dict[str, Any]:
         parts.append(
             t["sub"].format(
                 sub=_v(record, "substance", u),
-                un=_v(record, "un_number", u),
+                un=_un(record, u),
                 ws=c.get("wind_speed_m_s", u),
                 wd=c.get("wind_from_deg", u),
                 t=c.get("temperature_c", u),
@@ -548,10 +589,10 @@ def fallback(state: dict[str, Any], question: str, lang: str) -> dict[str, Any]:
         else:
             parts = [
                 t["summary"].format(
-                    cls=_v(record, "incident_class", u),
-                    place=_v(record, "place", u),
+                    cls=_class(state, record, lang),
+                    place=_place(record, u),
                     sub=_v(record, "substance", u),
-                    un=_v(record, "un_number", u),
+                    un=_un(record, u),
                     cas=_v(record, "casualties_reported", u),
                 )
             ]

@@ -50,3 +50,15 @@ def test_chat_other_languages(api: TestClient) -> None:  # noqa: F811
 def test_chat_unknown_run_is_404(api: TestClient) -> None:  # noqa: F811
     resp = api.post("/api/v1/incidents/nope/chat", json={"messages": [], "lang": "en"})
     assert resp.status_code == 404
+
+
+def test_chat_summary_and_hospitals_read_the_run(api: TestClient) -> None:  # noqa: F811
+    run_id = _run(api)
+    summary = _ask(api, run_id, "Give me a summary", "en")["response"]
+    # The class comes from the hazard model, the place from the pin, the UN prefix once.
+    assert summary.startswith("Flammable liquid fire at 30.1050, 31.2050.")
+    assert "(UN 1202)" in summary
+    hospitals = _ask(api, run_id, "Which hospitals?", "en")
+    assert hospitals["sources"]
+    # No casualty count is reported, so the hospitals named are on standby.
+    assert "on standby" in hospitals["response"]

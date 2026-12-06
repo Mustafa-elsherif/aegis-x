@@ -222,6 +222,7 @@ def build_graph(ctx: RunContext, capabilities: dict[str, Capability]) -> Any:
             state["medical"],
             state["iap"],
             state["chosen_plan"],
+            conditions=state.get("conditions"),
         )
         return {"communications": comms}
 
