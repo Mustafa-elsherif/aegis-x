@@ -75,7 +75,7 @@ const COPY: Record<Lang, Copy> = {
     claims: {
       label: "Unsupported claims",
       target: "Zero, every brief checked against the ledger",
-      value: (n, runs) => `${n} item held open by the guardian across ${runs} runs`,
+      value: (n, runs) => `${n} ${n === 1 ? "item" : "items"} held open by the guardian across ${runs} runs`,
     },
     intake: {
       label: "Intake accuracy",
@@ -131,8 +131,8 @@ const COPY: Record<Lang, Copy> = {
     notesTitle: "Reading these numbers",
     notes: [
       "Times are measured with the recorded model responses shipped in the repository. The first run without that cache averaged 11.6 seconds, with a slowest incident at 36 seconds.",
-      "Classification misses three of five. Majiya was read as an explosion, Al-Tleil as a liquid fire, and Ramses was left empty because its report is ambiguous. Intake leaves the class empty rather than guess, and the guardian flags it.",
-      "The one open item is in the Majiya run, where the class did not match the material reported. The guardian kept it open instead of letting the plan claim it.",
+      "Intake classified all five incidents correctly from their first report: a toxic release at Aqaba, an explosion at Al-Tleil, and a flammable liquid fire at Majiya, Ramses and Al-Warraq. When a report is too vague to classify, intake leaves the class empty rather than guess.",
+      "Both open items are in the Majiya run in Nigeria. The report gives 99 injured, but the city model holds no mapped hospital near the site, so the plan could place no patient. The guardian sent the plan back three times, then kept the gap open for the commander instead of letting the plan name a hospital it did not have.",
     ],
     incidents: {
       "aqaba-2022": "Aqaba port chlorine release, 2022",
@@ -156,7 +156,7 @@ const COPY: Record<Lang, Copy> = {
     claims: {
       label: "ادعاءات بلا سند",
       target: "صفر، وكل موجز يُراجع مقابل سجل الحقائق",
-      value: (n, runs) => `${n} بند أبقاه الحارس مفتوحًا عبر ${runs} تشغيلات`,
+      value: (n, runs) => `${n} ${n === 1 ? "بند" : "بنود"} أبقاها الحارس مفتوحة عبر ${runs} تشغيلات`,
     },
     intake: {
       label: "دقة الاستقبال",
@@ -212,8 +212,8 @@ const COPY: Record<Lang, Copy> = {
     notesTitle: "كيف تُقرأ هذه الأرقام",
     notes: [
       "الأوقات مقيسة باستخدام ردود النموذج المسجلة والمرفقة بالمستودع. أول تشغيل بدونها كان متوسطه 11.6 ثانية، وأبطأ حادثة فيه 36 ثانية.",
-      "أخطأ التصنيف في ثلاث من خمس. قُرئت حادثة المعجية كانفجار، والتليل كحريق سائل، وتُرك تصنيف رمسيس فارغًا لأن البلاغ غامض. يترك الاستقبال التصنيف فارغًا بدلًا من التخمين، ويشير الحارس إلى ذلك.",
-      "البند المفتوح الوحيد في تشغيل المعجية، حيث لم يطابق التصنيف المادة المبلَّغ عنها. أبقاه الحارس مفتوحًا بدلًا من أن تدّعيه الخطة.",
+      "صنّف الاستقبال الحوادث الخمس كلها تصنيفًا صحيحًا من أول بلاغ: تسرّب سام في العقبة، وانفجار في التليل، وحريق سائل قابل للاشتعال في المعجية ورمسيس والوراق. وعندما يكون البلاغ أغمض من أن يُصنَّف، يترك الاستقبال التصنيف فارغًا بدلًا من التخمين.",
+      "البندان المفتوحان كلاهما في تشغيل المعجية في نيجيريا. يذكر البلاغ 99 مصابًا، لكن نموذج المدينة لا يضم مستشفى مرسومًا قرب الموقع، فلم تجد الخطة مكانًا لأي مصاب. أعاد الحارس الخطة ثلاث مرات، ثم أبقى الفجوة مفتوحة أمام القائد بدلًا من أن تسمّي الخطة مستشفى لا تملكه.",
     ],
     incidents: {
       "aqaba-2022": "تسرب الكلور في ميناء العقبة، 2022",
@@ -237,7 +237,7 @@ const COPY: Record<Lang, Copy> = {
     claims: {
       label: "Affirmations sans source",
       target: "Zéro, chaque note vérifiée contre le registre",
-      value: (n, runs) => `${n} élément laissé ouvert par le gardien sur ${runs} exécutions`,
+      value: (n, runs) => n === 1 ? `${n} élément laissé ouvert par le gardien sur ${runs} exécutions` : `${n} éléments laissés ouverts par le gardien sur ${runs} exécutions`,
     },
     intake: {
       label: "Précision de la saisie",
@@ -293,8 +293,8 @@ const COPY: Record<Lang, Copy> = {
     notesTitle: "Lire ces chiffres",
     notes: [
       "Les durées sont mesurées avec les réponses de modèle enregistrées dans le dépôt. La première exécution sans ce cache donnait 11,6 secondes en moyenne, 36 secondes pour l'incident le plus lent.",
-      "La classification en manque trois sur cinq. Majiya a été lu comme une explosion, Al-Tleil comme un feu de liquide, et Ramsès laissé vide car son rapport est ambigu. L'accueil laisse la classe vide plutôt que de deviner, et le gardien le signale.",
-      "Le seul point ouvert concerne Majiya, où la classe ne correspondait pas à la matière signalée. Le gardien l'a gardé ouvert au lieu de laisser le plan l'affirmer.",
+      "L'accueil a classé correctement les cinq incidents dès leur premier rapport : un rejet toxique à Aqaba, une explosion à Al-Tleil, et un feu de liquide inflammable à Majiya, Ramsès et Al-Warraq. Quand un rapport est trop vague pour être classé, l'accueil laisse la classe vide plutôt que de deviner.",
+      "Les deux points ouverts concernent l'exécution de Majiya, au Nigeria. Le rapport fait état de 99 blessés, mais le modèle de la ville ne contient aucun hôpital cartographié près du site, donc le plan n'a pu placer aucun patient. Le gardien a renvoyé le plan trois fois, puis a laissé la lacune ouverte pour le commandant au lieu de laisser le plan nommer un hôpital qu'il n'avait pas.",
     ],
     incidents: {
       "aqaba-2022": "Fuite de chlore au port d'Aqaba, 2022",
@@ -318,7 +318,7 @@ const COPY: Record<Lang, Copy> = {
     claims: {
       label: "Unbelegte Aussagen",
       target: "Null, jede Lagemeldung gegen das Faktenregister geprüft",
-      value: (n, runs) => `${n} Punkt vom Wächter offen gehalten über ${runs} Läufe`,
+      value: (n, runs) => `${n} ${n === 1 ? "Punkt" : "Punkte"} vom Wächter offen gehalten über ${runs} Läufe`,
     },
     intake: {
       label: "Genauigkeit der Erfassung",
@@ -374,8 +374,8 @@ const COPY: Record<Lang, Copy> = {
     notesTitle: "So sind die Zahlen zu lesen",
     notes: [
       "Die Zeiten wurden mit den im Repository mitgelieferten aufgezeichneten Modellantworten gemessen. Der erste Lauf ohne diesen Cache lag im Mittel bei 11,6 Sekunden, der langsamste Vorfall bei 36 Sekunden.",
-      "Die Klassifizierung verfehlt drei von fünf. Majiya wurde als Explosion gelesen, Al-Tleil als Flüssigkeitsbrand, und Ramses blieb leer, weil die Meldung mehrdeutig ist. Die Aufnahme lässt die Klasse lieber leer, als zu raten, und der Wächter markiert das.",
-      "Der einzige offene Punkt liegt im Majiya-Lauf, wo die Klasse nicht zum gemeldeten Stoff passte. Der Wächter hielt ihn offen, statt den Plan ihn behaupten zu lassen.",
+      "Die Aufnahme hat alle fünf Vorfälle schon aus der ersten Meldung richtig klassifiziert: eine Giftstofffreisetzung in Akaba, eine Explosion in Al-Tleil und einen Brand entzündbarer Flüssigkeit in Majiya, Ramses und Al-Warraq. Ist eine Meldung zu vage, lässt die Aufnahme die Klasse leer, statt zu raten.",
+      "Beide offenen Punkte stammen aus dem Majiya-Lauf in Nigeria. Die Meldung nennt 99 Verletzte, aber das Stadtmodell enthält kein kartiertes Krankenhaus nahe der Einsatzstelle, also konnte der Plan keinen Patienten zuweisen. Der Wächter schickte den Plan dreimal zurück und hielt die Lücke dann für die Einsatzleitung offen, statt den Plan ein Krankenhaus nennen zu lassen, das er nicht hatte.",
     ],
     incidents: {
       "aqaba-2022": "Chloraustritt im Hafen Akaba, 2022",
@@ -399,7 +399,7 @@ const COPY: Record<Lang, Copy> = {
     claims: {
       label: "Affermazioni senza fonte",
       target: "Zero, ogni nota verificata sul registro dei fatti",
-      value: (n, runs) => `${n} elemento tenuto aperto dal guardiano su ${runs} esecuzioni`,
+      value: (n, runs) => n === 1 ? `${n} elemento tenuto aperto dal guardiano su ${runs} esecuzioni` : `${n} elementi tenuti aperti dal guardiano su ${runs} esecuzioni`,
     },
     intake: {
       label: "Accuratezza dell'acquisizione",
@@ -455,8 +455,8 @@ const COPY: Record<Lang, Copy> = {
     notesTitle: "Come leggere questi numeri",
     notes: [
       "I tempi sono misurati con le risposte del modello registrate e incluse nel repository. La prima esecuzione senza quella cache aveva una media di 11,6 secondi, con l'incidente più lento a 36 secondi.",
-      "La classificazione sbaglia tre casi su cinque. Majiya è stato letto come esplosione, Al-Tleil come incendio di liquido e Ramses è stato lasciato vuoto perché il rapporto è ambiguo. L'accettazione lascia la classe vuota invece di tirare a indovinare, e il guardiano lo segnala.",
-      "L'unico punto aperto è nell'esecuzione di Majiya, dove la classe non corrispondeva alla sostanza segnalata. Il guardiano lo ha tenuto aperto invece di lasciarlo affermare al piano.",
+      "L'accettazione ha classificato correttamente tutti e cinque gli incidenti dal primo rapporto: un rilascio tossico ad Aqaba, un'esplosione ad Al-Tleil e un incendio di liquido infiammabile a Majiya, Ramses e Al-Warraq. Quando un rapporto è troppo vago per essere classificato, l'accettazione lascia la classe vuota invece di tirare a indovinare.",
+      "Entrambi i punti aperti vengono dall'esecuzione di Majiya, in Nigeria. Il rapporto indica 99 feriti, ma il modello della città non contiene ospedali mappati vicino al luogo, quindi il piano non ha potuto assegnare nessun paziente. Il guardiano ha rimandato indietro il piano tre volte, poi ha lasciato la lacuna aperta per il comandante invece di lasciare che il piano indicasse un ospedale che non aveva.",
     ],
     incidents: {
       "aqaba-2022": "Fuga di cloro nel porto di Aqaba, 2022",
