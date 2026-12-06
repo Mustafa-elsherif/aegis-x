@@ -67,6 +67,11 @@ def _fact_line(name: str, fact: dict[str, Any]) -> str:
     return line + ")"
 
 
+def _count(value: Any) -> Any:
+    """A head count as a whole number, so the model never repeats 126986.0."""
+    return round(value) if isinstance(value, float) else value
+
+
 def build_context(state: dict[str, Any]) -> tuple[list[str], set[str]]:
     """Context lines, each tagged [source key], and the set of keys an answer may cite."""
     lines: list[str] = []
@@ -102,8 +107,9 @@ def build_context(state: dict[str, Any]) -> tuple[list[str], set[str]]:
         for z in e.get("zones", []):
             add(
                 "exposure",
-                f"{z.get('level')} {z.get('kind')}: {z.get('population_low')} to "
-                f"{z.get('population_high')} residents (central {z.get('population_central')}), "
+                f"{z.get('level')} {z.get('kind')}: {_count(z.get('population_low'))} to "
+                f"{_count(z.get('population_high'))} residents "
+                f"(central {_count(z.get('population_central'))}), "
                 f"{len(z.get('facilities', []))} facilities, closed roads: "
                 f"{', '.join(z.get('closed_roads', [])[:6]) or 'none'}",
             )
@@ -151,7 +157,8 @@ SYSTEM = (
     "You are Ask AEGIS, the assistant inside AEGIS X, a hazmat incident decision-support "
     "system. You answer an incident commander's questions about one live "
     "incident using only the context below. Rules: answer in {language}; two to four short "
-    "sentences; never invent a number, place or name that is not in the context; when sources "
+    "sentences, with the normal spelling and accents of that language; never invent a number, "
+    "place or name that is not in the context; when sources "
     "disagree, say so and give each value with its source; when something is unknown, say it is "
     "unknown. A place written in another language is given in {language}: translate a common "
     "noun (a bridge, a square, a ring road), transliterate a proper name, never leave it in "
@@ -180,7 +187,7 @@ def run_chat(
         return {"response": "", "sources": [], "what_if_triggered": False, "lang": lang}
     prompt = Prompt(
         id="ask_aegis",
-        version="2",
+        version="3",
         system=SYSTEM.format(language=LANGS[lang], context="\n".join(lines) or "(nothing yet)"),
     )
     try:
