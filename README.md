@@ -202,11 +202,19 @@ city where OpenStreetMap and WorldPop have data.
 
 ## Languages
 
-The interface is fully bilingual, Arabic (default, right to left) and English. The Communications
+The interface runs in **Arabic** (default, right to left), **English, French, German and Italian**,
+and the Ask AEGIS assistant also answers in **Egyptian Arabic**. The Communications
 agent produces the commander briefing, responder orders and public alerts in **Arabic, English,
 French, German and Italian**, and adds a public SMS variant in **Egyptian Arabic**, because the
 people who must act on an alert read it faster in the language they speak. Every message is built
 only from ledger facts and passes gate 3 before release.
+
+**Voice reports.** A caller can record a report in the console instead of typing it. The audio goes
+to `POST /api/v1/voice`, which asks the language model for a word-for-word transcript in the
+speaker's own language and dialect (Egyptian Arabic stays Egyptian Arabic, nothing is translated or
+summarised) and returns the detected language with the model that heard it. The transcript lands in
+the report box for the caller to check before it is sent, so a mishearing is caught by a person, not
+passed to the pipeline.
 
 ## Vision
 
