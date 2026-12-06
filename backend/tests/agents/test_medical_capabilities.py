@@ -57,3 +57,4 @@ capabilities:
     assert any("General Hospital" in r.getMessage() for r in caplog.records)
     assert caps["h1"].surge_capacity == 5
     assert caps["h2"].surge_capacity == 9
+    assert caps["General Hospital"].surge_capacity == 5

@@ -19,3 +19,16 @@ You will get an answer within 7 days. Confirmed issues are fixed on `main` and n
 
 The API key (`GEMINI_API_KEY`) is read only from environment variables and must never be
 committed.
+
+## What the API already enforces
+
+- Every request body is a typed schema: report text is capped at 4,000 characters, latitude
+  and longitude are range-checked, photo IDs must be 32 hex characters, and chat messages
+  are limited in number, role and length. Malformed input gets a 422, never a crash.
+- Uploads are refused by content type and declared size before the body is read, and the
+  size is checked again once it is (images: JPEG, PNG, WebP; audio: WAV, OGG, MP3, AAC,
+  FLAC). Photos are re-encoded, which drops their EXIF metadata.
+- Incident creation is rate-limited per client address.
+- The health endpoint reports only counts and status words, never exception details.
+- Hospital capability data never overwrites itself on a duplicate name; the conflict is
+  logged.

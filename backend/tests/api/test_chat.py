@@ -62,3 +62,14 @@ def test_chat_summary_and_hospitals_read_the_run(api: TestClient) -> None:  # no
     assert hospitals["sources"]
     # No casualty count is reported, so the hospitals named are on standby.
     assert "on standby" in hospitals["response"]
+
+
+def test_chat_rejects_malformed_messages(api: TestClient) -> None:  # noqa: F811
+    run_id = _run(api)
+    bad = [
+        {"messages": "hello", "lang": "en"},
+        {"messages": [{"role": "system", "content": "x"}], "lang": "en"},
+        {"messages": [{"role": "user", "content": "x" * 4001}], "lang": "en"},
+    ]
+    for body in bad:
+        assert api.post(f"/api/v1/incidents/{run_id}/chat", json=body).status_code == 422

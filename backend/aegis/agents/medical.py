@@ -67,9 +67,13 @@ def load_capabilities(path: Path) -> dict[str, Capability]:
             if not key:
                 continue
             if key in out and out[key] is not cap:
+                # Never overwrite silently: the first entry keeps the key.
                 log.warning(
-                    "Duplicate capability key %r (hospital %s); last entry wins", key, hospital_id
+                    "Duplicate capability key %r (hospital %s); keeping the first entry",
+                    key,
+                    hospital_id,
                 )
+                continue
             out[key] = cap
     return out
 

@@ -54,6 +54,14 @@ Set language to the language of the speech: ar-EG for Egyptian Arabic, ar for ot
 en, fr, de or it for those languages, and other for anything else."""
 
 
+def _declared_length(request: Request) -> int:
+    """The Content-Length header, so an oversized upload is refused before it is read."""
+    try:
+        return int(request.headers.get("content-length", "0"))
+    except ValueError:
+        return 0
+
+
 def media_router(engine: Engine) -> APIRouter:
     router = APIRouter()
     settings = engine.settings
@@ -72,6 +80,8 @@ def media_router(engine: Engine) -> APIRouter:
         content_type = request.headers.get("content-type", "").split(";")[0].strip()
         if content_type not in IMAGE_TYPES:
             raise HTTPException(415, "Send a JPEG, PNG or WebP image as the request body.")
+        if _declared_length(request) > settings.max_media_bytes:
+            raise HTTPException(413, "Image missing or too large.")
         body = await request.body()
         if not body or len(body) > settings.max_media_bytes:
             raise HTTPException(413, "Image missing or too large.")
@@ -102,6 +112,8 @@ def media_router(engine: Engine) -> APIRouter:
         mime = AUDIO_TYPES.get(content_type)
         if mime is None:
             raise HTTPException(415, "Send WAV, OGG, MP3, AAC or FLAC audio as the request body.")
+        if _declared_length(request) > settings.max_media_bytes:
+            raise HTTPException(413, "Recording missing or too long.")
         body = await request.body()
         if not body or len(body) > settings.max_media_bytes:
             raise HTTPException(413, "Recording missing or too long.")

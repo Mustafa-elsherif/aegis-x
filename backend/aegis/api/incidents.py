@@ -43,6 +43,16 @@ class IncidentIn(BaseModel):
     reference_time: datetime | None = None
 
 
+class ChatMessageIn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=4000)
+
+
+class ChatIn(BaseModel):
+    messages: list[ChatMessageIn] = Field(default_factory=list, max_length=50)
+    lang: str = Field(default="ar", max_length=8)
+
+
 class RateLimiter:
     """Sliding one-minute window per client address."""
 
@@ -199,16 +209,12 @@ def incidents_router(engine: Engine) -> APIRouter:
         )
 
     @router.post("/incidents/{run_id}/chat")
-    async def chat(run_id: str, body: dict[str, Any]) -> dict[str, Any]:
+    async def chat(run_id: str, body: ChatIn) -> dict[str, Any]:
         run = engine.store.run(run_id)
         if run is None:
             raise HTTPException(404, "Run not found.")
-        messages = body.get("messages", [])
-        lang = body.get("lang", "ar")
-        if not isinstance(messages, list):
-            raise HTTPException(422, "messages must be a list.")
-        lang = lang if isinstance(lang, str) else "en"
-        return await asyncio.to_thread(run_chat, run, messages[-12:], lang, engine.llm)
+        messages = [m.model_dump() for m in body.messages[-12:]]
+        return await asyncio.to_thread(run_chat, run, messages, body.lang, engine.llm)
 
     @router.get("/incidents/{run_id}/trace")
     def get_trace(run_id: str) -> dict[str, Any]:
