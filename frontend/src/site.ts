@@ -10,6 +10,8 @@ export interface SiteCopy {
   menu: string;
   closeMenu: string;
   home: string;
+  /** One line on what the product is: the page title and the landing page's heading. */
+  positioning: string;
   loading: string;
   notFound: { title: string; body: string; back: string };
   failed: { title: string; body: string; retry: string };
@@ -96,6 +98,7 @@ const en: SiteCopy = {
   menu: "Menu",
   closeMenu: "Close menu",
   home: "AEGIS X home",
+  positioning: "Verified emergency response plans from the first reports",
   loading: "Loading",
   notFound: { title: "Page not found", body: "There is nothing at this address. It may have moved, or the link may be mistyped.", back: "Back to AEGIS X" },
   failed: { title: "This page did not load", body: "A part of AEGIS X could not be fetched, often because a new version was just released. Reload to get it.", retry: "Reload" },
@@ -231,6 +234,7 @@ const ar: SiteCopy = {
   menu: "القائمة",
   closeMenu: "إغلاق القائمة",
   home: "الصفحة الرئيسية لـ AEGIS X",
+  positioning: "خطط استجابة للطوارئ مُتحقَّق منها منذ البلاغات الأولى",
   loading: "جارٍ التحميل",
   notFound: { title: "الصفحة غير موجودة", body: "لا يوجد شيء على هذا العنوان. ربما نُقلت الصفحة أو كُتب الرابط بشكل خاطئ.", back: "العودة إلى AEGIS X" },
   failed: { title: "تعذّر تحميل الصفحة", body: "لم يصل جزء من AEGIS X، وغالبًا لأن نسخة جديدة صدرت للتو. أعد التحميل للحصول عليها.", retry: "إعادة التحميل" },
@@ -383,6 +387,7 @@ const fr: SiteCopy = {
   menu: "Menu",
   closeMenu: "Fermer le menu",
   home: "Accueil AEGIS X",
+  positioning: "Des plans d'intervention d'urgence vérifiés dès les premiers signalements",
   loading: "Chargement",
   notFound: { title: "Page introuvable", body: "Il n'y a rien à cette adresse. La page a peut-être été déplacée, ou le lien est mal saisi.", back: "Retour à AEGIS X" },
   failed: { title: "La page ne s'est pas chargée", body: "Une partie d'AEGIS X n'a pas pu être récupérée, souvent parce qu'une nouvelle version vient de sortir. Rechargez pour l'obtenir.", retry: "Recharger" },
@@ -507,6 +512,7 @@ const de: SiteCopy = {
   menu: "Menü",
   closeMenu: "Menü schließen",
   home: "AEGIS X Startseite",
+  positioning: "Geprüfte Einsatzpläne für Notfälle ab den ersten Meldungen",
   loading: "Wird geladen",
   notFound: { title: "Seite nicht gefunden", body: "Unter dieser Adresse gibt es nichts. Die Seite wurde vielleicht verschoben, oder der Link ist falsch geschrieben.", back: "Zurück zu AEGIS X" },
   failed: { title: "Die Seite wurde nicht geladen", body: "Ein Teil von AEGIS X konnte nicht abgerufen werden, oft weil gerade eine neue Version erschienen ist. Laden Sie neu, um sie zu erhalten.", retry: "Neu laden" },
@@ -631,6 +637,7 @@ const it: SiteCopy = {
   menu: "Menu",
   closeMenu: "Chiudi il menu",
   home: "Home di AEGIS X",
+  positioning: "Piani di risposta alle emergenze verificati fin dalle prime segnalazioni",
   loading: "Caricamento",
   notFound: { title: "Pagina non trovata", body: "Non c'è nulla a questo indirizzo. La pagina potrebbe essere stata spostata, o il link è scritto male.", back: "Torna ad AEGIS X" },
   failed: { title: "La pagina non si è caricata", body: "Una parte di AEGIS X non è stata scaricata, spesso perché è appena uscita una nuova versione. Ricarica per ottenerla.", retry: "Ricarica" },

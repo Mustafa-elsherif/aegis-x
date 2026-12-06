@@ -727,6 +727,7 @@ ${heard}` : heard))}
 
   return (
     <div className={`console${narrow ? " is-narrow" : ""}`}>
+      <h1 className="visually-hidden">AEGIS X: {SITE[lang].positioning}</h1>
       <ConsoleMap
         pin={pin}
         zones={zones}

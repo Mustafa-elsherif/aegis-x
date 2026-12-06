@@ -65,6 +65,20 @@ export default function App() {
   }, [lang]);
 
   useEffect(() => {
+    const site = SITE[lang];
+    const t = STRINGS[lang];
+    const view = route.page === "view" ? route.view : null;
+    document.title =
+      view === "evaluation"
+        ? `${t.evaluationTitle} · AEGIS X`
+        : view === "about"
+          ? t.aboutTitle
+          : view === "not-found"
+            ? `${site.notFound.title} · AEGIS X`
+            : `AEGIS X: ${site.positioning}`;
+  }, [lang, route]);
+
+  useEffect(() => {
     const onHash = () => {
       const next = readRoute();
       setRoute((prev) => {

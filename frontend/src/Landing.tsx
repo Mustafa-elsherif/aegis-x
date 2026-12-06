@@ -116,6 +116,7 @@ export function Site({
       {menuOpen && <Menu lang={lang} copy={copy} onClose={closeMenu} onInside={showInside} />}
 
       <main>
+        <h1 className="visually-hidden">AEGIS X: {copy.positioning}</h1>
         <Stage lang={lang} copy={copy} reduced={reduced} evaluation={evaluation} city={city} vision={vision} />
         <Statement copy={copy} reduced={reduced} />
         <Incidents lang={lang} copy={copy} />
