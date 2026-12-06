@@ -41,6 +41,8 @@ Lebanon (Al-Tleil 2021) and Nigeria (Majiya 2024).
 ## Contents
 
 - [What it does](#what-it-does)
+- [Design choices](#design-choices)
+- [Built with](#built-with)
 - [Agent architecture](#agent-architecture)
 - [Hallucination control in seven layers](#hallucination-control-in-seven-layers)
 - [Physics models](#physics-models)
@@ -69,6 +71,34 @@ Lebanon (Al-Tleil 2021) and Nigeria (Majiya 2024).
 
 The commander stays in command: the plan is advisory, approvals are recorded, and every estimate is
 labelled as an estimate.
+
+## Design choices
+
+- **Language from the model, numbers from tools.** The language model reads reports and writes
+  messages. Every distance, head count, travel time and score comes from a deterministic tool and
+  is written to an evidence ledger with its source and confidence.
+- **Three gates, not one prompt.** An independent Guardian checks the record, the plan and the
+  public messages, and can send work back or stop the run. What it cannot resolve is shown to the
+  commander as unresolved, never smoothed over.
+- **Validated physics and real optimisation.** Hazard zones come from published screening models
+  checked against reference tables; casualties are assigned by min-cost flow on the road graph.
+- **Arabic first.** The interface opens in Arabic, right to left. Alerts go out in five languages
+  and an Egyptian-dialect SMS, and reports can be spoken in the caller's own dialect.
+- **Any city, open data only.** A twin is built from global open sources, so the same code runs
+  for Cairo, Aqaba, Akkar or Jigawa. No personal data is collected.
+- **Built to be operated.** One container, a health check, CI-gated deploys and a 512 MB footprint.
+
+## Built with
+
+| Layer | Tools |
+|---|---|
+| Agents and orchestration | LangGraph, Pydantic, Google Gemini through `google-genai` |
+| Physics and optimisation | NumPy, SciPy, Google OR-Tools, NetworkX |
+| Geospatial and twins | GeoPandas, Shapely, Uber H3, PyArrow, OpenStreetMap, WorldPop, Open-Meteo |
+| Vision | YOLO11n trained on D-Fire, ONNX Runtime, Pillow |
+| API and documents | FastAPI, Uvicorn, ReportLab with Arabic shaping (`arabic-reshaper`, `python-bidi`) |
+| Interface | React 19, TypeScript, Vite, MapLibre GL with right-to-left text, Readex Pro, IBM Plex Mono |
+| Quality and delivery | pytest, ruff, mypy, oxlint, Playwright, GitHub Actions, Docker, Render |
 
 ## Agent architecture
 
