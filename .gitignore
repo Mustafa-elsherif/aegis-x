@@ -61,3 +61,6 @@ data/llm_cache/
 
 # Duplicate backend directory (artifact)
 backend/backend/
+
+# Ultralytics base weights downloaded during training
+*.pt
