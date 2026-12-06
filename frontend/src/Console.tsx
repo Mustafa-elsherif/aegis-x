@@ -164,9 +164,10 @@ function lastAction(
       return a.exposure(formatNumber(low, lang), formatNumber(high, lang));
     }
     case "AEGIS-MED":
-      return s.medical
+      if (!s.medical) return "";
+      return s.medical.casualties_planned > 0
         ? a.medical(formatNumber(s.medical.casualties_planned, lang), formatNumber(s.medical.assignments.filter((h) => h.patients > 0).length, lang))
-        : "";
+        : a.medicalNone(formatNumber(s.medical.assignments.length, lang));
     case "AEGIS-WHATIF":
       return s.counterfactual_plans ? a.whatif(formatNumber(s.counterfactual_plans.length, lang)) : "";
     case "AEGIS-PLAN":

@@ -445,6 +445,13 @@ function Stage({
   const [paused, setPaused] = useState(false);
   return (
     <section className="site-stage" aria-label={copy.driftLabel}>
+      <div className="site-demo">
+        <p>{copy.demoBody}</p>
+        <a className="site-action" href="#/demo">
+          <IconPlay />
+          {copy.demo}
+        </a>
+      </div>
       <DriftRow label={copy.driftLabel} reverse={false} paused={paused} reduced={reduced}>
         {CAPABILITY_ORDER.map((k) => (
           <li key={k} className="site-tile">

@@ -275,8 +275,29 @@ body.no-scroll {
 
 /* Stage: two drifting rows on black */
 
+.site-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding: 0 32px 20px;
+}
+
+.site-demo p {
+  max-width: 62ch;
+  color: var(--text-muted);
+  font-size: var(--fs-body);
+}
+
+.site-demo .site-action svg {
+  width: 18px;
+  height: 18px;
+}
+
 .site-stage {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   padding: 40px 0 96px;
   background: #000;

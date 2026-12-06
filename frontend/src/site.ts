@@ -39,6 +39,8 @@ export interface SiteCopy {
   incidents: Record<IncidentKey, { place: string; did: string }>;
   startCity: string;
   startCityBody: string;
+  demo: string;
+  demoBody: string;
   insideTitle: string;
   insideLead: string;
   pipelineAlt: string;
@@ -158,6 +160,8 @@ const en: SiteCopy = {
   },
   startCity: "Start one in your city",
   startCityBody: "Pick a place on the map and AEGIS X builds its roads, hospitals and people.",
+  demo: "Replay Al-Warraq",
+  demoBody: "The first report of the November 2026 tanker fire goes in, and eleven agents build the plan in front of you.",
   insideTitle: "Inside AEGIS X",
   insideLead: "The parts that make one plan, and how well they work.",
   pipelineAlt: "The AEGIS X pipeline: reports go to three reading agents in parallel, then hazard, exposure and medical models, then the what-if and planning agents, then communications. Guardian gates 1, 2 and 3 sit between the stages and send failed work back at most twice. Every step is written to an append-only evidence ledger.",
@@ -291,6 +295,8 @@ const ar: SiteCopy = {
   },
   startCity: "ابدأ واحدًا في مدينتك",
   startCityBody: "اختر مكانًا على الخريطة وسيبني AEGIS X طرقه ومستشفياته وسكانه.",
+  demo: "أعد تشغيل حادث الوراق",
+  demoBody: "يدخل أول بلاغ عن حريق الشاحنة في نوفمبر 2026، ويبني أحد عشر وكيلًا الخطة أمامك.",
   insideTitle: "داخل AEGIS X",
   insideLead: "الأجزاء التي تصنع خطة واحدة، ومدى جودة عملها.",
   pipelineAlt: "مسار عمل AEGIS X: تصل البلاغات إلى ثلاثة وكلاء يقرؤونها بالتوازي، ثم نماذج الخطر والتعرض والإسعاف، ثم وكيلا تحليل البدائل والتخطيط، ثم الاتصالات. بين المراحل ثلاث بوابات للحارس تعيد العمل المرفوض مرتين على الأكثر. وكل خطوة تُكتب في سجل أدلة لا يقبل إلا الإضافة.",
@@ -432,6 +438,8 @@ const fr: SiteCopy = {
   },
   startCity: "Lancez-en un dans votre ville",
   startCityBody: "Choisissez un lieu sur la carte et AEGIS X construit ses routes, ses hôpitaux et sa population.",
+  demo: "Rejouer Al-Warraq",
+  demoBody: "Le premier signalement de l’incendie du camion-citerne de novembre 2026 arrive, et onze agents construisent le plan sous vos yeux.",
   insideTitle: "Dans AEGIS X",
   insideLead: "Les pièces qui font un plan, et ce qu'elles valent.",
   pipelineAlt: "La chaîne AEGIS X : les signalements passent à trois agents de lecture en parallèle, puis aux modèles de danger, d'exposition et médical, puis aux agents d'alternatives et de planification, puis aux communications. Les portes 1, 2 et 3 du Guardian se placent entre les étapes et renvoient un travail refusé deux fois au plus. Chaque étape est inscrite dans un registre de preuves en ajout seul.",
@@ -554,6 +562,8 @@ const de: SiteCopy = {
   },
   startCity: "Starten Sie einen in Ihrer Stadt",
   startCityBody: "Wählen Sie einen Ort auf der Karte und AEGIS X baut seine Straßen, Krankenhäuser und Bevölkerung.",
+  demo: "Al-Warraq abspielen",
+  demoBody: "Die erste Meldung des Tanklasterbrands vom November 2026 geht ein, und elf Agenten erstellen den Plan vor Ihren Augen.",
   insideTitle: "In AEGIS X",
   insideLead: "Die Teile, die einen Plan ergeben, und wie gut sie arbeiten.",
   pipelineAlt: "Die AEGIS-X-Kette: Meldungen gehen parallel an drei lesende Agenten, dann an die Modelle für Gefahr, Exposition und Medizin, dann an die Agenten für Alternativen und Planung, dann an die Kommunikation. Die Guardian-Tore 1, 2 und 3 stehen zwischen den Stufen und schicken abgelehnte Arbeit höchstens zweimal zurück. Jeder Schritt wird in ein reines Anhänge-Beweisprotokoll geschrieben.",
@@ -676,6 +686,8 @@ const it: SiteCopy = {
   },
   startCity: "Avviane uno nella tua città",
   startCityBody: "Scegli un luogo sulla mappa e AEGIS X costruisce strade, ospedali e popolazione.",
+  demo: "Rivivi Al-Warraq",
+  demoBody: "Arriva la prima segnalazione dell’incendio dell’autocisterna di novembre 2026, e undici agenti costruiscono il piano davanti a te.",
   insideTitle: "Dentro AEGIS X",
   insideLead: "I pezzi che fanno un piano, e quanto funzionano.",
   pipelineAlt: "La catena AEGIS X: le segnalazioni vanno a tre agenti di lettura in parallelo, poi ai modelli di pericolo, esposizione e sanitario, poi agli agenti delle alternative e del piano, poi alle comunicazioni. Le porte 1, 2 e 3 del Guardian stanno tra le fasi e rimandano indietro un lavoro respinto al massimo due volte. Ogni passo è scritto in un registro di prove a sola aggiunta.",

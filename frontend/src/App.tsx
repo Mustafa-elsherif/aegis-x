@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { ConsoleMode } from "./Console";
 import { type Lang, STRINGS } from "./i18n";
 import { IconMenu } from "./icons";
 import { LanguageSwitch, Menu, Site } from "./Landing";
 import { LoadBoundary } from "./LoadBoundary";
 import { LogoMark } from "./Logo";
+import { startReferenceReplay } from "./replay";
 import { LANGUAGE_KEY, SITE } from "./site";
 import "./landing.css";
 
@@ -27,6 +28,7 @@ function initialLang(): Lang {
 
 type Route =
   | { page: "site" }
+  | { page: "demo" }
   | { page: "console"; mode: ConsoleMode; incident?: string }
   | { page: "view"; view: PageView };
 
@@ -40,6 +42,7 @@ function readRoute(): Route {
     const mode = (CONSOLE_MODES as string[]).includes(parts[1] ?? "") ? (parts[1] as ConsoleMode) : "live";
     return mode === "replay" && parts[2] ? { page: "console", mode, incident: decodeURIComponent(parts[2]) } : { page: "console", mode };
   }
+  if (parts[0] === "demo") return { page: "demo" };
   if (parts[0] === "evaluation" || parts[0] === "about") return { page: "view", view: parts[0] };
   return parts.length === 0 ? { page: "site" } : { page: "view", view: "not-found" };
 }
@@ -47,7 +50,7 @@ function readRoute(): Route {
 function routeKey(r: Route): string {
   if (r.page === "console") return `console/${r.mode}/${r.incident ?? ""}`;
   if (r.page === "view") return r.view;
-  return "site";
+  return r.page;
 }
 
 export default function App() {
@@ -90,10 +93,33 @@ export default function App() {
       </LoadBoundary>
     );
   }
+  if (route.page === "demo") {
+    return <DemoStart lang={lang} setRunId={setRunId} />;
+  }
   if (route.page === "view") {
     return <PageShell lang={lang} setLang={setLang} view={route.view} />;
   }
   return <Site lang={lang} setLang={setLang} runId={runId} setRunId={setRunId} />;
+}
+
+/**
+ * #/demo: one click from the landing page to a live replay of Al-Warraq. The first report
+ * of the reference timeline starts a run and the console opens on it, so the eleven agents
+ * plan the incident in front of the viewer.
+ */
+function DemoStart({ lang, setRunId }: { lang: Lang; setRunId: (id: string) => void }) {
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    startReferenceReplay("warraq-2026", lang)
+      .then((id) => {
+        setRunId(id);
+        location.replace("#/console");
+      })
+      .catch(() => location.replace("#/console/replay/warraq-2026"));
+  }, [lang, setRunId]);
+  return <div className="route-loading" role="status" aria-label={SITE[lang].loading} />;
 }
 
 /** Evaluation and About: the site header over a plain reading page. */
