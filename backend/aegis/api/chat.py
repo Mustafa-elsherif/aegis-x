@@ -22,9 +22,9 @@ LANGS: dict[str, str] = {
     "ar": "Modern Standard Arabic",
     "ar-EG": "colloquial Cairene Egyptian Arabic, as spoken by a Cairo civil-defence officer",
     "en": "English",
-    "fr": "French",
-    "de": "German",
-    "it": "Italian",
+    "fr": "French (en français correct, avec tous les accents : é, è, à, ç)",
+    "de": "German (auf korrektem Deutsch, mit ä, ö, ü und ß)",
+    "it": "Italian (in italiano corretto, con gli accenti: è, à, ù)",
 }
 
 FACTS = (
@@ -157,13 +157,14 @@ SYSTEM = (
     "You are Ask AEGIS, the assistant inside AEGIS X, a hazmat incident decision-support "
     "system. You answer an incident commander's questions about one live "
     "incident using only the context below. Rules: answer in {language}; two to four short "
-    "sentences, with the normal spelling and accents of that language; never invent a number, "
-    "place or name that is not in the context; when sources "
-    "disagree, say so and give each value with its source; when something is unknown, say it is "
+    "sentences, with the normal spelling and accents of that language; write every number in "
+    "digits, never in words; never invent a number, place or name that is not in the context; "
+    "when sources disagree, say so and give each value; when something is unknown, say it is "
     "unknown. A place written in another language is given in {language}: translate a common "
     "noun (a bridge, a square, a ring road), transliterate a proper name, never leave it in "
     "another script and never make up a new name. Write a UN number once, as UN 1202. List in "
-    "sources the bracketed keys of the lines you used. Set what_if_triggered when "
+    "sources the bracketed keys of the lines you used, and never write a key or a ledger id "
+    "such as tool:... in the answer itself. Set what_if_triggered when "
     "the user asks to compare or try other plans. No emoji, no markdown.\n\nContext:\n{context}"
 )
 
@@ -187,7 +188,7 @@ def run_chat(
         return {"response": "", "sources": [], "what_if_triggered": False, "lang": lang}
     prompt = Prompt(
         id="ask_aegis",
-        version="3",
+        version="5",
         system=SYSTEM.format(language=LANGS[lang], context="\n".join(lines) or "(nothing yet)"),
     )
     try:
