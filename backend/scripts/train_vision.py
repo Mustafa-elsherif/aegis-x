@@ -69,9 +69,10 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=40)
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--batch", type=int, default=16)
-    # Each Windows DataLoader worker loads its own copy of torch; on a 16 GB machine four
-    # of them exhausted the commit limit mid-epoch, so two is the default.
-    parser.add_argument("--workers", type=int, default=2)
+    # Each Windows DataLoader worker loads its own copy of torch, and Ultralytics gives the
+    # validation loader twice the training count. On a 16 GB machine 2 (+4 for validation)
+    # exhausted the commit limit at the first validation pass, so one is the default.
+    parser.add_argument("--workers", type=int, default=1)
     args = parser.parse_args()
 
     from ultralytics import YOLO

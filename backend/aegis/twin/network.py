@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import itertools
 import math
+import os
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -30,6 +32,9 @@ M_PER_DEG_LON_EQUATOR = 111_320.0
 DEFAULT_MAX_SNAP_M = 3_000.0
 RUNTIME_NODES = "nodes.arrow"
 RUNTIME_EDGES = "edges.arrow"
+# Several engines in one process (the test suite starts one per app) load the same twin at
+# once; the lock and the write-then-rename keep a reader from mapping a half-written file.
+_RUNTIME_LOCK = threading.Lock()
 # Geometry simplification for the runtime copy: 2 m (in degrees), far below map and model
 # resolution, and it cuts the vertex count by about two thirds.
 SIMPLIFY_TOLERANCE_DEG = 0.00002
@@ -105,8 +110,9 @@ class RoadNetwork:
 
     @classmethod
     def load(cls, root: Path) -> RoadNetwork:
-        if not (root / RUNTIME_EDGES).is_file() or not (root / RUNTIME_NODES).is_file():
-            prepare_runtime_files(root)
+        with _RUNTIME_LOCK:
+            if not (root / RUNTIME_EDGES).is_file() or not (root / RUNTIME_NODES).is_file():
+                prepare_runtime_files(root)
         manifest = TwinManifest.model_validate_json(
             (root / MANIFEST_FILE).read_text(encoding="utf-8")
         )
@@ -238,7 +244,11 @@ def prepare_runtime_files(root: Path) -> None:
         "geometry",
         pa.array(shapely.to_wkb(simple), type=pa.binary()),
     )
-    pf.write_feather(nodes, root / RUNTIME_NODES, compression="uncompressed")
-    pf.write_feather(
-        edges.replace_schema_metadata(None), root / RUNTIME_EDGES, compression="uncompressed"
-    )
+    _write_atomic(nodes, root / RUNTIME_NODES)
+    _write_atomic(edges.replace_schema_metadata(None), root / RUNTIME_EDGES)
+
+
+def _write_atomic(table: pa.Table, path: Path) -> None:
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    pf.write_feather(table, tmp, compression="uncompressed")
+    os.replace(tmp, path)
