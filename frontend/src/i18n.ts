@@ -141,8 +141,6 @@ const ar = {
   traceLedger: "إدخالات السجل",
   traceVerdict: "الحكم",
   traceTableLabel: "جدول تتبع الوكلاء",
-  traceStart: "البداية",
-  traceEnd: "النهاية",
   seconds: "ثانية",
   traceStatuses: {
     waiting: "في الانتظار",
@@ -151,7 +149,6 @@ const ar = {
     failed: "فشل",
     unknown: "غير معروف",
   },
-  traceEntries: "إدخالات",
   traceNoVerdict: "لا يوجد حكم",
   traceEmpty: "لا توجد بيانات تتبع بعد",
 
@@ -392,8 +389,6 @@ const en: Strings = {
   traceLedger: "Ledger entries",
   traceVerdict: "Verdict",
   traceTableLabel: "Agent trace table",
-  traceStart: "Start",
-  traceEnd: "End",
   seconds: "s",
   traceStatuses: {
     waiting: "Waiting",
@@ -402,7 +397,6 @@ const en: Strings = {
     failed: "Failed",
     unknown: "Unknown",
   },
-  traceEntries: "entries",
   traceNoVerdict: "No verdict",
   traceEmpty: "No trace data yet",
 
@@ -647,8 +641,6 @@ const fr: Strings = {
   traceLedger: "Entrées du journal",
   traceVerdict: "Verdict",
   traceTableLabel: "Tableau de suivi des agents",
-  traceStart: "Début",
-  traceEnd: "Fin",
   seconds: "s",
   traceStatuses: {
     waiting: "En attente",
@@ -657,7 +649,6 @@ const fr: Strings = {
     failed: "Échoué",
     unknown: "Inconnu",
   },
-  traceEntries: "entrées",
   traceNoVerdict: "Pas de verdict",
   traceEmpty: "Pas encore de données de suivi",
 
@@ -929,8 +920,6 @@ const de: Strings = {
   traceLedger: "Protokolleinträge",
   traceVerdict: "Urteil",
   traceTableLabel: "Agentenverfolgungstabelle",
-  traceStart: "Start",
-  traceEnd: "Ende",
   seconds: "s",
   traceStatuses: {
     waiting: "Wartend",
@@ -939,7 +928,6 @@ const de: Strings = {
     failed: "Fehlgeschlagen",
     unknown: "Unbekannt",
   },
-  traceEntries: "Einträge",
   traceNoVerdict: "Kein Urteil",
   traceEmpty: "Noch keine Verfolgungsdaten",
 
@@ -1178,8 +1166,6 @@ const it: Strings = {
   traceLedger: "Voci del registro",
   traceVerdict: "Verdetto",
   traceTableLabel: "Tabella tracciamento agenti",
-  traceStart: "Inizio",
-  traceEnd: "Fine",
   seconds: "s",
   traceStatuses: {
     waiting: "In attesa",
@@ -1188,7 +1174,6 @@ const it: Strings = {
     failed: "Fallito",
     unknown: "Sconosciuto",
   },
-  traceEntries: "voci",
   traceNoVerdict: "Nessun verdetto",
   traceEmpty: "Nessun dato di tracciamento ancora",
 
