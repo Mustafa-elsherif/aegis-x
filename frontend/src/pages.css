@@ -372,3 +372,21 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* Not found */
+
+.not-found {
+  padding-block: clamp(24px, 8vh, 96px);
+}
+
+.not-found-code {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  letter-spacing: 0.15em;
+  color: var(--accent);
+}
+
+.page .site-action {
+  color: var(--accent-ink);
+}

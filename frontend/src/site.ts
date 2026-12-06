@@ -11,6 +11,7 @@ export interface SiteCopy {
   closeMenu: string;
   home: string;
   loading: string;
+  notFound: { title: string; body: string; back: string };
   language: string;
   driftLabel: string;
   toolsLabel: string;
@@ -91,6 +92,7 @@ const en: SiteCopy = {
   closeMenu: "Close menu",
   home: "AEGIS X home",
   loading: "Loading",
+  notFound: { title: "Page not found", body: "There is nothing at this address. It may have moved, or the link may be mistyped.", back: "Back to AEGIS X" },
   language: "Language",
   driftLabel: "What AEGIS X does",
   toolsLabel: "What it is built with",
@@ -220,6 +222,7 @@ const ar: SiteCopy = {
   closeMenu: "إغلاق القائمة",
   home: "الصفحة الرئيسية لـ AEGIS X",
   loading: "جارٍ التحميل",
+  notFound: { title: "الصفحة غير موجودة", body: "لا يوجد شيء على هذا العنوان. ربما نُقلت الصفحة أو كُتب الرابط بشكل خاطئ.", back: "العودة إلى AEGIS X" },
   language: "اللغة",
   driftLabel: "ما يفعله AEGIS X",
   toolsLabel: "ما بُني به",
@@ -366,6 +369,7 @@ const fr: SiteCopy = {
   closeMenu: "Fermer le menu",
   home: "Accueil AEGIS X",
   loading: "Chargement",
+  notFound: { title: "Page introuvable", body: "Il n'y a rien à cette adresse. La page a peut-être été déplacée, ou le lien est mal saisi.", back: "Retour à AEGIS X" },
   language: "Langue",
   driftLabel: "Ce que fait AEGIS X",
   toolsLabel: "Avec quoi il est construit",
@@ -484,6 +488,7 @@ const de: SiteCopy = {
   closeMenu: "Menü schließen",
   home: "AEGIS X Startseite",
   loading: "Wird geladen",
+  notFound: { title: "Seite nicht gefunden", body: "Unter dieser Adresse gibt es nichts. Die Seite wurde vielleicht verschoben, oder der Link ist falsch geschrieben.", back: "Zurück zu AEGIS X" },
   language: "Sprache",
   driftLabel: "Was AEGIS X macht",
   toolsLabel: "Womit es gebaut ist",
@@ -602,6 +607,7 @@ const it: SiteCopy = {
   closeMenu: "Chiudi il menu",
   home: "Home di AEGIS X",
   loading: "Caricamento",
+  notFound: { title: "Pagina non trovata", body: "Non c'è nulla a questo indirizzo. La pagina potrebbe essere stata spostata, o il link è scritto male.", back: "Torna ad AEGIS X" },
   language: "Lingua",
   driftLabel: "Cosa fa AEGIS X",
   toolsLabel: "Con cosa è costruito",

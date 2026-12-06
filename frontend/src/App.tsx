@@ -12,6 +12,7 @@ import "./landing.css";
 const Console = lazy(() => import("./Console").then((m) => ({ default: m.Console })));
 const AboutView = lazy(() => import("./AboutView").then((m) => ({ default: m.AboutView })));
 const EvaluationView = lazy(() => import("./EvaluationView").then((m) => ({ default: m.EvaluationView })));
+const NotFoundView = lazy(() => import("./NotFoundView").then((m) => ({ default: m.NotFoundView })));
 
 const LANGS: Lang[] = ["ar", "en", "fr", "de", "it"];
 const CONSOLE_MODES: ConsoleMode[] = ["replay", "what-if", "city", "alerts"];
@@ -26,16 +27,20 @@ function initialLang(): Lang {
 type Route =
   | { page: "site" }
   | { page: "console"; mode: ConsoleMode; incident?: string }
-  | { page: "view"; view: "evaluation" | "about" };
+  | { page: "view"; view: PageView };
+
+type PageView = "evaluation" | "about" | "not-found";
 
 function readRoute(): Route {
+  // The server answers every path with the app, so an unknown path is caught here.
+  if (!["/", "/index.html"].includes(location.pathname)) return { page: "view", view: "not-found" };
   const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
   if (parts[0] === "console") {
     const mode = (CONSOLE_MODES as string[]).includes(parts[1] ?? "") ? (parts[1] as ConsoleMode) : "live";
     return mode === "replay" && parts[2] ? { page: "console", mode, incident: decodeURIComponent(parts[2]) } : { page: "console", mode };
   }
   if (parts[0] === "evaluation" || parts[0] === "about") return { page: "view", view: parts[0] };
-  return { page: "site" };
+  return parts.length === 0 ? { page: "site" } : { page: "view", view: "not-found" };
 }
 
 function routeKey(r: Route): string {
@@ -89,7 +94,7 @@ export default function App() {
 }
 
 /** Evaluation and About: the site header over a plain reading page. */
-function PageShell({ lang, setLang, view }: { lang: Lang; setLang: (l: Lang) => void; view: "evaluation" | "about" }) {
+function PageShell({ lang, setLang, view }: { lang: Lang; setLang: (l: Lang) => void; view: PageView }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const site = SITE[lang];
   const t = STRINGS[lang];
@@ -132,7 +137,13 @@ function PageShell({ lang, setLang, view }: { lang: Lang; setLang: (l: Lang) => 
       )}
       <main className="page-shell-main">
         <Suspense fallback={<div className="route-loading" role="status" aria-label={site.loading} />}>
-          {view === "evaluation" ? <EvaluationView t={t} lang={lang} /> : <AboutView t={t} lang={lang} />}
+          {view === "evaluation" ? (
+            <EvaluationView t={t} lang={lang} />
+          ) : view === "about" ? (
+            <AboutView t={t} lang={lang} />
+          ) : (
+            <NotFoundView lang={lang} />
+          )}
         </Suspense>
       </main>
     </div>
