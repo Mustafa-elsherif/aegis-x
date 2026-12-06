@@ -2,6 +2,10 @@ import type { Lang } from "./i18n";
 
 /** What the system does, as set out in the proposal, with where each part lives in the app. */
 export interface ProposalCopy {
+  productTitle: string;
+  product: string[];
+  releaseTitle: string;
+  release: string[];
   classesTitle: string;
   classesHead: [string, string, string];
   classes: [string, string, string][];
@@ -21,16 +25,23 @@ export interface ProposalCopy {
   tech: [string, string][];
   safetyTitle: string;
   safety: string[];
-  criteriaTitle: string;
-  criteriaHead: [string, string, string];
-  criteria: [string, number, string][];
-  awardsTitle: string;
-  awards: [string, string][];
 }
 
-const WEIGHTS = [20, 20, 20, 15, 10, 10, 5];
-
 const en: ProposalCopy = {
+  productTitle: "What AEGIS X is",
+  product: [
+    "AEGIS X is a decision-support system for hazardous-materials incidents. It reads the first field reports, in text, voice or photos, works out what is burning or leaking, models how far the danger reaches, counts the people, roads and hospitals inside it, and drafts a plan and the public alerts.",
+    "Eleven agents do the work, each with one job and typed inputs and outputs. Three Guardian gates stop any number that did not come from a tool, and every figure on screen links back to the evidence ledger entry that produced it. The officer in command reads the plan and decides.",
+  ],
+  releaseTitle: "Release 1.0.0",
+  release: [
+    "Trained fire and smoke detector (YOLO11n on D-Fire, ONNX) reads field photos on the server.",
+    "Voice reports transcribed word for word, dialect kept.",
+    "Ask AEGIS answers in five languages and in Egyptian Arabic, grounded in the incident's ledger.",
+    "What-if mode compares the plan against doing nothing on four harm measures.",
+    "Your city mode builds a road and population twin for any point from open data.",
+    "Replays of five documented incidents, and an Evaluation page read from a real run.",
+  ],
   classesTitle: "Incident classes and hazard models",
   classesHead: ["Class", "Model", "Zone thresholds"],
   classes: [
@@ -87,10 +98,16 @@ const en: ProposalCopy = {
   tech: [
     ["Agents and contracts", "LangGraph and Pydantic"],
     ["Language model", "Gemini, called only from the server"],
-    ["Vision", "YOLO on PyTorch, exported to ONNX"],
-    ["City twin", "OSMnx, NetworkX, GeoPandas, Shapely and OR-Tools"],
-    ["Interface", "React, MapLibre, right-to-left Arabic"],
-    ["Deployment", "Docker on Hugging Face Spaces"],
+    ["Vision", "YOLO11n trained on D-Fire, run with ONNX Runtime on CPU"],
+    ["Voice", "Gemini transcription, dialect kept"],
+    ["Hazard physics", "Dispersion, fire and blast models on NumPy and SciPy"],
+    ["Weather", "Open-Meteo, live at the incident point"],
+    ["City twin", "OSMnx, NetworkX, GeoPandas, Shapely and H3"],
+    ["Hospital assignment", "OR-Tools min-cost flow"],
+    ["API", "FastAPI with server-sent events"],
+    ["Reports", "ReportLab PDF, Arabic and English"],
+    ["Interface", "React 19, TypeScript, Vite, MapLibre GL and OpenFreeMap, right-to-left Arabic"],
+    ["Deployment", "Docker on Render"],
   ],
   safetyTitle: "Safety",
   safety: [
@@ -99,26 +116,23 @@ const en: ProposalCopy = {
     "Hazard models are screening-level and say so.",
     "Every estimate carries its label: measured, modelled, typical or unknown.",
   ],
-  criteriaTitle: "Judging criteria and where to see them",
-  criteriaHead: ["Criterion", "Weight", "Where in the app"],
-  criteria: [
-    ["Innovation", 0, "Guardian gates and evidence ledger, in the console's agent rail and trace"],
-    ["Technical", 0, "Physics tools, road twin and OR-Tools hospital assignment, on the console map"],
-    ["AI methodology", 0, "Eleven agents and their trace, in the console; scores on the Evaluation page"],
-    ["Impact", 0, "The four harm measures, in the console's What-if mode"],
-    ["Scalability", 0, "City mode builds the twin for another city from open data"],
-    ["User experience", 0, "Five languages, Arabic right-to-left, the Ask AEGIS assistant"],
-    ["Presentation", 0, "This site, the reference-incident replays and the Evaluation page"],
-  ],
-  awardsTitle: "Special awards",
-  awards: [
-    ["Best Arabic AI Solution", "Arabic is the default language, laid out right to left; Ask AEGIS answers in Egyptian Arabic."],
-    ["Best Social Impact Project", "Plans are judged on harm avoided: fewer people and vehicles in danger, faster care."],
-    ["Best Generative AI Solution", "Gemini turns free-text reports into checked facts and drafts the public alerts in the Alerts mode."],
-  ],
 };
 
 const ar: ProposalCopy = {
+  productTitle: "ما هو AEGIS X",
+  product: [
+    "AEGIS X نظام لدعم القرار في حوادث المواد الخطرة. يقرأ البلاغات الأولى من الميدان، نصًا أو صوتًا أو صورًا، ويحدد ما الذي يحترق أو يتسرب، ويحسب إلى أي مدى يصل الخطر، ويعدّ الناس والطرق والمستشفيات داخله، ثم يصوغ خطة وتنبيهات للجمهور.",
+    "يؤدي العمل أحد عشر وكيلًا، لكل منهم مهمة واحدة ومدخلات ومخرجات محددة النوع. وتوقف ثلاث بوابات حارسة أي رقم لم يأتِ من أداة، وكل رقم على الشاشة يعود إلى قيده في سجل الأدلة. والضابط المسؤول يقرأ الخطة ويقرر.",
+  ],
+  releaseTitle: "الإصدار 1.0.0",
+  release: [
+    "كاشف حريق ودخان مدرَّب (YOLO11n على D-Fire بصيغة ONNX) يقرأ صور الميدان على الخادم.",
+    "البلاغات الصوتية تُفرَّغ كلمة بكلمة مع الحفاظ على اللهجة.",
+    "اسأل AEGIS يجيب بخمس لغات وباللهجة المصرية، استنادًا إلى سجل الحادث.",
+    "وضع ماذا لو يقارن الخطة بعدم التدخل على أربعة مقاييس للضرر.",
+    "وضع مدينتك يبني توأمًا للطرق والسكان لأي نقطة من بيانات مفتوحة.",
+    "إعادة تشغيل خمس حوادث موثقة، وصفحة تقييم مقروءة من تشغيل حقيقي.",
+  ],
   classesTitle: "أنواع الحوادث ونماذج الخطر",
   classesHead: ["النوع", "النموذج", "حدود المناطق"],
   classes: [
@@ -175,10 +189,16 @@ const ar: ProposalCopy = {
   tech: [
     ["الوكلاء والعقود", "LangGraph وPydantic"],
     ["النموذج اللغوي", "Gemini، يُستدعى من الخادم فقط"],
-    ["الرؤية", "YOLO على PyTorch، مُصدَّر إلى ONNX"],
-    ["التوأم الرقمي للمدينة", "OSMnx وNetworkX وGeoPandas وShapely وOR-Tools"],
-    ["الواجهة", "React وMapLibre، بالعربية من اليمين إلى اليسار"],
-    ["النشر", "Docker على Hugging Face Spaces"],
+    ["الرؤية", "YOLO11n مدرَّب على D-Fire، يعمل بـ ONNX Runtime على المعالج"],
+    ["الصوت", "تفريغ Gemini مع الحفاظ على اللهجة"],
+    ["فيزياء الخطر", "نماذج الانتشار والحريق والانفجار على NumPy وSciPy"],
+    ["الطقس", "Open-Meteo، مباشرة عند موقع الحادث"],
+    ["التوأم الرقمي للمدينة", "OSMnx وNetworkX وGeoPandas وShapely وH3"],
+    ["توزيع المصابين على المستشفيات", "تدفق أقل تكلفة من OR-Tools"],
+    ["الواجهة البرمجية", "FastAPI مع أحداث يرسلها الخادم"],
+    ["التقارير", "PDF عبر ReportLab بالعربية والإنجليزية"],
+    ["الواجهة", "React 19 وTypeScript وVite وMapLibre GL وOpenFreeMap، بالعربية من اليمين إلى اليسار"],
+    ["النشر", "Docker على Render"],
   ],
   safetyTitle: "السلامة",
   safety: [
@@ -187,26 +207,23 @@ const ar: ProposalCopy = {
     "نماذج الخطر تقديرات أولية، وهذا مكتوب عليها.",
     "كل تقدير يحمل وسمه: مَقيس أو محسوب أو معتاد أو غير معروف.",
   ],
-  criteriaTitle: "معايير التحكيم وأين تظهر",
-  criteriaHead: ["المعيار", "الوزن", "مكانه في التطبيق"],
-  criteria: [
-    ["الابتكار", 0, "بوابات التحقق وسجل الأدلة، في شريط الوكلاء ومسار التنفيذ في غرفة القيادة"],
-    ["الجانب التقني", 0, "أدوات الفيزياء وتوأم الطرق وتوزيع المستشفيات بـ OR-Tools، على خريطة غرفة القيادة"],
-    ["منهجية الذكاء الاصطناعي", 0, "أحد عشر وكيلًا ومسار عملهم في غرفة القيادة، ونتائجهم في صفحة التقييم"],
-    ["الأثر", 0, "مقاييس الضرر الأربعة في وضع «ماذا لو»"],
-    ["قابلية التوسع", 0, "وضع المدينة يبني التوأم لمدينة أخرى من بيانات مفتوحة"],
-    ["تجربة المستخدم", 0, "خمس لغات، العربية من اليمين إلى اليسار، ومساعد «اسأل AEGIS»"],
-    ["العرض", 0, "هذا الموقع وإعادة تشغيل الحوادث المرجعية وصفحة التقييم"],
-  ],
-  awardsTitle: "الجوائز الخاصة",
-  awards: [
-    ["أفضل حل ذكاء اصطناعي عربي", "العربية هي اللغة الافتراضية من اليمين إلى اليسار، و«اسأل AEGIS» يجيب باللهجة المصرية."],
-    ["أفضل مشروع للأثر المجتمعي", "الخطط تُقاس بالضرر الذي تمنعه: أشخاص ومركبات أقل في الخطر ورعاية أسرع."],
-    ["أفضل حل للذكاء الاصطناعي التوليدي", "Gemini يحوّل البلاغات الحرة إلى وقائع مُراجَعة ويصوغ التنبيهات العامة في وضع التنبيهات."],
-  ],
 };
 
 const fr: ProposalCopy = {
+  productTitle: "Ce qu'est AEGIS X",
+  product: [
+    "AEGIS X est un système d'aide à la décision pour les incidents impliquant des matières dangereuses. Il lit les premiers comptes rendus du terrain, en texte, en voix ou en photos, établit ce qui brûle ou fuit, modélise la portée du danger, compte les personnes, routes et hôpitaux concernés, puis rédige un plan et les alertes au public.",
+    "Onze agents font le travail, chacun avec une seule tâche et des entrées et sorties typées. Trois portes Guardian bloquent tout chiffre qui ne vient pas d'un outil, et chaque valeur à l'écran renvoie à l'entrée du registre de preuves qui l'a produite. L'officier responsable lit le plan et décide.",
+  ],
+  releaseTitle: "Version 1.0.0",
+  release: [
+    "Détecteur de feu et de fumée entraîné (YOLO11n sur D-Fire, ONNX) qui lit les photos du terrain sur le serveur.",
+    "Rapports vocaux transcrits mot pour mot, dialecte conservé.",
+    "« Demandez à AEGIS » répond en cinq langues et en arabe égyptien, en s'appuyant sur le registre de l'incident.",
+    "Le mode Et si compare le plan à l'inaction sur quatre mesures de préjudice.",
+    "Le mode Votre ville construit un jumeau routier et démographique pour n'importe quel point à partir de données ouvertes.",
+    "Rejeux de cinq incidents documentés, et une page Évaluation lue à partir d'une exécution réelle.",
+  ],
   classesTitle: "Types d'incident et modèles de danger",
   classesHead: ["Type", "Modèle", "Seuils des zones"],
   classes: [
@@ -262,11 +279,17 @@ const fr: ProposalCopy = {
   techTitle: "Technologies",
   tech: [
     ["Agents et contrats", "LangGraph et Pydantic"],
-    ["Modèle de langage", "Gemini, appelé uniquement côté serveur"],
-    ["Vision", "YOLO sur PyTorch, exporté en ONNX"],
-    ["Jumeau urbain", "OSMnx, NetworkX, GeoPandas, Shapely et OR-Tools"],
-    ["Interface", "React, MapLibre, arabe de droite à gauche"],
-    ["Déploiement", "Docker sur Hugging Face Spaces"],
+    ["Modèle de langage", "Gemini, appelé uniquement depuis le serveur"],
+    ["Vision", "YOLO11n entraîné sur D-Fire, exécuté avec ONNX Runtime sur CPU"],
+    ["Voix", "Transcription Gemini, dialecte conservé"],
+    ["Physique du danger", "Modèles de dispersion, d'incendie et d'explosion sur NumPy et SciPy"],
+    ["Météo", "Open-Meteo, en direct au point de l'incident"],
+    ["Jumeau urbain", "OSMnx, NetworkX, GeoPandas, Shapely et H3"],
+    ["Affectation aux hôpitaux", "Flot à coût minimal OR-Tools"],
+    ["API", "FastAPI avec événements envoyés par le serveur"],
+    ["Rapports", "PDF ReportLab, en arabe et en anglais"],
+    ["Interface", "React 19, TypeScript, Vite, MapLibre GL et OpenFreeMap, arabe de droite à gauche"],
+    ["Déploiement", "Docker sur Render"],
   ],
   safetyTitle: "Sécurité",
   safety: [
@@ -275,26 +298,23 @@ const fr: ProposalCopy = {
     "Les modèles de danger sont des estimations de criblage et l'indiquent.",
     "Chaque estimation porte son étiquette : mesurée, modélisée, habituelle ou inconnue.",
   ],
-  criteriaTitle: "Critères du jury et où les voir",
-  criteriaHead: ["Critère", "Poids", "Où dans l'application"],
-  criteria: [
-    ["Innovation", 0, "Portes du gardien et registre des preuves, dans la colonne des agents et la trace de la console"],
-    ["Technique", 0, "Outils physiques, jumeau routier et affectation hospitalière OR-Tools, sur la carte de la console"],
-    ["Méthodologie IA", 0, "Onze agents et leur trace dans la console ; scores sur la page Évaluation"],
-    ["Impact", 0, "Les quatre mesures de dommage, dans le mode Et si"],
-    ["Passage à l'échelle", 0, "Le mode Ville construit le jumeau d'une autre ville à partir de données ouvertes"],
-    ["Expérience utilisateur", 0, "Cinq langues, arabe de droite à gauche, l'assistant Ask AEGIS"],
-    ["Présentation", 0, "Ce site, les rejeux d'incidents de référence et la page Évaluation"],
-  ],
-  awardsTitle: "Prix spéciaux",
-  awards: [
-    ["Meilleure solution d'IA arabe", "L'arabe est la langue par défaut, de droite à gauche ; Ask AEGIS répond en arabe égyptien."],
-    ["Meilleur projet à impact social", "Les plans sont jugés sur le mal évité : moins de personnes et de véhicules exposés, des soins plus rapides."],
-    ["Meilleure solution d'IA générative", "Gemini transforme les signalements libres en faits vérifiés et rédige les alertes publiques du mode Alertes."],
-  ],
 };
 
 const de: ProposalCopy = {
+  productTitle: "Was AEGIS X ist",
+  product: [
+    "AEGIS X ist ein Entscheidungshilfesystem für Gefahrstoffeinsätze. Es liest die ersten Lagemeldungen als Text, Sprache oder Foto, bestimmt, was brennt oder austritt, berechnet die Reichweite der Gefahr, zählt Menschen, Straßen und Krankenhäuser darin und entwirft einen Einsatzplan und die Warnungen an die Bevölkerung.",
+    "Elf Agenten erledigen die Arbeit, jeder mit genau einer Aufgabe und typisierten Ein- und Ausgaben. Drei Guardian-Prüfstellen stoppen jede Zahl, die nicht aus einem Werkzeug stammt, und jeder Wert auf dem Bildschirm verweist auf den Eintrag im Beweisprotokoll, der ihn erzeugt hat. Die Einsatzleitung liest den Plan und entscheidet.",
+  ],
+  releaseTitle: "Version 1.0.0",
+  release: [
+    "Trainierter Feuer- und Rauchdetektor (YOLO11n auf D-Fire, ONNX) wertet Einsatzfotos auf dem Server aus.",
+    "Sprachmeldungen werden Wort für Wort transkribiert, der Dialekt bleibt erhalten.",
+    "„Fragen Sie AEGIS“ antwortet in fünf Sprachen und auf Ägyptisch-Arabisch, gestützt auf das Protokoll des Einsatzes.",
+    "Der Modus Was wäre, wenn vergleicht den Plan mit Nichtstun anhand von vier Schadensmaßen.",
+    "Der Modus Ihre Stadt baut für jeden Punkt einen Straßen- und Bevölkerungszwilling aus offenen Daten.",
+    "Wiedergaben von fünf dokumentierten Ereignissen und eine Auswertungsseite aus einem echten Lauf.",
+  ],
   classesTitle: "Ereignisarten und Gefahrenmodelle",
   classesHead: ["Art", "Modell", "Zonengrenzen"],
   classes: [
@@ -351,10 +371,16 @@ const de: ProposalCopy = {
   tech: [
     ["Agenten und Verträge", "LangGraph und Pydantic"],
     ["Sprachmodell", "Gemini, nur vom Server aufgerufen"],
-    ["Bildanalyse", "YOLO auf PyTorch, als ONNX exportiert"],
-    ["Stadtzwilling", "OSMnx, NetworkX, GeoPandas, Shapely und OR-Tools"],
-    ["Oberfläche", "React, MapLibre, Arabisch von rechts nach links"],
-    ["Betrieb", "Docker auf Hugging Face Spaces"],
+    ["Bildanalyse", "YOLO11n, trainiert auf D-Fire, ausgeführt mit ONNX Runtime auf der CPU"],
+    ["Sprache", "Gemini-Transkription, Dialekt bleibt erhalten"],
+    ["Gefahrenphysik", "Ausbreitungs-, Brand- und Explosionsmodelle auf NumPy und SciPy"],
+    ["Wetter", "Open-Meteo, live am Einsatzort"],
+    ["Stadtzwilling", "OSMnx, NetworkX, GeoPandas, Shapely und H3"],
+    ["Krankenhauszuweisung", "OR-Tools Min-Cost-Flow"],
+    ["API", "FastAPI mit Server-Sent Events"],
+    ["Berichte", "ReportLab-PDF auf Arabisch und Englisch"],
+    ["Oberfläche", "React 19, TypeScript, Vite, MapLibre GL und OpenFreeMap, Arabisch von rechts nach links"],
+    ["Betrieb", "Docker auf Render"],
   ],
   safetyTitle: "Sicherheit",
   safety: [
@@ -363,26 +389,23 @@ const de: ProposalCopy = {
     "Gefahrenmodelle sind Screening-Rechnungen und als solche gekennzeichnet.",
     "Jede Schätzung trägt ihre Kennzeichnung: gemessen, modelliert, üblich oder unbekannt.",
   ],
-  criteriaTitle: "Bewertungskriterien und wo sie zu sehen sind",
-  criteriaHead: ["Kriterium", "Gewicht", "Ort in der Anwendung"],
-  criteria: [
-    ["Innovation", 0, "Prüfschranken und Belegregister, in der Agentenleiste und im Ablauf der Konsole"],
-    ["Technik", 0, "Physikwerkzeuge, Straßenzwilling und OR-Tools-Klinikzuweisung, auf der Konsolenkarte"],
-    ["KI-Methodik", 0, "Elf Agenten und ihr Ablauf in der Konsole; Ergebnisse auf der Seite Auswertung"],
-    ["Wirkung", 0, "Die vier Schadensmaße im Was-wäre-wenn-Modus"],
-    ["Skalierbarkeit", 0, "Der Stadtmodus baut den Zwilling einer anderen Stadt aus offenen Daten"],
-    ["Bedienung", 0, "Fünf Sprachen, Arabisch von rechts nach links, der Assistent Ask AEGIS"],
-    ["Präsentation", 0, "Diese Website, die Wiedergaben der Referenzereignisse und die Seite Auswertung"],
-  ],
-  awardsTitle: "Sonderpreise",
-  awards: [
-    ["Beste arabische KI-Lösung", "Arabisch ist die Standardsprache, von rechts nach links; Ask AEGIS antwortet auf Ägyptisch-Arabisch."],
-    ["Bestes Projekt mit sozialer Wirkung", "Pläne werden am vermiedenen Schaden gemessen: weniger Menschen und Fahrzeuge in Gefahr, schnellere Versorgung."],
-    ["Beste generative KI-Lösung", "Gemini macht aus freien Meldungen geprüfte Fakten und entwirft die öffentlichen Warnungen im Warnmodus."],
-  ],
 };
 
 const it: ProposalCopy = {
+  productTitle: "Che cos'è AEGIS X",
+  product: [
+    "AEGIS X è un sistema di supporto decisionale per incidenti con materiali pericolosi. Legge i primi rapporti dal campo, in testo, voce o foto, stabilisce cosa brucia o fuoriesce, modella fin dove arriva il pericolo, conta persone, strade e ospedali coinvolti e prepara un piano e gli avvisi alla popolazione.",
+    "Undici agenti svolgono il lavoro, ciascuno con un solo compito e ingressi e uscite tipizzati. Tre varchi Guardian bloccano ogni numero che non viene da uno strumento, e ogni valore sullo schermo rimanda alla voce del registro delle prove che lo ha prodotto. L'ufficiale al comando legge il piano e decide.",
+  ],
+  releaseTitle: "Versione 1.0.0",
+  release: [
+    "Rilevatore di fuoco e fumo addestrato (YOLO11n su D-Fire, ONNX) che legge le foto dal campo sul server.",
+    "Rapporti vocali trascritti parola per parola, dialetto conservato.",
+    "«Chiedi ad AEGIS» risponde in cinque lingue e in arabo egiziano, basandosi sul registro dell'incidente.",
+    "La modalità E se confronta il piano con il non intervento su quattro misure di danno.",
+    "La modalità La tua città costruisce un gemello di strade e popolazione per qualsiasi punto da dati aperti.",
+    "Riproduzioni di cinque incidenti documentati e una pagina Valutazione letta da un'esecuzione reale.",
+  ],
   classesTitle: "Tipi di incidente e modelli di pericolo",
   classesHead: ["Tipo", "Modello", "Soglie delle zone"],
   classes: [
@@ -439,10 +462,16 @@ const it: ProposalCopy = {
   tech: [
     ["Agenti e contratti", "LangGraph e Pydantic"],
     ["Modello linguistico", "Gemini, chiamato solo dal server"],
-    ["Visione", "YOLO su PyTorch, esportato in ONNX"],
-    ["Gemello urbano", "OSMnx, NetworkX, GeoPandas, Shapely e OR-Tools"],
-    ["Interfaccia", "React, MapLibre, arabo da destra a sinistra"],
-    ["Distribuzione", "Docker su Hugging Face Spaces"],
+    ["Visione", "YOLO11n addestrato su D-Fire, eseguito con ONNX Runtime su CPU"],
+    ["Voce", "Trascrizione Gemini, dialetto conservato"],
+    ["Fisica del pericolo", "Modelli di dispersione, incendio ed esplosione su NumPy e SciPy"],
+    ["Meteo", "Open-Meteo, in diretta sul luogo dell'incidente"],
+    ["Gemello urbano", "OSMnx, NetworkX, GeoPandas, Shapely e H3"],
+    ["Assegnazione agli ospedali", "Flusso a costo minimo OR-Tools"],
+    ["API", "FastAPI con eventi inviati dal server"],
+    ["Rapporti", "PDF ReportLab in arabo e inglese"],
+    ["Interfaccia", "React 19, TypeScript, Vite, MapLibre GL e OpenFreeMap, arabo da destra a sinistra"],
+    ["Distribuzione", "Docker su Render"],
   ],
   safetyTitle: "Sicurezza",
   safety: [
@@ -451,27 +480,6 @@ const it: ProposalCopy = {
     "I modelli di pericolo sono stime di screening e lo dichiarano.",
     "Ogni stima porta la sua etichetta: misurata, modellata, tipica o sconosciuta.",
   ],
-  criteriaTitle: "Criteri di valutazione e dove vederli",
-  criteriaHead: ["Criterio", "Peso", "Dove nell'applicazione"],
-  criteria: [
-    ["Innovazione", 0, "Varchi del guardiano e registro delle prove, nella colonna agenti e nella traccia della console"],
-    ["Tecnica", 0, "Strumenti fisici, gemello stradale e assegnazione ospedaliera OR-Tools, sulla mappa della console"],
-    ["Metodologia IA", 0, "Undici agenti e la loro traccia nella console; punteggi nella pagina Valutazione"],
-    ["Impatto", 0, "Le quattro misure di danno, nella modalità E se"],
-    ["Scalabilità", 0, "La modalità Città costruisce il gemello di un'altra città da dati aperti"],
-    ["Esperienza d'uso", 0, "Cinque lingue, arabo da destra a sinistra, l'assistente Ask AEGIS"],
-    ["Presentazione", 0, "Questo sito, le riproduzioni degli incidenti di riferimento e la pagina Valutazione"],
-  ],
-  awardsTitle: "Premi speciali",
-  awards: [
-    ["Miglior soluzione di IA araba", "L'arabo è la lingua predefinita, da destra a sinistra; Ask AEGIS risponde in arabo egiziano."],
-    ["Miglior progetto a impatto sociale", "I piani si giudicano dal danno evitato: meno persone e veicoli in pericolo, cure più rapide."],
-    ["Miglior soluzione di IA generativa", "Gemini trasforma segnalazioni libere in fatti verificati e redige gli avvisi pubblici della modalità Avvisi."],
-  ],
 };
-
-for (const copy of [en, ar, fr, de, it]) {
-  copy.criteria = copy.criteria.map(([name, , where], i) => [name, WEIGHTS[i], where]);
-}
 
 export const PROPOSAL: Record<Lang, ProposalCopy> = { ar, en, fr, de, it };

@@ -12,7 +12,6 @@ export interface ConsoleCopy {
   reportHint: string;
   pinSet: string;
   pinNone: string;
-  noRun: string;
   facts: string;
   zones: string;
   conditions: string;
@@ -84,7 +83,6 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     reportHint: "اكتب ما يحدث، ثم اضغط على الخريطة لتحديد الموقع.",
     pinSet: "الموقع",
     pinNone: "لم يحدد موقع بعد",
-    noRun: "لا يوجد حادث نشط",
     facts: "الحقائق",
     zones: "المناطق",
     conditions: "الطقس",
@@ -161,7 +159,6 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     reportHint: "Describe what is happening, then click the map to set the location.",
     pinSet: "Location",
     pinNone: "No location set yet",
-    noRun: "No active incident",
     facts: "Facts",
     zones: "Zones",
     conditions: "Weather",
@@ -238,7 +235,6 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     reportHint: "Décrivez la situation, puis cliquez sur la carte pour placer le lieu.",
     pinSet: "Lieu",
     pinNone: "Aucun lieu défini",
-    noRun: "Aucun incident actif",
     facts: "Faits",
     zones: "Zones",
     conditions: "Météo",
@@ -315,7 +311,6 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     reportHint: "Beschreiben Sie die Lage und klicken Sie dann auf die Karte, um den Ort zu setzen.",
     pinSet: "Ort",
     pinNone: "Noch kein Ort gesetzt",
-    noRun: "Kein aktiver Einsatz",
     facts: "Fakten",
     zones: "Zonen",
     conditions: "Wetter",
@@ -392,7 +387,6 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     reportHint: "Descrivi cosa succede, poi clicca sulla mappa per fissare il luogo.",
     pinSet: "Luogo",
     pinNone: "Nessun luogo ancora",
-    noRun: "Nessun incidente attivo",
     facts: "Fatti",
     zones: "Zone",
     conditions: "Meteo",

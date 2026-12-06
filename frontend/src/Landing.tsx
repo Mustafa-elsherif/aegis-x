@@ -28,8 +28,6 @@ import {
 } from "./site";
 import roadsUrl from "./assets/warraq-roads.svg";
 
-const TEAM = ["Mustafa Nabil Abdelraheem", "Mahmoud Hesham", "Hazem Hisham Ibrahim", "Malak Tamer", "Yassin Osama"];
-const SUPERVISOR = "Dr. Nehal Anees";
 const LICENCES_URL = `${GITHUB_URL}/tree/main/frontend/public/licences`;
 const CAPABILITY_ORDER: CapabilityKey[] = ["replay", "agents", "whatIf", "city", "dialect", "photo", "guardian"];
 const FILTERS: InsideFilter[] = ["all", "agents", "modes", "tools", "evaluation", "data", "deployment"];
@@ -256,21 +254,16 @@ export function Menu({
       </ul>
       <div className="site-menu-columns">
         <section>
-          <h2>{copy.team}</h2>
-          <ul>
-            {TEAM.map((name) => (
-              <li key={name}>{name}</li>
-            ))}
-          </ul>
+          <h2>{copy.product}</h2>
+          <p>{copy.productLine}</p>
         </section>
         <section>
-          <h2>{copy.supervisor}</h2>
-          <p>{SUPERVISOR}</p>
-          <p className="site-meta">{copy.supervisorRole}</p>
-        </section>
-        <section>
-          <h2>{copy.institution}</h2>
-          <p>{copy.institutionName}</p>
+          <h2>{copy.release}</h2>
+          <p>
+            <a href="#/about">
+              {__APP_VERSION__} · {copy.releaseNotes}
+            </a>
+          </p>
         </section>
         <section>
           <h2>{copy.links}</h2>
@@ -701,9 +694,11 @@ function Footer({ copy }: { copy: SiteCopy }) {
         <LogoMark size={28} />
         <span>AEGIS X</span>
       </div>
-      <p className="site-meta">{copy.institutionName}</p>
+      <p className="site-meta">{copy.productLine}</p>
       <p className="site-meta">
-        {copy.supervisor}: {SUPERVISOR}
+        <a href="#/about">
+          {copy.release} {__APP_VERSION__}
+        </a>
       </p>
       <ul className="site-footer-links">
         <li>

@@ -43,11 +43,10 @@ export interface SiteCopy {
   footerLinks: { github: string; apiDocs: string; licences: string; credits: string };
   nav: { console: string; modes: string; agents: string; evaluation: string; city: string; deployment: string; about: string };
   modeNames: { replay: string; whatIf: string; city: string; alerts: string };
-  team: string;
-  supervisor: string;
-  supervisorRole: string;
-  institution: string;
-  institutionName: string;
+  product: string;
+  productLine: string;
+  release: string;
+  releaseNotes: string;
   links: string;
   ask: {
     pillPlaceholder: string;
@@ -168,11 +167,10 @@ const en: SiteCopy = {
   footerLinks: { github: "GitHub", apiDocs: "API docs", licences: "Licences", credits: "Photo credits" },
   nav: { console: "Console", modes: "Modes", agents: "Agents", evaluation: "Evaluation", city: "Your city", deployment: "Path to deployment", about: "About" },
   modeNames: { replay: "Replay", whatIf: "What-if", city: "Your city", alerts: "Alerts" },
-  team: "Team",
-  supervisor: "Supervisor",
-  supervisorRole: "Head of the Data Science and AI Program",
-  institution: "Institution",
-  institutionName: "Elsewedy University of Technology (SUT), Polytechnic of Egypt",
+  product: "Product",
+  productLine: "Decision support for hazardous-materials incidents, checked number by number.",
+  release: "Release",
+  releaseNotes: "What's new",
   links: "Links",
   ask: {
     pillPlaceholder: "Ask AEGIS about the incident",
@@ -295,11 +293,10 @@ const ar: SiteCopy = {
   footerLinks: { github: "GitHub", apiDocs: "وثائق الواجهة البرمجية", licences: "التراخيص", credits: "مصادر الصور" },
   nav: { console: "لوحة القيادة", modes: "الأوضاع", agents: "الوكلاء", evaluation: "التقييم", city: "مدينتك", deployment: "الطريق إلى النشر", about: "عن المشروع" },
   modeNames: { replay: "إعادة الحادث", whatIf: "ماذا لو", city: "مدينتك", alerts: "التحذيرات" },
-  team: "الفريق",
-  supervisor: "المشرفة",
-  supervisorRole: "رئيسة برنامج علوم البيانات والذكاء الاصطناعي",
-  institution: "المؤسسة",
-  institutionName: "جامعة السويدي للتكنولوجيا، بوليتكنك مصر",
+  product: "المنتج",
+  productLine: "دعم القرار في حوادث المواد الخطرة، مع التحقق من كل رقم.",
+  release: "الإصدار",
+  releaseNotes: "ما الجديد",
   links: "روابط",
   ask: {
     pillPlaceholder: "اسأل AEGIS عن الحادث",
@@ -430,10 +427,10 @@ const fr: SiteCopy = {
   footerLinks: { github: "GitHub", apiDocs: "Documentation de l'API", licences: "Licences", credits: "Crédits photo" },
   nav: { console: "Console", modes: "Modes", agents: "Agents", evaluation: "Évaluation", city: "Votre ville", deployment: "Vers le déploiement", about: "À propos" },
   modeNames: { replay: "Rejouer", whatIf: "Et si", city: "Votre ville", alerts: "Alertes" },
-  team: "Équipe",
-  supervisor: "Encadrante",
-  supervisorRole: "Responsable du programme Science des données et IA",
-  institution: "Établissement",
+  product: "Produit",
+  productLine: "Aide à la décision pour les incidents de matières dangereuses, vérifiée chiffre par chiffre.",
+  release: "Version",
+  releaseNotes: "Nouveautés",
   links: "Liens",
   ask: {
     ...en.ask,
@@ -545,10 +542,10 @@ const de: SiteCopy = {
   footerLinks: { github: "GitHub", apiDocs: "API-Dokumentation", licences: "Lizenzen", credits: "Bildnachweise" },
   nav: { console: "Konsole", modes: "Modi", agents: "Agenten", evaluation: "Auswertung", city: "Ihre Stadt", deployment: "Weg zur Bereitstellung", about: "Über uns" },
   modeNames: { replay: "Nachspielen", whatIf: "Was wäre, wenn", city: "Ihre Stadt", alerts: "Warnungen" },
-  team: "Team",
-  supervisor: "Betreuerin",
-  supervisorRole: "Leiterin des Studiengangs Data Science und KI",
-  institution: "Hochschule",
+  product: "Produkt",
+  productLine: "Entscheidungshilfe bei Gefahrstoffeinsätzen, Zahl für Zahl geprüft.",
+  release: "Version",
+  releaseNotes: "Neuerungen",
   links: "Links",
   ask: {
     ...en.ask,
@@ -660,10 +657,10 @@ const it: SiteCopy = {
   footerLinks: { github: "GitHub", apiDocs: "Documentazione API", licences: "Licenze", credits: "Crediti foto" },
   nav: { console: "Console", modes: "Modalità", agents: "Agenti", evaluation: "Valutazione", city: "La tua città", deployment: "Verso la distribuzione", about: "Chi siamo" },
   modeNames: { replay: "Rivivere", whatIf: "E se", city: "La tua città", alerts: "Avvisi" },
-  team: "Squadra",
-  supervisor: "Relatrice",
-  supervisorRole: "Responsabile del corso di Data Science e IA",
-  institution: "Istituzione",
+  product: "Prodotto",
+  productLine: "Supporto decisionale per incidenti con materiali pericolosi, verificato numero per numero.",
+  release: "Versione",
+  releaseNotes: "Novità",
   links: "Link",
   ask: {
     ...en.ask,

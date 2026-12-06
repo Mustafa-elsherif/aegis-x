@@ -1,6 +1,5 @@
-import { type Lang, type Strings, formatNumber } from "./i18n";
+import type { Lang, Strings } from "./i18n";
 import { PROPOSAL } from "./proposalContent";
-import VERSION from "../../VERSION?raw";
 import { VisionModelCard } from "./VisionCard";
 import "./pages.css";
 
@@ -20,7 +19,7 @@ function Pairs({ rows }: { rows: [string, string][] }) {
 export function AboutView({ t, lang }: { t: Strings; lang: Lang }) {
   const p = PROPOSAL[lang];
   const rows: [string, string][] = [
-    [t.aboutVersion, VERSION.trim()],
+    [t.aboutVersion, __APP_VERSION__],
     [t.aboutBuiltWith, t.aboutTechStack],
     [t.aboutPhysicsModels, t.aboutPhysicsList],
     [t.aboutTwinData, t.aboutTwinList],
@@ -29,7 +28,6 @@ export function AboutView({ t, lang }: { t: Strings; lang: Lang }) {
     [t.aboutReferenceIncidents, t.aboutRefList],
     [t.aboutLicense, t.aboutLicenseText],
     [t.aboutAttribution, t.aboutAttributionList],
-    [t.aboutContact, t.aboutContactText],
   ];
 
   return (
@@ -38,6 +36,13 @@ export function AboutView({ t, lang }: { t: Strings; lang: Lang }) {
         <h1>{t.aboutTitle}</h1>
         <p className="page-intro">{t.aboutSubtitle}</p>
       </header>
+
+      <section className="about-section" aria-labelledby="about-product">
+        <h2 id="about-product">{p.productTitle}</h2>
+        {p.product.map((para) => (
+          <p key={para} className="about-note">{para}</p>
+        ))}
+      </section>
 
       <Pairs rows={rows} />
 
@@ -113,33 +118,13 @@ export function AboutView({ t, lang }: { t: Strings; lang: Lang }) {
         </ul>
       </section>
 
-      <section className="about-section" aria-labelledby="about-criteria">
-        <h2 id="about-criteria">{p.criteriaTitle}</h2>
-        <div className="about-table-wrap">
-          <table className="about-table">
-            <thead>
-              <tr>
-                {p.criteriaHead.map((h) => (
-                  <th key={h} scope="col">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {p.criteria.map(([name, weight, where]) => (
-                <tr key={name}>
-                  <th scope="row">{name}</th>
-                  <td className="num">{formatNumber(weight, lang)}%</td>
-                  <td>{where}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="about-section" aria-labelledby="about-awards">
-        <h2 id="about-awards">{p.awardsTitle}</h2>
-        <Pairs rows={p.awards} />
+      <section className="about-section" aria-labelledby="about-release">
+        <h2 id="about-release">{p.releaseTitle}</h2>
+        <ul className="about-bullets">
+          {p.release.map((r) => (
+            <li key={r}>{r}</li>
+          ))}
+        </ul>
       </section>
     </article>
   );
