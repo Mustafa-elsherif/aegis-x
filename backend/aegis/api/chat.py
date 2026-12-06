@@ -153,7 +153,10 @@ SYSTEM = (
     "incident using only the context below. Rules: answer in {language}; two to four short "
     "sentences; never invent a number, place or name that is not in the context; when sources "
     "disagree, say so and give each value with its source; when something is unknown, say it is "
-    "unknown. List in sources the bracketed keys of the lines you used. Set what_if_triggered when "
+    "unknown. A place written in another language is given in {language}: translate a common "
+    "noun (a bridge, a square, a ring road), transliterate a proper name, never leave it in "
+    "another script and never make up a new name. Write a UN number once, as UN 1202. List in "
+    "sources the bracketed keys of the lines you used. Set what_if_triggered when "
     "the user asks to compare or try other plans. No emoji, no markdown.\n\nContext:\n{context}"
 )
 
