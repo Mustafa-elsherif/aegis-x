@@ -35,6 +35,7 @@ export interface ConsoleCopy {
   alertsWaiting: string;
   photo: {
     attach: string;
+    sample: string;
     remove: string;
     uploading: string;
     clear: string;
@@ -116,6 +117,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     alertsWaiting: "تظهر الرسائل بعد أن يكتب وكيل الاتصالات.",
     photo: {
       attach: "إرفاق صورة",
+      sample: "تجربة صورة نموذجية",
       remove: "إزالة الصورة",
       uploading: "جار فحص الصورة",
       clear: "لم يكتشف النموذج نارا أو دخانا في الصورة",
@@ -194,6 +196,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     alertsWaiting: "Messages appear once the communications agent has written them.",
     photo: {
       attach: "Attach a photo",
+      sample: "Try the sample photo",
       remove: "Remove photo",
       uploading: "Checking the photo",
       clear: "The model found no fire or smoke in the photo",
@@ -272,6 +275,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     alertsWaiting: "Les messages apparaissent une fois rédigés par l'agent de communication.",
     photo: {
       attach: "Joindre une photo",
+      sample: "Essayer la photo d’exemple",
       remove: "Retirer la photo",
       uploading: "Analyse de la photo",
       clear: "Le modèle ne voit ni feu ni fumée sur la photo",
@@ -350,6 +354,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     alertsWaiting: "Meldungen erscheinen, sobald der Kommunikationsagent sie geschrieben hat.",
     photo: {
       attach: "Foto anhängen",
+      sample: "Beispielfoto testen",
       remove: "Foto entfernen",
       uploading: "Foto wird geprüft",
       clear: "Das Modell erkennt weder Feuer noch Rauch auf dem Foto",
@@ -428,6 +433,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     alertsWaiting: "I messaggi compaiono quando l'agente di comunicazione li ha scritti.",
     photo: {
       attach: "Allega una foto",
+      sample: "Prova la foto di esempio",
       remove: "Rimuovi la foto",
       uploading: "Analisi della foto",
       clear: "Il modello non vede fuoco né fumo nella foto",

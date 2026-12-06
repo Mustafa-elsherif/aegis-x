@@ -208,6 +208,25 @@
   border-color: var(--accent);
 }
 
+.console-photo-sample {
+  justify-self: start;
+  min-height: 32px;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-small);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.console-photo-sample:hover,
+.console-photo-sample:focus-visible {
+  color: var(--accent);
+}
+
 .console-photo-attach input {
   position: absolute;
   inset: 0;

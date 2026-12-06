@@ -404,6 +404,17 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
     }
   };
 
+  // A CC0 frame from the D-Fire dataset ships with the site, so vision can be tried at once.
+  const attachSample = async () => {
+    try {
+      const resp = await fetch("/samples/fire-sample.jpg");
+      if (!resp.ok) throw new Error(String(resp.status));
+      await attachPhoto(new File([await resp.blob()], "fire-sample.jpg", { type: "image/jpeg" }));
+    } catch (err) {
+      setPhotoError((err as Error).message);
+    }
+  };
+
   const photoLabel = (label: "smoke" | "fire", confidence: number) =>
     `${label === "fire" ? c.photo.fire : c.photo.smoke} ${formatNumber(Math.round(confidence * 100), lang)}%`;
 
@@ -486,6 +497,11 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
                     />
                     <span>{photoBusy ? c.photo.uploading : c.photo.attach}</span>
                   </label>
+                )}
+                {!photo && !photoBusy && (
+                  <button type="button" className="console-photo-sample" onClick={() => void attachSample()}>
+                    {c.photo.sample}
+                  </button>
                 )}
                 {photo && photoUrl && (
                   <figure className="console-photo-preview">
