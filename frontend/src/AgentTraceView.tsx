@@ -84,15 +84,13 @@ export function AgentTraceView({ runId, t }: AgentTraceViewProps) {
         <div className="trace-header">
           <div className="trace-col trace-col--name">{t.traceNode}</div>
           <div className="trace-col trace-col--timeline">{t.traceTimeline}</div>
-          <div className="trace-col trace-col--status">{t.traceStatus}</div>
-          <div className="trace-col trace-col--ledger">{t.traceLedger}</div>
-          <div className="trace-col trace-col--verdict">{t.traceVerdict}</div>
         </div>
 
         <div className="trace-time-scale">
-          <span>{t.traceStart}</span>
-          <span>{(maxTime - minTime).toFixed(1)} {t.seconds}</span>
-          <span>{t.traceEnd}</span>
+          <div>
+            <span>0</span>
+            <span>{(maxTime - minTime).toFixed(1)} {t.seconds}</span>
+          </div>
         </div>
 
         {orderedNodes.map((node, index) => {
@@ -121,48 +119,59 @@ export function AgentTraceView({ runId, t }: AgentTraceViewProps) {
                 </div>
               </div>
 
-              <div className="trace-col trace-col--status">
-                <span className={`trace-status trace-status--${node.status}`}>
-                  {t.traceStatuses[node.status] || node.status}
-                </span>
-              </div>
-
-              <div className="trace-col trace-col--ledger">
-                <details className="trace-ledger-details">
-                  <summary>{(node.ledger_ids ?? []).length} {t.traceEntries}</summary>
-                  <ul>
-                    {(node.ledger_ids ?? []).map((id, i) => (
-                      <li key={i} className="trace-ledger-id">{id}</li>
-                    ))}
-                  </ul>
-                </details>
-              </div>
-
-              <div className="trace-col trace-col--verdict">
-                {node.verdicts.length > 0 ? (
-                  <details className="trace-verdict-details">
-                    <summary className={`trace-verdict-summary trace-verdict--${verdictStatus}`}>
-                      {verdictStatus}
-                    </summary>
-                    <ul>
-                      {node.verdicts.map((v, i) => (
-                        <li key={i}>
-                          <strong>{v.gate}:</strong> {v.status}
-                          {(v.reasons ?? []).length > 0 && (
-                            <ul>
-                              {v.reasons.map((r, j) => (
-                                <li key={j}>{r}</li>
-                              ))}
-                            </ul>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                ) : (
-                  <span className="trace-no-verdict">{t.traceNoVerdict}</span>
-                )}
-              </div>
+              <dl className="trace-meta">
+                <div>
+                  <dt>{t.traceStatus}</dt>
+                  <dd className={`trace-status trace-status--${node.status}`}>
+                    {t.traceStatuses[node.status] || node.status}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t.traceLedger}</dt>
+                  <dd>
+                    {(node.ledger_ids ?? []).length > 0 ? (
+                      <details className="trace-ledger-details">
+                        <summary>{node.ledger_ids.length} {t.traceEntries}</summary>
+                        <ul>
+                          {node.ledger_ids.map((id, i) => (
+                            <li key={i} className="trace-ledger-id">{id}</li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : (
+                      <span className="trace-no-verdict">0 {t.traceEntries}</span>
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t.traceVerdict}</dt>
+                  <dd>
+                    {node.verdicts.length > 0 ? (
+                      <details className="trace-verdict-details">
+                        <summary className={`trace-verdict-summary trace-verdict--${verdictStatus}`}>
+                          {t[verdictStatus] ?? verdictStatus}
+                        </summary>
+                        <ul>
+                          {node.verdicts.map((v, i) => (
+                            <li key={i}>
+                              <strong>{v.gate}:</strong> {t[v.status] ?? v.status}
+                              {(v.reasons ?? []).length > 0 && (
+                                <ul>
+                                  {v.reasons.map((r, j) => (
+                                    <li key={j}>{r}</li>
+                                  ))}
+                                </ul>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : (
+                      <span className="trace-no-verdict">{t.traceNoVerdict}</span>
+                    )}
+                  </dd>
+                </div>
+              </dl>
             </div>
           );
         })}

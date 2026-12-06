@@ -25,7 +25,6 @@ body.no-scroll {
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -96,7 +95,6 @@ body.no-scroll {
   font: inherit;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -239,7 +237,6 @@ body.no-scroll {
   font-size: var(--fs-label);
   font-family: var(--font-mono);
   font-weight: 400;
-  text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-muted);
 }
@@ -1082,7 +1079,6 @@ body.no-scroll {
 .ask-who {
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-faint);
 }

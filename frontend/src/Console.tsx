@@ -107,7 +107,14 @@ function useNarrow(): boolean {
   return narrow;
 }
 
-const metres = (m: number, lang: Lang) => `${formatNumber(m, lang)} m`;
+const UNITS: Record<Lang, { m: string; ms: string }> = {
+  ar: { m: "م", ms: "م/ث" },
+  en: { m: "m", ms: "m/s" },
+  fr: { m: "m", ms: "m/s" },
+  de: { m: "m", ms: "m/s" },
+  it: { m: "m", ms: "m/s" },
+};
+const metres = (m: number, lang: Lang) => `${formatNumber(m, lang)} ${UNITS[lang].m}`;
 
 /** One line per agent, built only from what the run produced. */
 function lastAction(
@@ -122,21 +129,24 @@ function lastAction(
   const a = c.action;
   switch (sign) {
     case "AEGIS-INTAKE":
-      return s.record ? a.intake(s.record.incident_class.value ?? unknown, s.record.substance.value ?? unknown) : "";
+      return s.record ? a.intake(
+            factValue("incident_class", s.record.incident_class, lang) ?? unknown,
+            factValue("substance", s.record.substance, lang) ?? unknown,
+          ) : "";
     case "AEGIS-VISION":
       return state === "done" ? a.vision : "";
     case "AEGIS-CONTEXT":
       return s.conditions
         ? a.context(
-            `${formatNumber(s.conditions.wind_speed_m_s, lang, 1)} m/s`,
-            `${formatNumber(s.conditions.wind_from_deg, lang)}°`,
+            formatNumber(s.conditions.wind_speed_m_s, lang, 1),
+            formatNumber(s.conditions.wind_from_deg, lang),
             s.conditions.stability,
           )
         : "";
     case "AEGIS-HAZARD": {
       if (!s.hazard) return "";
       const far = Math.max(0, ...s.hazard.zones.map((z) => z.distance_m ?? 0));
-      return a.hazard(s.hazard.zones.length, metres(far, lang));
+      return a.hazard(s.hazard.zones.length, formatNumber(far, lang));
     }
     case "AEGIS-EXPOSURE": {
       if (!s.exposure) return "";
@@ -178,11 +188,15 @@ const FACT_KEYS = [
   "time_reported",
 ] as const;
 
-function factValue(f: Fact<unknown>, lang: Lang): string | null {
+function factValue(key: string, f: Fact<unknown>, lang: Lang): string | null {
   const v = f.value ?? f.planning_value;
   if (v === null || v === undefined) return null;
   if (typeof v === "number") return formatNumber(v, lang, Number.isInteger(v) ? 0 : 1);
-  return String(v);
+  const t = STRINGS[lang];
+  const text = String(v);
+  if (key === "incident_class") return t.classes[text] ?? text.replace(/_/g, " ");
+  if (key === "substance") return t.substances[text] ?? text.replace(/_/g, " ");
+  return text;
 }
 
 interface Props {
@@ -658,7 +672,7 @@ function IncidentFacts({
           <dl className="console-dl">
             {FACT_KEYS.map((k) => {
               const f = record[k] as Fact<unknown>;
-              const v = factValue(f, lang);
+              const v = factValue(k, f, lang);
               if (v === null && f.status === "unknown") return null;
               return (
                 <div key={k} className="console-fact">
@@ -705,13 +719,24 @@ function IncidentFacts({
           <h3>{c.conditions}</h3>
           <dl className="console-dl">
             <div className="console-fact">
-              <dt>{state.conditions.stability}</dt>
+              <dt>{STRINGS[lang].wind}</dt>
               <dd>
                 <span>
-                  {formatNumber(state.conditions.wind_speed_m_s, lang, 1)} m/s ·{" "}
-                  {formatNumber(state.conditions.wind_from_deg, lang)}° ·{" "}
-                  {formatNumber(state.conditions.temperature_c, lang, 1)} °C
+                  {formatNumber(state.conditions.wind_speed_m_s, lang, 1)} {UNITS[lang].ms}
                 </span>
+                <span className="console-sub">{formatNumber(state.conditions.wind_from_deg, lang)}°</span>
+              </dd>
+            </div>
+            <div className="console-fact">
+              <dt>{STRINGS[lang].stability}</dt>
+              <dd>
+                <span>{state.conditions.stability}</span>
+              </dd>
+            </div>
+            <div className="console-fact">
+              <dt>{c.temperature}</dt>
+              <dd>
+                <span>{formatNumber(state.conditions.temperature_c, lang, 1)} °C</span>
                 <a className="console-sub" href={state.conditions.source_url} target="_blank" rel="noreferrer">
                   {state.conditions.source}
                 </a>
@@ -735,7 +760,7 @@ function IncidentFacts({
                     </span>
                     <span className="console-sub">
                       {formatNumber(Math.round(h.travel_time_s / 60), lang)} min
-                      {h.burn_capable ? ` · ${c.burn}` : ""}
+                      {h.burn_capable ? `, ${c.burn}` : ""}
                     </span>
                   </dd>
                 </div>
