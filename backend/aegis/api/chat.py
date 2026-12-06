@@ -589,8 +589,8 @@ def fallback(state: dict[str, Any], question: str, lang: str) -> dict[str, Any]:
                     kind=words.get(z["kind"], z["kind"]),
                     dist=round(dist) if dist else u,
                     model=z.get("model"),
-                    low=z.get("population_low"),
-                    high=z.get("population_high"),
+                    low=_count(z.get("population_low", u)),
+                    high=_count(z.get("population_high", u)),
                 )
             )
         sources = ["hazard", "exposure"] if parts else []
