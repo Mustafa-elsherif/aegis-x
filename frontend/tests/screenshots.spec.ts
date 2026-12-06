@@ -67,7 +67,6 @@ for (const lang of LANGS) {
         await expect(page.locator("h1")).toBeVisible();
         await page.waitForTimeout(1500);
         await page.screenshot({ path: `screenshots/${view}-${lang}.png` });
-        if (view === "about") await page.screenshot({ path: `screenshots/${view}-${lang}-full.png`, fullPage: true });
       });
     }
   });
