@@ -11,4 +11,12 @@ export default defineConfig({
   server: { proxy: { '/api': 'http://127.0.0.1:8000' } },
   // maplibre-gl v6 resolves its worker next to its own module; pre-bundling breaks that path.
   optimizeDeps: { exclude: ['maplibre-gl'] },
+  build: {
+    rolldownOptions: {
+      // The map engine is one large library that changes rarely; its own chunk stays cached.
+      output: { codeSplitting: { groups: [{ name: 'maplibre', test: /node_modules[\\/]maplibre-gl/ }] } },
+    },
+    // maplibre-gl alone is about 1 MB minified and cannot be split further.
+    chunkSizeWarningLimit: 1100,
+  },
 })

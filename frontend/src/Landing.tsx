@@ -11,6 +11,7 @@ import {
 import { AskAegis } from "./AskAegis";
 import { formatNumber, type Lang, STRINGS } from "./i18n";
 import { IconArrow, IconBack, IconClose, IconForward, IconMenu, IconPause, IconPlay } from "./icons";
+import { useReducedMotion } from "./hooks";
 import { LogoMark } from "./Logo";
 import {
   API_DOCS_URL,
@@ -31,18 +32,6 @@ import roadsUrl from "./assets/warraq-roads.svg";
 const LICENCES_URL = `${GITHUB_URL}/tree/main/frontend/public/licences`;
 const CAPABILITY_ORDER: CapabilityKey[] = ["replay", "agents", "whatIf", "city", "dialect", "photo", "guardian"];
 const FILTERS: InsideFilter[] = ["all", "agents", "modes", "tools", "evaluation", "data", "deployment"];
-
-export function useReducedMotion(): boolean {
-  const query = "(prefers-reduced-motion: reduce)";
-  const [reduced, setReduced] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setReduced(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return reduced;
-}
 
 /** Runs that passed every gate, counted from the evaluation record. */
 function gatesPassed(run: EvaluationRun): number {

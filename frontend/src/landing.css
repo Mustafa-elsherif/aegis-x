@@ -1303,3 +1303,9 @@ body.no-scroll {
     padding: 12px 16px 16px;
   }
 }
+
+/* Shown for the moment a lazily loaded page takes to arrive. */
+.route-loading {
+  min-height: 100vh;
+  background: var(--surface-0);
+}

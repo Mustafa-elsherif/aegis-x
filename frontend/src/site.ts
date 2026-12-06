@@ -10,6 +10,7 @@ export interface SiteCopy {
   menu: string;
   closeMenu: string;
   home: string;
+  loading: string;
   language: string;
   driftLabel: string;
   toolsLabel: string;
@@ -87,6 +88,7 @@ const en: SiteCopy = {
   menu: "Menu",
   closeMenu: "Close menu",
   home: "AEGIS X home",
+  loading: "Loading",
   language: "Language",
   driftLabel: "What AEGIS X does",
   toolsLabel: "What it is built with",
@@ -213,6 +215,7 @@ const ar: SiteCopy = {
   menu: "القائمة",
   closeMenu: "إغلاق القائمة",
   home: "الصفحة الرئيسية لـ AEGIS X",
+  loading: "جارٍ التحميل",
   language: "اللغة",
   driftLabel: "ما يفعله AEGIS X",
   toolsLabel: "ما بُني به",
@@ -356,6 +359,7 @@ const fr: SiteCopy = {
   menu: "Menu",
   closeMenu: "Fermer le menu",
   home: "Accueil AEGIS X",
+  loading: "Chargement",
   language: "Langue",
   driftLabel: "Ce que fait AEGIS X",
   toolsLabel: "Avec quoi il est construit",
@@ -471,6 +475,7 @@ const de: SiteCopy = {
   menu: "Menü",
   closeMenu: "Menü schließen",
   home: "AEGIS X Startseite",
+  loading: "Wird geladen",
   language: "Sprache",
   driftLabel: "Was AEGIS X macht",
   toolsLabel: "Womit es gebaut ist",
@@ -586,6 +591,7 @@ const it: SiteCopy = {
   menu: "Menu",
   closeMenu: "Chiudi il menu",
   home: "Home di AEGIS X",
+  loading: "Caricamento",
   language: "Lingua",
   driftLabel: "Cosa fa AEGIS X",
   toolsLabel: "Con cosa è costruito",

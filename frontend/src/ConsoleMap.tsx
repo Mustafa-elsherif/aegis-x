@@ -5,11 +5,17 @@ import {
   Map as MlMap,
   type MapMouseEvent,
   setRTLTextPlugin,
+  setWorkerUrl,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import MAP_WORKER from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useEffect, useRef } from "react";
 import type { Conditions, GeoZone, HospitalAssignment, LatLon } from "./api";
 import { warmBasemap } from "./mapTheme";
+
+// MapLibre looks for its worker next to its own module, which a bundle moves; point it
+// at the copy the build emits.
+setWorkerUrl(MAP_WORKER);
 
 // MapLibre loads this self-contained build in its workers to shape Arabic labels.
 const RTL_PLUGIN = new URL(
@@ -23,7 +29,7 @@ const STYLE = "https://tiles.openfreemap.org/styles/fiord";
 
 /** The opening frames Greater Cairo, then settles on the Al-Warraq reference incident. */
 const REGION = { center: [31.235, 30.044] as [number, number], zoom: 9.2, pitch: 0, bearing: 0 };
-export const WARRAQ = {
+const WARRAQ = {
   center: [31.2017, 30.101] as [number, number],
   zoom: 15.4,
   pitch: 55,

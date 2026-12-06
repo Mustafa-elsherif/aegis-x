@@ -26,7 +26,8 @@ import { CONSOLE, type ConsoleCopy } from "./consoleCopy";
 import { formatNumber, type Lang, STRINGS } from "./i18n";
 import { IapButton } from "./IapButton";
 import { IconClose, IconMenu } from "./icons";
-import { LanguageSwitch, Menu, Placard, useReducedMotion } from "./Landing";
+import { useReducedMotion } from "./hooks";
+import { LanguageSwitch, Menu, Placard } from "./Landing";
 import { LogoMark } from "./Logo";
 import { ReplayView } from "./ReplayView";
 import { VoiceReport } from "./VoiceReport";
@@ -281,10 +282,15 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
   }, []);
 
   // Counts the ledger and fetches the what-if scenarios once the run has finished.
-  useEffect(() => {
+  const runKey = `${runId ?? ""}|${phase}`;
+  const [resultsKey, setResultsKey] = useState(runKey);
+  if (resultsKey !== runKey) {
+    setResultsKey(runKey);
     setLedgerEntries(null);
     setWhatIf(null);
     setDecision(null);
+  }
+  useEffect(() => {
     if (!runId || (phase !== "done" && phase !== "blocked")) return;
     let alive = true;
     getAgentTrace(runId)

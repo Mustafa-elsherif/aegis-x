@@ -364,16 +364,20 @@ const EMPTY: RunState = { verdicts: [], unresolved: [] };
 export function useRun(runId: string | null) {
   const [state, setState] = useState<RunState>(EMPTY);
   const [nodes, setNodes] = useState<Partial<Record<NodeName, NodeStatus>>>({});
-  const [phase, setPhase] = useState<"idle" | "running" | "done" | "blocked" | "failed">("idle");
-
-  useEffect(() => {
+  const [phase, setPhase] = useState<"idle" | "running" | "done" | "blocked" | "failed">(
+    runId ? "running" : "idle",
+  );
+  // A new run starts from a clean slate, reset while rendering rather than in the effect.
+  const [shownRun, setShownRun] = useState(runId);
+  if (shownRun !== runId) {
+    setShownRun(runId);
     setState(EMPTY);
     setNodes({});
-    if (!runId) {
-      setPhase("idle");
-      return;
-    }
-    setPhase("running");
+    setPhase(runId ? "running" : "idle");
+  }
+
+  useEffect(() => {
+    if (!runId) return;
     const es = new EventSource(`/api/v1/incidents/${runId}/events`);
     const node = (status: NodeStatus) => (ev: MessageEvent<string>) => {
       const data = JSON.parse(ev.data) as { node: NodeName; update?: Partial<RunState> };

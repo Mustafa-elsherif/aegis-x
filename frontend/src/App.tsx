@@ -1,13 +1,17 @@
-import { useEffect, useState } from "react";
-import { AboutView } from "./AboutView";
-import { Console, type ConsoleMode } from "./Console";
-import { EvaluationView } from "./EvaluationView";
+import { lazy, Suspense, useEffect, useState } from "react";
+import type { ConsoleMode } from "./Console";
 import { type Lang, STRINGS } from "./i18n";
 import { IconMenu } from "./icons";
 import { LanguageSwitch, Menu, Site } from "./Landing";
 import { LogoMark } from "./Logo";
 import { LANGUAGE_KEY, SITE } from "./site";
 import "./landing.css";
+
+// The console carries the map engine and the reading pages carry long copy, so each
+// loads on first visit instead of with the landing page.
+const Console = lazy(() => import("./Console").then((m) => ({ default: m.Console })));
+const AboutView = lazy(() => import("./AboutView").then((m) => ({ default: m.AboutView })));
+const EvaluationView = lazy(() => import("./EvaluationView").then((m) => ({ default: m.EvaluationView })));
 
 const LANGS: Lang[] = ["ar", "en", "fr", "de", "it"];
 const CONSOLE_MODES: ConsoleMode[] = ["replay", "what-if", "city", "alerts"];
@@ -66,14 +70,16 @@ export default function App() {
 
   if (route.page === "console") {
     return (
-      <Console
-        lang={lang}
-        setLang={setLang}
-        mode={route.mode}
-        incident={route.incident}
-        runId={runId}
-        setRunId={setRunId}
-      />
+      <Suspense fallback={<div className="route-loading" role="status" aria-label={SITE[lang].loading} />}>
+        <Console
+          lang={lang}
+          setLang={setLang}
+          mode={route.mode}
+          incident={route.incident}
+          runId={runId}
+          setRunId={setRunId}
+        />
+      </Suspense>
     );
   }
   if (route.page === "view") {
@@ -125,7 +131,9 @@ function PageShell({ lang, setLang, view }: { lang: Lang; setLang: (l: Lang) => 
         />
       )}
       <main className="page-shell-main">
-        {view === "evaluation" ? <EvaluationView t={t} lang={lang} /> : <AboutView t={t} lang={lang} />}
+        <Suspense fallback={<div className="route-loading" role="status" aria-label={site.loading} />}>
+          {view === "evaluation" ? <EvaluationView t={t} lang={lang} /> : <AboutView t={t} lang={lang} />}
+        </Suspense>
       </main>
     </div>
   );
