@@ -4,7 +4,8 @@
 
 # AEGIS X
 
-**An agentic crisis intelligence network for the first hour of an emergency.**
+**Eleven agents turn the first raw reports of a fire, explosion or chemical release into a checked
+Incident Action Plan, with every number traced to the tool that produced it.**
 
 [![CI](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2b2b2b.svg)](LICENSE)
@@ -29,9 +30,33 @@ three independent gates stop the run before anything unsupported reaches a decis
 The system is city-agnostic. A city is described by a **digital twin** built from open global
 data (OpenStreetMap roads and hospitals, WorldPop population on an H3 grid). Adding a city means
 building its twin with the same script, not writing new code. The repository ships six twins; the
-**Al-Warraq, Giza 2026** fuel-station fire is the reference incident used throughout the
+**Al-Warraq, Giza 2026** fuel tanker fire is the reference incident used throughout the
 documentation, alongside historical cases from Egypt (Ramses 2019), Jordan (Aqaba 2022),
 Lebanon (Al-Tleil 2021) and Nigeria (Majiya 2024).
+
+<div align="center">
+<img src="docs/assets/walkthrough.gif" alt="Walkthrough: a live run of Al-Warraq from first report to approved plan, then the agent trace, alerts, what-if, replay and the Arabic interface" width="880">
+<br><sub>A live run of the Al-Warraq reference incident: first report, eleven agents, the plan, the agent trace, alerts, what-if, replay and the Arabic interface.</sub>
+</div>
+
+## Try it in two minutes
+
+1. Open the landing page and press **Replay Al-Warraq** (or go straight to `#/demo`). The first
+   report of the November 2026 tanker fire goes in and the eleven agents build the plan in front
+   of you; with the recorded model answers a replay finishes in about two seconds.
+2. In the console, open the agent trace to see each step, the evidence ledger and the three Guardian
+   verdicts, then the what-if panel for the six ranked interventions.
+3. Download the Incident Action Plan as a PDF in the interface language (Arabic, English, French,
+   German or Italian), and ask the assistant a question in any of them, or in Egyptian Arabic.
+4. Press **Try the sample photo** to run the fire and smoke detector on
+   [`frontend/public/samples/fire-sample.jpg`](frontend/public/samples/fire-sample.jpg).
+5. Open **Your city** and click any point on Earth: inside a built twin you see its roads, residents
+   and hospitals; anywhere else (Lisbon, for example) roads and hospitals are read live from
+   OpenStreetMap.
+
+Steps 1 to 4 work with no key at all: without `GEMINI_API_KEY` the five reference replays run on
+the recorded answers in `data/llm_cache`, the assistant answers from its offline template, and the
+voice report says it needs the key.
 
 <div align="center">
 <img src="frontend/screenshots/landing-en.png" alt="Landing page" width="880">
@@ -40,6 +65,7 @@ Lebanon (Al-Tleil 2021) and Nigeria (Majiya 2024).
 
 ## Contents
 
+- [Try it in two minutes](#try-it-in-two-minutes)
 - [What it does](#what-it-does)
 - [Design choices](#design-choices)
 - [Built with](#built-with)
@@ -236,7 +262,7 @@ on a built twin.
 | Twin | Role |
 |---|---|
 | `cairo` | Default metropolitan twin, Greater Cairo |
-| `warraq-2026` | Reference incident: Al-Warraq fuel-station fire, Giza |
+| `warraq-2026` | Reference incident: Al-Warraq Ring Road fuel tanker fire, Giza |
 | `aqaba-2022` | Port chlorine release, Jordan |
 | `ramses-2019` | Flammable-liquid fire, Cairo |
 | `tleil-2021` | Fuel tank explosion, Akkar, Lebanon |
@@ -314,7 +340,7 @@ commander instead of inventing a destination. Latency was measured with the resp
 the evaluation machine already warm; a run that has to call the language model for every step
 takes longer, bounded by the model's response time. What is measured on every commit:
 
-- **182 backend tests** (`pytest -m "not network"`), including the 56 physics validation tests.
+- **204 backend tests** (`pytest -m "not network"`), including the 56 physics validation tests.
 - **Lint, format and static types**: ruff and mypy on the backend, TypeScript build on the frontend.
 - **Image build**: the production container is built in CI.
 
@@ -416,8 +442,15 @@ Data sources and their licences are listed in [`data/SOURCES.md`](data/SOURCES.m
 
 ## License
 
-Released under the [MIT License](LICENSE). Data keeps the licence of its source: OpenStreetMap
-(ODbL 1.0), WorldPop and Open-Meteo (CC BY 4.0).
+Released under the [MIT License](LICENSE). Data and assets keep the licence of their source:
+
+- **OpenStreetMap** roads and hospitals, © OpenStreetMap contributors (ODbL 1.0)
+- **WorldPop** population grids and **Open-Meteo** weather (CC BY 4.0)
+- **OpenFreeMap** base-map tiles, built from OpenStreetMap data
+- **D-Fire** fire and smoke dataset (de Venâncio et al., 2022), used to train the detector
+- **Readex Pro** and **IBM Plex Mono** fonts (SIL Open Font License 1.1)
+
+The interface lists the same credits on its About page.
 
 Built by Mustafa Nabil Abdelraheem (Mustafa ElSherif), Mahmoud Hesham, Hazem Hisham Ibrahim,
 Malak Tamer and Yassin Osama, supervised by Dr. Nehal Anees, Head of the Data Science and AI
