@@ -28,14 +28,25 @@ from aegis.twin.store import SourceRecord, TwinManifest, save_twin
 log = logging.getLogger("aegis.twin.build")
 
 H3_RESOLUTION = 9
+# One raster per country; {ISO} and {iso} are its alpha-3 code in upper and lower case.
 WORLDPOP_RASTERS: dict[str, str] = {
     # Central estimate: WorldPop Global2 R2025A, 2025, constrained to built-up areas.
     "2025_constrained": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/"
-    "EGY/v1/100m/constrained/egy_pop_2025_CN_100m_R2025A_v1.tif",
+    "{ISO}/v1/100m/constrained/{iso}_pop_2025_CN_100m_R2025A_v1.tif",
     # Second estimate for the range: 2020, unconstrained, adjusted to UN national totals.
     "2020_unconstrained_unadj": "https://data.worldpop.org/GIS/Population/Global_2000_2020/2020/"
-    "EGY/egy_ppp_2020_UNadj.tif",
+    "{ISO}/{iso}_ppp_2020_UNadj.tif",
 }
+
+
+def worldpop_urls(cov: Coverage) -> dict[str, list[str]]:
+    """Each estimate's raster URLs, one per country the twin reaches into."""
+    return {
+        label: [template.format(ISO=c.upper(), iso=c.lower()) for c in cov.countries]
+        for label, template in WORLDPOP_RASTERS.items()
+    }
+
+
 FACILITY_TAGS: dict[str, bool | str | list[str]] = {
     "amenity": ["hospital", "fire_station"],
     "healthcare": "hospital",
@@ -221,9 +232,13 @@ def _raster_to_h3(path: Path, bbox: tuple[float, float, float, float]) -> pd.Ser
 
 def build_population(cov: Coverage, cache_dir: Path) -> pd.DataFrame:
     series = {}
-    for label, url in WORLDPOP_RASTERS.items():
-        path = _download(url, cache_dir / "worldpop" / url.rsplit("/", 1)[1])
-        series[label] = _raster_to_h3(path, cov.bbox)
+    for label, urls in worldpop_urls(cov).items():
+        # Country rasters are blank outside their borders, so summing them per cell is exact.
+        parts = [
+            _raster_to_h3(_download(url, cache_dir / "worldpop" / url.rsplit("/", 1)[1]), cov.bbox)
+            for url in urls
+        ]
+        series[label] = pd.concat(parts).groupby(level=0).sum()
     frame = pd.DataFrame(series).fillna(0.0)
     out = pd.DataFrame(
         {
@@ -258,7 +273,8 @@ def build(twin_id: str) -> Path:
     )
     pop_records = [
         SourceRecord(name=f"WorldPop {label}", url=url, licence="CC-BY-4.0", downloaded_at=started)
-        for label, url in WORLDPOP_RASTERS.items()
+        for label, urls in worldpop_urls(cov).items()
+        for url in urls
     ]
     manifest = TwinManifest(
         twin_id=twin_id,

@@ -1,6 +1,6 @@
 {
   "twin_id": "majiya-2024",
-  "built_at": "2026-12-04T21:25:24.098315Z",
+  "built_at": "2026-12-06T14:44:39.937588Z",
   "bbox": [
     9.3,
     12.15,
@@ -12,21 +12,21 @@
       "name": "OpenStreetMap (Overpass API via OSMnx)",
       "url": "https://www.openstreetmap.org/copyright",
       "licence": "ODbL-1.0",
-      "downloaded_at": "2026-12-04T21:25:23.805583Z",
+      "downloaded_at": "2026-12-06T14:44:39.228454Z",
       "snapshot": null
     },
     {
       "name": "WorldPop 2025_constrained",
-      "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/EGY/v1/100m/constrained/egy_pop_2025_CN_100m_R2025A_v1.tif",
+      "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/NGA/v1/100m/constrained/nga_pop_2025_CN_100m_R2025A_v1.tif",
       "licence": "CC-BY-4.0",
-      "downloaded_at": "2026-12-04T21:25:23.805583Z",
+      "downloaded_at": "2026-12-06T14:44:39.228454Z",
       "snapshot": null
     },
     {
       "name": "WorldPop 2020_unconstrained_unadj",
-      "url": "https://data.worldpop.org/GIS/Population/Global_2000_2020/2020/EGY/egy_ppp_2020_UNadj.tif",
+      "url": "https://data.worldpop.org/GIS/Population/Global_2000_2020/2020/NGA/nga_ppp_2020_UNadj.tif",
       "licence": "CC-BY-4.0",
-      "downloaded_at": "2026-12-04T21:25:23.805583Z",
+      "downloaded_at": "2026-12-06T14:44:39.228454Z",
       "snapshot": null
     }
   ],

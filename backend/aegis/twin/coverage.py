@@ -8,6 +8,9 @@ class Coverage(NamedTuple):
     bbox: tuple[float, float, float, float]
     label_en: str
     label_ar: str
+    # ISO 3166-1 alpha-3 codes of every country the box reaches into. WorldPop publishes one
+    # raster per country, each blank outside its borders, so the population is their sum.
+    countries: tuple[str, ...] = ("EGY",)
 
 
 TWINS: dict[str, Coverage] = {
@@ -22,12 +25,15 @@ TWINS: dict[str, Coverage] = {
         bbox=(34.80, 29.25, 35.15, 29.50),
         label_en="Aqaba port area (chlorine release, 2022)",
         label_ar="منطقة ميناء العقبة (تسرب الكلور، 2022)",
+        # The head of the gulf: Aqaba, Eilat, Taba and Haql share the box.
+        countries=("JOR", "ISR", "EGY", "SAU"),
     ),
     "majiya-2024": Coverage(
         twin_id="majiya-2024",
         bbox=(9.30, 12.15, 9.65, 12.45),
         label_en="Majiya fuel tanker explosion (2024)",
         label_ar="انفجار شاحنة الوقود في ماجيا (2024)",
+        countries=("NGA",),
     ),
     "ramses-2019": Coverage(
         twin_id="ramses-2019",
@@ -40,6 +46,8 @@ TWINS: dict[str, Coverage] = {
         bbox=(36.05, 34.54, 36.20, 34.66),
         label_en="Al-Tleil fuel tank explosion (2021)",
         label_ar="انفجار خزان الوقود في التليل (2021)",
+        # The north edge of the box crosses the Nahr al-Kabir into Syria.
+        countries=("LBN", "SYR"),
     ),
     "warraq-2026": Coverage(
         twin_id="warraq-2026",
