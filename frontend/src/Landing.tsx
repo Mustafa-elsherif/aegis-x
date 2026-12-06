@@ -352,7 +352,7 @@ function CapabilityVisual({
           ) : (
             <p className="site-tile-mono">OSMnx, NetworkX</p>
           )}
-          <p className="site-tile-note">{city?.twin_id ?? ""}</p>
+          <p className="site-tile-note">{city ? copy.cityTwin : ""}</p>
         </div>
       );
     case "dialect":

@@ -21,6 +21,7 @@ export interface SiteCopy {
   whatIfNote: string;
   cityRoads: string;
   cityHospitals: string;
+  cityTwin: string;
   guardianNote: string;
   tools: Record<string, string>;
   statement: string;
@@ -104,6 +105,7 @@ const en: SiteCopy = {
   whatIfNote: "Ambulances in the record: first wave, then in total",
   cityRoads: "road segments",
   cityHospitals: "hospitals",
+  cityTwin: "Greater Cairo twin",
   guardianNote: "Evaluation runs that passed all three gates",
   tools: {
     LangGraph: "Runs the eleven agents as one graph",
@@ -228,6 +230,7 @@ const ar: SiteCopy = {
   whatIfNote: "سيارات الإسعاف في السجل: الموجة الأولى ثم الإجمالي",
   cityRoads: "مقطع طريق",
   cityHospitals: "مستشفى",
+  cityTwin: "توأم القاهرة الكبرى",
   guardianNote: "تشغيلات تقييم عبرت البوابات الثلاث",
   tools: {
     LangGraph: "يشغّل الوكلاء الأحد عشر كرسم واحد",
@@ -369,6 +372,7 @@ const fr: SiteCopy = {
   whatIfNote: "Ambulances dans le registre : première vague, puis au total",
   cityRoads: "tronçons de route",
   cityHospitals: "hôpitaux",
+  cityTwin: "Jumeau du Grand Caire",
   guardianNote: "Exécutions d'évaluation passées par les trois portes",
   tools: {
     LangGraph: "Fait tourner les onze agents comme un seul graphe",
@@ -481,6 +485,7 @@ const de: SiteCopy = {
   whatIfNote: "Rettungswagen laut Protokoll: erste Welle, dann insgesamt",
   cityRoads: "Straßenabschnitte",
   cityHospitals: "Krankenhäuser",
+  cityTwin: "Zwilling Großraum Kairo",
   guardianNote: "Auswertungsläufe, die alle drei Tore bestanden",
   tools: {
     LangGraph: "Führt die elf Agenten als einen Graphen aus",
@@ -593,6 +598,7 @@ const it: SiteCopy = {
   whatIfNote: "Ambulanze nel registro: prima ondata, poi in totale",
   cityRoads: "tratti stradali",
   cityHospitals: "ospedali",
+  cityTwin: "Gemello del Grande Cairo",
   guardianNote: "Esecuzioni di valutazione che hanno superato le tre porte",
   tools: {
     LangGraph: "Esegue gli undici agenti come un solo grafo",
