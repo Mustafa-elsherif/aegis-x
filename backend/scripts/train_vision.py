@@ -69,6 +69,9 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=40)
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--batch", type=int, default=16)
+    # Each Windows DataLoader worker loads its own copy of torch; on a 16 GB machine four
+    # of them exhausted the commit limit mid-epoch, so two is the default.
+    parser.add_argument("--workers", type=int, default=2)
     args = parser.parse_args()
 
     from ultralytics import YOLO
@@ -81,7 +84,7 @@ def main() -> None:
         imgsz=args.imgsz,
         batch=args.batch,
         device=0,
-        workers=4,
+        workers=args.workers,
         project=str(args.work / "runs"),
         name="dfire",
         exist_ok=True,
