@@ -1,6 +1,6 @@
 """The hospital assignment is an OR-Tools minimum-cost flow."""
 
-from aegis.agents.medical import min_cost_assignment
+from aegis.agents.medical import _unnamed, min_cost_assignment
 
 
 def test_cheapest_hospital_fills_first() -> None:
@@ -22,3 +22,9 @@ def test_overflow_stays_unassigned() -> None:
 def test_no_patients_or_no_hospitals() -> None:
     assert min_cost_assignment(0, [(600.0, 20)]) == [0]
     assert min_cost_assignment(5, []) == []
+
+
+def test_unnamed_facility_reads_as_an_osm_reference() -> None:
+    assert _unnamed("osm-node-687745925") == "OSM node 687745925"
+    assert _unnamed("osm-way-12") == "OSM way 12"
+    assert _unnamed("local7") == "OSM local7"

@@ -343,7 +343,7 @@ def _intent(q: str) -> str:
 T: dict[str, dict[str, str]] = {
     "en": {
         "unknown": "unknown",
-        "summary": "{cls} at {place}. Substance {sub} (UN {un}). Reported casualties {cas}.",
+        "summary": "{cls} at {place}. Substance: {sub} (UN {un}). Reported casualties: {cas}.",
         "conflict": " Sources disagree on {name}: {cands}; planning uses {plan}.",
         "zones": (
             "The {level} {kind} reaches {dist} m from the source ({model}), with {low} to "
@@ -363,9 +363,10 @@ T: dict[str, dict[str, str]] = {
         "empty": "The incident has no data yet. Ask again once the agents have reported.",
     },
     "ar": {
-        "unknown": "غير معروف",
+        "unknown": "غير متوفر",
         "summary": (
-            "{cls} في {place}. المادة {sub} (رقم الأمم المتحدة {un}). المصابون المبلّغ عنهم {cas}."
+            "{cls} في {place}. المادة: {sub} (رقم الأمم المتحدة {un}). عدد المصابين المبلّغ عنهم: "
+            "{cas}."
         ),
         "conflict": " المصادر مختلفة على {name}: {cands}، والخطة تعتمد {plan}.",
         "zones": (
@@ -388,10 +389,10 @@ T: dict[str, dict[str, str]] = {
         "empty": "لا توجد بيانات عن الحادث بعد. اسأل مرة أخرى بعد أن ترفع الوكلاء تقاريرها.",
     },
     "ar-EG": {
-        "unknown": "مش معروف",
+        "unknown": "مش متوفر",
         "summary": (
-            "عندنا {cls} في {place}. المادة {sub} (رقم الأمم المتحدة {un}). المصابين اللي "
-            "اتبلّغ عنهم {cas}."
+            "عندنا {cls} في {place}. المادة: {sub} (رقم الأمم المتحدة {un}). عدد المصابين اللي "
+            "اتبلّغ عنهم: {cas}."
         ),
         "conflict": " المصادر مش متفقة على {name}: {cands}، والخطة ماشية على {plan}.",
         "zones": (
@@ -414,8 +415,8 @@ T: dict[str, dict[str, str]] = {
         "empty": "لسه مفيش بيانات عن الحادثة. اسأل تاني لما الوكلاء يبعتوا تقاريرهم.",
     },
     "fr": {
-        "unknown": "inconnu",
-        "summary": "{cls} à {place}. Substance {sub} (ONU {un}). Victimes signalées {cas}.",
+        "unknown": "non communiqué",
+        "summary": "{cls} à {place}. Substance : {sub} (ONU {un}). Victimes signalées : {cas}.",
         "conflict": " Les sources divergent sur {name} : {cands} ; le plan retient {plan}.",
         "zones": (
             "La zone {level} ({kind}) s'étend à {dist} m de la source ({model}), avec {low} à "
@@ -439,7 +440,7 @@ T: dict[str, dict[str, str]] = {
     },
     "de": {
         "unknown": "unbekannt",
-        "summary": "{cls} in {place}. Stoff {sub} (UN {un}). Gemeldete Verletzte {cas}.",
+        "summary": "{cls} in {place}. Stoff: {sub} (UN {un}). Gemeldete Verletzte: {cas}.",
         "conflict": (
             "Die Quellen widersprechen sich bei {name}: {cands}; der Plan rechnet mit {plan}."
         ),
@@ -464,8 +465,8 @@ T: dict[str, dict[str, str]] = {
         ),
     },
     "it": {
-        "unknown": "sconosciuto",
-        "summary": "{cls} a {place}. Sostanza {sub} (ONU {un}). Feriti segnalati {cas}.",
+        "unknown": "non noto",
+        "summary": "{cls} a {place}. Sostanza: {sub} (ONU {un}). Feriti segnalati: {cas}.",
         "conflict": " Le fonti non concordano su {name}: {cands}; il piano usa {plan}.",
         "zones": (
             "La zona {level} ({kind}) arriva a {dist} m dalla sorgente ({model}), con da "

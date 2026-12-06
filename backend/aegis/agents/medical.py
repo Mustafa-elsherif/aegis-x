@@ -50,6 +50,12 @@ class Capability:
     source: str
 
 
+def _unnamed(fac_id: str) -> str:
+    """A label for a facility OpenStreetMap gives no name: "OSM node 687745925"."""
+    kind, _, ref = fac_id.removeprefix("osm-").partition("-")
+    return f"OSM {kind} {ref}" if ref else f"OSM {fac_id}"
+
+
 def load_capabilities(path: Path) -> dict[str, Capability]:
     if not path.is_file():
         return {}
@@ -197,7 +203,7 @@ def run_medical(
         assignments.append(
             HospitalAssignment(
                 hospital_id=f.fac_id,
-                name=f.name or f.name_ar or f.name_en or f"OSM {f.fac_id}",
+                name=f.name or f.name_ar or f.name_en or _unnamed(f.fac_id),
                 lat=f.lat,
                 lon=f.lon,
                 patients=take,
