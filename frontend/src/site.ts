@@ -157,7 +157,7 @@ const en: SiteCopy = {
   insideTitle: "Inside AEGIS X",
   insideLead: "The parts that make one plan, and how well they work.",
   pipelineAlt: "The AEGIS X pipeline: reports go to three reading agents in parallel, then hazard, exposure and medical models, then the what-if and planning agents, then communications. Guardian gates 1, 2 and 3 sit between the stages and send failed work back at most twice. Every step is written to an append-only evidence ledger.",
-  pipelineCaption: "Eleven agents, three Guardian gates, one ledger. A plan reaches the commander only after all three gates pass.",
+  pipelineCaption: "Eleven agents, three Guardian gates, one ledger. A plan reaches the commander only through all three gates, with anything still failing named on it.",
   filters: { all: "All", agents: "Agents", modes: "Modes", tools: "Tools", evaluation: "Evaluation", data: "Data", deployment: "Deployment" },
   inside: [
     { key: "agents", filter: "agents", title: "Eleven call signs", body: "Nine agents do the work, a guardian checks it at three gates and a ledger keeps every step." },
@@ -287,7 +287,7 @@ const ar: SiteCopy = {
   insideTitle: "داخل AEGIS X",
   insideLead: "الأجزاء التي تصنع خطة واحدة، ومدى جودة عملها.",
   pipelineAlt: "مسار عمل AEGIS X: تصل البلاغات إلى ثلاثة وكلاء يقرؤونها بالتوازي، ثم نماذج الخطر والتعرض والإسعاف، ثم وكيلا تحليل البدائل والتخطيط، ثم الاتصالات. بين المراحل ثلاث بوابات للحارس تعيد العمل المرفوض مرتين على الأكثر. وكل خطوة تُكتب في سجل أدلة لا يقبل إلا الإضافة.",
-  pipelineCaption: "أحد عشر وكيلًا، وثلاث بوابات للحارس، وسجل واحد. لا تصل الخطة إلى القائد إلا بعد اجتياز البوابات الثلاث.",
+  pipelineCaption: "أحد عشر وكيلًا، وثلاث بوابات للحارس، وسجل واحد. لا تصل الخطة إلى القائد إلا عبر البوابات الثلاث، وأي مشكلة لم تُحل تُذكر فيها بالاسم.",
   filters: { all: "الكل", agents: "الوكلاء", modes: "الأوضاع", tools: "الأدوات", evaluation: "التقييم", data: "البيانات", deployment: "النشر" },
   inside: [
     { key: "agents", filter: "agents", title: "أحد عشر نداءً", body: "تسعة وكلاء يعملون، وحارس يفحص عملهم عند ثلاث بوابات، وسجل يحفظ كل خطوة." },
@@ -425,7 +425,7 @@ const fr: SiteCopy = {
   insideTitle: "Dans AEGIS X",
   insideLead: "Les pièces qui font un plan, et ce qu'elles valent.",
   pipelineAlt: "La chaîne AEGIS X : les signalements passent à trois agents de lecture en parallèle, puis aux modèles de danger, d'exposition et médical, puis aux agents d'alternatives et de planification, puis aux communications. Les portes 1, 2 et 3 du Guardian se placent entre les étapes et renvoient un travail refusé deux fois au plus. Chaque étape est inscrite dans un registre de preuves en ajout seul.",
-  pipelineCaption: "Onze agents, trois portes du Guardian, un registre. Un plan n'atteint le commandant qu'après les trois portes.",
+  pipelineCaption: "Onze agents, trois portes du Guardian, un registre. Un plan n'atteint le commandant qu'après les trois portes, et tout problème non résolu y est nommé.",
   filters: { all: "Tout", agents: "Agents", modes: "Modes", tools: "Outils", evaluation: "Évaluation", data: "Données", deployment: "Déploiement" },
   inside: [
     { key: "agents", filter: "agents", title: "Onze indicatifs", body: "Neuf agents travaillent, un gardien vérifie à trois portes et un registre garde chaque étape." },
@@ -544,7 +544,7 @@ const de: SiteCopy = {
   insideTitle: "In AEGIS X",
   insideLead: "Die Teile, die einen Plan ergeben, und wie gut sie arbeiten.",
   pipelineAlt: "Die AEGIS-X-Kette: Meldungen gehen parallel an drei lesende Agenten, dann an die Modelle für Gefahr, Exposition und Medizin, dann an die Agenten für Alternativen und Planung, dann an die Kommunikation. Die Guardian-Tore 1, 2 und 3 stehen zwischen den Stufen und schicken abgelehnte Arbeit höchstens zweimal zurück. Jeder Schritt wird in ein reines Anhänge-Beweisprotokoll geschrieben.",
-  pipelineCaption: "Elf Agenten, drei Guardian-Tore, ein Protokoll. Ein Plan erreicht die Einsatzleitung erst, wenn alle drei Tore bestanden sind.",
+  pipelineCaption: "Elf Agenten, drei Guardian-Tore, ein Protokoll. Ein Plan erreicht die Einsatzleitung erst nach allen drei Toren; jedes offene Problem wird darin benannt.",
   filters: { all: "Alle", agents: "Agenten", modes: "Modi", tools: "Werkzeuge", evaluation: "Auswertung", data: "Daten", deployment: "Bereitstellung" },
   inside: [
     { key: "agents", filter: "agents", title: "Elf Rufzeichen", body: "Neun Agenten arbeiten, ein Wächter prüft an drei Toren und ein Protokoll hält jeden Schritt fest." },
@@ -663,7 +663,7 @@ const it: SiteCopy = {
   insideTitle: "Dentro AEGIS X",
   insideLead: "I pezzi che fanno un piano, e quanto funzionano.",
   pipelineAlt: "La catena AEGIS X: le segnalazioni vanno a tre agenti di lettura in parallelo, poi ai modelli di pericolo, esposizione e sanitario, poi agli agenti delle alternative e del piano, poi alle comunicazioni. Le porte 1, 2 e 3 del Guardian stanno tra le fasi e rimandano indietro un lavoro respinto al massimo due volte. Ogni passo è scritto in un registro di prove a sola aggiunta.",
-  pipelineCaption: "Undici agenti, tre porte del Guardian, un registro. Un piano arriva al comandante solo dopo tutte e tre le porte.",
+  pipelineCaption: "Undici agenti, tre porte del Guardian, un registro. Un piano arriva al comandante solo dopo tutte e tre le porte, con ogni problema irrisolto indicato per nome.",
   filters: { all: "Tutto", agents: "Agenti", modes: "Modalità", tools: "Strumenti", evaluation: "Valutazione", data: "Dati", deployment: "Distribuzione" },
   inside: [
     { key: "agents", filter: "agents", title: "Undici nominativi", body: "Nove agenti lavorano, un guardiano controlla a tre cancelli e un registro conserva ogni passo." },
