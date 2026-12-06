@@ -78,6 +78,8 @@ export interface SiteCopy {
     failed: string;
     whatIfSent: string;
     openWhatIf: string;
+    guardWithheld: (numbers: string) => string;
+    guardCount: (n: number) => string;
     register: string;
     msa: string;
     dialect: string;
@@ -211,6 +213,8 @@ const en: SiteCopy = {
     thinking: "Reading the incident state",
     failed: "The answer did not arrive. Check the connection and try again.",
     whatIfSent: "This question was sent to the what-if agent.",
+    guardWithheld: (n) => `The Guardian withheld a worded answer with numbers the plan does not hold (${n}). This answer is read from the plan itself.`,
+    guardCount: (n) => `Unsupported claims blocked this session: ${n}`,
     openWhatIf: "Open what-if",
     register: "Arabic style",
     msa: "فصحى",
@@ -342,6 +346,8 @@ const ar: SiteCopy = {
     thinking: "جارٍ قراءة حالة الحادث",
     failed: "لم تصل الإجابة. تحقق من الاتصال وحاول مرة أخرى.",
     whatIfSent: "أُرسل هذا السؤال إلى وكيل ماذا لو.",
+    guardWithheld: (n) => `حجب الحارس إجابة صاغها النموذج فيها أرقام لا تحملها الخطة (${n}). هذه الإجابة مقروءة من الخطة نفسها.`,
+    guardCount: (n) => `ادعاءات غير مسندة حُجبت في هذه الجلسة: ${n}`,
     openWhatIf: "افتح ماذا لو",
     register: "أسلوب العربية",
     msa: "فصحى",
@@ -481,6 +487,8 @@ const fr: SiteCopy = {
     thinking: "Lecture de l'état de l'incident",
     failed: "La réponse n'est pas arrivée. Vérifiez la connexion et réessayez.",
     whatIfSent: "Cette question a été transmise à l'agent « et si ».",
+    guardWithheld: (n) => `Le Gardien a retenu une réponse rédigée avec des nombres absents du plan (${n}). Cette réponse est lue dans le plan lui-même.`,
+    guardCount: (n) => `Affirmations non étayées bloquées pendant cette session : ${n}`,
     openWhatIf: "Ouvrir « et si »",
     clear: "Nouvelle conversation",
   },
@@ -601,6 +609,8 @@ const de: SiteCopy = {
     thinking: "Lagezustand wird gelesen",
     failed: "Die Antwort kam nicht an. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
     whatIfSent: "Diese Frage ging an den Was-wäre-wenn-Agenten.",
+    guardWithheld: (n) => `Der Guardian hat eine formulierte Antwort mit Zahlen zurückgehalten, die der Plan nicht enthält (${n}). Diese Antwort stammt direkt aus dem Plan.`,
+    guardCount: (n) => `In dieser Sitzung blockierte unbelegte Angaben: ${n}`,
     openWhatIf: "Was wäre, wenn öffnen",
     clear: "Neues Gespräch",
   },
@@ -721,6 +731,8 @@ const it: SiteCopy = {
     thinking: "Lettura dello stato dell'incidente",
     failed: "La risposta non è arrivata. Controlla la connessione e riprova.",
     whatIfSent: "Questa domanda è stata inviata all'agente «e se».",
+    guardWithheld: (n) => `Il Guardiano ha trattenuto una risposta formulata con numeri assenti dal piano (${n}). Questa risposta è letta dal piano stesso.`,
+    guardCount: (n) => `Affermazioni non supportate bloccate in questa sessione: ${n}`,
     openWhatIf: "Apri «e se»",
     clear: "Nuova conversazione",
   },

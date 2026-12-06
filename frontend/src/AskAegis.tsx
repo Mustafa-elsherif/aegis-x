@@ -53,6 +53,8 @@ export function AskAegis({
   const recRef = useRef<Recognition | null>(null);
   const logRef = useRef<HTMLOListElement>(null);
 
+  const blockedCount = messages.reduce((n, m) => n + (m.guardian_blocked?.length ?? 0), 0);
+
   const close = useCallback(() => {
     recRef.current?.stop();
     setOpen(false);
@@ -117,6 +119,7 @@ export function AskAegis({
           lang: chatLang,
           sources: reply.sources,
           what_if_triggered: reply.what_if_triggered,
+          guardian_blocked: reply.guardian_blocked,
         },
       ]);
     } catch {
@@ -257,6 +260,9 @@ export function AskAegis({
                       ))}
                     </p>
                   )}
+                  {m.guardian_blocked && m.guardian_blocked.length > 0 && (
+                    <p className="ask-guard">{copy.guardWithheld(m.guardian_blocked.join(", "))}</p>
+                  )}
                   {m.what_if_triggered && (
                     <p className="ask-whatif">
                       {copy.whatIfSent} <a href="#/console">{copy.openWhatIf}</a>
@@ -267,6 +273,11 @@ export function AskAegis({
               {status && <li className="ask-msg ask-status">{status}</li>}
               {failed && <li className="ask-msg ask-failed">{copy.failed}</li>}
             </ol>
+            {blockedCount > 0 && (
+              <p className="ask-guard-count" role="status">
+                {copy.guardCount(blockedCount)}
+              </p>
+            )}
 
             <form className="ask-input" onSubmit={submitOverlay}>
               <input

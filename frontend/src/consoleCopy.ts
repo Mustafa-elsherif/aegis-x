@@ -18,6 +18,7 @@ export interface ConsoleCopy {
   temperature: string;
   hospitals: string;
   checks: string;
+  caught: (n: string) => string;
   unresolved: string;
   ledger: string;
   beds: string;
@@ -89,6 +90,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     temperature: "الحرارة",
     hospitals: "المستشفيات",
     checks: "فحوص الحارس",
+    caught: (n) => `ادعاءات غير مسندة أعادها الحارس أو حجبها: ${n}`,
     unresolved: "بنود معلقة",
     ledger: "السجل",
     beds: "أسرة",
@@ -165,6 +167,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     temperature: "Temperature",
     hospitals: "Hospitals",
     checks: "Guardian checks",
+    caught: (n) => `Unsupported claims returned or blocked: ${n}`,
     unresolved: "Unresolved",
     ledger: "Ledger",
     beds: "beds",
@@ -241,6 +244,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     temperature: "Température",
     hospitals: "Hôpitaux",
     checks: "Contrôles du gardien",
+    caught: (n) => `Affirmations non étayées renvoyées ou bloquées : ${n}`,
     unresolved: "Points ouverts",
     ledger: "Registre",
     beds: "lits",
@@ -317,6 +321,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     temperature: "Temperatur",
     hospitals: "Kliniken",
     checks: "Wächter-Prüfungen",
+    caught: (n) => `Zurückgewiesene oder blockierte unbelegte Angaben: ${n}`,
     unresolved: "Offene Punkte",
     ledger: "Protokoll",
     beds: "Betten",
@@ -393,6 +398,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     temperature: "Temperatura",
     hospitals: "Ospedali",
     checks: "Controlli del guardiano",
+    caught: (n) => `Affermazioni non supportate respinte o bloccate: ${n}`,
     unresolved: "Punti aperti",
     ledger: "Registro",
     beds: "letti",

@@ -1143,6 +1143,21 @@ body.no-scroll {
   color: var(--accent);
 }
 
+.ask-guard {
+  margin-top: 0.5rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid var(--accent);
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+.ask-guard-count {
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  color: var(--accent);
+}
+
 .ask-status {
   color: var(--text-muted);
   font-size: var(--fs-small);

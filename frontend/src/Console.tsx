@@ -887,6 +887,16 @@ function IncidentFacts({
               </div>
             ))}
           </dl>
+          <p className="console-caught" role="status">
+            {c.caught(
+              formatNumber(
+                state.verdicts
+                  .filter((v) => v.status !== "pass")
+                  .reduce((n, v) => n + Math.max(v.reasons.length, 1), 0),
+                lang,
+              ),
+            )}
+          </p>
         </section>
       )}
       {state.unresolved.length > 0 && (

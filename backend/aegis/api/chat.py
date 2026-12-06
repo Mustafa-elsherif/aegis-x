@@ -9,14 +9,20 @@ language reads the same state, so the assistant still answers offline.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 from aegis.agents.communications import CLASS_LABELS
+from aegis.guardian.numbers import extract_numbers, unsupported_numbers
 from aegis.llm.client import LlmClient, LlmInvalidOutputError, LlmUnavailableError, Prompt
 
 HISTORY_TURNS = 6
+
+# Small whole numbers ("two sentences", "the first 3 steps") carry no incident claim.
+SMALL_COUNTS = range(11)
+_RAW_DIGITS = re.compile(r"\d+(?:\.\d+)?")
 
 LANGS: dict[str, str] = {
     "ar": "Modern Standard Arabic",
@@ -175,6 +181,29 @@ def _transcript(messages: list[dict[str, Any]]) -> str:
     return "\n".join(f"{m['role']}: {str(m['content'])[:1200]}" for m in turns)
 
 
+def _number_lang(lang: str) -> str:
+    return "ar" if lang == "ar-EG" else lang
+
+
+def allowed_numbers(lines: list[str], messages: list[dict[str, Any]], lang: str) -> set[float]:
+    """Every number an answer may state: the values in the context, the numbers the user
+    wrote, the same values in kilometres, minutes or km/h, and small counts."""
+    context = "\n".join(lines)
+    values = {t.value for t in extract_numbers(context, "en")}
+    values.update(float(d) for d in _RAW_DIGITS.findall(context))  # codes such as UN1202
+    for m in messages:
+        if m.get("role") == "user":
+            text = str(m.get("content", ""))
+            values.update(t.value for t in extract_numbers(text, _number_lang(lang)))
+    derived = {v / 1000 for v in values} | {v / 60 for v in values} | {v * 3.6 for v in values}
+    counts = {float(n) for n in SMALL_COUNTS}
+    counts.update(float(sum(1 for ln in lines if ln.startswith(f"[{k}]"))) for k in _COUNTED)
+    return values | derived | counts
+
+
+_COUNTED = ("hazard", "exposure", "medical", "counterfactual")
+
+
 def run_chat(
     run: dict[str, Any], messages: list[dict[str, Any]], lang: str, llm: LlmClient
 ) -> dict[str, Any]:
@@ -197,6 +226,15 @@ def run_chat(
         ).data
         sources = [s for s in dict.fromkeys(answer.sources) if s in keys]
         text = answer.response.strip()
+        blocked = unsupported_numbers(
+            text, _number_lang(lang), ledger_values=allowed_numbers(lines, messages, lang)
+        )
+        if text and blocked:
+            # The Guardian withholds a worded answer that carries a number the plan does not
+            # hold, and answers from the plan itself instead.
+            out = fallback(state, question, lang)
+            out["guardian_blocked"] = blocked
+            return out
         if text:
             return {
                 "response": text,
@@ -204,6 +242,7 @@ def run_chat(
                 "what_if_triggered": answer.what_if_triggered or _intent(question) == "whatif",
                 "lang": lang,
                 "model": True,
+                "guardian_blocked": [],
             }
     except (LlmUnavailableError, LlmInvalidOutputError):
         pass

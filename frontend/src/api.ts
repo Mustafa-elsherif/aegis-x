@@ -345,6 +345,7 @@ export interface ChatMessage {
   lang?: string;
   sources?: string[];
   what_if_triggered?: boolean;
+  guardian_blocked?: string[];
 }
 
 export async function sendChatMessage(
@@ -357,6 +358,7 @@ export async function sendChatMessage(
   what_if_triggered: boolean;
   model?: boolean;
   note?: string;
+  guardian_blocked?: string[];
 }> {
   const resp = await fetch(`/api/v1/incidents/${runId}/chat`, {
     method: "POST",
