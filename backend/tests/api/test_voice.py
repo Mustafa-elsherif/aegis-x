@@ -15,14 +15,17 @@ SPOKEN = "في حريقة في عمارة جنب محطة مترو السادا�
 
 
 class FakeGemini:
-    def __init__(self, failing: set[str] | None = None) -> None:
+    def __init__(self, failing: set[str] | None = None, empty: set[str] | None = None) -> None:
         self.failing = failing or set()
+        self.empty = empty or set()
         self.calls: list[dict[str, Any]] = []
 
     def transcribe(self, **kwargs: Any) -> str:
         self.calls.append(kwargs)
         if kwargs["model"] in self.failing:
             raise TransportError(503, "overloaded")
+        if kwargs["model"] in self.empty:
+            return json.dumps({"transcript": "", "language": "en"})
         return json.dumps({"transcript": f" {SPOKEN} ", "language": "ar-EG"})
 
 
@@ -34,7 +37,7 @@ def _settings(tmp_path: Path) -> Settings:
         static_dir=static,
         runtime_dir=tmp_path / "runs",
         max_media_bytes=4096,
-        llm_fast_models=["fast-a", "fast-b"],
+        llm_strong_models=["fast-a", "fast-b"],
     )
 
 
@@ -75,6 +78,19 @@ def test_falls_back_to_the_next_model(make_api: Any) -> None:
     res = _post(make_api(gemini))
     assert res.status_code == 200
     assert res.json()["model"] == "fast-b"
+
+
+def test_empty_transcript_tries_the_next_model(make_api: Any) -> None:
+    res = _post(make_api(FakeGemini(empty={"fast-a"})))
+    assert res.status_code == 200
+    assert res.json()["model"] == "fast-b"
+    assert res.json()["transcript"] == SPOKEN
+
+
+def test_silence_is_reported_once_every_model_hears_nothing(make_api: Any) -> None:
+    res = _post(make_api(FakeGemini(empty={"fast-a", "fast-b"})))
+    assert res.status_code == 200
+    assert res.json() == {"transcript": "", "language": "en", "model": "fast-a"}
 
 
 def test_reports_failure_when_every_model_fails(make_api: Any) -> None:

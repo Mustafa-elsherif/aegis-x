@@ -104,7 +104,10 @@ def media_router(engine: Engine) -> APIRouter:
         if transport is None:
             raise HTTPException(503, "Voice reports need the language model, which is offline.")
         failure = "no model configured"
-        for model in settings.llm_fast_models:
+        heard_nothing: dict[str, Any] | None = None
+        # Strong models first: in tests the lite model returned empty transcripts for clear
+        # speech, so an empty reply moves on to the next model before it is believed.
+        for model in settings.llm_strong_models:
             try:
                 raw = await run_in_threadpool(
                     transport.transcribe,
@@ -122,7 +125,12 @@ def media_router(engine: Engine) -> APIRouter:
             language = data.get("language")
             if language not in VOICE_LANGUAGES:
                 language = "other"
-            return {"transcript": transcript, "language": language, "model": model}
+            result = {"transcript": transcript, "language": language, "model": model}
+            if transcript:
+                return result
+            heard_nothing = heard_nothing or result
+        if heard_nothing is not None:
+            return heard_nothing
         raise HTTPException(502, f"Transcription failed: {failure}")
 
     @router.get("/photos/{photo_id}")
