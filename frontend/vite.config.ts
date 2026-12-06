@@ -14,7 +14,15 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       // The map engine is one large library that changes rarely; its own chunk stays cached.
-      output: { codeSplitting: { groups: [{ name: 'maplibre', test: /node_modules[\\/]maplibre-gl/ }] } },
+      output: {
+        codeSplitting: { groups: [{ name: 'maplibre', test: /node_modules[\\/]maplibre-gl/ }] },
+        // MapLibre's module worker imports an .mjs plugin but evaluates any other script as a
+        // string, which the server's Content-Security-Policy forbids; the RTL plugin runs as a module.
+        assetFileNames: (asset) =>
+          asset.names.some((name) => name.startsWith('mapbox-gl-rtl-text'))
+            ? 'assets/[name]-[hash].mjs'
+            : 'assets/[name]-[hash][extname]',
+      },
     },
     // maplibre-gl alone is about 1 MB minified and cannot be split further.
     chunkSizeWarningLimit: 1100,
