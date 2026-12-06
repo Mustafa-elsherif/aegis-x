@@ -1,5 +1,13 @@
 import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from "react";
-import { type CityProfile, type EvaluationRun, getCity, getEvaluation, getReferenceIncidents } from "./api";
+import {
+  type CityProfile,
+  type EvaluationRun,
+  type VisionCard,
+  getCity,
+  getEvaluation,
+  getReferenceIncidents,
+  getVisionModel,
+} from "./api";
 import { AskAegis } from "./AskAegis";
 import { formatNumber, type Lang, STRINGS } from "./i18n";
 import { IconArrow, IconBack, IconClose, IconForward, IconMenu, IconPause, IconPlay } from "./icons";
@@ -62,6 +70,7 @@ export function Site({
   const [menuOpen, setMenuOpen] = useState(false);
   const [evaluation, setEvaluation] = useState<EvaluationRun | null>(null);
   const [city, setCity] = useState<CityProfile | null>(null);
+  const [vision, setVision] = useState<VisionCard | null>(null);
   const [filter, setFilter] = useState<InsideFilter>("all");
   const menuButton = useRef<HTMLButtonElement>(null);
   const insideRef = useRef<HTMLElement>(null);
@@ -70,6 +79,9 @@ export function Site({
     let live = true;
     getEvaluation()
       .then((run) => live && setEvaluation(run))
+      .catch(() => undefined);
+    getVisionModel()
+      .then((m) => live && m.available && setVision(m.card))
       .catch(() => undefined);
     getReferenceIncidents()
       .then((list) => {
@@ -118,7 +130,7 @@ export function Site({
       {menuOpen && <Menu lang={lang} copy={copy} onClose={closeMenu} onInside={showInside} />}
 
       <main>
-        <Stage lang={lang} copy={copy} reduced={reduced} evaluation={evaluation} city={city} />
+        <Stage lang={lang} copy={copy} reduced={reduced} evaluation={evaluation} city={city} vision={vision} />
         <Statement copy={copy} reduced={reduced} />
         <Incidents lang={lang} copy={copy} />
         <Inside
@@ -297,12 +309,14 @@ function CapabilityVisual({
   copy,
   evaluation,
   city,
+  vision,
 }: {
   k: CapabilityKey;
   lang: Lang;
   copy: SiteCopy;
   evaluation: EvaluationRun | null;
   city: CityProfile | null;
+  vision: VisionCard | null;
 }): ReactNode {
   switch (k) {
     case "replay":
@@ -365,8 +379,21 @@ function CapabilityVisual({
     case "photo":
       return (
         <div className="site-tile-data">
-          <p className="site-tile-mono">AEGIS-VISION</p>
-          <p className="site-tile-note">{copy.photoNote}</p>
+          {vision ? (
+            <p className="site-tile-figures">
+              <span>
+                <strong>{formatNumber(vision.per_class.smoke?.map50 ?? vision.map50, lang, 2)}</strong>
+                <em>{copy.photoSmoke}</em>
+              </span>
+              <span>
+                <strong>{formatNumber(vision.per_class.fire?.map50 ?? vision.map50, lang, 2)}</strong>
+                <em>{copy.photoFire}</em>
+              </span>
+            </p>
+          ) : (
+            <p className="site-tile-mono">AEGIS-VISION</p>
+          )}
+          <p className="site-tile-note">{vision ? copy.photoNote : ""}</p>
         </div>
       );
     case "guardian":
@@ -430,12 +457,14 @@ function Stage({
   reduced,
   evaluation,
   city,
+  vision,
 }: {
   lang: Lang;
   copy: SiteCopy;
   reduced: boolean;
   evaluation: EvaluationRun | null;
   city: CityProfile | null;
+  vision: VisionCard | null;
 }) {
   const [paused, setPaused] = useState(false);
   return (
@@ -444,7 +473,14 @@ function Stage({
         {CAPABILITY_ORDER.map((k) => (
           <li key={k} className="site-tile">
             <div className="site-tile-media">
-              <CapabilityVisual k={k} lang={lang} copy={copy} evaluation={evaluation} city={city} />
+              <CapabilityVisual
+                k={k}
+                lang={lang}
+                copy={copy}
+                evaluation={evaluation}
+                city={city}
+                vision={vision}
+              />
             </div>
             <p className="site-tile-label">
               <span className="site-meta">{copy.capabilities[k].label}</span>

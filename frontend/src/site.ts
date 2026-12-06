@@ -17,6 +17,8 @@ export interface SiteCopy {
   play: string;
   capabilities: Record<CapabilityKey, { label: string; name: string }>;
   photoNote: string;
+  photoSmoke: string;
+  photoFire: string;
   agentsNote: string;
   whatIfNote: string;
   cityRoads: string;
@@ -100,7 +102,9 @@ const en: SiteCopy = {
     photo: { label: "Vision", name: "Photo report" },
     guardian: { label: "Guardian", name: "Every plan checked before it goes out" },
   },
-  photoNote: "Vision node wired, detector not yet trained",
+  photoNote: "YOLO11n trained on D-Fire, mAP50 on the held-out split",
+  photoSmoke: "smoke",
+  photoFire: "fire",
   agentsNote: "Call signs in one graph",
   whatIfNote: "Ambulances in the record: first wave, then in total",
   cityRoads: "road segments",
@@ -225,7 +229,9 @@ const ar: SiteCopy = {
     photo: { label: "الرؤية", name: "بلاغ بالصورة" },
     guardian: { label: "الحارس", name: "كل خطة تُفحص قبل أن تخرج" },
   },
-  photoNote: "عقدة الرؤية موصولة، والكاشف لم يُدرَّب بعد",
+  photoNote: "YOLO11n مدرَّب على D-Fire، ودقة mAP50 على بيانات الاختبار",
+  photoSmoke: "دخان",
+  photoFire: "نار",
   agentsNote: "نداءات في رسم واحد",
   whatIfNote: "سيارات الإسعاف في السجل: الموجة الأولى ثم الإجمالي",
   cityRoads: "مقطع طريق",
@@ -367,7 +373,9 @@ const fr: SiteCopy = {
     photo: { label: "Vision", name: "Signalement par photo" },
     guardian: { label: "Gardien", name: "Chaque plan vérifié avant de partir" },
   },
-  photoNote: "Nœud vision branché, détecteur pas encore entraîné",
+  photoNote: "YOLO11n entraîné sur D-Fire, mAP50 sur le jeu de test",
+  photoSmoke: "fumée",
+  photoFire: "feu",
   agentsNote: "Indicatifs dans un seul graphe",
   whatIfNote: "Ambulances dans le registre : première vague, puis au total",
   cityRoads: "tronçons de route",
@@ -480,7 +488,9 @@ const de: SiteCopy = {
     photo: { label: "Vision", name: "Fotomeldung" },
     guardian: { label: "Wächter", name: "Jeder Plan geprüft, bevor er rausgeht" },
   },
-  photoNote: "Vision-Knoten angeschlossen, Detektor noch nicht trainiert",
+  photoNote: "YOLO11n auf D-Fire trainiert, mAP50 auf dem Testsatz",
+  photoSmoke: "Rauch",
+  photoFire: "Feuer",
   agentsNote: "Rufzeichen in einem Graphen",
   whatIfNote: "Rettungswagen laut Protokoll: erste Welle, dann insgesamt",
   cityRoads: "Straßenabschnitte",
@@ -593,7 +603,9 @@ const it: SiteCopy = {
     photo: { label: "Visione", name: "Segnalazione con foto" },
     guardian: { label: "Guardiano", name: "Ogni piano controllato prima di uscire" },
   },
-  photoNote: "Nodo visione collegato, rilevatore non ancora addestrato",
+  photoNote: "YOLO11n addestrato su D-Fire, mAP50 sul set di test",
+  photoSmoke: "fumo",
+  photoFire: "fuoco",
   agentsNote: "Nominativi in un solo grafo",
   whatIfNote: "Ambulanze nel registro: prima ondata, poi in totale",
   cityRoads: "tratti stradali",

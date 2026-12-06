@@ -64,3 +64,6 @@ backend/backend/
 
 # Ultralytics base weights downloaded during training
 *.pt
+
+# Local Ultralytics output
+runs/

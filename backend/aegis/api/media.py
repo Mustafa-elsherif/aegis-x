@@ -57,7 +57,7 @@ def media_router(engine: Engine) -> APIRouter:
     @router.get("/vision")
     def vision_model() -> dict[str, Any]:
         card = model_card(settings.vision_model)
-        return {"available": get_detector(settings.vision_model) is not None, "card": card}
+        return {"available": settings.vision_model.is_file(), "card": card}
 
     @router.post("/photos", status_code=201)
     async def upload_photo(request: Request) -> dict[str, Any]:

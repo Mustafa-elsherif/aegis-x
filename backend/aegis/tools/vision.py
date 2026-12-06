@@ -58,6 +58,7 @@ class Detector:
     def __init__(self, model_path: Path) -> None:
         options = ort.SessionOptions()
         options.intra_op_num_threads = 2
+        options.enable_cpu_mem_arena = False
         self._session = ort.InferenceSession(
             str(model_path), options, providers=["CPUExecutionProvider"]
         )
