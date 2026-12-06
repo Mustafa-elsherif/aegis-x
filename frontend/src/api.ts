@@ -460,18 +460,30 @@ export interface CityHospital {
   burn_capable: boolean;
 }
 
+export interface CoveredArea {
+  twin_id: string;
+  label_en: string;
+  label_ar: string;
+}
+
 export interface CityProfile {
   lat: number;
   lon: number;
-  road_segments: number;
-  residents: number;
-  hospital_count: number;
+  /** twin: inside a built twin; openstreetmap: live OSM figures; none: OSM unreachable. */
+  source: "twin" | "openstreetmap" | "none";
+  covered: boolean;
+  twin_id: string | null;
   radius_m: number;
+  road_segments: number;
+  /** Null where there is no population layer (outside the built twins). */
+  residents: number | null;
+  hospital_radius_m: number | null;
+  hospital_count: number;
   hospitals: CityHospital[];
-  twin_id: string;
+  covered_areas: CoveredArea[];
 }
 
-/** What the city twin knows about the area around one point. */
+/** What is known about the area around one point: from a built twin, or live from OpenStreetMap. */
 export const getCity = (lat: number, lon: number): Promise<CityProfile> =>
   fetch(`/api/v1/city?lat=${lat}&lon=${lon}`).then(json<CityProfile>);
 

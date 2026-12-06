@@ -227,6 +227,12 @@ At run time the engine selects the twin whose bounding box contains the first re
 to the configured default. Because every source has global coverage, the same pipeline runs for any
 city where OpenStreetMap and WorldPop have data.
 
+This deployment ships the six twins below. In **Your city** mode a click inside one of them shows its
+roads, residents and hospitals; a click anywhere else reads arterial roads and hospitals live from
+OpenStreetMap through the public Overpass API (with a mirror as fallback). That lookup can take about
+half a minute, has no population figure, and says so plainly when both servers are busy. Plans run
+on a built twin.
+
 | Twin | Role |
 |---|---|
 | `cairo` | Default metropolitan twin, Greater Cairo |

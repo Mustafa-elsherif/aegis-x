@@ -103,12 +103,24 @@ def test_reference_incidents(api: TestClient) -> None:
 
 def test_city_profile_reports_real_twin_figures(api: TestClient) -> None:
     body = api.get("/api/v1/city", params={"lat": 30.11, "lon": 31.21}).json()
+    assert body["source"] == "twin"
+    assert body["covered"] is True
     assert body["twin_id"] == "tiny"
     assert body["road_segments"] > 0
     assert body["residents"] >= 0
     assert [h["id"] for h in body["hospitals"]] == ["osm-node-9"]
     assert body["hospital_count"] == 1
     assert body["hospitals"][0]["distance_m"] >= 0
+
+
+def test_city_outside_every_twin_does_not_borrow_another_city(api: TestClient) -> None:
+    # Lisbon is outside the tiny twin and the test's Overpass is down.
+    body = api.get("/api/v1/city", params={"lat": 38.7223, "lon": -9.1393}).json()
+    assert body["covered"] is False
+    assert body["source"] == "none"
+    assert body["twin_id"] is None
+    assert body["residents"] is None
+    assert body["hospitals"] == []
 
 
 def test_city_rejects_out_of_range_coordinates(api: TestClient) -> None:

@@ -30,7 +30,27 @@ export interface ConsoleCopy {
   openTrace: string;
   closeTrace: string;
   timeline: string;
-  city: { title: string; hint: string; roads: string; residents: string; hospitals: string; radius: string; twin: string };
+  city: {
+    title: string;
+    hint: string;
+    roads: string;
+    roadsNear: string;
+    residents: string;
+    noResidents: string;
+    hospitals: string;
+    hospitalsNear: string;
+    radius: string;
+    twin: string;
+    source: string;
+    sourceTwin: string;
+    sourceOsm: string;
+    sourceNone: string;
+    nearest: string;
+    burn: string;
+    outside: string;
+    unreachable: string;
+    loading: string;
+  };
   whatIfWaiting: string;
   alertsWaiting: string;
   photo: {
@@ -112,6 +132,18 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       hospitals: "المستشفيات في التوأم",
       radius: "نصف القطر",
       twin: "نسخة التوأم",
+      roadsNear: "الطرق الرئيسية داخل نصف القطر",
+      noResidents: "لا توجد طبقة سكان هنا",
+      hospitalsNear: "المستشفيات داخل ١٠ كم",
+      source: "المصدر",
+      sourceTwin: "توأم مدينة مبني",
+      sourceOsm: "أوبن ستريت ماب، مباشرة",
+      sourceNone: "تعذّر الوصول إلى أوبن ستريت ماب",
+      nearest: "أقرب المستشفيات",
+      burn: "وحدة حروق",
+      outside: "هذه النقطة خارج التوائم المبنية، فالطرق والمستشفيات مقروءة مباشرة من أوبن ستريت ماب. تعمل الخطط على توأم مبني، والتوائم المبنية هي:",
+      unreachable: "هذه النقطة خارج التوائم المبنية، وتعذّر الوصول إلى أوبن ستريت ماب الآن. التوائم المبنية هي:",
+      loading: "جارٍ القراءة… خارج التوائم المبنية يُستعلم أوبن ستريت ماب مباشرة، وقد يستغرق ذلك نصف دقيقة.",
     },
     whatIfWaiting: "تظهر البدائل بعد انتهاء التشغيل.",
     alertsWaiting: "تظهر الرسائل بعد أن يكتب وكيل الاتصالات.",
@@ -191,6 +223,18 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       hospitals: "Hospitals in the twin",
       radius: "Radius",
       twin: "Twin build",
+      roadsNear: "Main-road ways within the radius",
+      noResidents: "No population layer here",
+      hospitalsNear: "Hospitals within 10 km",
+      source: "Source",
+      sourceTwin: "Built city twin",
+      sourceOsm: "OpenStreetMap, live",
+      sourceNone: "OpenStreetMap unreachable",
+      nearest: "Nearest hospitals",
+      burn: "burn unit",
+      outside: "This point is outside the built twins, so roads and hospitals are read live from OpenStreetMap. Plans run on a built twin; the built twins are:",
+      unreachable: "This point is outside the built twins, and OpenStreetMap could not be reached just now. The built twins are:",
+      loading: "Reading… outside the built twins OpenStreetMap is queried live, which can take half a minute.",
     },
     whatIfWaiting: "Alternatives appear once the run finishes.",
     alertsWaiting: "Messages appear once the communications agent has written them.",
@@ -270,6 +314,18 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       hospitals: "Hôpitaux du jumeau",
       radius: "Rayon",
       twin: "Version du jumeau",
+      roadsNear: "Voies principales dans le rayon",
+      noResidents: "Pas de couche de population ici",
+      hospitalsNear: "Hôpitaux à moins de 10 km",
+      source: "Source",
+      sourceTwin: "Jumeau de ville construit",
+      sourceOsm: "OpenStreetMap, en direct",
+      sourceNone: "OpenStreetMap injoignable",
+      nearest: "Hôpitaux les plus proches",
+      burn: "unité des brûlés",
+      outside: "Ce point est hors des jumeaux construits : routes et hôpitaux sont lus en direct dans OpenStreetMap. Les plans tournent sur un jumeau construit ; les jumeaux construits sont :",
+      unreachable: "Ce point est hors des jumeaux construits et OpenStreetMap est injoignable pour l'instant. Les jumeaux construits sont :",
+      loading: "Lecture… hors des jumeaux construits, OpenStreetMap est interrogé en direct, ce qui peut prendre une demi-minute.",
     },
     whatIfWaiting: "Les alternatives apparaissent à la fin de l'exécution.",
     alertsWaiting: "Les messages apparaissent une fois rédigés par l'agent de communication.",
@@ -349,6 +405,18 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       hospitals: "Krankenhäuser im Zwilling",
       radius: "Radius",
       twin: "Zwilling-Stand",
+      roadsNear: "Hauptstraßen im Radius",
+      noResidents: "Hier gibt es keine Bevölkerungsebene",
+      hospitalsNear: "Krankenhäuser im Umkreis von 10 km",
+      source: "Quelle",
+      sourceTwin: "Gebauter Stadtzwilling",
+      sourceOsm: "OpenStreetMap, live",
+      sourceNone: "OpenStreetMap nicht erreichbar",
+      nearest: "Nächste Krankenhäuser",
+      burn: "Verbrennungsstation",
+      outside: "Dieser Punkt liegt außerhalb der gebauten Zwillinge, daher werden Straßen und Krankenhäuser live aus OpenStreetMap gelesen. Pläne laufen auf einem gebauten Zwilling; gebaut sind:",
+      unreachable: "Dieser Punkt liegt außerhalb der gebauten Zwillinge, und OpenStreetMap ist gerade nicht erreichbar. Gebaut sind:",
+      loading: "Wird gelesen… außerhalb der gebauten Zwillinge wird OpenStreetMap live abgefragt, das kann eine halbe Minute dauern.",
     },
     whatIfWaiting: "Alternativen erscheinen, sobald der Lauf fertig ist.",
     alertsWaiting: "Meldungen erscheinen, sobald der Kommunikationsagent sie geschrieben hat.",
@@ -428,6 +496,18 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       hospitals: "Ospedali nel gemello",
       radius: "Raggio",
       twin: "Versione del gemello",
+      roadsNear: "Strade principali nel raggio",
+      noResidents: "Nessuno strato di popolazione qui",
+      hospitalsNear: "Ospedali entro 10 km",
+      source: "Fonte",
+      sourceTwin: "Gemello della città costruito",
+      sourceOsm: "OpenStreetMap, in tempo reale",
+      sourceNone: "OpenStreetMap non raggiungibile",
+      nearest: "Ospedali più vicini",
+      burn: "centro ustioni",
+      outside: "Questo punto è fuori dai gemelli costruiti, quindi strade e ospedali sono letti in tempo reale da OpenStreetMap. I piani girano su un gemello costruito; i gemelli costruiti sono:",
+      unreachable: "Questo punto è fuori dai gemelli costruiti e OpenStreetMap non è raggiungibile ora. I gemelli costruiti sono:",
+      loading: "Lettura… fuori dai gemelli costruiti OpenStreetMap viene interrogato in diretta, può richiedere mezzo minuto.",
     },
     whatIfWaiting: "Le alternative compaiono a fine esecuzione.",
     alertsWaiting: "I messaggi compaiono quando l'agente di comunicazione li ha scritti.",

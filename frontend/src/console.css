@@ -658,7 +658,43 @@ a.console-sub {
 }
 
 .console-city .console-dl {
-  max-width: 420px;
+  max-width: 520px;
+}
+
+.console-city .console-fact {
+  grid-template-columns: minmax(12rem, auto) minmax(0, 1fr);
+}
+
+.console-city .console-fact dd {
+  margin: 0;
+}
+
+.console-city-sub {
+  margin: 16px 0 6px;
+  color: var(--text-muted);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+
+.console-city-list {
+  max-width: 520px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.console-city-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.console-city-dist {
+  flex: none;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Alerts: commander briefs and public alerts by language */

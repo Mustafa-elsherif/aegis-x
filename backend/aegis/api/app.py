@@ -12,7 +12,7 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from aegis.api.city import CityProfile, city_profile
+from aegis.api.city import CityProfile, city_profile, osm_profile
 from aegis.api.engine import Engine
 from aegis.api.incidents import incidents_router
 from aegis.api.media import MEDIA_PATHS, media_router
@@ -79,11 +79,14 @@ def _health_router(settings: Settings, engine: Engine) -> APIRouter:
 
     @router.get("/city")
     def city(lat: float, lon: float) -> CityProfile:
-        """Real twin figures around a point: road segments, residents, nearest hospitals."""
+        """Figures around a point: from the twin that covers it, otherwise live from
+        OpenStreetMap, with the source named in the answer."""
         try:
-            twin = engine.twin_for_location(lat, lon)
+            twin = engine.covering_twin(lat, lon)
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if twin is None:
+            return osm_profile(engine.http, lat, lon)
         return city_profile(twin, engine.capabilities, lat, lon)
 
     return router

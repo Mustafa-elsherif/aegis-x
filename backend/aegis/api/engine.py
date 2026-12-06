@@ -91,18 +91,26 @@ class Engine:
             raise RuntimeError(f"default twin {default_id} not available: {self.twin_status}")
         return self._twins[default_id]
 
-    def twin_for_location(self, lat: float, lon: float) -> Twin:
-        """Get the appropriate twin for a given location."""
-        if not (-90 <= lat <= 90) or not (-180 <= lon <= 180):
-            raise ValueError(f"Invalid coordinates: lat={lat}, lon={lon}")
+    def covering_twin(self, lat: float, lon: float) -> Twin | None:
+        """The loaded twin whose built area contains the point, or None outside all of them.
+        The default twin is tried first, then the rest in coverage order."""
         if math.isnan(lat) or math.isnan(lon) or math.isinf(lat) or math.isinf(lon):
             raise ValueError(f"Non-finite coordinates: lat={lat}, lon={lon}")
-        for twin_id, coverage in TWINS.items():
-            west, south, east, north = coverage.bbox
-            if west <= lon <= east and south <= lat <= north and twin_id in self._twins:
-                return self._twins[twin_id]
-        # Fall back to default twin
-        return self.twin()
+        if not (-90 <= lat <= 90) or not (-180 <= lon <= 180):
+            raise ValueError(f"Invalid coordinates: lat={lat}, lon={lon}")
+        self.twin()  # wait for loading, and fail loudly if the default twin is missing
+        for twin in sorted(
+            self._twins.values(),
+            key=lambda t: t.network.manifest.twin_id != self.settings.twin_id,
+        ):
+            west, south, east, north = twin.network.manifest.bbox
+            if west <= lon <= east and south <= lat <= north:
+                return twin
+        return None
+
+    def twin_for_location(self, lat: float, lon: float) -> Twin:
+        """The twin for a run at the point: the covering twin, else the default twin."""
+        return self.covering_twin(lat, lon) or self.twin()
 
     def submit(self, reports: list[Report], *, mode: Mode, reference_time: datetime | None) -> str:
         run_id = str(uuid.uuid4())

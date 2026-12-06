@@ -1,4 +1,4 @@
-import { type CSSProperties, type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { type CSSProperties, type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AgentTraceView } from "./AgentTraceView";
 import { AlertsPanel } from "./AlertsPanel";
 import {
@@ -247,6 +247,9 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
   const [decision, setDecision] = useState<string | null>(null);
   const [city, setCity] = useState<CityProfile | null>(null);
   const [cityError, setCityError] = useState<string | null>(null);
+  const [cityLoading, setCityLoading] = useState(false);
+  // Only the answer to the latest click is shown; a slow earlier lookup is dropped.
+  const cityRequest = useRef(0);
 
   const { state, nodes, phase } = useRun(runId);
 
@@ -341,11 +344,15 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
     (p: LatLon) => {
       setPicked(p);
       if (mode === "city") {
+        const request = ++cityRequest.current;
+        const current = () => request === cityRequest.current;
         setCity(null);
         setCityError(null);
+        setCityLoading(true);
         getCity(p.lat, p.lon)
-          .then(setCity)
-          .catch((e: Error) => setCityError(e.message));
+          .then((profile) => current() && setCity(profile))
+          .catch((e: Error) => current() && setCityError(e.message))
+          .finally(() => current() && setCityLoading(false));
       }
     },
     [mode],
@@ -630,31 +637,79 @@ ${heard}` : heard))}
         {mode === "city" && (
           <div className="console-city">
             <h2>{c.city.title}</h2>
-            {!city && !cityError && <p className="console-hint">{c.city.hint}</p>}
+            {!city && !cityError && (
+              <p className="console-hint" role="status">
+                {cityLoading ? c.city.loading : c.city.hint}
+              </p>
+            )}
             {cityError && <p className="console-error">{cityError}</p>}
             {city && (
-              <dl className="console-dl">
-                <div>
-                  <dt>{c.city.roads}</dt>
-                  <dd>{formatNumber(city.road_segments, lang)}</dd>
-                </div>
-                <div>
-                  <dt>{c.city.residents}</dt>
-                  <dd>{formatNumber(city.residents, lang)}</dd>
-                </div>
-                <div>
-                  <dt>{c.city.hospitals}</dt>
-                  <dd>{formatNumber(city.hospital_count, lang)}</dd>
-                </div>
-                <div>
-                  <dt>{c.city.radius}</dt>
-                  <dd>{metres(city.radius_m, lang)}</dd>
-                </div>
-                <div>
-                  <dt>{c.city.twin}</dt>
-                  <dd dir="ltr">{city.twin_id}</dd>
-                </div>
-              </dl>
+              <>
+                <dl className="console-dl">
+                  <div className="console-fact">
+                    <dt>{c.city.source}</dt>
+                    <dd>
+                      {city.source === "twin"
+                        ? c.city.sourceTwin
+                        : city.source === "openstreetmap"
+                          ? c.city.sourceOsm
+                          : c.city.sourceNone}
+                    </dd>
+                  </div>
+                  {city.source !== "none" && (
+                    <>
+                      <div className="console-fact">
+                        <dt>{city.covered ? c.city.roads : c.city.roadsNear}</dt>
+                        <dd>{formatNumber(city.road_segments, lang)}</dd>
+                      </div>
+                      <div className="console-fact">
+                        <dt>{c.city.residents}</dt>
+                        <dd>
+                          {city.residents === null ? c.city.noResidents : formatNumber(city.residents, lang)}
+                        </dd>
+                      </div>
+                      <div className="console-fact">
+                        <dt>{city.covered ? c.city.hospitals : c.city.hospitalsNear}</dt>
+                        <dd>{formatNumber(city.hospital_count, lang)}</dd>
+                      </div>
+                    </>
+                  )}
+                  <div className="console-fact">
+                    <dt>{c.city.radius}</dt>
+                    <dd>{metres(city.radius_m, lang)}</dd>
+                  </div>
+                  {city.twin_id && (
+                    <div className="console-fact">
+                      <dt>{c.city.twin}</dt>
+                      <dd dir="ltr">{city.twin_id}</dd>
+                    </div>
+                  )}
+                </dl>
+                {city.hospitals.length > 0 && (
+                  <>
+                    <h3 className="console-city-sub">{c.city.nearest}</h3>
+                    <ul className="console-city-list">
+                      {city.hospitals.map((h) => (
+                        <li key={h.id}>
+                          <span dir="auto">{h.name}</span>
+                          <span className="console-city-dist">
+                            {metres(h.distance_m, lang)}
+                            {h.burn_capable && ` · ${c.city.burn}`}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {!city.covered && (
+                  <p className="console-hint">
+                    {city.source === "none" ? c.city.unreachable : c.city.outside}{" "}
+                    {city.covered_areas
+                      .map((a) => (lang === "ar" ? a.label_ar : a.label_en))
+                      .join(lang === "ar" ? "، " : ", ")}
+                  </p>
+                )}
+              </>
             )}
           </div>
         )}
