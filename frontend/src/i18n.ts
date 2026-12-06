@@ -133,6 +133,9 @@ const ar = {
   commanderBrief: "إحاطة القائد",
   publicAlerts: "تنبيهات الجمهور",
   characters: "حرف",
+  smsParts: "أجزاء الرسالة",
+  alertCopy: "نسخ",
+  alertCopied: "تم النسخ",
 
   // Replay Mode
   replayTitle: "إعادة تشغيل الحادث",
@@ -335,6 +338,9 @@ const en: Strings = {
   commanderBrief: "Commander Brief",
   publicAlerts: "Public Alerts",
   characters: "chars",
+  smsParts: "SMS parts",
+  alertCopy: "Copy",
+  alertCopied: "Copied",
 
   // Replay Mode
   replayTitle: "Incident Replay",
@@ -487,6 +493,9 @@ const fr: Strings = {
   commanderBrief: "Briefing commandant",
   publicAlerts: "Alertes publiques",
   characters: "caractères",
+  smsParts: "Segments SMS",
+  alertCopy: "Copier",
+  alertCopied: "Copié",
 
   // What-If Engine
   whatIfTitle: "Moteur de scénarios",
@@ -687,6 +696,9 @@ const de: Strings = {
   commanderBrief: "Einsatzleiterbrief",
   publicAlerts: "Öffentliche Warnungen",
   characters: "Zeichen",
+  smsParts: "SMS-Teile",
+  alertCopy: "Kopieren",
+  alertCopied: "Kopiert",
 
   // Replay Mode
   replayTitle: "Einsatz-Wiedergabe",
@@ -887,6 +899,9 @@ const it: Strings = {
   commanderBrief: "Briefing comandante",
   publicAlerts: "Avvisi pubblici",
   characters: "caratteri",
+  smsParts: "Segmenti SMS",
+  alertCopy: "Copia",
+  alertCopied: "Copiato",
 
   // Replay Mode
   replayTitle: "Riplay dell'incidente",

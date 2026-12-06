@@ -642,6 +642,160 @@ a.console-sub {
   max-width: 420px;
 }
 
+/* Alerts: commander briefs and public alerts by language */
+.alerts-panel h2 {
+  margin: 0 0 16px;
+  font-size: var(--fs-h3);
+}
+
+.alerts-panel h3 {
+  margin: 20px 0 10px;
+  color: var(--text-muted);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.alerts-briefs,
+.alerts-channels {
+  display: grid;
+  gap: 8px;
+}
+
+.alert-card {
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.alert-card summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.alert-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.alert-card summary::after {
+  content: "+";
+  margin-inline-start: auto;
+  color: var(--text-faint);
+}
+
+.alert-card[open] summary::after {
+  content: "2";
+}
+
+.alert-card summary:focus-visible,
+.alert-copy:focus-visible,
+.alerts-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.alert-subject {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.alert-card-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.alert-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.alert-channel {
+  color: var(--accent);
+}
+
+.alert-meta {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+}
+
+.alert-copy {
+  margin-inline-start: auto;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-label);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+}
+
+.alert-copy:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.alert-text {
+  margin: 10px 0 0;
+  font: inherit;
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.alerts-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 10px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-1);
+}
+
+.alerts-tab {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
+}
+
+.alerts-tab:hover {
+  color: var(--text);
+}
+
+.alerts-tab[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.alerts-panel + .iap-button-container {
+  margin-top: 20px;
+}
+
 /* Agent trace drawer */
 .console-trace {
   position: absolute;

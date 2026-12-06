@@ -644,7 +644,7 @@ ${heard}` : heard))}
         {mode === "alerts" &&
           (state.communications && runId ? (
             <>
-              <AlertsPanel comms={state.communications} t={t} />
+              <AlertsPanel comms={state.communications} lang={lang} t={t} />
               <IapButton runId={runId} t={t} />
             </>
           ) : (

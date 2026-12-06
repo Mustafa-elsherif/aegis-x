@@ -482,8 +482,6 @@ button:disabled {
   font-size: var(--fs-label);
 }
 
-/* Assistant Chat */
-
 /* Agent Trace View */
 
 .agent-trace {
