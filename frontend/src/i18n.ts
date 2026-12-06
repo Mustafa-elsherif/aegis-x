@@ -200,7 +200,7 @@ const ar = {
   aboutLicense: "الترخيص",
   aboutLicenseText: "MIT — انظر ملف LICENSE للتفاصيل",
   aboutAttribution: "إسناد",
-  aboutAttributionList: "OpenFreeMap، MapLibre، Readex Pro Variable، WorldPop، OSM، OSMnx، LangGraph، Gemini",
+  aboutAttributionList: "بيانات D-Fire (de Venâncio et al., 2022)، OpenStreetMap (ODbL)، WorldPop (CC BY 4.0)، Open-Meteo (CC BY 4.0)، OpenFreeMap، MapLibre، OSMnx، LangGraph، Gemini، خطّا Readex Pro وIBM Plex Mono (SIL OFL 1.1)",
 };
 
 export type Strings = typeof ar;
@@ -405,7 +405,7 @@ const en: Strings = {
   aboutLicense: "License",
   aboutLicenseText: "MIT — see LICENSE file for details",
   aboutAttribution: "Attribution",
-  aboutAttributionList: "OpenFreeMap, MapLibre, Readex Pro Variable, WorldPop, OSM, OSMnx, LangGraph, Gemini",
+  aboutAttributionList: "D-Fire dataset (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, Readex Pro and IBM Plex Mono fonts (SIL OFL 1.1)",
 };
 
 const fr: Strings = {
@@ -608,7 +608,7 @@ const fr: Strings = {
   aboutLicense: "Licence",
   aboutLicenseText: "MIT — voir fichier LICENSE pour détails",
   aboutAttribution: "Attribution",
-  aboutAttributionList: "OpenFreeMap, MapLibre, Readex Pro Variable, WorldPop, OSM, OSMnx, LangGraph, Gemini",
+  aboutAttributionList: "Jeu de données D-Fire (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, polices Readex Pro et IBM Plex Mono (SIL OFL 1.1)",
 };
 
 const de: Strings = {
@@ -811,7 +811,7 @@ const de: Strings = {
   aboutLicense: "Lizenz",
   aboutLicenseText: "MIT — siehe LICENSE Datei für Details",
   aboutAttribution: "Danksagung",
-  aboutAttributionList: "OpenFreeMap, MapLibre, Readex Pro Variable, WorldPop, OSM, OSMnx, LangGraph, Gemini",
+  aboutAttributionList: "D-Fire-Datensatz (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, Schriften Readex Pro und IBM Plex Mono (SIL OFL 1.1)",
 };
 
 const it: Strings = {
@@ -1014,7 +1014,7 @@ const it: Strings = {
   aboutLicense: "Licenza",
   aboutLicenseText: "MIT — vedere file LICENSE per dettagli",
   aboutAttribution: "Attribuzione",
-  aboutAttributionList: "OpenFreeMap, MapLibre, Readex Pro Variable, WorldPop, OSM, OSMnx, LangGraph, Gemini",
+  aboutAttributionList: "Dataset D-Fire (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, caratteri Readex Pro e IBM Plex Mono (SIL OFL 1.1)",
 };
 
 export const STRINGS: Record<Lang, Strings> = { ar, en, fr, de, it };
