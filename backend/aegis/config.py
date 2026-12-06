@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     max_reports_per_run: int = 10
     runs_per_ip_per_minute: int = 6
     max_body_bytes: int = 262_144
+    # Photo and voice uploads only; everything else keeps max_body_bytes.
+    max_media_bytes: int = 8_388_608
+    vision_model: Path = REPO_ROOT / "data" / "models" / "dfire.onnx"
     twin_id: str = "cairo"
     version: str = version("aegis-x")
     llm_fast_models: list[str] = ["gemini-3.5-flash-lite", "gemini-4-hydrogen"]

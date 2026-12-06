@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from aegis.api.city import CityProfile, city_profile
 from aegis.api.engine import Engine
 from aegis.api.incidents import incidents_router
+from aegis.api.media import MEDIA_PATHS, media_router
 from aegis.config import Settings, get_settings
 from aegis.twin.artifacts import MANIFEST_FILE, TwinManifest
 
@@ -128,7 +129,10 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
         length = request.headers.get("content-length")
-        if length and (not length.isdigit() or int(length) > settings.max_body_bytes):
+        limit = (
+            settings.max_media_bytes if request.url.path in MEDIA_PATHS else settings.max_body_bytes
+        )
+        if length and (not length.isdigit() or int(length) > limit):
             response: Response = JSONResponse({"detail": "Request too large."}, status_code=413)
         else:
             response = await call_next(request)
@@ -139,5 +143,6 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     app.state.engine = engine
     app.include_router(_health_router(settings, engine), prefix=API_PREFIX)
     app.include_router(incidents_router(engine), prefix=API_PREFIX)
+    app.include_router(media_router(engine), prefix=API_PREFIX)
     _mount_interface(app, settings.static_dir)
     return app

@@ -20,8 +20,10 @@ dependencies = [
     "langgraph>=1.2.25",
     "networkx>=3.7",
     "numpy>=2.5.5",
+    "onnxruntime>=1.32.0",
     "ortools>=9.12",
     "pandas>=3.1.2",
+    "pillow>=13.0.0",
     "pyarrow>=26.0.1",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
@@ -75,7 +77,7 @@ python_version = "3.12"
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["osmnx.*", "rasterio.*", "h3.*", "geopandas.*", "shapely.*", "networkx.*", "pyarrow.*", "ortools.*"]
+module = ["osmnx.*", "rasterio.*", "h3.*", "geopandas.*", "shapely.*", "networkx.*", "pyarrow.*", "ortools.*", "onnxruntime.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

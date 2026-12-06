@@ -33,6 +33,7 @@ class ReportIn(BaseModel):
     lat: float | None = Field(default=None, ge=-90, le=90)
     lon: float | None = Field(default=None, ge=-180, le=180)
     received_at: datetime | None = None
+    photo_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
 
 
 class IncidentIn(BaseModel):
@@ -85,6 +86,7 @@ def incidents_router(engine: Engine) -> APIRouter:
                 channel=r.channel,
                 lat=r.lat,
                 lon=r.lon,
+                photo_id=r.photo_id,
                 received_at=r.received_at or body.reference_time or now,
             )
             for r in body.reports

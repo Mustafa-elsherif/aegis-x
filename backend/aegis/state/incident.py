@@ -25,6 +25,8 @@ class Report(BaseModel):
     received_at: datetime
     lat: float | None = Field(default=None, ge=-90, le=90)
     lon: float | None = Field(default=None, ge=-180, le=180)
+    # A photo uploaded through POST /photos, read by the vision agent.
+    photo_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
 
 
 class LatLon(BaseModel):

@@ -22,6 +22,7 @@ from aegis.agents.hazard import run_hazard
 from aegis.agents.intake import run_intake
 from aegis.agents.medical import Capability, run_medical
 from aegis.agents.planner import run_planner
+from aegis.agents.vision import run_vision
 from aegis.guardian.rules import gate1, gate2, gate3
 from aegis.state.incident import (
     Conditions,
@@ -51,6 +52,7 @@ class GraphState(TypedDict, total=False):
     chosen_plan: CounterfactualPlan | None
     iap: IncidentActionPlan
     communications: Any
+    vision: Any
     verdicts: Annotated[list[Verdict], operator.add]
     unresolved: Annotated[list[str], operator.add]
     gate1_attempt: int
@@ -106,7 +108,8 @@ def build_graph(ctx: RunContext, capabilities: dict[str, Capability]) -> Any:
         return {"record": record}
 
     def vision(state: GraphState) -> dict[str, Any]:
-        return {}
+        summary = run_vision(ctx, state["reports"], state["report_ids"])
+        return {"vision": summary} if summary else {}
 
     def context(state: GraphState) -> dict[str, Any]:
         pin = _first_pin(state["reports"])
