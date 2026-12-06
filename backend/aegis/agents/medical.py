@@ -1,8 +1,10 @@
 """Agent 6, Medical: sends the reported casualties to hospitals by road travel time.
 
 Patients leave from a casualty collection point: the road node nearest the incident that
-lies outside the red zone. Routes avoid every road inside the red zone. All patients start
-from one point, so filling the hospitals in order of cost is the minimum-cost assignment.
+lies outside the red zone. Routes avoid every road inside the red zone. Patients are spread
+over hospitals by an OR-Tools minimum-cost flow: each hospital is an arc whose cost is the
+road travel time (plus a penalty when burns are expected and no burn unit is confirmed) and
+whose capacity is its surge capacity.
 Only reported casualty counts are planned for; the system never forecasts deaths.
 """
 
@@ -13,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
+from ortools.graph.python import min_cost_flow
 from shapely import unary_union
 from shapely.geometry import Point, Polygon
 
@@ -74,6 +77,28 @@ def load_capabilities(path: Path) -> dict[str, Capability]:
                 )
             out[key] = cap
     return out
+
+
+def min_cost_assignment(patients: int, arcs: list[tuple[float, int]]) -> list[int]:
+    """Patients per hospital from an OR-Tools min-cost flow.
+
+    ``arcs`` holds (cost in seconds, capacity) per hospital. Node 0 is the casualty
+    collection point, nodes 1..n the hospitals, node n+1 the sink. Every patient that fits
+    within the total capacity is placed; the rest stay unassigned.
+    """
+    if patients <= 0 or not arcs:
+        return [0] * len(arcs)
+    flow = min_cost_flow.SimpleMinCostFlow()
+    sink = len(arcs) + 1
+    for i, (cost, capacity) in enumerate(arcs, start=1):
+        flow.add_arc_with_capacity_and_unit_cost(0, i, max(int(capacity), 0), round(cost))
+        flow.add_arc_with_capacity_and_unit_cost(i, sink, max(int(capacity), 0), 0)
+    placed = min(patients, sum(max(int(c), 0) for _, c in arcs))
+    flow.set_node_supply(0, placed)
+    flow.set_node_supply(sink, -placed)
+    if flow.solve() != flow.OPTIMAL:
+        raise RuntimeError("hospital assignment flow has no optimal solution")
+    return [flow.flow(2 * i) for i in range(len(arcs))]
 
 
 def run_medical(
@@ -175,12 +200,12 @@ def run_medical(
     options.sort(key=lambda o: o[0])
     options = options[:CANDIDATES]
 
+    flows = min_cost_assignment(count, [(o[0], o[4]) for o in options])
     assignments: list[HospitalAssignment] = []
     remaining = count
-    for _cost, seconds, f, burn, capacity, source in options:
-        take = min(remaining, capacity)
+    for (_cost, seconds, f, burn, capacity, source), take in zip(options, flows, strict=True):
         if take <= 0 and len(assignments) >= (LIST_WHEN_UNKNOWN if count == 0 else 1):
-            break
+            continue
         assignments.append(
             HospitalAssignment(
                 hospital_id=f.fac_id,
