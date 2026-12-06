@@ -726,6 +726,30 @@ body.no-scroll {
   color: var(--paper-muted);
 }
 
+.site-pipeline {
+  max-width: 1280px;
+  margin: 0 auto 48px;
+  display: grid;
+  gap: 12px;
+}
+
+.site-pipeline-scroll {
+  overflow-x: auto;
+  border-radius: 20px;
+  background: var(--surface-0);
+}
+
+.site-pipeline-scroll img {
+  display: block;
+  width: 100%;
+  min-width: 880px;
+  height: auto;
+}
+
+.site-pipeline figcaption {
+  color: var(--paper-muted);
+}
+
 .site-filters {
   position: sticky;
   top: 73px;

@@ -640,6 +640,12 @@ function Inside({
         </h2>
         <p className="site-lead">{copy.insideLead}</p>
       </div>
+      <figure className="site-pipeline">
+        <div className="site-pipeline-scroll" tabIndex={0} aria-label={copy.pipelineCaption}>
+          <img src="/architecture.svg" width={1400} height={640} alt={copy.pipelineAlt} loading="lazy" decoding="async" />
+        </div>
+        <figcaption className="site-meta">{copy.pipelineCaption}</figcaption>
+      </figure>
       <div className="site-filters" role="group" aria-label={copy.insideTitle}>
         {FILTERS.map((f) => (
           <button key={f} type="button" aria-pressed={filter === f} className={filter === f ? "is-on" : ""} onClick={() => setFilter(f)}>
