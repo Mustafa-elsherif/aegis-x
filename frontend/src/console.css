@@ -608,3 +608,262 @@ a.console-sub {
     transition: none;
   }
 }
+
+/* Reference-incident replay */
+.replay-view {
+  display: grid;
+  gap: 20px;
+}
+
+.replay-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.replay-header h2 {
+  margin: 0;
+  font-size: var(--fs-h3);
+}
+
+.replay-incident {
+  margin: 4px 0 0;
+  font-size: var(--fs-lead);
+  color: var(--text);
+}
+
+.replay-subtitle,
+.replay-hint,
+.replay-loading,
+.replay-empty {
+  margin: 6px 0 0;
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+.replay-error {
+  margin: 0;
+  color: var(--zone-warm);
+}
+
+.replay-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  gap: 24px;
+  align-items: start;
+}
+
+.replay-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 56vh;
+  overflow-y: auto;
+  border-inline-start: 1px solid var(--line);
+}
+
+.timeline-entry {
+  position: relative;
+}
+
+.timeline-entry::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 22px;
+  inset-inline-start: -5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.timeline-entry.is-past::before {
+  background: var(--text-faint);
+}
+
+.timeline-entry.is-current::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.timeline-select {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 14px 16px;
+  padding-inline: 20px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.timeline-select:hover {
+  background: var(--surface-2);
+}
+
+.timeline-entry.is-current .timeline-select {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+[dir="rtl"] .timeline-entry.is-current .timeline-select {
+  box-shadow: inset -2px 0 0 var(--accent);
+}
+
+.timeline-time {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-small);
+  color: var(--text);
+}
+
+[dir="rtl"] .timeline-time {
+  font-family: inherit;
+}
+
+.timeline-confidence {
+  justify-self: end;
+  font-size: var(--fs-label);
+}
+
+.timeline-text {
+  grid-column: 1 / -1;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+}
+
+.timeline-note {
+  grid-column: 1 / -1;
+  font-size: var(--fs-small);
+  color: var(--text-faint);
+}
+
+.timeline-confidence--official {
+  color: var(--status-confirmed);
+}
+
+.timeline-confidence--press {
+  color: var(--text-muted);
+}
+
+.timeline-confidence--conflicting {
+  color: var(--zone-warm);
+}
+
+.replay-side {
+  display: grid;
+  gap: 16px;
+}
+
+.replay-progress {
+  display: grid;
+  gap: 8px;
+}
+
+.replay-count {
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.replay-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.replay-bar > div {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.replay-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.replay-controls button,
+.replay-close,
+.replay-run {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+
+.replay-controls button:hover:not(:disabled),
+.replay-close:hover {
+  border-color: var(--text-muted);
+}
+
+.replay-controls button:disabled,
+.replay-run:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.replay-controls .replay-play,
+.replay-run {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface-0);
+}
+
+.replay-current-title {
+  margin: 0;
+  font-size: var(--fs-body);
+}
+
+.replay-current {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.replay-current > div {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 12px;
+}
+
+.replay-current dt {
+  font-size: var(--fs-label);
+  color: var(--text-faint);
+}
+
+.replay-current dd {
+  margin: 0;
+  font-size: var(--fs-small);
+}
+
+.replay-source {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .replay-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .replay-bar > div {
+    transition: none;
+  }
+}

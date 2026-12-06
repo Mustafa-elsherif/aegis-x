@@ -131,7 +131,7 @@ export function AgentTraceView({ runId, t }: AgentTraceViewProps) {
                   <dd>
                     {(node.ledger_ids ?? []).length > 0 ? (
                       <details className="trace-ledger-details">
-                        <summary>{node.ledger_ids.length} {t.traceEntries}</summary>
+                        <summary>{node.ledger_ids.length}</summary>
                         <ul>
                           {node.ledger_ids.map((id, i) => (
                             <li key={i} className="trace-ledger-id">{id}</li>
@@ -139,7 +139,7 @@ export function AgentTraceView({ runId, t }: AgentTraceViewProps) {
                         </ul>
                       </details>
                     ) : (
-                      <span className="trace-no-verdict">0 {t.traceEntries}</span>
+                      <span className="trace-no-verdict">0</span>
                     )}
                   </dd>
                 </div>

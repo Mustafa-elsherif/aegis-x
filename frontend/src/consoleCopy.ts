@@ -38,14 +38,14 @@ export interface ConsoleCopy {
     intake: (cls: string, substance: string) => string;
     vision: string;
     context: (speed: string, from: string, stability: string) => string;
-    hazard: (zones: number, farthest: string) => string;
+    hazard: (zones: string, farthest: string) => string;
     exposure: (low: string, high: string) => string;
-    medical: (patients: number, hospitals: number) => string;
-    whatif: (plans: number) => string;
-    plan: (closures: number, routes: number) => string;
-    comms: (messages: number, langs: number) => string;
-    guardian: (passed: number, total: number) => string;
-    ledger: (entries: number) => string;
+    medical: (patients: string, hospitals: string) => string;
+    whatif: (plans: string) => string;
+    plan: (closures: string, routes: string) => string;
+    comms: (messages: string, langs: string) => string;
+    guardian: (passed: string, total: string) => string;
+    ledger: (entries: string) => string;
   };
 }
 

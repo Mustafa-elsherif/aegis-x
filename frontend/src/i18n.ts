@@ -138,7 +138,7 @@ const ar = {
   traceNode: "العقدة",
   traceTimeline: "الجدول الزمني",
   traceStatus: "الحالة",
-  traceLedger: "سجل الأحداث",
+  traceLedger: "إدخالات السجل",
   traceVerdict: "الحكم",
   traceTableLabel: "جدول تتبع الوكلاء",
   traceStart: "البداية",
@@ -184,6 +184,15 @@ const ar = {
   confidenceOfficial: "رسمي",
   confidencePress: "صحافة",
   confidenceConflicting: "متعارض",
+  replayDayParts: {
+    morning: "صباحًا",
+    afternoon: "بعد الظهر",
+    evening: "مساءً",
+    night: "ليلًا",
+    "early morning": "في الصباح الباكر",
+    dawn: "فجرًا",
+  } as Record<string, string>,
+  replayNoClock: "لا يذكر المصدر وقتًا محددًا لهذا الحدث، لذا لا يمكن إعادة التشغيل منه.",
 
   // Landing
   landingTitle: "AEGIS X",
@@ -380,7 +389,7 @@ const en: Strings = {
   traceNode: "Node",
   traceTimeline: "Timeline",
   traceStatus: "Status",
-  traceLedger: "Ledger",
+  traceLedger: "Ledger entries",
   traceVerdict: "Verdict",
   traceTableLabel: "Agent trace table",
   traceStart: "Start",
@@ -426,6 +435,15 @@ const en: Strings = {
   confidenceOfficial: "Official",
   confidencePress: "Press",
   confidenceConflicting: "Conflicting",
+  replayDayParts: {
+    morning: "morning",
+    afternoon: "afternoon",
+    evening: "evening",
+    night: "night",
+    "early morning": "early morning",
+    dawn: "dawn",
+  } as Record<string, string>,
+  replayNoClock: "The source gives no clock time for this entry, so the run cannot start from it.",
 
   // Landing
   landingTitle: "AEGIS X",
@@ -626,7 +644,7 @@ const fr: Strings = {
   traceNode: "Nœud",
   traceTimeline: "Chronologie",
   traceStatus: "Statut",
-  traceLedger: "Journal",
+  traceLedger: "Entrées du journal",
   traceVerdict: "Verdict",
   traceTableLabel: "Tableau de suivi des agents",
   traceStart: "Début",
@@ -666,6 +684,15 @@ const fr: Strings = {
   confidenceOfficial: "Officiel",
   confidencePress: "Presse",
   confidenceConflicting: "Contradictoire",
+  replayDayParts: {
+    morning: "matin",
+    afternoon: "après-midi",
+    evening: "soir",
+    night: "nuit",
+    "early morning": "petit matin",
+    dawn: "aube",
+  } as Record<string, string>,
+  replayNoClock: "La source ne donne pas d'heure précise pour cette entrée ; impossible de relancer à partir d'ici.",
 
   // Landing
   landingTitle: "AEGIS X",
@@ -843,6 +870,15 @@ const de: Strings = {
   confidenceOfficial: "Offiziell",
   confidencePress: "Presse",
   confidenceConflicting: "Widersprüchlich",
+  replayDayParts: {
+    morning: "Morgen",
+    afternoon: "Nachmittag",
+    evening: "Abend",
+    night: "Nacht",
+    "early morning": "früher Morgen",
+    dawn: "Morgengrauen",
+  } as Record<string, string>,
+  replayNoClock: "Die Quelle nennt für diesen Eintrag keine Uhrzeit, daher ist ein Start ab hier nicht möglich.",
 
   // What-If Engine
   whatIfTitle: "Szenarien-Engine",
@@ -890,7 +926,7 @@ const de: Strings = {
   traceNode: "Knoten",
   traceTimeline: "Zeitstrahl",
   traceStatus: "Status",
-  traceLedger: "Protokoll",
+  traceLedger: "Protokolleinträge",
   traceVerdict: "Urteil",
   traceTableLabel: "Agentenverfolgungstabelle",
   traceStart: "Start",
@@ -1083,6 +1119,15 @@ const it: Strings = {
   confidenceOfficial: "Ufficiale",
   confidencePress: "Stampa",
   confidenceConflicting: "Contraddittorio",
+  replayDayParts: {
+    morning: "mattina",
+    afternoon: "pomeriggio",
+    evening: "sera",
+    night: "notte",
+    "early morning": "primo mattino",
+    dawn: "alba",
+  } as Record<string, string>,
+  replayNoClock: "La fonte non indica un orario per questa voce, quindi non è possibile ripartire da qui.",
 
   // What-If Engine
   whatIfTitle: "Motore degli scenari",
@@ -1130,7 +1175,7 @@ const it: Strings = {
   traceNode: "Nodo",
   traceTimeline: "Cronologia",
   traceStatus: "Stato",
-  traceLedger: "Registro",
+  traceLedger: "Voci del registro",
   traceVerdict: "Verdetto",
   traceTableLabel: "Tabella tracciamento agenti",
   traceStart: "Inizio",

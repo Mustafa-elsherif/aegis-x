@@ -146,7 +146,7 @@ function lastAction(
     case "AEGIS-HAZARD": {
       if (!s.hazard) return "";
       const far = Math.max(0, ...s.hazard.zones.map((z) => z.distance_m ?? 0));
-      return a.hazard(s.hazard.zones.length, formatNumber(far, lang));
+      return a.hazard(formatNumber(s.hazard.zones.length, lang), formatNumber(far, lang));
     }
     case "AEGIS-EXPOSURE": {
       if (!s.exposure) return "";
@@ -156,23 +156,23 @@ function lastAction(
     }
     case "AEGIS-MED":
       return s.medical
-        ? a.medical(s.medical.casualties_planned, s.medical.assignments.filter((h) => h.patients > 0).length)
+        ? a.medical(formatNumber(s.medical.casualties_planned, lang), formatNumber(s.medical.assignments.filter((h) => h.patients > 0).length, lang))
         : "";
     case "AEGIS-WHATIF":
-      return s.counterfactual_plans ? a.whatif(s.counterfactual_plans.length) : "";
+      return s.counterfactual_plans ? a.whatif(formatNumber(s.counterfactual_plans.length, lang)) : "";
     case "AEGIS-PLAN":
-      return s.iap ? a.plan(s.iap.closures.length, s.iap.response_routes.length) : "";
+      return s.iap ? a.plan(formatNumber(s.iap.closures.length, lang), formatNumber(s.iap.response_routes.length, lang)) : "";
     case "AEGIS-COMMS": {
       if (!s.communications) return "";
       const all = [...s.communications.commander_brief, ...s.communications.public_alerts];
-      return a.comms(all.length, new Set(all.map((m) => m.lang)).size);
+      return a.comms(formatNumber(all.length, lang), formatNumber(new Set(all.map((m) => m.lang)).size, lang));
     }
     case "AEGIS-GUARDIAN":
       return s.verdicts.length > 0
-        ? a.guardian(s.verdicts.filter((v) => v.status === "pass").length, s.verdicts.length)
+        ? a.guardian(formatNumber(s.verdicts.filter((v) => v.status === "pass").length, lang), formatNumber(s.verdicts.length, lang))
         : "";
     case "AEGIS-LEDGER":
-      return ledgerEntries !== null ? a.ledger(ledgerEntries) : "";
+      return ledgerEntries !== null ? a.ledger(formatNumber(ledgerEntries, lang)) : "";
   }
 }
 
