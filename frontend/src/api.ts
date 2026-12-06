@@ -108,11 +108,27 @@ export interface IncidentActionPlan {
   incident_id: string;
   timestamp: string;
   closures: { edge_id: number; lat: number; lon: number; road_name: string }[];
-  detours: { closed_road: string; detour_via: string; estimated_delay_min: number }[];
-  response_routes: { from: string; to: string; travel_time_min: number; patients: number; burn_capable: boolean }[];
+  detours: { closed_road: string; detour_via: string; estimated_delay_min: number; detour_length_km: number }[];
+  response_routes: {
+    from: string;
+    to: string;
+    travel_time_min: number;
+    patients: number;
+    burn_capable: boolean | null;
+    role: string;
+    path: [number, number][];
+  }[];
   sector_assignments: { sector: string; model: string; hazard: string; distance_m: number | null; population: number; closed_roads: string[]; teams: string[] }[];
   weather_summary: string;
-  resources: { ambulances: number; hospitals_in_plan: number; burn_capable_hospitals: number; closure_points: number };
+  resources: {
+    patients_to_transport: number;
+    hospitals_receiving: number;
+    hospitals_on_standby: number;
+    burn_capable_hospitals: number;
+    closure_points: number;
+    detours: number;
+    sectors: number;
+  };
   command: { incident_commander: string; operations_chief: string; safety_officer: string; liaison_officer: string };
   notes: string[];
   ledger_id: string;

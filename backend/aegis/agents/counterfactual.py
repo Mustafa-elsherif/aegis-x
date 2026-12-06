@@ -61,15 +61,18 @@ def _simulate_plan(
     """Run the simulator with a specific intervention."""
     net = ctx.twin.network
 
-    # Get red zone polygon
+    # Vehicles count only against cordons: an advisory zone is not closed to traffic.
     red_zones = [z for z in hazard.zones if z.level == "red" and z.kind == "cordon"]
     from shapely import unary_union
     from shapely.geometry import Polygon
 
     red_poly = unary_union([Polygon(z.polygon) for z in red_zones]) if red_zones else None
 
-    # Get orange zone population
+    # Population in the orange zone. Smoke and other far-field hazards only draw advisory
+    # zones; the shelter alert applies to those people just the same, so fall back to them.
     orange_zones = [z for z in hazard.zones if z.level == "orange" and z.kind == "cordon"]
+    if not orange_zones:
+        orange_zones = [z for z in hazard.zones if z.level == "orange" and z.kind == "advisory"]
     pop_orange = 0
     pop_orange_high = 0
     if orange_zones:

@@ -12,6 +12,7 @@ authors = [
     { name = "Yassin Osama" },
 ]
 dependencies = [
+    "arabic-reshaper>=3.1.0",
     "fastapi>=0.165.1",
     "geopandas>=1.2.1",
     "google-genai>=3.7.0",
@@ -27,6 +28,7 @@ dependencies = [
     "pyarrow>=26.0.1",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "python-bidi>=0.6.12",
     "pyyaml>=6.0.4",
     "reportlab>=4.3.0",
     "scipy>=1.18.1",
@@ -77,7 +79,8 @@ python_version = "3.12"
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["osmnx.*", "rasterio.*", "h3.*", "geopandas.*", "shapely.*", "networkx.*", "pyarrow.*", "ortools.*", "onnxruntime.*"]
+module = ["osmnx.*", "rasterio.*", "h3.*", "geopandas.*", "shapely.*", "networkx.*", "pyarrow.*", "ortools.*", "onnxruntime.*",
+    "arabic_reshaper.*", "bidi.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

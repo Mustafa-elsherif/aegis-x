@@ -5,6 +5,9 @@ from __future__ import annotations
 import itertools
 from typing import Any
 
+from shapely import unary_union
+from shapely.geometry import LineString, Point, Polygon
+
 from aegis.ledger.ledger import Ledger
 from aegis.physics.substances import BY_KEY, BY_UN
 from aegis.state.incident import (
@@ -19,6 +22,8 @@ from aegis.state.incident import (
 from aegis.twin.network import OutsideCoverage, RoadNetwork
 
 MAX_ZONE_M = 20_000.0
+# About 20 m: a route that only grazes the cordon edge is not routed through it.
+ROUTE_EDGE_TOLERANCE_DEG = 0.0002
 
 
 def _sources_exist(record: IncidentRecord, ledger: Ledger, report_ids: set[str]) -> list[str]:
@@ -126,46 +131,36 @@ def gate3(
     """Checks the Incident Action Plan for feasibility."""
     reasons: list[str] = []
 
-    # Check closures are within red zone
-    from shapely import unary_union
-    from shapely.geometry import Point, Polygon
-
     red_zones = [z for z in hazard.zones if z.level == "red" and z.kind == "cordon"]
-    if red_zones:
-        red_poly = unary_union([Polygon(z.polygon) for z in red_zones])
+    red_poly = unary_union([Polygon(z.polygon) for z in red_zones]) if red_zones else None
+
+    if red_poly is not None:
+        # Closure points must sit on the red cordon, where the roads are actually shut.
         for closure in iap.closures:
-            pt = Point(closure["lon"], closure["lat"])
-            if not red_poly.contains(pt) and not red_poly.touches(pt):
+            if not red_poly.intersects(Point(closure["lon"], closure["lat"])):
                 reasons.append(f"Closure point {closure['road_name']} is outside the red zone")
+        # Ambulance routes may start at the collection point on its edge but must not
+        # pass through the cordon itself.
+        interior = red_poly.buffer(-ROUTE_EDGE_TOLERANCE_DEG)
+        for route in iap.response_routes:
+            path = route.get("path") or []
+            if len(path) >= 2 and LineString(path).intersects(interior):
+                reasons.append(f"Route to {route['to']} passes through the red zone")
 
-    # Check response routes avoid red zone
-    for route in iap.response_routes:
-        if route.get("patients", 0) > 0:
-            # Simplified check - in reality would check the actual route path
-            pass
-
-    # Check sector assignments cover all red/orange zones
-    hazard_zones = [z for z in hazard.zones if z.level in ("red", "orange") and z.kind == "cordon"]
+    # Every red and orange zone needs a sector with teams.
+    hazard_zones = [z for z in hazard.zones if z.level in ("red", "orange")]
     assigned_sectors = len(iap.sector_assignments)
     if assigned_sectors < len(hazard_zones):
         reasons.append(
             f"Only {assigned_sectors} sectors assigned for {len(hazard_zones)} hazard zones"
         )
 
-    # Check command structure has incident commander
-    if (
-        not iap.command.get("incident_commander")
-        or iap.command.get("incident_commander") == "To be assigned"
-    ):
+    if not iap.command.get("incident_commander"):
         reasons.append("Incident commander not assigned")
 
-    # Check resources are reasonable
-    if (
-        iap.resources.get("ambulances", 0) == 0
-        and record.casualties_reported.effective
-        and record.casualties_reported.effective > 0
-    ):
-        reasons.append("Casualties reported but no ambulances in plan")
+    casualties = record.casualties_reported.effective or 0
+    if casualties > 0 and iap.resources.get("hospitals_receiving", 0) == 0:
+        reasons.append("Casualties reported but no hospital is receiving patients")
 
     status: GateStatus = "return" if reasons else "pass"
     ids: list[Any] = [iap.ledger_id]

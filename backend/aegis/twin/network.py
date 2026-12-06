@@ -225,6 +225,14 @@ class RoadNetwork:
         hits = self._strtree.query(geometry, predicate="intersects")
         return sorted(int(i) for i in hits)
 
+    def edges_at(self, node_ids: set[int]) -> list[int]:
+        """Edge rows that start or end at any of the given nodes."""
+        idx = [self._node_index[n] for n in node_ids if n in self._node_index]
+        if not idx:
+            return []
+        hits = np.isin(self._u, idx) | np.isin(self._v, idx)
+        return [int(r) for r in np.flatnonzero(hits)]
+
     def edge_attr(self, row: int) -> dict[str, Any]:
         return {col: values[row] for col, values in self._attrs.items()}
 

@@ -185,7 +185,7 @@ def build_graph(ctx: RunContext, capabilities: dict[str, Capability]) -> Any:
         return {"counterfactual_plans": plans}
 
     def planner(state: GraphState) -> dict[str, Any]:
-        # For now, pick the top-ranked plan (in real use, commander would choose)
+        # The plan is drafted on the alternative the counterfactual agent ranked first.
         chosen = state["counterfactual_plans"][0] if state["counterfactual_plans"] else None
         iap = run_planner(
             ctx,
@@ -194,6 +194,7 @@ def build_graph(ctx: RunContext, capabilities: dict[str, Capability]) -> Any:
             state["exposure"],
             state["medical"],
             chosen,
+            conditions=state.get("conditions"),
         )
         return {"iap": iap, "chosen_plan": chosen}
 

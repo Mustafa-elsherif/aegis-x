@@ -28,13 +28,8 @@ from aegis.state.incident import (
     MedicalPlan,
 )
 from aegis.twin.network import Snap
-from aegis.twin.query import Facility
 
 log = logging.getLogger(__name__)
-
-# Synthetic hospitals have no surveyed capability: assume no burn unit and a small surge.
-FALLBACK_CAPABILITY_SOURCE = "fallback-default"
-FALLBACK_SURGE_CAPACITY = 10
 
 PRODUCER = "medical"
 CANDIDATES = 25
@@ -113,7 +108,7 @@ def run_medical(
     basis = record.casualties_reported.status
     if count is None:
         count = 0
-        notes.append("No casualty count reported yet; hospitals listed by travel time only.")
+        notes.append("لم يُبلَّغ عن عدد المصابين بعد؛ المستشفيات مرتبة حسب زمن الوصول فقط.")
     klass = record.incident_class.effective or next((r.hazard_class for r in hazard.results), None)
     burns_expected = klass in FIRE_CLASSES
 
@@ -123,35 +118,22 @@ def run_medical(
     hospitals = [f for f in ctx.twin.facilities if f.kind == "hospital"]
     src = hazard.source
 
-    # If no hospitals in twin, create fallback entries at nearby major nodes
     if not hospitals:
-        notes.append("No hospitals in twin; using fallback entries at nearest road nodes.")
-        # Find the nearest arterial nodes to the incident as fallback hospital locations
-        nearby_nodes = net.nodes_outside(src.lat, src.lon, red_poly, count=10)
-        if nearby_nodes:
-            # Marked fallback points at reachable road nodes, labelled as such in the plan
-            fallback_hospitals: list[Facility] = []
-            for i, node_id in enumerate(nearby_nodes[:5]):  # up to 5 fallback points
-                lat, lon = net.node_position(node_id)
-                name = f"Fallback Hospital {i + 1}"
-                fallback_hospitals.append(
-                    Facility(
-                        fac_id=f"fallback-{i}",
-                        kind="hospital",
-                        name=name,
-                        name_ar=name,
-                        name_en=name,
-                        lat=lat,
-                        lon=lon,
-                    )
-                )
-            hospitals = fallback_hospitals
-            fallback_cap = Capability(
-                burn_unit=False,
-                surge_capacity=FALLBACK_SURGE_CAPACITY,
-                source=FALLBACK_CAPABILITY_SOURCE,
-            )
-            capabilities = {**capabilities, **{h.fac_id: fallback_cap for h in fallback_hospitals}}
+        # The twin's coverage holds no mapped hospital. No destination is invented: the plan
+        # stays empty and says so, so the commander routes casualties through the ambulance
+        # service's own dispatch.
+        notes.append("لا يوجد مستشفى ضمن نطاق التوأم الرقمي؛ لم يُخطَّط أي نقل.")
+        entry = ctx.ledger.append(
+            "tool", producer=PRODUCER, payload={"error": "no hospitals in twin"}
+        )
+        return MedicalPlan(
+            casualties_planned=count,
+            casualties_basis=basis,
+            assignments=[],
+            unassigned=count,
+            ledger_id=entry.id,
+            notes=notes,
+        )
 
     nearby = sorted(hospitals, key=lambda f: (f.lat - src.lat) ** 2 + (f.lon - src.lon) ** 2)
     nearby = nearby[: CANDIDATES * 2]
@@ -169,7 +151,9 @@ def run_medical(
             ccp = candidate
             break
     if ccp is None:
-        notes.append("No road point outside the red zone reaches a hospital; check closures.")
+        notes.append(
+            "لا توجد نقطة على الطريق خارج المنطقة الحمراء تصل إلى مستشفى؛ راجعوا الإغلاقات."
+        )
         entry = ctx.ledger.append("tool", producer=PRODUCER, payload={"error": "no ccp"})
         return MedicalPlan(
             casualties_planned=count,
@@ -221,9 +205,9 @@ def run_medical(
         )
         remaining -= take
     if burns_expected and not any(a.burn_capable for a in assignments):
-        notes.append("No hospital with a confirmed burn unit is in the plan; check burn beds.")
+        notes.append("لا يوجد في الخطة مستشفى بوحدة حروق مؤكدة؛ تحققوا من أسرّة الحروق.")
     if remaining > 0:
-        notes.append(f"{remaining} reported casualties have no hospital place in the plan.")
+        notes.append(f"{remaining} من المصابين المبلغ عنهم بلا مكان في مستشفيات الخطة.")
     entry = ctx.ledger.append(
         "tool",
         producer=PRODUCER,
