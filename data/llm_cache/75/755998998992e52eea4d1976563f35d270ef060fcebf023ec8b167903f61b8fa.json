@@ -1,0 +1,5 @@
+{
+ "prompt_id": "intake.questions",
+ "model": "gemini-4-hydrogen",
+ "text": "{\n  \"place_quote\": null,\n  \"incident_class\": \"flammable_liquid_fire\",\n  \"substance_quote\": \"diesel\",\n  \"quantity_value\": 6000,\n  \"quantity_unit\": \"litre\",\n  \"quantity_quote\": \"up to 6,000 litres\",\n  \"casualties_reported\": 40,\n  \"vehicles_involved\": null,\n  \"time_quote\": null\n}"
+}

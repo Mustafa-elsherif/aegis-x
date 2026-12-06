@@ -56,8 +56,8 @@ logs/
 # Twin data: the parquet files are tracked so the single Docker image ships with its twins;
 # the .arrow runtime files are derived at build time and stay ignored (see *.arrow above).
 
-# LLM cache
-data/llm_cache/
+# LLM cache: data/llm_cache is tracked. It holds the recorded intake answers that let the
+# reference replays run without a GEMINI_API_KEY (scripts/record_replay_cache.py).
 
 # Duplicate backend directory (artifact)
 backend/backend/

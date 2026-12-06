@@ -29,13 +29,21 @@ First complete release.
 - Ask AEGIS: questions about the live incident answered in Arabic, Egyptian Arabic, English,
   French, German and Italian, grounded in the ledger with sources.
 - What-if mode scoring the plan against alternatives on four harm measures.
-- Incident action plan PDF in English and Arabic; public alerts sized for GSM-7 and UCS-2 SMS.
+- Incident action plan PDF in the reader's language (Arabic right to left with joined letters;
+  English, French, German and Italian left to right); public alerts sized for GSM-7 and UCS-2
+  SMS.
 - Map-first console with agent trace, replays of five documented incidents and an Evaluation
   page read from a recorded run.
 - FastAPI service at /api/v1 serving the built interface from the same origin; Docker image
   and Render Blueprint.
 - Product site with landing, How it works diagram, About page, favicon, social preview and a
   not-found page.
+- One-click replay of Al-Warraq from the landing page, and a sample fire photo (a CC0 D-Fire
+  test frame) to try the detector in one click.
+- Recorded model answers for every report of the five reference incidents (data/llm_cache),
+  so replays run in full without a GEMINI_API_KEY; chat falls back to an offline template.
+- Guardian counter: chat answers holding numbers the plan does not contain are withheld, and
+  the count of blocked claims is shown in Ask and the console.
 
 ### Fixed
 - Input validation on twin lookup and a sanitised health endpoint.

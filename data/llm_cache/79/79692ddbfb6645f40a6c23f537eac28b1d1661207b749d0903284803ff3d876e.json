@@ -1,0 +1,5 @@
+{
+ "prompt_id": "intake.extract",
+ "model": "gemini-3.5-flash-lite",
+ "text": "{\n  \"place_quote\": null,\n  \"incident_class\": null,\n  \"substance_quote\": \"gasoline\",\n  \"quantity_value\": 60000,\n  \"quantity_unit\": \"litre\",\n  \"quantity_quote\": \"60,000 litres\",\n  \"casualties_reported\": null,\n  \"vehicles_involved\": null,\n  \"time_quote\": null\n}"
+}

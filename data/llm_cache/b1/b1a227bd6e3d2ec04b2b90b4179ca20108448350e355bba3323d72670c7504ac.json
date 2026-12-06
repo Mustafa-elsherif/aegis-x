@@ -1,0 +1,5 @@
+{
+ "prompt_id": "intake.extract",
+ "model": "gemini-3.5-flash-lite",
+ "text": "{\n  \"place_quote\": \"قطعة أرض تُستخدم لتخزين الحصى\",\n  \"incident_class\": \"explosion\",\n  \"substance_quote\": \"البنزين\",\n  \"quantity_value\": null,\n  \"quantity_unit\": null,\n  \"quantity_quote\": null,\n  \"casualties_reported\": null,\n  \"vehicles_involved\": 1,\n  \"time_quote\": \"الساعة الثانية فجرًا\"\n}"
+}

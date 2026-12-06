@@ -1,0 +1,5 @@
+{
+ "prompt_id": "intake.extract",
+ "model": "gemini-3.5-flash-lite",
+ "text": "{\n  \"place_quote\": \"تركيا\",\n  \"incident_class\": null,\n  \"substance_quote\": null,\n  \"quantity_value\": 7.5,\n  \"quantity_unit\": \"tonne\",\n  \"quantity_quote\": \"7.5 طن\",\n  \"casualties_reported\": 79,\n  \"vehicles_involved\": null,\n  \"time_quote\": null\n}"
+}

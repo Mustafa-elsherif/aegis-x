@@ -1,0 +1,5 @@
+{
+ "prompt_id": "intake.questions",
+ "model": "gemini-3.5-flash-lite",
+ "text": "{\n  \"place_quote\": \"Aqaba port\",\n  \"incident_class\": \"toxic_release\",\n  \"substance_quote\": \"toxic gas\",\n  \"quantity_value\": null,\n  \"quantity_unit\": null,\n  \"quantity_quote\": null,\n  \"casualties_reported\": null,\n  \"vehicles_involved\": null,\n  \"time_quote\": \"15:15 local time (12:15 GMT)\"\n}"
+}

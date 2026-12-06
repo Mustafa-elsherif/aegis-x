@@ -1,0 +1,5 @@
+{
+ "prompt_id": "intake.questions",
+ "model": "gemini-3.5-flash-lite",
+ "text": "{\n  \"place_quote\": \"الطريق الدائري قبل محطة مترو القومية\",\n  \"incident_class\": null,\n  \"substance_quote\": null,\n  \"quantity_value\": null,\n  \"quantity_unit\": null,\n  \"quantity_quote\": null,\n  \"casualties_reported\": null,\n  \"vehicles_involved\": null,\n  \"time_quote\": null\n}"
+}

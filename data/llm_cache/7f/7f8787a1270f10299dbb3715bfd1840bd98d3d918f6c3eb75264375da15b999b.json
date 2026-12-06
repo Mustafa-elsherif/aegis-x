@@ -1,0 +1,5 @@
+{
+ "prompt_id": "intake.questions",
+ "model": "gemini-4-hydrogen",
+ "text": "{\"place_quote\": \"منطقة الشاطئ الجنوبي\", \"incident_class\": null, \"substance_quote\": null, \"quantity_value\": null, \"quantity_unit\": null, \"quantity_quote\": null, \"casualties_reported\": null, \"vehicles_involved\": null, \"time_quote\": null}"
+}
