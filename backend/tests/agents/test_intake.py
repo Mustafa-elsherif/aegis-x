@@ -34,7 +34,7 @@ def report(text: str = TEXT, **kw: Any) -> Report:
 
 def test_agreeing_extractions_give_reported_facts(make_ctx: Callable[..., RunContext]) -> None:
     ctx = make_ctx(
-        ScriptedTransport({"emergency report from": answer(), "Answer questions": answer()})
+        ScriptedTransport({"You read one emergency report": answer(), "Answer questions": answer()})
     )
     record = run_intake(ctx, [report()], ["report:x-1"])
     assert record.substance.value == "diesel"
@@ -52,7 +52,7 @@ def test_disagreement_becomes_conflict_with_hazardous_planning_value(
     ctx = make_ctx(
         ScriptedTransport(
             {
-                "emergency report from": answer(),
+                "You read one emergency report": answer(),
                 "Answer questions": answer(casualties_reported=None, incident_class="explosion"),
             }
         )

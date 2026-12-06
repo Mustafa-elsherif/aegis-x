@@ -19,6 +19,7 @@ from aegis.state.incident import (
     MedicalPlan,
     Verdict,
 )
+from aegis.twin.coverage import TWINS
 from aegis.twin.network import OutsideCoverage, RoadNetwork
 
 MAX_ZONE_M = 20_000.0
@@ -55,9 +56,9 @@ def gate1(
         snap = network.snap(location.lat, location.lon)
         if isinstance(snap, OutsideCoverage):
             km = snap.distance_m / 1000
-            reasons.append(
-                f"location outside the Greater Cairo twin ({snap.reason}, {km:.1f} km away)"
-            )
+            twin_id = network.manifest.twin_id
+            area = TWINS[twin_id].label_en if twin_id in TWINS else twin_id
+            reasons.append(f"location outside the {area} twin ({snap.reason}, {km:.1f} km away)")
             status = "block"
 
     substance = record.substance.effective

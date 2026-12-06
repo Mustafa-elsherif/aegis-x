@@ -68,9 +68,9 @@ class Extraction(BaseModel):
 
 PROMPT_A = Prompt(
     id="intake.extract",
-    version="1",
+    version="2",
     system=(
-        "You read one emergency report from Greater Cairo. Fill the fields only with what "
+        "You read one emergency report. Fill the fields only with what "
         "the report states. Copy quoted fields exactly, in the report's language. Use null "
         "for anything not stated. Do not guess amounts, places, substances or numbers. "
         "Do not add identifiers such as UN numbers."
