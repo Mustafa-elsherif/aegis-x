@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import uuid
 from typing import Any
 
@@ -15,6 +16,8 @@ from aegis.api.engine import Engine
 from aegis.api.incidents import RateLimiter
 from aegis.llm.client import TransportError
 from aegis.tools.vision import get_detector, load_image, model_card
+
+log = logging.getLogger(__name__)
 
 API_PREFIX = "/api/v1"
 MEDIA_PATHS = frozenset({f"{API_PREFIX}/photos", f"{API_PREFIX}/voice"})
@@ -40,13 +43,15 @@ VOICE_SCHEMA: dict[str, Any] = {
     },
     "required": ["transcript", "language"],
 }
-VOICE_SYSTEM = """You transcribe emergency reports recorded by members of the public in Egypt.
-Write down exactly what the speaker says, word for word, in the language and dialect they
-speak. Egyptian Arabic stays Egyptian Arabic in Arabic script: do not turn it into Modern
-Standard Arabic, do not translate, summarise, correct or add anything. Keep street names,
-landmarks, numbers and times as spoken. If no speech can be heard, return an empty transcript.
-Set language to ar-EG for Egyptian Arabic, ar for other Arabic, en, fr, de or it for those
-languages, and other for anything else."""
+VOICE_SYSTEM = """You transcribe emergency reports recorded by members of the public.
+Callers in Egypt speak Egyptian Arabic, other Arabic, English, French, German or Italian.
+Write down exactly what the speaker says, word for word, in the language they actually speak:
+English speech gives an English transcript, French speech a French one, and so on. Never
+translate. Egyptian Arabic stays Egyptian Arabic in Arabic script: do not turn it into Modern
+Standard Arabic. Do not summarise, correct or add anything. Keep street names, landmarks,
+numbers and times as spoken. If no speech can be heard, return an empty transcript.
+Set language to the language of the speech: ar-EG for Egyptian Arabic, ar for other Arabic,
+en, fr, de or it for those languages, and other for anything else."""
 
 
 def media_router(engine: Engine) -> APIRouter:
@@ -120,6 +125,7 @@ def media_router(engine: Engine) -> APIRouter:
                 data = json.loads(raw)
             except (TransportError, ValueError) as exc:
                 failure = str(exc)
+                log.warning("voice transcription with %s failed: %s", model, failure)
                 continue
             transcript = str(data.get("transcript", "")).strip()
             language = data.get("language")
