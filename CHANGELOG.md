@@ -6,8 +6,39 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [1.0.0] - 2026-12-06
+
+First complete release.
+
 ### Added
-- Backend project with settings, version source, lint, type checks and tests.
-- Greater Cairo twin (OSM arterial roads, hospitals, fire stations, WorldPop population on H3).
-- Evidence ledger, traced facts, Guardian number checker, cached Gemini client, Open-Meteo weather tool.
-- FastAPI service with /api/v1/health serving the built interface from the same origin; Dockerfile and Render Blueprint.
+- Eleven-agent LangGraph pipeline: intake, vision and context in parallel, then hazard,
+  exposure, medical, what-if, planner and comms, with three Guardian gates that send a stage
+  back (up to two returns) when a number cannot be traced to a tool.
+- Evidence ledger: every figure on screen links to the tool call that produced it.
+- Hazard models: pool fire, fireball and jet fire, TNT-equivalent blast, Gaussian plume and
+  puff with AEGL thresholds, and smoke screening; live weather from Open-Meteo.
+- City twins from open data (OSM roads and facilities, WorldPop population on H3) for Greater
+  Cairo and five documented incidents in Egypt, Jordan, Lebanon and Nigeria; Your city mode
+  builds a twin for any point.
+- Hospital assignment as an OR-Tools min-cost flow; road closures on links into the cordon.
+- Fire and smoke detector (YOLO11n trained on D-Fire, exported to ONNX): mAP50 0.759,
+  mAP50-95 0.437, precision 0.774, recall 0.692.
+- Voice reports transcribed word for word in the language spoken, Egyptian Arabic kept.
+- Ask AEGIS: questions about the live incident answered in Arabic, Egyptian Arabic, English,
+  French, German and Italian, grounded in the ledger with sources.
+- What-if mode scoring the plan against alternatives on four harm measures.
+- Incident action plan PDF in English and Arabic; public alerts sized for GSM-7 and UCS-2 SMS.
+- Map-first console with agent trace, replays of five documented incidents and an Evaluation
+  page read from a recorded run.
+- FastAPI service at /api/v1 serving the built interface from the same origin; Docker image
+  and Render Blueprint.
+- Product site with landing, How it works diagram, About page, favicon, social preview and a
+  not-found page.
+
+### Fixed
+- Input validation on twin lookup and a sanitised health endpoint.
+- Twin population drawn from every country a twin covers.
+- Chat answers give whole head counts, digits, correct accents and place names in the answer's
+  language.
