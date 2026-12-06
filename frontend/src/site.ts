@@ -44,7 +44,7 @@ export interface SiteCopy {
   pipelineCaption: string;
   filters: Record<InsideFilter, string>;
   inside: { key: string; filter: Exclude<InsideFilter, "all">; title: string; body: string }[];
-  footerLinks: { github: string; apiDocs: string; licences: string; credits: string };
+  footerLinks: { apiDocs: string; licences: string };
   nav: { console: string; modes: string; agents: string; evaluation: string; city: string; deployment: string; about: string };
   modeNames: { replay: string; whatIf: string; city: string; alerts: string };
   product: string;
@@ -172,7 +172,7 @@ const en: SiteCopy = {
     { key: "data", filter: "data", title: "Open data", body: "OpenStreetMap roads and hospitals, WorldPop population, and four reference incidents." },
     { key: "deploy", filter: "deployment", title: "One container", body: "Docker image, an open API with docs, and a console that runs in a browser." },
   ],
-  footerLinks: { github: "GitHub", apiDocs: "API docs", licences: "Licences", credits: "Photo credits" },
+  footerLinks: { apiDocs: "API docs", licences: "Licences" },
   nav: { console: "Console", modes: "Modes", agents: "Agents", evaluation: "Evaluation", city: "Your city", deployment: "Path to deployment", about: "About" },
   modeNames: { replay: "Replay", whatIf: "What-if", city: "Your city", alerts: "Alerts" },
   product: "Product",
@@ -302,7 +302,7 @@ const ar: SiteCopy = {
     { key: "data", filter: "data", title: "بيانات مفتوحة", body: "طرق ومستشفيات OpenStreetMap، وسكان WorldPop، وأربعة حوادث مرجعية." },
     { key: "deploy", filter: "deployment", title: "حاوية واحدة", body: "صورة Docker، وواجهة برمجية مفتوحة بوثائقها، ولوحة تعمل في المتصفح." },
   ],
-  footerLinks: { github: "GitHub", apiDocs: "وثائق الواجهة البرمجية", licences: "التراخيص", credits: "مصادر الصور" },
+  footerLinks: { apiDocs: "وثائق الواجهة البرمجية", licences: "التراخيص" },
   nav: { console: "لوحة القيادة", modes: "الأوضاع", agents: "الوكلاء", evaluation: "التقييم", city: "مدينتك", deployment: "الطريق إلى النشر", about: "عن المشروع" },
   modeNames: { replay: "إعادة الحادث", whatIf: "ماذا لو", city: "مدينتك", alerts: "التحذيرات" },
   product: "المنتج",
@@ -440,7 +440,7 @@ const fr: SiteCopy = {
     { key: "data", filter: "data", title: "Données ouvertes", body: "Routes et hôpitaux OpenStreetMap, population WorldPop et quatre incidents de référence." },
     { key: "deploy", filter: "deployment", title: "Un conteneur", body: "Une image Docker, une API ouverte documentée et une console dans le navigateur." },
   ],
-  footerLinks: { github: "GitHub", apiDocs: "Documentation de l'API", licences: "Licences", credits: "Crédits photo" },
+  footerLinks: { apiDocs: "Documentation de l'API", licences: "Licences" },
   nav: { console: "Console", modes: "Modes", agents: "Agents", evaluation: "Évaluation", city: "Votre ville", deployment: "Vers le déploiement", about: "À propos" },
   modeNames: { replay: "Rejouer", whatIf: "Et si", city: "Votre ville", alerts: "Alertes" },
   product: "Produit",
@@ -559,7 +559,7 @@ const de: SiteCopy = {
     { key: "data", filter: "data", title: "Offene Daten", body: "Straßen und Krankenhäuser aus OpenStreetMap, Bevölkerung aus WorldPop und vier Referenzeinsätze." },
     { key: "deploy", filter: "deployment", title: "Ein Container", body: "Ein Docker-Image, eine offene, dokumentierte API und eine Konsole im Browser." },
   ],
-  footerLinks: { github: "GitHub", apiDocs: "API-Dokumentation", licences: "Lizenzen", credits: "Bildnachweise" },
+  footerLinks: { apiDocs: "API-Dokumentation", licences: "Lizenzen" },
   nav: { console: "Konsole", modes: "Modi", agents: "Agenten", evaluation: "Auswertung", city: "Ihre Stadt", deployment: "Weg zur Bereitstellung", about: "Über uns" },
   modeNames: { replay: "Nachspielen", whatIf: "Was wäre, wenn", city: "Ihre Stadt", alerts: "Warnungen" },
   product: "Produkt",
@@ -678,7 +678,7 @@ const it: SiteCopy = {
     { key: "data", filter: "data", title: "Dati aperti", body: "Strade e ospedali da OpenStreetMap, popolazione da WorldPop e quattro incidenti di riferimento." },
     { key: "deploy", filter: "deployment", title: "Un container", body: "Un'immagine Docker, un'API aperta e documentata e una console nel browser." },
   ],
-  footerLinks: { github: "GitHub", apiDocs: "Documentazione API", licences: "Licenze", credits: "Crediti foto" },
+  footerLinks: { apiDocs: "Documentazione API", licences: "Licenze" },
   nav: { console: "Console", modes: "Modalità", agents: "Agenti", evaluation: "Valutazione", city: "La tua città", deployment: "Verso la distribuzione", about: "Chi siamo" },
   modeNames: { replay: "Rivivere", whatIf: "E se", city: "La tua città", alerts: "Avvisi" },
   product: "Prodotto",
@@ -753,7 +753,6 @@ export const INCIDENTS: { id: IncidentKey; un: string; date: string; deaths: num
   { id: "majiya-2024", un: "1203", date: "2024-10-15", deaths: 209 },
 ];
 
-export const GITHUB_URL = "https://github.com/Mustafa-elsherif/aegis-x";
 export const API_DOCS_URL = "/api/v1/docs";
 
 /** Formats an ISO date for display; Arabic uses Egyptian Arabic-Indic digits. */

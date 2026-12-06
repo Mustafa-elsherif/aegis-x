@@ -19,7 +19,6 @@ import {
   type CapabilityKey,
   DIALECT,
   formatDate,
-  GITHUB_URL,
   INCIDENTS,
   type InsideFilter,
   LANGUAGES,
@@ -29,7 +28,7 @@ import {
 } from "./site";
 import roadsUrl from "./assets/warraq-roads.svg";
 
-const LICENCES_URL = `${GITHUB_URL}/tree/main/frontend/public/licences`;
+const LICENCES_URL = "/licences/index.html";
 const CAPABILITY_ORDER: CapabilityKey[] = ["replay", "agents", "whatIf", "city", "dialect", "photo", "guardian"];
 const FILTERS: InsideFilter[] = ["all", "agents", "modes", "tools", "evaluation", "data", "deployment"];
 
@@ -257,11 +256,6 @@ export function Menu({
         <section>
           <h2>{copy.links}</h2>
           <ul>
-            <li>
-              <a href={GITHUB_URL} target="_blank" rel="noreferrer">
-                {copy.footerLinks.github}
-              </a>
-            </li>
             <li>
               <a href={API_DOCS_URL}>{copy.footerLinks.apiDocs}</a>
             </li>
@@ -696,11 +690,6 @@ function Footer({ copy }: { copy: SiteCopy }) {
         </a>
       </p>
       <ul className="site-footer-links">
-        <li>
-          <a href={GITHUB_URL} target="_blank" rel="noreferrer">
-            {copy.footerLinks.github}
-          </a>
-        </li>
         <li>
           <a href={API_DOCS_URL}>{copy.footerLinks.apiDocs}</a>
         </li>
