@@ -16,7 +16,6 @@ class Settings(BaseSettings):
     )
 
     gemini_api_key: SecretStr | None = None
-    traffic_api_key: SecretStr | None = None
     data_dir: Path = REPO_ROOT / "data"
     static_dir: Path = REPO_ROOT / "frontend" / "dist"
     runtime_dir: Path = REPO_ROOT / "data" / "runs"

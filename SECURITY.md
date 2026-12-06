@@ -17,5 +17,5 @@ You will get an answer within 7 days. Confirmed issues are fixed on `main` and n
 - The web frontend (`frontend/`).
 - The container and deployment files (`Dockerfile`, `docker-compose.yml`, `render.yaml`).
 
-API keys (`GEMINI_API_KEY`, `TRAFFIC_API_KEY`) are read only from environment variables and
-must never be committed.
+The API key (`GEMINI_API_KEY`) is read only from environment variables and must never be
+committed.

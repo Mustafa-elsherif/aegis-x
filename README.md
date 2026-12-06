@@ -30,8 +30,8 @@ The system is city-agnostic. A city is described by a **digital twin** built fro
 data (OpenStreetMap roads and hospitals, WorldPop population on an H3 grid). Adding a city means
 building its twin with the same script, not writing new code. The repository ships six twins; the
 **Al-Warraq, Giza 2026** fuel-station fire is the reference incident used throughout the
-documentation, alongside historical cases from Jordan (Aqaba 2022) and Egypt (Ramses 2019,
-Al-Tleil 2021, Majiya 2024).
+documentation, alongside historical cases from Egypt (Ramses 2019), Jordan (Aqaba 2022),
+Lebanon (Al-Tleil 2021) and Nigeria (Majiya 2024).
 
 <div align="center">
 <img src="frontend/screenshots/landing-en.png" alt="Landing page" width="880">
@@ -74,6 +74,12 @@ labelled as an estimate.
 
 Eleven agents run as a LangGraph state machine. Agents hand each other typed Pydantic objects,
 never free text. The language model reads and writes language; tools compute every number.
+
+<div align="center">
+<img src="docs/assets/architecture.svg" alt="The eleven-agent pipeline with its three Guardian gates" width="880">
+</div>
+
+The same graph in text form:
 
 ```mermaid
 flowchart LR
@@ -129,7 +135,7 @@ flowchart LR
 | 3 | Context | Weather, location resolution, twin selection | Open-Meteo API, gazetteer, twin bounding boxes |
 | 4 | Hazard | Hazard zones for the scenario | Physics tools only |
 | 5 | Exposure | People and roads inside each zone | WorldPop on H3, OSM road graph |
-| 6 | Medical | Casualty-to-hospital assignment | Road-network travel times, hospital capability table |
+| 6 | Medical | Casualty-to-hospital assignment | Road-network travel times, hospital capability table, OR-Tools min-cost flow |
 | 7 | Counterfactual | Simulates interventions and ranks them | Simulator tool; heuristic effects flagged in the ledger |
 | 8 | Planner | Builds the Incident Action Plan | Composes ledger facts only |
 | 9 | Communications | Briefings, orders and public alerts | Language model, constrained to ledger facts |
@@ -197,8 +203,8 @@ city where OpenStreetMap and WorldPop have data.
 | `warraq-2026` | Reference incident: Al-Warraq fuel-station fire, Giza |
 | `aqaba-2022` | Port chlorine release, Jordan |
 | `ramses-2019` | Flammable-liquid fire, Cairo |
-| `tleil-2021` | Explosion, Egypt |
-| `majiya-2024` | Flammable-liquid fire, Egypt |
+| `tleil-2021` | Fuel tank explosion, Akkar, Lebanon |
+| `majiya-2024` | Fuel tanker explosion, Jigawa State, Nigeria |
 
 ## Languages
 
@@ -218,12 +224,24 @@ passed to the pipeline.
 
 ## Vision
 
-The pipeline reserves a dedicated Vision agent in stage 1, running in parallel with Intake and
-Context, so image evidence from the scene (smoke colour and extent, flame presence, tanker
-markings) enters the record through the same ledger and gate 1 checks as text. In this build the
-Vision node is wired into the graph and returns no findings: no detector weights ship with the
-image, and the system does not claim image analysis it does not perform. A fire and smoke detector
-trained on an open dataset is the next model to plug into that node.
+The Vision agent runs in stage 1, in parallel with Intake and Context, so a photo from the scene
+enters the record through the same ledger and gate 1 checks as text. Its detector is a YOLO11n
+model trained on the open **D-Fire** dataset (17,221 training and 4,306 validation images, 40
+epochs at 640 px), exported to ONNX and run with ONNX Runtime on the CPU. The 10.6 MB model in
+`data/models/dfire.onnx` is loaded on the first photo, not at start-up, so the service stays inside
+a 512 MB instance. Uploads go through `POST /api/v1/photos`, which re-encodes the image and strips
+its EXIF data (location, device) before anything is stored.
+
+Measured on the D-Fire validation split (`data/models/dfire.json`):
+
+| Class | Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|---|
+| All | 0.774 | 0.692 | **0.759** | 0.437 |
+| Smoke | 0.823 | 0.768 | 0.824 | 0.509 |
+| Fire | 0.725 | 0.617 | 0.693 | 0.365 |
+
+A detection is evidence, not a verdict: it enters the ledger with its confidence and the photo it
+came from, and the commander sees the boxes drawn on the image.
 
 ## Evaluation
 
@@ -234,24 +252,33 @@ The evaluation harness runs the five reference incidents end to end and writes
 make eval
 ```
 
-Measured on 2026-12-05 over the five reference incidents (`backend/evaluation_results.json`):
+Measured on 2026-12-06 over the five reference incidents:
 
 | Measure | Target | Measured |
 |---|---|---|
-| Guardian checks | 100 % pass | 15 / 15 gates passed (5 incidents × 3) |
-| Physics validation | 100 % of published rows within tolerance | 57 / 57 physics and validation tests pass |
+| Incident classification | at least 95 % correct | **5 / 5 (100 %)** |
+| Guardian gates | every gate passes or stops the run | 14 / 15 passed; 1 returned the plan (Majiya, below) |
+| Unsupported claims | 0 | 0 reached a plan; 2 items flagged unresolved (Majiya) |
+| Physics validation | 100 % of published rows within tolerance | 56 / 56 physics tests pass |
+| End-to-end latency | at most 60 s per incident | 1.1 s average, 1.3 s max |
 | Twin coverage | at least 95 % of arterial roads | not measured by the harness |
-| End-to-end latency | at most 60 s per incident | 3.6 s average, 4.8 s max |
-| Incident classification | at least 95 % correct | **2 / 5 (40 %), below target** |
-| Unsupported claims | 0 | 1 item left unresolved in 5 runs (Majiya) |
 
-The latency figure uses the recorded LLM response cache that ships with the repo. The first
-run with an empty runtime cache averaged 11.6 s, and its slowest incident took 36 s. Classification
-is the weak point. Majiya was read as an explosion and Al-Tleil as a liquid fire. Ramses was
-left unclassified because its first report is ambiguous: intake leaves the class empty rather
-than guess. What is measured on every commit:
+| Incident | Class | Casualties routed | Hospitals used | Ledger entries | Gates |
+|---|---|---|---|---|---|
+| Aqaba 2022 | Toxic release | 265 | 2 | 22 | pass, pass, pass |
+| Majiya 2024 | Flammable-liquid fire | 99 | 0 | 26 | pass, pass, return |
+| Ramses 2019 | Flammable-liquid fire | 40 | 8 | 22 | pass, pass, pass |
+| Al-Tleil 2021 | Explosion | 79 | 2 | 23 | pass, pass, pass |
+| Al-Warraq 2026 | Flammable-liquid fire | 26 | 6 | 22 | pass, pass, pass |
 
-- **142 backend tests** (`pytest -m "not network"`), including the physics validation rows above.
+Majiya is the honest failure. Its twin, a rural stretch of the Kano to Nguru road in Jigawa State,
+contains no hospital in the open data, so the plan cannot send its 99 casualties anywhere. Gate 3 returned the
+plan to the Planner twice, then let it through with the two gaps listed as unresolved for the
+commander instead of inventing a destination. Latency was measured with the response cache on
+the evaluation machine already warm; a run that has to call the language model for every step
+takes longer, bounded by the model's response time. What is measured on every commit:
+
+- **182 backend tests** (`pytest -m "not network"`), including the 56 physics validation tests.
 - **Lint, format and static types**: ruff and mypy on the backend, TypeScript build on the frontend.
 - **Image build**: the production container is built in CI.
 
@@ -281,17 +308,18 @@ than guess. What is measured on every commit:
 
 AEGIS X ships as **one Docker image**: a Node stage builds the React interface, and a Python 3.12
 stage serves both the API and the static interface from a single FastAPI process. The image
-carries its twins and a recorded language-model response cache, so it starts and runs a reference
-incident without any external call.
+carries the six twins, the reference incidents and the ONNX fire and smoke detector; the only
+outside calls are to the language model and the weather service.
 
 ```bash
 docker compose up --build        # http://localhost:10000
 ```
 
-[`render.yaml`](render.yaml) deploys the same image to Render as a single web service with a
-health check on `/api/v1/health` and automatic deploys only after CI passes. Secrets
-(`GEMINI_API_KEY`, `TRAFFIC_API_KEY`) are set in the Render dashboard, never in the repository. The
-container runs as a non-root user.
+[`render.yaml`](render.yaml) deploys the same image to Render as a single web service (free
+plan, Frankfurt) with a health check on `/api/v1/health` and automatic deploys only after CI
+passes. Heavy libraries and the detector load on first use, so the service fits a 512 MB
+instance. The one secret, `GEMINI_API_KEY`, is set in the Render dashboard, never in the
+repository. The container runs as a non-root user.
 
 ## Path to deployment
 
@@ -324,8 +352,9 @@ make test       # backend tests
 make lint       # ruff and mypy
 ```
 
-Without a `GEMINI_API_KEY`, set `LLM_OFFLINE=true` to run the reference incidents from the
-recorded response cache.
+Copy `.env.example` to `.env` and set `GEMINI_API_KEY`. With `LLM_OFFLINE=true` no request
+leaves the machine: model calls are answered from the local response cache, and a step with no
+cached answer is reported as unavailable rather than guessed.
 
 ## Repository layout
 
@@ -340,9 +369,10 @@ backend/aegis/
   llm/         model client and response cache
   api/         FastAPI app and run engine
   state/       typed incident record and plan models
-  tools/       external tool adapters (weather)
+  tools/       tool adapters (weather, fire and smoke detector)
 frontend/      React and Vite interface
 data/          twins, reference incidents, hospital capabilities, sources
+data/models/   the ONNX detector and its model card
 docs/          design, decisions and physics validation
 ```
 
@@ -353,4 +383,6 @@ Data sources and their licences are listed in [`data/SOURCES.md`](data/SOURCES.m
 Released under the [MIT License](LICENSE). Data keeps the licence of its source: OpenStreetMap
 (ODbL 1.0), WorldPop and Open-Meteo (CC BY 4.0).
 
-Built by **Mustafa ElSherif**.
+Built by Mustafa Nabil Abdelraheem (Mustafa ElSherif), Mahmoud Hesham, Hazem Hisham Ibrahim,
+Malak Tamer and Yassin Osama, supervised by Dr. Nehal Anees, Head of the Data Science and AI
+Program, Elsewedy University of Technology (Polytechnic of Egypt).
