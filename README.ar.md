@@ -273,12 +273,16 @@ make eval
 
 <table dir="rtl">
 <tr>
-<td width="50%"><img src="frontend/screenshots/operations-ar.png" alt="عرض العمليات"><br><sub><b>العمليات.</b> التشغيل الحي: تقدم الوكلاء، ومناطق الخطر على الخريطة، وسجل الأدلة، والخطة.</sub></td>
-<td width="50%"><img src="frontend/screenshots/replay-en.png" alt="عرض الإعادة"><br><sub><b>الإعادة.</b> أي تشغيل سابق يُعاد حدثًا بحدث من السجل المحفوظ.</sub></td>
+<td width="50%"><img src="frontend/screenshots/console-ar.png" alt="لوحة التشغيل"><br><sub><b>لوحة التشغيل.</b> الخريطة أولًا: لوحة الحادثة في جانب، والوكلاء الأحد عشر برمز النداء والحالة وآخر إجراء في الجانب الآخر، وشريط المراحل وخانة اسأل AEGIS في الأسفل.</sub></td>
+<td width="50%"><img src="frontend/screenshots/agents-ar.png" alt="الوكلاء بعد التشغيل"><br><sub><b>الوكلاء.</b> بعد التشغيل يعرض كل وكيل حالته الفعلية وآخر إجراء له، وتُرسم مناطق الخطر والمسارات على الخريطة.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="frontend/screenshots/trace-ar.png" alt="تتبع الوكلاء"><br><sub><b>تتبع الوكلاء.</b> كل عقدة في المسار بمدتها المقيسة وإدخالات السجل وحكم الحارس.</sub></td>
+<td width="50%"><img src="frontend/screenshots/replay-ar.png" alt="عرض الإعادة"><br><sub><b>الإعادة.</b> سجل حادثة الوراق مدخلًا بمدخل، ولكل مدخل مصدره ودرجة الثقة فيه؛ ويمكن إعادة تشغيل المدخلات ذات التوقيت عبر الوكلاء.</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="frontend/screenshots/about-ar.png" alt="عرض حول النظام"><br><sub><b>حول النظام.</b> المنهج، ومصادر البيانات، والتراخيص، والحدود.</sub></td>
-<td width="50%"><img src="frontend/screenshots/operations-en.png" alt="عرض العمليات بالإنجليزية"><br><sub><b>الإنجليزية، من اليسار إلى اليمين.</b> عرض العمليات نفسه باللغة الثانية.</sub></td>
+<td width="50%"><img src="frontend/screenshots/console-en.png" alt="لوحة التشغيل بالإنجليزية"><br><sub><b>الإنجليزية، من اليسار إلى اليمين.</b> لوحة التشغيل نفسها باللغة الثانية.</sub></td>
 </tr>
 </table>
 

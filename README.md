@@ -256,12 +256,16 @@ than guess. What is measured on every commit:
 
 <table>
 <tr>
-<td width="50%"><img src="frontend/screenshots/operations-en.png" alt="Operations view"><br><sub><b>Operations.</b> The live run: agent progress, hazard zones on the map, the evidence ledger and the plan.</sub></td>
-<td width="50%"><img src="frontend/screenshots/replay-en.png" alt="Replay view"><br><sub><b>Replay.</b> Any past run replayed event by event from the persisted ledger.</sub></td>
+<td width="50%"><img src="frontend/screenshots/console-en.png" alt="Console"><br><sub><b>Console.</b> Map first: the incident rail on one side, the eleven agents with call sign, status and last action on the other, the pipeline strip and the Ask AEGIS bar below.</sub></td>
+<td width="50%"><img src="frontend/screenshots/agents-en.png" alt="Agents after a run"><br><sub><b>Agents.</b> After a run each agent shows its real status and last action; hazard zones and routes are drawn on the map.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="frontend/screenshots/trace-en.png" alt="Agent trace"><br><sub><b>Agent trace.</b> Every node of the graph with its measured duration, ledger entries and guardian verdict.</sub></td>
+<td width="50%"><img src="frontend/screenshots/replay-en.png" alt="Replay view"><br><sub><b>Replay.</b> The Al-Warraq record, entry by entry, each with its source and confidence; clock-time entries can be replayed through the agents.</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="frontend/screenshots/about-en.png" alt="About view"><br><sub><b>About.</b> Method, data sources, licences and limits.</sub></td>
-<td width="50%"><img src="frontend/screenshots/operations-ar.png" alt="Operations view in Arabic"><br><sub><b>Arabic, right to left.</b> The same operations view in the default language.</sub></td>
+<td width="50%"><img src="frontend/screenshots/console-ar.png" alt="Console in Arabic"><br><sub><b>Arabic, right to left.</b> The same console in the default language.</sub></td>
 </tr>
 </table>
 
