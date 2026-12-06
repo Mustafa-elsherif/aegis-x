@@ -5,12 +5,20 @@ import "./pages.css";
 
 /**
  * Backend test counts at this commit, from `uv run pytest -m "not network"`:
- * tests/physics 56 passed, tests/guardian 14 passed, whole suite 149 passed.
+ * tests/physics 56 passed (pool fire, fireball and TNT checked against TNO and CCPS
+ * worked examples at 10% tolerance), tests/guardian 14 passed, whole suite 149 passed.
  * The evaluation harness does not run the unit suite, so these are kept here
  * and updated when the suite changes.
  */
 const PHYSICS_TESTS = 56;
 const BACKEND_TESTS = 149;
+/**
+ * Planted contradictions in the unit suite that must come out as conflicts:
+ * two disagreeing class extractions and two far-apart pins (tests/agents/test_intake.py),
+ * a conflicting ledger fact (tests/state/test_facts_ledger.py) and the disputed
+ * Al-Warraq load (tests/test_incident_files.py).
+ */
+const CONFLICT_TESTS = 4;
 
 type Status = "met" | "below" | "unmeasured";
 
@@ -24,12 +32,14 @@ type Copy = {
   measured: string;
   status: string;
   statuses: Record<Status, string>;
-  gates: { label: string; target: string; value: (ok: number, all: number, n: number) => string };
-  physics: { label: string; target: string; value: (n: number, total: number) => string };
-  twin: { label: string; target: string; value: string };
-  latency: { label: string; target: string; value: (avg: string, max: string) => string };
-  classification: { label: string; target: string; value: (ok: number, all: number, pct: string) => string };
   claims: { label: string; target: string; value: (n: number, runs: number) => string };
+  intake: { label: string; target: string; value: (ok: number, all: number, pct: string) => string };
+  conflicts: { label: string; target: string; value: (n: number) => string };
+  physics: { label: string; target: string; value: (n: number, total: number) => string };
+  feasibility: { label: string; target: string; value: (ok: number, all: number, n: number) => string };
+  replay: { label: string; target: string; value: (n: number) => string };
+  latency: { label: string; target: string; value: (avg: string, max: string) => string };
+  languages: { label: string; target: string; value: (n: number) => string };
   casesTitle: string;
   cols: {
     incident: string;
@@ -57,36 +67,51 @@ const COPY: Record<Lang, Copy> = {
     runAt: "Run recorded",
     loading: "Loading the evaluation run.",
     missing: "No evaluation run is stored on this server yet. Run the evaluation harness in the backend to create one.",
-    metricsTitle: "Targets from the brief",
+    metricsTitle: "Targets from the proposal",
     target: "Target",
     measured: "Measured",
     status: "Status",
     statuses: { met: "Met", below: "Below target", unmeasured: "Not measured" },
-    gates: {
-      label: "Guardian gates",
-      target: "Every gate passes",
-      value: (ok, all, n) => `${ok} of ${all} gates passed across ${n} incidents`,
-    },
-    physics: {
-      label: "Physics validation",
-      target: "Every physics test passes",
-      value: (n, total) => `${n} of ${n} physics tests pass, ${total} backend tests in total`,
-    },
-    twin: { label: "City twin coverage", target: "95% of arterial roads", value: "The harness does not measure this yet" },
-    latency: {
-      label: "Time to a checked plan",
-      target: "60 seconds or less",
-      value: (avg, max) => `${avg} on average, ${max} at most`,
-    },
-    classification: {
-      label: "Incident classification",
-      target: "95% correct",
-      value: (ok, all, pct) => `${ok} of ${all} correct (${pct})`,
-    },
     claims: {
       label: "Unsupported claims",
-      target: "None",
-      value: (n, runs) => `${n} item left open across ${runs} runs`,
+      target: "Zero, every brief checked against the ledger",
+      value: (n, runs) => `${n} item held open by the guardian across ${runs} runs`,
+    },
+    intake: {
+      label: "Intake accuracy",
+      target: "Field-level F1 per language on 150 labelled reports",
+      value: (ok, all, pct) =>
+        `The labelled report set is not built yet. Incident class right in ${ok} of ${all} reference runs (${pct})`,
+    },
+    conflicts: {
+      label: "Conflict detection",
+      target: "Every planted contradiction flagged",
+      value: (n) => `${n} of ${n} planted contradictions flagged in the intake and ledger tests`,
+    },
+    physics: {
+      label: "Physical models",
+      target: "Within 10% of published worked examples",
+      value: (n, total) => `${n} physics tests pass against TNO and CCPS worked examples at 10% tolerance, ${total} backend tests in total`,
+    },
+    feasibility: {
+      label: "Plan feasibility",
+      target: "No route, zone or capacity violations",
+      value: (ok, all, n) => `${ok} of ${all} guardian gates passed across ${n} incidents`,
+    },
+    replay: {
+      label: "Replay fidelity",
+      target: "Shown in the demo",
+      value: (n) => `${n} reference incidents replay entry by entry in the Replay view, each entry with its source`,
+    },
+    latency: {
+      label: "Latency",
+      target: "Under 60 seconds from first report to first checked plan",
+      value: (avg, max) => `${avg} on average, ${max} at most`,
+    },
+    languages: {
+      label: "Languages",
+      target: "Reviewed by native speakers before the final",
+      value: (n) => `Warnings written in ${n} languages in every run. Speaker review not done yet`,
     },
     casesTitle: "Incident by incident",
     cols: {
@@ -128,31 +153,46 @@ const COPY: Record<Lang, Copy> = {
     measured: "المقيس",
     status: "الحالة",
     statuses: { met: "متحقق", below: "دون الهدف", unmeasured: "غير مقيس" },
-    gates: {
-      label: "بوابات الحارس",
-      target: "تنجح كل بوابة",
-      value: (ok, all, n) => `${ok} من ${all} بوابة ناجحة في ${n} حوادث`,
-    },
-    physics: {
-      label: "التحقق الفيزيائي",
-      target: "تنجح كل الاختبارات الفيزيائية",
-      value: (n, total) => `${n} من ${n} اختبارًا فيزيائيًا ناجحًا، و${total} اختبارًا للخادم إجمالًا`,
-    },
-    twin: { label: "تغطية التوأم الرقمي للمدينة", target: "95٪ من الطرق الرئيسية", value: "لا تقيسها أداة التقييم بعد" },
-    latency: {
-      label: "الوقت حتى خطة مراجَعة",
-      target: "60 ثانية أو أقل",
-      value: (avg, max) => `${avg} في المتوسط، و${max} كحد أقصى`,
-    },
-    classification: {
-      label: "تصنيف الحادثة",
-      target: "95٪ صحيحة",
-      value: (ok, all, pct) => `${ok} من ${all} صحيحة (${pct})`,
-    },
     claims: {
       label: "ادعاءات بلا سند",
-      target: "صفر",
-      value: (n, runs) => `${n} بند مفتوح في ${runs} تشغيلات`,
+      target: "صفر، وكل موجز يُراجع مقابل سجل الحقائق",
+      value: (n, runs) => `${n} بند أبقاه الحارس مفتوحًا عبر ${runs} تشغيلات`,
+    },
+    intake: {
+      label: "دقة الاستقبال",
+      target: "مقياس F1 لكل حقل ولكل لغة على 150 بلاغًا موسومًا",
+      value: (ok, all, pct) =>
+        `مجموعة البلاغات الموسومة لم تُبنَ بعد. صُنّفت الحادثة صحيحًا في ${ok} من ${all} تشغيلات مرجعية (${pct})`,
+    },
+    conflicts: {
+      label: "كشف التعارض",
+      target: "رصد كل تناقض مزروع",
+      value: (n) => `رُصدت ${n} من ${n} تناقضات مزروعة في اختبارات الاستقبال وسجل الحقائق`,
+    },
+    physics: {
+      label: "النماذج الفيزيائية",
+      target: "في حدود 10% من الأمثلة المحلولة المنشورة",
+      value: (n, total) => `${n} اختبارًا فيزيائيًا تنجح مقابل أمثلة TNO وCCPS المحلولة بهامش 10%، و${total} اختبارًا في الخادم إجمالًا`,
+    },
+    feasibility: {
+      label: "قابلية تنفيذ الخطة",
+      target: "لا مخالفة في المسارات أو المناطق أو السعات",
+      value: (ok, all, n) => `نجحت ${ok} من ${all} بوابات حارس عبر ${n} حوادث`,
+    },
+    replay: {
+      label: "أمانة إعادة التشغيل",
+      target: "تُعرض في العرض التجريبي",
+      value: (n) => `${n} حوادث مرجعية تُعاد خطوة بخطوة في صفحة إعادة التشغيل، ولكل خطوة مصدرها`,
+    },
+    latency: {
+      label: "زمن الاستجابة",
+      target: "أقل من 60 ثانية من أول بلاغ إلى أول خطة مُتحقق منها",
+      value: (avg, max) => `${avg} في المتوسط، و${max} كحد أقصى`,
+    },
+    languages: {
+      label: "اللغات",
+      target: "مراجعة متحدثين أصليين قبل النهائي",
+      value: (n) => `تُكتب التحذيرات بـ${n} لغات في كل تشغيل. لم تتم مراجعة المتحدثين بعد`,
     },
     casesTitle: "حادثة بحادثة",
     cols: {
@@ -189,36 +229,51 @@ const COPY: Record<Lang, Copy> = {
     runAt: "Exécution enregistrée",
     loading: "Chargement de l'évaluation.",
     missing: "Aucune évaluation n'est encore stockée sur ce serveur. Lancez le banc d'évaluation du backend pour en créer une.",
-    metricsTitle: "Objectifs du cahier des charges",
+    metricsTitle: "Objectifs de la proposition",
     target: "Objectif",
     measured: "Mesuré",
     status: "Statut",
     statuses: { met: "Atteint", below: "Sous l'objectif", unmeasured: "Non mesuré" },
-    gates: {
-      label: "Portes du gardien",
-      target: "Chaque porte passe",
-      value: (ok, all, n) => `${ok} portes sur ${all} passées sur ${n} incidents`,
+    claims: {
+      label: "Affirmations sans source",
+      target: "Zéro, chaque note vérifiée contre le registre",
+      value: (n, runs) => `${n} élément laissé ouvert par le gardien sur ${runs} exécutions`,
+    },
+    intake: {
+      label: "Précision de la saisie",
+      target: "F1 par champ et par langue sur 150 signalements annotés",
+      value: (ok, all, pct) =>
+        `Le jeu de signalements annotés n'est pas encore constitué. Classe d'incident correcte dans ${ok} exécutions de référence sur ${all} (${pct})`,
+    },
+    conflicts: {
+      label: "Détection des conflits",
+      target: "Chaque contradiction introduite est signalée",
+      value: (n) => `${n} contradictions introduites sur ${n} signalées dans les tests de saisie et du registre`,
     },
     physics: {
-      label: "Validation physique",
-      target: "Chaque test physique passe",
-      value: (n, total) => `${n} tests physiques sur ${n} passent, ${total} tests backend au total`,
+      label: "Modèles physiques",
+      target: "À moins de 10 % des exemples résolus publiés",
+      value: (n, total) => `${n} tests physiques réussis face aux exemples résolus TNO et CCPS à 10 % près, ${total} tests backend au total`,
     },
-    twin: { label: "Couverture du jumeau urbain", target: "95 % des axes principaux", value: "Le banc ne le mesure pas encore" },
+    feasibility: {
+      label: "Faisabilité du plan",
+      target: "Aucune violation d'itinéraire, de zone ou de capacité",
+      value: (ok, all, n) => `${ok} portes du gardien sur ${all} franchies sur ${n} incidents`,
+    },
+    replay: {
+      label: "Fidélité de la relecture",
+      target: "Montrée pendant la démonstration",
+      value: (n) => `${n} incidents de référence rejoués entrée par entrée dans la vue Relecture, chaque entrée avec sa source`,
+    },
     latency: {
-      label: "Délai jusqu'à un plan vérifié",
-      target: "60 secondes ou moins",
+      label: "Latence",
+      target: "Moins de 60 secondes du premier signalement au premier plan vérifié",
       value: (avg, max) => `${avg} en moyenne, ${max} au maximum`,
     },
-    classification: {
-      label: "Classification de l'incident",
-      target: "95 % correctes",
-      value: (ok, all, pct) => `${ok} sur ${all} correctes (${pct})`,
-    },
-    claims: {
-      label: "Affirmations non étayées",
-      target: "Aucune",
-      value: (n, runs) => `${n} point resté ouvert sur ${runs} exécutions`,
+    languages: {
+      label: "Langues",
+      target: "Relues par des locuteurs natifs avant la finale",
+      value: (n) => `Alertes rédigées en ${n} langues à chaque exécution. Relecture par des locuteurs pas encore faite`,
     },
     casesTitle: "Incident par incident",
     cols: {
@@ -255,36 +310,51 @@ const COPY: Record<Lang, Copy> = {
     runAt: "Lauf aufgezeichnet",
     loading: "Evaluierung wird geladen.",
     missing: "Auf diesem Server ist noch kein Evaluierungslauf gespeichert. Starten Sie das Evaluierungswerkzeug im Backend, um einen zu erzeugen.",
-    metricsTitle: "Ziele aus der Aufgabenstellung",
+    metricsTitle: "Ziele aus dem Projektvorschlag",
     target: "Ziel",
     measured: "Gemessen",
     status: "Status",
     statuses: { met: "Erreicht", below: "Unter dem Ziel", unmeasured: "Nicht gemessen" },
-    gates: {
-      label: "Wächter-Tore",
-      target: "Jedes Tor besteht",
-      value: (ok, all, n) => `${ok} von ${all} Toren bestanden in ${n} Vorfällen`,
-    },
-    physics: {
-      label: "Physikalische Validierung",
-      target: "Jeder Physiktest besteht",
-      value: (n, total) => `${n} von ${n} Physiktests bestehen, ${total} Backend-Tests insgesamt`,
-    },
-    twin: { label: "Abdeckung des Stadtzwillings", target: "95 % der Hauptstraßen", value: "Das Werkzeug misst das noch nicht" },
-    latency: {
-      label: "Zeit bis zum geprüften Plan",
-      target: "60 Sekunden oder weniger",
-      value: (avg, max) => `${avg} im Mittel, höchstens ${max}`,
-    },
-    classification: {
-      label: "Klassifizierung des Vorfalls",
-      target: "95 % korrekt",
-      value: (ok, all, pct) => `${ok} von ${all} korrekt (${pct})`,
-    },
     claims: {
       label: "Unbelegte Aussagen",
-      target: "Keine",
-      value: (n, runs) => `${n} offener Punkt in ${runs} Läufen`,
+      target: "Null, jede Lagemeldung gegen das Faktenregister geprüft",
+      value: (n, runs) => `${n} Punkt vom Wächter offen gehalten über ${runs} Läufe`,
+    },
+    intake: {
+      label: "Genauigkeit der Erfassung",
+      target: "F1 je Feld und Sprache auf 150 annotierten Meldungen",
+      value: (ok, all, pct) =>
+        `Der annotierte Meldungssatz ist noch nicht erstellt. Vorfallsklasse in ${ok} von ${all} Referenzläufen richtig (${pct})`,
+    },
+    conflicts: {
+      label: "Erkennung von Widersprüchen",
+      target: "Jeder eingebaute Widerspruch wird markiert",
+      value: (n) => `${n} von ${n} eingebauten Widersprüchen in den Erfassungs- und Registertests markiert`,
+    },
+    physics: {
+      label: "Physikalische Modelle",
+      target: "Innerhalb von 10 % der veröffentlichten Rechenbeispiele",
+      value: (n, total) => `${n} Physiktests bestehen gegen die Rechenbeispiele von TNO und CCPS mit 10 % Toleranz, ${total} Backend-Tests insgesamt`,
+    },
+    feasibility: {
+      label: "Umsetzbarkeit des Plans",
+      target: "Keine Verstöße gegen Routen, Zonen oder Kapazitäten",
+      value: (ok, all, n) => `${ok} von ${all} Wächter-Prüfungen bestanden über ${n} Vorfälle`,
+    },
+    replay: {
+      label: "Treue der Wiedergabe",
+      target: "In der Vorführung gezeigt",
+      value: (n) => `${n} Referenzvorfälle werden in der Wiedergabe Eintrag für Eintrag abgespielt, jeder Eintrag mit Quelle`,
+    },
+    latency: {
+      label: "Latenz",
+      target: "Unter 60 Sekunden von der ersten Meldung bis zum ersten geprüften Plan",
+      value: (avg, max) => `${avg} im Mittel, ${max} höchstens`,
+    },
+    languages: {
+      label: "Sprachen",
+      target: "Vor dem Finale von Muttersprachlern geprüft",
+      value: (n) => `Warnungen in ${n} Sprachen bei jedem Lauf. Prüfung durch Muttersprachler noch nicht erfolgt`,
     },
     casesTitle: "Vorfall für Vorfall",
     cols: {
@@ -321,36 +391,51 @@ const COPY: Record<Lang, Copy> = {
     runAt: "Esecuzione registrata",
     loading: "Caricamento della valutazione.",
     missing: "Su questo server non è ancora salvata alcuna valutazione. Avvia lo strumento di valutazione nel backend per crearne una.",
-    metricsTitle: "Obiettivi del capitolato",
+    metricsTitle: "Obiettivi della proposta",
     target: "Obiettivo",
     measured: "Misurato",
     status: "Stato",
     statuses: { met: "Raggiunto", below: "Sotto l'obiettivo", unmeasured: "Non misurato" },
-    gates: {
-      label: "Varchi del guardiano",
-      target: "Ogni varco passa",
-      value: (ok, all, n) => `${ok} varchi su ${all} superati in ${n} incidenti`,
+    claims: {
+      label: "Affermazioni senza fonte",
+      target: "Zero, ogni nota verificata sul registro dei fatti",
+      value: (n, runs) => `${n} elemento tenuto aperto dal guardiano su ${runs} esecuzioni`,
+    },
+    intake: {
+      label: "Accuratezza dell'acquisizione",
+      target: "F1 per campo e per lingua su 150 segnalazioni etichettate",
+      value: (ok, all, pct) =>
+        `Il set di segnalazioni etichettate non è ancora pronto. Classe dell'incidente corretta in ${ok} esecuzioni di riferimento su ${all} (${pct})`,
+    },
+    conflicts: {
+      label: "Rilevamento dei conflitti",
+      target: "Ogni contraddizione inserita viene segnalata",
+      value: (n) => `${n} contraddizioni inserite su ${n} segnalate nei test di acquisizione e del registro`,
     },
     physics: {
-      label: "Validazione fisica",
-      target: "Ogni test fisico passa",
-      value: (n, total) => `${n} test fisici su ${n} passano, ${total} test backend in totale`,
+      label: "Modelli fisici",
+      target: "Entro il 10% degli esempi risolti pubblicati",
+      value: (n, total) => `${n} test fisici superati sugli esempi risolti TNO e CCPS con tolleranza del 10%, ${total} test backend in totale`,
     },
-    twin: { label: "Copertura del gemello urbano", target: "95% delle strade principali", value: "Lo strumento non lo misura ancora" },
+    feasibility: {
+      label: "Fattibilità del piano",
+      target: "Nessuna violazione di percorsi, zone o capacità",
+      value: (ok, all, n) => `${ok} controlli del guardiano superati su ${all} in ${n} incidenti`,
+    },
+    replay: {
+      label: "Fedeltà della riproduzione",
+      target: "Mostrata nella dimostrazione",
+      value: (n) => `${n} incidenti di riferimento riprodotti voce per voce nella vista Riproduzione, ogni voce con la sua fonte`,
+    },
     latency: {
-      label: "Tempo fino a un piano verificato",
-      target: "60 secondi o meno",
+      label: "Latenza",
+      target: "Meno di 60 secondi dalla prima segnalazione al primo piano verificato",
       value: (avg, max) => `${avg} in media, ${max} al massimo`,
     },
-    classification: {
-      label: "Classificazione dell'incidente",
-      target: "95% corrette",
-      value: (ok, all, pct) => `${ok} su ${all} corrette (${pct})`,
-    },
-    claims: {
-      label: "Affermazioni non supportate",
-      target: "Nessuna",
-      value: (n, runs) => `${n} punto rimasto aperto in ${runs} esecuzioni`,
+    languages: {
+      label: "Lingue",
+      target: "Riviste da madrelingua prima della finale",
+      value: (n) => `Allerte scritte in ${n} lingue a ogni esecuzione. Revisione dei madrelingua non ancora fatta`,
     },
     casesTitle: "Incidente per incidente",
     cols: {
@@ -393,13 +478,28 @@ function metrics(run: EvaluationRun, c: Copy, lang: Lang): Metric[] {
   const s = run.summary;
   const sec = (v: number) => c.seconds(formatNumber(v, lang, 1));
   const pct = (v: number) => `${formatNumber(v * 100, lang)}%`;
+  const langs = Math.min(...run.results.map((r) => r.languages_generated.length));
   return [
     {
-      key: "gates",
-      label: c.gates.label,
-      target: c.gates.target,
-      value: c.gates.value(gatesOk, gates.length, n),
-      status: gatesOk === gates.length && s.all_gates_pass ? "met" : "below",
+      key: "claims",
+      label: c.claims.label,
+      target: c.claims.target,
+      value: c.claims.value(s.total_unresolved_items, n),
+      status: s.total_unresolved_items === 0 ? "met" : "below",
+    },
+    {
+      key: "intake",
+      label: c.intake.label,
+      target: c.intake.target,
+      value: c.intake.value(s.classification_correct, s.classification_total, pct(s.classification_accuracy)),
+      status: "unmeasured",
+    },
+    {
+      key: "conflicts",
+      label: c.conflicts.label,
+      target: c.conflicts.target,
+      value: c.conflicts.value(CONFLICT_TESTS),
+      status: "met",
     },
     {
       key: "physics",
@@ -408,27 +508,27 @@ function metrics(run: EvaluationRun, c: Copy, lang: Lang): Metric[] {
       value: c.physics.value(PHYSICS_TESTS, BACKEND_TESTS),
       status: "met",
     },
-    { key: "twin", label: c.twin.label, target: c.twin.target, value: c.twin.value, status: "unmeasured" },
+    {
+      key: "feasibility",
+      label: c.feasibility.label,
+      target: c.feasibility.target,
+      value: c.feasibility.value(gatesOk, gates.length, n),
+      status: gatesOk === gates.length && s.all_gates_pass ? "met" : "below",
+    },
+    { key: "replay", label: c.replay.label, target: c.replay.target, value: c.replay.value(n), status: "met" },
     {
       key: "latency",
       label: c.latency.label,
       target: c.latency.target,
       value: c.latency.value(sec(s.avg_latency_s), sec(maxLatency)),
-      status: maxLatency <= 60 ? "met" : "below",
+      status: maxLatency < 60 ? "met" : "below",
     },
     {
-      key: "classification",
-      label: c.classification.label,
-      target: c.classification.target,
-      value: c.classification.value(s.classification_correct, s.classification_total, pct(s.classification_accuracy)),
-      status: s.classification_accuracy >= 0.95 ? "met" : "below",
-    },
-    {
-      key: "claims",
-      label: c.claims.label,
-      target: c.claims.target,
-      value: c.claims.value(s.total_unresolved_items, n),
-      status: s.total_unresolved_items === 0 ? "met" : "below",
+      key: "languages",
+      label: c.languages.label,
+      target: c.languages.target,
+      value: c.languages.value(langs),
+      status: "unmeasured",
     },
   ];
 }
