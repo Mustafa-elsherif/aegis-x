@@ -263,6 +263,8 @@ def _build_sectors(hazard: HazardAssessment, exposure: Exposure) -> list[dict[st
         sectors.append(
             {
                 "sector": f"القطاع {i} ({KIND_AR[zone.kind]} {LEVEL_AR[zone.level]})",
+                "kind": zone.kind,
+                "level": zone.level,
                 "model": zone.model,
                 "hazard": MODEL_AR.get(zone.model, zone.model),
                 "distance_m": zone.distance_m,

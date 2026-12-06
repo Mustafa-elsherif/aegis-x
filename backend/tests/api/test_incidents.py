@@ -113,3 +113,18 @@ def test_city_profile_reports_real_twin_figures(api: TestClient) -> None:
 
 def test_city_rejects_out_of_range_coordinates(api: TestClient) -> None:
     assert api.get("/api/v1/city", params={"lat": 95, "lon": 31.21}).status_code == 422
+
+
+def test_iap_pdf_follows_the_requested_language(api: TestClient) -> None:
+    run_id = api.post("/api/v1/incidents", json={"reports": [REPORT]}).json()["id"]
+    wait_done(api, run_id)
+    en = api.get(f"/api/v1/incidents/{run_id}/iap.pdf", params={"lang": "en"})
+    assert en.status_code == 200
+    assert en.headers["content-type"] == "application/pdf"
+    assert b"/Lang (en)" in en.content
+    ar = api.get(f"/api/v1/incidents/{run_id}/iap.pdf")
+    assert b"/Lang (ar)" in ar.content
+    eg = api.get(f"/api/v1/incidents/{run_id}/iap.pdf", params={"lang": "ar-EG"})
+    assert b"/Lang (ar)" in eg.content
+    bad = api.get(f"/api/v1/incidents/{run_id}/iap.pdf", params={"lang": "../../x"})
+    assert bad.status_code == 422

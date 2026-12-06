@@ -12,13 +12,14 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from aegis.api.chat import run_chat
 from aegis.api.engine import Engine
 from aegis.api.iap_pdf import generate_iap_pdf
+from aegis.api.iap_text import normalise_lang
 from aegis.state.incident import Channel, Lang, Report
 
 FINAL_EVENTS = {"run.finished", "run.failed"}
@@ -194,18 +195,22 @@ def incidents_router(engine: Engine) -> APIRouter:
         return {"baseline": baseline, "scenarios": scenarios}
 
     @router.get("/incidents/{run_id}/iap.pdf")
-    async def get_iap_pdf(run_id: str) -> StreamingResponse:
+    async def get_iap_pdf(
+        run_id: str,
+        lang: str = Query("ar", max_length=8, pattern=r"^[A-Za-z]{2}(-[A-Za-z]{2,3})?$"),
+    ) -> StreamingResponse:
         run = engine.store.run(run_id)
         if run is None:
             raise HTTPException(404, "Run not found.")
         iap = run.get("state", {}).get("iap")
         if not iap:
             raise HTTPException(404, "IAP not generated yet.")
-        pdf_bytes = await asyncio.to_thread(generate_iap_pdf, iap, run)
+        code = normalise_lang(lang)
+        pdf_bytes = await asyncio.to_thread(generate_iap_pdf, iap, run, code)
         return StreamingResponse(
             iter([pdf_bytes]),
             media_type="application/pdf",
-            headers={"Content-Disposition": f'inline; filename="iap-{run_id}.pdf"'},
+            headers={"Content-Disposition": f'inline; filename="iap-{run_id}-{code}.pdf"'},
         )
 
     @router.post("/incidents/{run_id}/chat")

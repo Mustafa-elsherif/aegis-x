@@ -645,7 +645,7 @@ ${heard}` : heard))}
           (state.communications && runId ? (
             <>
               <AlertsPanel comms={state.communications} lang={lang} t={t} />
-              <IapButton runId={runId} t={t} />
+              <IapButton runId={runId} lang={lang} t={t} />
             </>
           ) : (
             <p className="console-hint">{c.alertsWaiting}</p>

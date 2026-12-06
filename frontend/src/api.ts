@@ -333,8 +333,8 @@ export async function getWhatIfScenarios(runId: string): Promise<{
   return json(resp);
 }
 
-export async function generateIapPdf(runId: string): Promise<Blob> {
-  const resp = await fetch(`/api/v1/incidents/${runId}/iap.pdf`);
+export async function generateIapPdf(runId: string, lang: string): Promise<Blob> {
+  const resp = await fetch(`/api/v1/incidents/${runId}/iap.pdf?lang=${encodeURIComponent(lang)}`);
   if (!resp.ok) throw new Error("Failed to generate PDF");
   return resp.blob();
 }
