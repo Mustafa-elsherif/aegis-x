@@ -5,6 +5,8 @@ title:
 date: "2024-10-15"
 timezone: Africa/Lagos
 class: flammable_liquid_fire
+# The timeline line a witness at the scene could have phoned in first (0-based).
+first_report: 1
 location:
   lat: 12.3090
   lon: 9.4640

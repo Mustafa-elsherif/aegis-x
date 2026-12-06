@@ -5,6 +5,8 @@ title:
 date: "2021-08-15"
 timezone: Asia/Beirut
 class: explosion
+# The timeline line a witness at the scene could have phoned in first (0-based).
+first_report: 3
 location:
   lat: 34.5953
   lon: 36.1411

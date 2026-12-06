@@ -56,6 +56,7 @@ class Incident(Strict):
         "large_fire_smoke",
         "mass_casualty",
     ]
+    first_report: int
     location: Location
     timeline: list[Entry]
     key_figures: list[Figure]
@@ -77,6 +78,10 @@ def test_incident_file_follows_schema(name: str) -> None:
     assert incident.id == name
     assert len(incident.timeline) >= 5
     assert all(e.fact.ar.strip() and e.fact.en.strip() for e in incident.timeline)
+    assert 0 <= incident.first_report < len(incident.timeline)
+    # The evaluation sends this line as the first call: it must not name the class.
+    first = incident.timeline[incident.first_report].fact.en.lower()
+    assert incident.hazard_class.replace("_", " ") not in first
 
 
 def test_warraq_load_is_recorded_as_conflicting() -> None:

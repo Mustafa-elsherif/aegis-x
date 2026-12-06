@@ -5,6 +5,8 @@ title:
 date: "2022-06-27"
 timezone: Asia/Amman
 class: toxic_release
+# The timeline line a witness at the scene could have phoned in first (0-based).
+first_report: 0
 location:
   lat: 29.3629
   lon: 34.9626

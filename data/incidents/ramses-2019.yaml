@@ -5,6 +5,8 @@ title:
 date: "2019-02-27"
 timezone: Africa/Cairo
 class: flammable_liquid_fire
+# The timeline line a witness at the scene could have phoned in first (0-based).
+first_report: 1
 location:
   lat: 30.0631
   lon: 31.2467

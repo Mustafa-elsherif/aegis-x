@@ -5,11 +5,13 @@ and captures real measured metrics for the Evaluation screen.
 """
 
 import json
+import re
 import time
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import yaml
 
@@ -43,57 +45,35 @@ def load_incident_yaml(path: Path) -> dict[str, Any]:
         return yaml.safe_load(f)
 
 
+def _clock(value: str) -> tuple[int, int] | None:
+    match = re.search(r"(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])", value)
+    return (int(match[1]), int(match[2])) if match else None
+
+
 def create_report_from_incident(incident: dict[str, Any]) -> Report:
+    """The first call as a witness at the scene would make it: where, what they saw, and the
+    injured count. The fact is the sourced timeline line named by `first_report`; the
+    reference class label is never put in the text, so classification is not given away."""
     loc = incident["location"]
-    # Use the first timeline entry time if available, otherwise use date at noon
-    timeline = incident.get("timeline", [])
-    if timeline and timeline[0].get("time"):
-        try:
-            # Try to parse time like "18:08" or "15:15"
-            time_str = timeline[0]["time"]
-            if ":" in time_str and len(time_str) == 5:
-                hour, minute = map(int, time_str.split(":"))
-                date_str = incident["date"]
-                year, month, day = map(int, date_str.split("-"))
-                received_at = datetime(year, month, day, hour, minute, tzinfo=UTC)
-            else:
-                # Fallback to date at noon
-                date_str = incident["date"]
-                year, month, day = map(int, date_str.split("-"))
-                received_at = datetime(year, month, day, 12, 0, tzinfo=UTC)
-        except Exception:
-            date_str = incident["date"]
-            year, month, day = map(int, date_str.split("-"))
-            received_at = datetime(year, month, day, 12, 0, tzinfo=UTC)
-    else:
-        date_str = incident["date"]
-        year, month, day = map(int, date_str.split("-"))
-        received_at = datetime(year, month, day, 12, 0, tzinfo=UTC)
+    timeline = incident["timeline"]
+    entry = timeline[incident.get("first_report", 0)]
 
-    # Extract casualty count from key_figures
-    casualties = 0
-    for kf in incident.get("key_figures", []):
-        if kf.get("name") == "injured":
-            try:
-                # Parse the value (could be "251", "over 300", "more than 260", etc.)
-                val = kf.get("value", "")
-                if val.isdigit():
-                    casualties = int(val)
-                elif "over" in val.lower():
-                    casualties = int(val.lower().replace("over", "").strip())
-                elif "more than" in val.lower():
-                    casualties = int(val.lower().replace("more than", "").strip())
-                elif "more" in val.lower():
-                    # "300+" or similar
-                    casualties = int("".join(filter(str.isdigit, val)))
-                break
-            except Exception:
-                pass
+    # Local clock time of the first report, else the recorded start time, else local noon.
+    clock = _clock(entry["time"])
+    for figure in incident.get("key_figures", []):
+        if clock is None and figure["name"] == "start_time":
+            clock = _clock(figure["value"])
+    hour, minute = clock or (12, 0)
+    year, month, day = map(int, incident["date"].split("-"))
+    local = datetime(year, month, day, hour, minute, tzinfo=ZoneInfo(incident["timezone"]))
 
-    # The report reads like a first call: where it is and what the first witness saw.
-    # The reference class label is never put in the text, so classification is not given away.
-    first_fact = timeline[0]["fact"]["ar"] if timeline else ""
-    text_ar = f"{loc['description']['ar']}. {first_fact} {casualties} مصاب"
+    injured = next(
+        (f["value"] for f in incident.get("key_figures", []) if f["name"] == "injured"), ""
+    )
+    count = re.search(r"\d[\d,]*", injured)
+    text_ar = f"{loc['description']['ar']}. {entry['fact']['ar']}"
+    if count:
+        text_ar += f" {count[0].replace(',', '')} مصاب"
 
     return Report(
         text=text_ar,
@@ -101,7 +81,7 @@ def create_report_from_incident(incident: dict[str, Any]) -> Report:
         channel="call",
         lat=loc["lat"],
         lon=loc["lon"],
-        received_at=received_at,
+        received_at=local.astimezone(UTC),
     )
 
 
