@@ -109,16 +109,17 @@ def _build_closures(
         name = _road_name(attr) or f"وصلة {row}"
         if name in seen:
             continue
-        seen.add(name)
+        # A link that only grazes the cordon edge has no stretch to shut: the point picked on
+        # it would land on the boundary and drift outside once rounded, so it is passed over.
         inside = network.edge_geometry(row).intersection(red)
-        point = (
-            inside.representative_point()
-            if not inside.is_empty
-            else network.edge_geometry(row).centroid
-        )
-        closures.append(
-            {"edge_id": row, "lat": round(point.y, 6), "lon": round(point.x, 6), "road_name": name}
-        )
+        if inside.is_empty or inside.length == 0:
+            continue
+        point = inside.representative_point()
+        lat, lon = round(point.y, 6), round(point.x, 6)
+        if not red.intersects(Point(lon, lat)):
+            continue
+        seen.add(name)
+        closures.append({"edge_id": row, "lat": lat, "lon": lon, "road_name": name})
         if len(closures) == MAX_CLOSURES:
             break
     return closures
