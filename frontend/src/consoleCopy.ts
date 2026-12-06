@@ -33,10 +33,21 @@ export interface ConsoleCopy {
   city: { title: string; hint: string; roads: string; residents: string; hospitals: string; radius: string; twin: string };
   whatIfWaiting: string;
   alertsWaiting: string;
+  photo: {
+    attach: string;
+    remove: string;
+    uploading: string;
+    clear: string;
+    unavailable: string;
+    fire: string;
+    smoke: string;
+    alt: string;
+  };
   /** One-line "last action" summaries, built only from values the run produced. */
   action: {
     intake: (cls: string, substance: string) => string;
     vision: string;
+    visionSeen: (photos: string, seen: string) => string;
     context: (speed: string, from: string, stability: string) => string;
     hazard: (zones: string, farthest: string) => string;
     exposure: (low: string, high: string) => string;
@@ -90,9 +101,20 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     },
     whatIfWaiting: "تظهر البدائل بعد انتهاء التشغيل.",
     alertsWaiting: "تظهر الرسائل بعد أن يكتب وكيل الاتصالات.",
+    photo: {
+      attach: "إرفاق صورة",
+      remove: "إزالة الصورة",
+      uploading: "جار فحص الصورة",
+      clear: "لم يكتشف النموذج نارا أو دخانا في الصورة",
+      unavailable: "نموذج الرؤية غير مثبت على هذا الخادم",
+      fire: "نار",
+      smoke: "دخان",
+      alt: "الصورة المرفقة بالبلاغ",
+    },
     action: {
       intake: (c, s) => `صنف الحادث ${c}، ${s}`,
       vision: "لا توجد صورة في البلاغ",
+      visionSeen: (p, seen) => `${p} صورة: ${seen}`,
       context: (v, d, st) => `رياح ${v} م/ث من ${d}°، ثبات ${st}`,
       hazard: (n, far) => `${n} مناطق، أبعدها ${far} م`,
       exposure: (lo, hi) => `${lo}–${hi} نسمة في المنطقة الدافئة`,
@@ -144,9 +166,20 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     },
     whatIfWaiting: "Alternatives appear once the run finishes.",
     alertsWaiting: "Messages appear once the communications agent has written them.",
+    photo: {
+      attach: "Attach a photo",
+      remove: "Remove photo",
+      uploading: "Checking the photo",
+      clear: "The model found no fire or smoke in the photo",
+      unavailable: "The vision model is not installed on this server",
+      fire: "fire",
+      smoke: "smoke",
+      alt: "Photo attached to the report",
+    },
     action: {
       intake: (c, s) => `Classified ${c}, ${s}`,
       vision: "No image in the report",
+      visionSeen: (p, seen) => `${p} photo: ${seen}`,
       context: (v, d, st) => `Wind ${v} m/s from ${d}°, class ${st}`,
       hazard: (n, far) => `${n} zones, farthest ${far} m`,
       exposure: (lo, hi) => `${lo}–${hi} people in the warm zone`,
@@ -198,9 +231,20 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     },
     whatIfWaiting: "Les alternatives apparaissent à la fin de l'exécution.",
     alertsWaiting: "Les messages apparaissent une fois rédigés par l'agent de communication.",
+    photo: {
+      attach: "Joindre une photo",
+      remove: "Retirer la photo",
+      uploading: "Analyse de la photo",
+      clear: "Le modèle ne voit ni feu ni fumée sur la photo",
+      unavailable: "Le modèle de vision n'est pas installé sur ce serveur",
+      fire: "feu",
+      smoke: "fumée",
+      alt: "Photo jointe au signalement",
+    },
     action: {
       intake: (c, s) => `Classé ${c}, ${s}`,
       vision: "Aucune image dans le signalement",
+      visionSeen: (p, seen) => `${p} photo : ${seen}`,
       context: (v, d, st) => `Vent ${v} m/s du ${d}°, classe ${st}`,
       hazard: (n, far) => `${n} zones, la plus loin à ${far} m`,
       exposure: (lo, hi) => `${lo}–${hi} personnes en zone tiède`,
@@ -252,9 +296,20 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     },
     whatIfWaiting: "Alternativen erscheinen, sobald der Lauf fertig ist.",
     alertsWaiting: "Meldungen erscheinen, sobald der Kommunikationsagent sie geschrieben hat.",
+    photo: {
+      attach: "Foto anhängen",
+      remove: "Foto entfernen",
+      uploading: "Foto wird geprüft",
+      clear: "Das Modell erkennt weder Feuer noch Rauch auf dem Foto",
+      unavailable: "Das Bildmodell ist auf diesem Server nicht installiert",
+      fire: "Feuer",
+      smoke: "Rauch",
+      alt: "An die Meldung angehängtes Foto",
+    },
     action: {
       intake: (c, s) => `Eingestuft als ${c}, ${s}`,
       vision: "Kein Bild in der Meldung",
+      visionSeen: (p, seen) => `${p} Foto: ${seen}`,
       context: (v, d, st) => `Wind ${v} m/s aus ${d}°, Klasse ${st}`,
       hazard: (n, far) => `${n} Zonen, weiteste ${far} m`,
       exposure: (lo, hi) => `${lo}–${hi} Personen in der warmen Zone`,
@@ -306,9 +361,20 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     },
     whatIfWaiting: "Le alternative compaiono a fine esecuzione.",
     alertsWaiting: "I messaggi compaiono quando l'agente di comunicazione li ha scritti.",
+    photo: {
+      attach: "Allega una foto",
+      remove: "Rimuovi la foto",
+      uploading: "Analisi della foto",
+      clear: "Il modello non vede fuoco né fumo nella foto",
+      unavailable: "Il modello di visione non è installato su questo server",
+      fire: "fuoco",
+      smoke: "fumo",
+      alt: "Foto allegata alla segnalazione",
+    },
     action: {
       intake: (c, s) => `Classificato ${c}, ${s}`,
       vision: "Nessuna immagine nella segnalazione",
+      visionSeen: (p, seen) => `${p} foto: ${seen}`,
       context: (v, d, st) => `Vento ${v} m/s da ${d}°, classe ${st}`,
       hazard: (n, far) => `${n} zone, la più lontana a ${far} m`,
       exposure: (lo, hi) => `${lo}–${hi} persone in zona tiepida`,

@@ -150,8 +150,59 @@ export interface RunState {
   chosen_plan?: CounterfactualPlan | null;
   iap?: IncidentActionPlan;
   communications?: CommunicationsPackage;
+  vision?: VisionSummary | null;
   verdicts: Verdict[];
   unresolved: string[];
+}
+
+export interface Detection {
+  label: "smoke" | "fire";
+  confidence: number;
+  /** left, top, right, bottom as fractions of the image */
+  box: [number, number, number, number];
+}
+
+export interface PhotoFinding {
+  photo_id: string;
+  report_id: string;
+  fire: boolean;
+  smoke: boolean;
+  max_confidence: number;
+  detections: Detection[];
+  ledger_id: string;
+}
+
+export interface VisionSummary {
+  model: string | null;
+  photos: PhotoFinding[];
+  fire: boolean;
+  smoke: boolean;
+  missing: string[];
+}
+
+export interface PhotoUpload {
+  id: string;
+  model: string;
+  width: number;
+  height: number;
+  detections: Detection[];
+}
+
+export interface VisionCard {
+  model: string;
+  architecture: string;
+  dataset: string;
+  images: { train: number; val: number };
+  classes: string[];
+  epochs: number;
+  imgsz: number;
+  validated_on: string;
+  precision: number;
+  recall: number;
+  map50: number;
+  map50_95: number;
+  per_class: Record<string, { precision: number; recall: number; map50: number; map50_95: number }>;
+  trained_at: string;
 }
 
 export type NodeName =
@@ -175,6 +226,7 @@ export interface ReportIn {
   lang: string;
   lat: number | null;
   lon: number | null;
+  photo_id?: string | null;
 }
 
 export interface ReferenceIncident {
@@ -228,6 +280,18 @@ export async function startIncident(body: {
   });
   return (await json<{ id: string }>(resp)).id;
 }
+
+export async function uploadPhoto(file: File): Promise<PhotoUpload> {
+  const resp = await fetch("/api/v1/photos", {
+    method: "POST",
+    headers: { "content-type": file.type },
+    body: file,
+  });
+  return json<PhotoUpload>(resp);
+}
+
+export const getVisionModel = (): Promise<{ available: boolean; card: VisionCard | null }> =>
+  fetch("/api/v1/vision").then(json<{ available: boolean; card: VisionCard | null }>);
 
 export async function getWhatIfScenarios(runId: string): Promise<{
   baseline: CounterfactualPlan;

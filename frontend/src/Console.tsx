@@ -9,6 +9,7 @@ import {
   type LatLon,
   type NodeName,
   type NodeStatus,
+  type PhotoUpload,
   type RunState,
   getAgentTrace,
   getCity,
@@ -16,6 +17,7 @@ import {
   getWhatIfScenarios,
   postDecision,
   startIncident,
+  uploadPhoto,
   useRun,
 } from "./api";
 import { AskAegis } from "./AskAegis";
@@ -133,8 +135,13 @@ function lastAction(
             factValue("incident_class", s.record.incident_class, lang) ?? unknown,
             factValue("substance", s.record.substance, lang) ?? unknown,
           ) : "";
-    case "AEGIS-VISION":
-      return state === "done" ? a.vision : "";
+    case "AEGIS-VISION": {
+      if (state !== "done") return "";
+      const v = s.vision;
+      if (!v || v.photos.length === 0) return a.vision;
+      const seen = [v.fire ? c.photo.fire : "", v.smoke ? c.photo.smoke : ""].filter(Boolean).join(", ");
+      return seen ? a.visionSeen(formatNumber(v.photos.length, lang), seen) : c.photo.clear;
+    }
     case "AEGIS-CONTEXT":
       return s.conditions
         ? a.context(
@@ -227,6 +234,10 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
   const [referenceTime, setReferenceTime] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<PhotoUpload | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [traceOpen, setTraceOpen] = useState(false);
   const [ledgerEntries, setLedgerEntries] = useState<number | null>(null);
   const [whatIf, setWhatIf] = useState<{ baseline: CounterfactualPlan; scenarios: CounterfactualPlan[] } | null>(null);
@@ -340,7 +351,15 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
     setSubmitError(null);
     try {
       const id = await startIncident({
-        reports: [{ text: text.trim(), lang, lat: picked?.lat ?? null, lon: picked?.lon ?? null }],
+        reports: [
+          {
+            text: text.trim(),
+            lang,
+            lat: picked?.lat ?? null,
+            lon: picked?.lon ?? null,
+            photo_id: photo?.id ?? null,
+          },
+        ],
         mode: referenceTime ? "replay" : "live",
         reference_time: referenceTime ?? undefined,
       });
@@ -352,9 +371,38 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
     }
   };
 
+  const clearPhoto = () => {
+    setPhoto(null);
+    setPhotoError(null);
+    setPhotoUrl((old) => {
+      if (old) URL.revokeObjectURL(old);
+      return null;
+    });
+  };
+
+  const attachPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    clearPhoto();
+    setPhotoBusy(true);
+    try {
+      const up = await uploadPhoto(file);
+      setPhoto(up);
+      setPhotoUrl(URL.createObjectURL(file));
+    } catch (err) {
+      const msg = (err as Error).message;
+      setPhotoError(msg.startsWith("503") || msg.includes("not installed") ? c.photo.unavailable : msg);
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const photoLabel = (label: "smoke" | "fire", confidence: number) =>
+    `${label === "fire" ? c.photo.fire : c.photo.smoke} ${formatNumber(Math.round(confidence * 100), lang)}%`;
+
   const reset = () => {
     setRunId(null);
     setText("");
+    clearPhoto();
     setReferenceTime(null);
     setTraceOpen(false);
   };
@@ -416,6 +464,52 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
                 rows={5}
                 dir="auto"
               />
+              <div className="console-photo">
+                {!photo && (
+                  <label className="console-photo-attach">
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={photoBusy}
+                      onChange={(e) => {
+                        void attachPhoto(e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                    <span>{photoBusy ? c.photo.uploading : c.photo.attach}</span>
+                  </label>
+                )}
+                {photo && photoUrl && (
+                  <figure className="console-photo-preview">
+                    <div className="console-photo-frame" dir="ltr">
+                      <img src={photoUrl} alt={c.photo.alt} />
+                      {photo.detections.map((d, i) => (
+                        <span
+                          key={i}
+                          className={`console-photo-box is-${d.label}`}
+                          style={{
+                            left: `${d.box[0] * 100}%`,
+                            top: `${d.box[1] * 100}%`,
+                            width: `${(d.box[2] - d.box[0]) * 100}%`,
+                            height: `${(d.box[3] - d.box[1]) * 100}%`,
+                          }}
+                        >
+                          <em>{photoLabel(d.label, d.confidence)}</em>
+                        </span>
+                      ))}
+                    </div>
+                    <figcaption>
+                      {photo.detections.length === 0
+                        ? c.photo.clear
+                        : `${photo.model}: ${photo.detections.map((d) => photoLabel(d.label, d.confidence)).join(", ")}`}
+                    </figcaption>
+                    <button type="button" className="console-photo-remove" onClick={clearPhoto}>
+                      {c.photo.remove}
+                    </button>
+                  </figure>
+                )}
+                {photoError && <p className="console-error">{photoError}</p>}
+              </div>
               <p className="console-hint">
                 {picked
                   ? `${c.pinSet} ${formatNumber(picked.lat, lang, 4)}, ${formatNumber(picked.lon, lang, 4)}`

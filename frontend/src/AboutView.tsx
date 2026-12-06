@@ -1,6 +1,7 @@
 import { type Lang, type Strings, formatNumber } from "./i18n";
 import { PROPOSAL } from "./proposalContent";
 import VERSION from "../../VERSION?raw";
+import { VisionModelCard } from "./VisionCard";
 import "./pages.css";
 
 function Pairs({ rows }: { rows: [string, string][] }) {
@@ -100,6 +101,8 @@ export function AboutView({ t, lang }: { t: Strings; lang: Lang }) {
         <h2 id="about-tech">{p.techTitle}</h2>
         <Pairs rows={p.tech} />
       </section>
+
+      <VisionModelCard lang={lang} />
 
       <section className="about-section" aria-labelledby="about-safety">
         <h2 id="about-safety">{p.safetyTitle}</h2>

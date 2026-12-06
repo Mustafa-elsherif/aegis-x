@@ -182,6 +182,111 @@
   outline-offset: 1px;
 }
 
+/* Report photo */
+.console-photo {
+  display: grid;
+  gap: 8px;
+}
+
+.console-photo-attach {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.console-photo-attach:hover,
+.console-photo-attach:focus-within {
+  border-color: var(--accent);
+}
+
+.console-photo-attach input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.console-photo-preview {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.console-photo-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-0);
+}
+
+.console-photo-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.console-photo-box {
+  position: absolute;
+  border: 2px solid var(--accent);
+  border-radius: 2px;
+}
+
+.console-photo-box.is-smoke {
+  border-style: dashed;
+  border-color: var(--text);
+}
+
+.console-photo-box em {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: -2px;
+  padding: 1px 5px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.console-photo-box.is-smoke em {
+  background: var(--text);
+  color: var(--surface-0);
+}
+
+.console-photo-preview figcaption {
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+
+.console-photo-remove {
+  justify-self: start;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+
+.console-photo-remove:hover,
+.console-photo-remove:focus-visible {
+  border-color: var(--accent);
+}
+
 .console-hint {
   margin: 0;
   color: var(--text-muted);
