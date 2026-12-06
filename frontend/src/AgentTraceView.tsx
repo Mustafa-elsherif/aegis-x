@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getAgentTrace, type Verdict } from "./api";
+import { type Lang, formatNumber } from "./i18n";
 
 interface TraceNode {
   name: string;
@@ -12,10 +13,12 @@ interface TraceNode {
 
 interface AgentTraceViewProps {
   runId: string;
+  lang: Lang;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   t: any;
 }
 
-export function AgentTraceView({ runId, t }: AgentTraceViewProps) {
+export function AgentTraceView({ runId, lang, t }: AgentTraceViewProps) {
   const [nodes, setNodes] = useState<TraceNode[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,8 +91,8 @@ export function AgentTraceView({ runId, t }: AgentTraceViewProps) {
 
         <div className="trace-time-scale">
           <div>
-            <span>0</span>
-            <span>{(maxTime - minTime).toFixed(1)} {t.seconds}</span>
+            <span>{formatNumber(0, lang)}</span>
+            <span>{formatNumber(maxTime - minTime, lang, 1)} {t.seconds}</span>
           </div>
         </div>
 
@@ -103,7 +106,7 @@ export function AgentTraceView({ runId, t }: AgentTraceViewProps) {
                 <span className={`trace-node-name trace-node--${node.status}`}>
                   {t.steps[node.name as keyof typeof t.steps] || node.name}
                 </span>
-                <span className="trace-duration">{duration.toFixed(2)} {t.seconds}</span>
+                <span className="trace-duration">{formatNumber(duration, lang, 2)} {t.seconds}</span>
               </div>
 
               <div className="trace-col trace-col--timeline">
@@ -131,7 +134,7 @@ export function AgentTraceView({ runId, t }: AgentTraceViewProps) {
                   <dd>
                     {(node.ledger_ids ?? []).length > 0 ? (
                       <details className="trace-ledger-details">
-                        <summary>{node.ledger_ids.length}</summary>
+                        <summary>{formatNumber(node.ledger_ids.length, lang)}</summary>
                         <ul>
                           {node.ledger_ids.map((id, i) => (
                             <li key={i} className="trace-ledger-id">{id}</li>
@@ -139,7 +142,7 @@ export function AgentTraceView({ runId, t }: AgentTraceViewProps) {
                         </ul>
                       </details>
                     ) : (
-                      <span className="trace-no-verdict">0</span>
+                      <span className="trace-no-verdict">{formatNumber(0, lang)}</span>
                     )}
                   </dd>
                 </div>

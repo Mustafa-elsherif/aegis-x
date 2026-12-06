@@ -610,7 +610,7 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
             <IconClose />
             <span>{c.closeTrace}</span>
           </button>
-          <AgentTraceView runId={runId} t={t} />
+          <AgentTraceView runId={runId} lang={lang} t={t} />
         </div>
       )}
 

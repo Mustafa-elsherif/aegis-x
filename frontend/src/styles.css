@@ -1227,3 +1227,8 @@ button.quiet {
 .status-badge.status-none {
   color: var(--text-muted);
 }
+
+[dir="rtl"] .trace-time-scale,
+[dir="rtl"] .trace-duration {
+  font-family: inherit;
+}
