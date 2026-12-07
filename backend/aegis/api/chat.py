@@ -287,8 +287,8 @@ def run_chat(
             return out
         said = {str(m.get("content", "")).strip() for m in messages if m.get("role") == "assistant"}
         if text and text not in said:
-            if _arabic(lang):
-                text = text.translate(_ARABIC_DIGITS)
+            # Grouping comes after the Guardian, which reads 4176 and 4,176 alike.
+            text = format_numbers(text, lang)
             return {
                 "response": text,
                 "sources": sources,
@@ -740,6 +740,47 @@ def _arabic(lang: str) -> bool:
     return lang in ("ar", "ar-EG")
 
 
+_TO_ASCII = str.maketrans({**{chr(0x0660 + i): str(i) for i in range(10)}, "٬": ",", "٫": "."})
+# Dates and clock times keep their digits as they are.
+_KEEP = r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?|\d{1,2}/\d{1,2}/\d{2,4}|\d{1,2}:\d{2}"
+_BARE = re.compile(rf"(?P<keep>{_KEEP})|(?<![\w.,])(?P<n>\d{{4,}})(?![\w:])")
+# A code (UN 1203, ONU 1203, رقم الأمم المتحدة 1203) or a year is a name, not a count.
+_CODE_CUE = re.compile(r"(?:\bUN|\bONU|الأمم المتحدة)\s*$", re.IGNORECASE)
+_YEAR_CUE = re.compile(
+    r"(?:\b(?:in|year|since|en|année|depuis|im|jahr|seit|nel|anno|dal)|عام|سنة)\s+$",
+    re.IGNORECASE,
+)
+
+
+def format_numbers(text: str, lang: str) -> str:
+    """Every whole number of four digits or more gets the reader's thousands separator
+    (4,176 · ٤٬١٧٦ · 4 176 · 4.176), and Arabic gets Arabic-Indic digits, so a count reads
+    the same in a model's answer as on the console. Codes, dates, times and years stay as
+    they are."""
+    arabic = _arabic(lang)
+    sep = _GROUP.get(normalise_lang(lang), ",")
+    if arabic:
+        text, sep = text.translate(_TO_ASCII), ","
+
+    def group(m: re.Match[str]) -> str:
+        body = m.group(0)
+        if m.group("keep"):
+            return body
+        before = m.string[: m.start()]
+        if _CODE_CUE.search(before):
+            return body
+        if len(body) == 4 and 1900 <= int(body) <= 2100 and _YEAR_CUE.search(before):
+            return body
+        return f"{int(body):,}".replace(",", sep)
+
+    text = _BARE.sub(group, text)
+    if arabic:
+        text = re.sub(r"(?<=\d),(?=\d)", "٬", text)
+        text = re.sub(r"(?<=\d)\.(?=\d)", "٫", text)
+        text = text.translate(_ARABIC_DIGITS)
+    return text
+
+
 def _substance(record: dict[str, Any], lang: str, unknown: str) -> Any:
     """The substance in the reader's language when it is one the physics models know."""
     value = _v(record, "substance", unknown)
@@ -802,8 +843,7 @@ def fallback(
     more fact instead of the same words, so the assistant never repeats itself."""
     intent = _intent(question)
     out = _answer(state, intent, lang)
-    digits = _ARABIC_DIGITS if _arabic(lang) else {}
-    out["response"] = out["response"].translate(digits)
+    out["response"] = format_numbers(out["response"], lang)
     said = {
         str(m.get("content", "")).strip() for m in history or [] if m.get("role") == "assistant"
     }
@@ -814,7 +854,7 @@ def fallback(
             if other == intent:
                 continue
             extra = _answer(state, other, lang)
-            extra["response"] = extra["response"].translate(digits)
+            extra["response"] = format_numbers(extra["response"], lang)
             if extra["response"] not in said and extra["response"] not in out["response"]:
                 text += " " + t["also"] + " " + extra["response"]
                 out["sources"] = list(dict.fromkeys(out["sources"] + extra["sources"]))
