@@ -1,9 +1,9 @@
-/* Console: the map fills the screen; rails, timeline and the Ask pill float over it. */
+/* Console: the map fills the screen; rails and the Ask pill float over it. */
 
 .console {
   --rail: 320px;
   --rail-top: 72px;
-  --rail-bottom: 140px;
+  --rail-bottom: 88px;
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -128,16 +128,28 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 32px;
-  min-height: 32px;
-  padding: 4px 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  width: var(--tap);
+  height: var(--tap);
+  margin-inline-end: calc(var(--space-2) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
   background: transparent;
   color: var(--text-muted);
-  font: inherit;
-  font-size: var(--fs-label);
   cursor: pointer;
+}
+
+.console-rail-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.console-rail-toggle .icon {
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.console-rail.is-collapsed .console-rail-toggle .icon {
+  transform: rotate(-90deg);
 }
 
 .console-rail-toggle:hover {
@@ -555,71 +567,77 @@ a.console-sub {
 /* Agent rail */
 .console-agents {
   list-style: none;
-  margin: -8px 0 0;
-  padding: 0;
-}
-
-.console-agents li {
-  border-bottom: 1px solid var(--line);
-}
-
-.console-agents.is-settled li {
-  animation: console-agent-in 150ms var(--ease-out) both;
-  animation-delay: calc(var(--i) * 40ms);
-}
-
-@keyframes console-agent-in {
-  from {
-    opacity: 0;
-  }
+  margin: 0;
+  padding: var(--space-1) 0;
 }
 
 .console-agent {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 12px;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
   width: 100%;
-  padding: 10px 16px;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-4);
   border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: start;
   cursor: pointer;
+  transition: background var(--t-fast) var(--ease-out);
 }
 
-.console-agent:hover .console-agent-sign {
-  color: var(--accent);
+.console-agent:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.console-agent:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .console-agent:disabled {
   cursor: default;
 }
 
-.console-agent:disabled:hover .console-agent-sign {
-  color: var(--text);
+.console-agent-dot {
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: color var(--t-fast) var(--ease-out);
 }
 
-.console-agent-sign {
-  font-family: var(--font-mono);
+.console-agent-dot.state-idle {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.console-agent-name {
   font-size: var(--fs-small);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-align: start;
-  transition: color var(--t-fast) var(--ease-out);
+  line-height: var(--lh-tight);
 }
 
 .console-agent-state {
   font-size: var(--fs-label);
-  font-weight: 600;
-  transition: color 150ms var(--ease-out);
+  font-weight: 500;
 }
 
 .console-agent-action {
-  grid-column: 1 / -1;
+  grid-column: 2 / -1;
   color: var(--text-muted);
   font-size: var(--fs-label);
-  line-height: 1.5;
+  line-height: var(--lh-body);
+}
+
+.console-rail-count {
+  margin-inline-start: var(--space-2);
+  color: var(--text-faint);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .state-idle {
@@ -882,44 +900,6 @@ a.console-sub {
   cursor: pointer;
 }
 
-/* Timeline strip */
-.console-timeline {
-  position: absolute;
-  bottom: 88px;
-  inset-inline: 16px;
-  z-index: 10;
-  display: flex;
-  gap: 4px;
-  margin: 0;
-  padding: 6px;
-  list-style: none;
-  overflow-x: auto;
-  background: color-mix(in srgb, var(--surface-1) 92%, transparent);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  scrollbar-width: none;
-}
-
-.console-timeline li {
-  flex: 1 1 0;
-  min-width: 84px;
-  padding: 6px 8px 4px;
-  border-top: 3px solid currentColor;
-  font-size: var(--fs-label);
-  line-height: 1.3;
-  text-align: center;
-  transition: color 150ms var(--ease-out);
-}
-
-.console-timeline li span {
-  color: var(--text-muted);
-}
-
-.console-timeline li.state-working span,
-.console-timeline li.state-done span {
-  color: var(--text);
-}
-
 /* Narrow screens: rails become a bottom sheet */
 .console.is-narrow {
   --rail-top: 64px;
@@ -966,20 +946,11 @@ a.console-sub {
   max-height: calc(100% - 64px - 360px);
 }
 
-.console.is-narrow .console-timeline {
-  display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .console-fact,
-  .console-agents.is-settled li {
-    animation: none;
-  }
-
   .console-modes a,
-  .console-agent-sign,
-  .console-agent-state,
-  .console-timeline li,
+  .console-agent,
+  .console-agent-dot,
+  .console-rail-toggle .icon,
   .console-start {
     transition: none;
   }

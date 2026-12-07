@@ -121,3 +121,9 @@ export const IconRefresh = () => (
     <path d="M190.2,190.2a88,88,0,1,1,0-124.4L224,104" />
   </Icon>
 );
+
+export const IconChevron = () => (
+  <Icon>
+    <polyline points="208 96 128 176 48 96" />
+  </Icon>
+);

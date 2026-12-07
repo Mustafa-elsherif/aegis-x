@@ -25,7 +25,7 @@ import { ConsoleMap } from "./ConsoleMap";
 import { CONSOLE, type ConsoleCopy } from "./consoleCopy";
 import { formatNumber, type Lang, STRINGS } from "./i18n";
 import { IapButton } from "./IapButton";
-import { IconClose, IconMenu } from "./icons";
+import { IconChevron, IconClose, IconMenu } from "./icons";
 import { useReducedMotion } from "./hooks";
 import { LanguageSwitch, Menu, Placard } from "./Landing";
 import { LogoMark } from "./Logo";
@@ -59,22 +59,6 @@ const AGENT_NODES: Record<(typeof CALL_SIGNS)[number], NodeName[]> = {
   "AEGIS-GUARDIAN": ["gate1", "gate2", "gate3"],
   "AEGIS-LEDGER": [],
 };
-
-/** The ordered pipeline, drawn as the timeline strip. */
-const PIPELINE: NodeName[] = [
-  "intake",
-  "vision",
-  "context",
-  "gate1",
-  "hazard",
-  "exposure",
-  "medical",
-  "gate2",
-  "counterfactual",
-  "planner",
-  "gate3",
-  "communications",
-];
 
 type AgentState = "idle" | "working" | "done" | "failed";
 type Phase = "idle" | "running" | "done" | "blocked" | "failed";
@@ -472,8 +456,10 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
           className="console-rail-toggle"
           onClick={() => setStartOpen((o) => !o)}
           aria-expanded={startOpen}
+          aria-label={startOpen ? c.collapse : c.expand}
+          title={startOpen ? c.collapse : c.expand}
         >
-          {startOpen ? c.collapse : c.expand}
+          <IconChevron />
         </button>
       </div>
       {startOpen && (
@@ -570,14 +556,21 @@ ${heard}` : heard))}
   const agentRail = (
     <aside className={`console-rail console-rail-end${endOpen ? "" : " is-collapsed"}`} aria-label={c.agentRail}>
       <div className="console-rail-head">
-        <h2>{c.agentRail}</h2>
+        <h2>
+          {c.agentRail}
+          <span className="console-rail-count">
+            {formatNumber(agents.filter((a) => a.state === "done").length, lang)}/{formatNumber(agents.length, lang)}
+          </span>
+        </h2>
         <button
           type="button"
           className="console-rail-toggle"
           onClick={() => setEndOpen((o) => !o)}
           aria-expanded={endOpen}
+          aria-label={endOpen ? c.collapse : c.expand}
+          title={endOpen ? c.collapse : c.expand}
         >
-          {endOpen ? c.collapse : c.expand}
+          <IconChevron />
         </button>
       </div>
       {endOpen && (
@@ -589,13 +582,13 @@ ${heard}` : heard))}
                 className="console-agent"
                 onClick={() => runId && setTraceOpen(true)}
                 disabled={!runId}
-                aria-label={`${a.sign}: ${c.state[a.state]}. ${c.openTrace}`}
+                aria-label={`${c.agents[a.sign][0]}: ${c.state[a.state]}. ${a.action || c.agents[a.sign][1]}`}
+                title={a.sign}
               >
-                <span className="console-agent-sign" dir="ltr">
-                  {a.sign}
-                </span>
+                <span className={`console-agent-dot state-${a.state}`} aria-hidden="true" />
+                <span className="console-agent-name">{c.agents[a.sign][0]}</span>
                 <span className={`console-agent-state state-${a.state}`}>{c.state[a.state]}</span>
-                <span className="console-agent-action">{a.action}</span>
+                <span className="console-agent-action">{a.action || c.agents[a.sign][1]}</span>
               </button>
             </li>
           ))}
@@ -789,16 +782,6 @@ ${heard}` : heard))}
         </div>
       )}
 
-      <ol className="console-timeline" aria-label={c.timeline}>
-        {PIPELINE.map((n) => {
-          const st = nodeState([nodes[n]], phase);
-          return (
-            <li key={n} className={`state-${st}`} title={`${t.steps[n]}: ${c.state[st]}`}>
-              <span>{t.steps[n]}</span>
-            </li>
-          );
-        })}
-      </ol>
 
       <AskAegis lang={lang} runId={runId} onRun={(id) => setRunId(id)} />
     </div>

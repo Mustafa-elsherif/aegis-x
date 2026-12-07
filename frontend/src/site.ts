@@ -602,6 +602,7 @@ export const CALL_SIGNS = [
   "AEGIS-GUARDIAN",
   "AEGIS-LEDGER",
 ] as const;
+export type CallSign = (typeof CALL_SIGNS)[number];
 
 export const INCIDENTS: { id: IncidentKey; un: string; date: string; deaths: number }[] = [
   { id: "warraq-2026", un: "1203", date: "2026-11-25", deaths: 31 },

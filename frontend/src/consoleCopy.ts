@@ -1,4 +1,5 @@
 import type { Lang } from "./i18n";
+import type { CallSign } from "./site";
 
 /** Words the console uses that the older string table does not carry. */
 export interface ConsoleCopy {
@@ -29,7 +30,8 @@ export interface ConsoleCopy {
   zoneLevel: { red: string; orange: string; yellow: string; advisory: string };
   openTrace: string;
   closeTrace: string;
-  timeline: string;
+  /** Plain name and one-line role per agent, keyed by call sign. */
+  agents: Record<CallSign, readonly [name: string, role: string]>;
   city: {
     title: string;
     hint: string;
@@ -123,7 +125,19 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     zoneLevel: { red: "ساخنة", orange: "دافئة", yellow: "باردة", advisory: "تحذيرية" },
     openTrace: "عرض أثر الوكيل",
     closeTrace: "إغلاق الأثر",
-    timeline: "مسار التشغيل",
+    agents: {
+      "AEGIS-INTAKE": ["قارئ البلاغ", "يقرأ البلاغ ويستخرج الحقائق"],
+      "AEGIS-VISION": ["الرؤية", "يفحص الصور بحثًا عن نار أو دخان"],
+      "AEGIS-CONTEXT": ["الطقس", "يجلب الرياح والطقس في الموقع"],
+      "AEGIS-HAZARD": ["مناطق الخطر", "يرسم المناطق الساخنة والدافئة والباردة"],
+      "AEGIS-EXPOSURE": ["السكان المعرّضون", "يقدّر عدد الناس داخل المناطق"],
+      "AEGIS-MED": ["الإسعاف", "يوزّع المصابين على المستشفيات"],
+      "AEGIS-WHATIF": ["ماذا لو", "يختبر بدائل مثل تغيّر اتجاه الرياح"],
+      "AEGIS-PLAN": ["المخطِّط", "يبني خطة العمل: الإغلاقات والطرق"],
+      "AEGIS-COMMS": ["الرسائل", "يكتب إحاطة القائد وتنبيهات الجمهور"],
+      "AEGIS-GUARDIAN": ["الحارس", "يتحقق من كل خطوة قبل اعتمادها"],
+      "AEGIS-LEDGER": ["السجل", "يدوّن كل قرار في سجل لا يقبل التلاعب"],
+    },
     city: {
       title: "توأم المدينة",
       hint: "اضغط على أي نقطة في الخريطة لقراءة ما يعرفه التوأم عنها.",
@@ -214,7 +228,19 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     zoneLevel: { red: "hot", orange: "warm", yellow: "cold", advisory: "advisory" },
     openTrace: "Open agent trace",
     closeTrace: "Close trace",
-    timeline: "Run timeline",
+    agents: {
+      "AEGIS-INTAKE": ["Report reader", "Reads the report and pulls out the facts"],
+      "AEGIS-VISION": ["Photo check", "Looks for fire and smoke in photos"],
+      "AEGIS-CONTEXT": ["Weather", "Fetches wind and weather at the scene"],
+      "AEGIS-HAZARD": ["Hazard zones", "Draws the hot, warm and cold zones"],
+      "AEGIS-EXPOSURE": ["People at risk", "Estimates how many people are in the zones"],
+      "AEGIS-MED": ["Medical", "Sends casualties to the right hospitals"],
+      "AEGIS-WHATIF": ["What-if", "Tests alternatives, such as a wind shift"],
+      "AEGIS-PLAN": ["Planner", "Builds the plan: closures and routes"],
+      "AEGIS-COMMS": ["Messages", "Writes the commander brief and public alerts"],
+      "AEGIS-GUARDIAN": ["Guardian", "Checks every step before it is approved"],
+      "AEGIS-LEDGER": ["Ledger", "Records every decision in a tamper-evident log"],
+    },
     city: {
       title: "City twin",
       hint: "Click any point on the map to read what the twin knows about it.",
@@ -305,7 +331,19 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     zoneLevel: { red: "chaude", orange: "tiède", yellow: "froide", advisory: "vigilance" },
     openTrace: "Ouvrir la trace de l'agent",
     closeTrace: "Fermer la trace",
-    timeline: "Déroulé de l'exécution",
+    agents: {
+      "AEGIS-INTAKE": ["Lecture", "Lit le signalement et en extrait les faits"],
+      "AEGIS-VISION": ["Photos", "Cherche feu et fumée sur les photos"],
+      "AEGIS-CONTEXT": ["Météo", "Récupère le vent et la météo sur place"],
+      "AEGIS-HAZARD": ["Zones de danger", "Trace les zones chaude, tiède et froide"],
+      "AEGIS-EXPOSURE": ["Population exposée", "Estime le nombre de personnes dans les zones"],
+      "AEGIS-MED": ["Secours médicaux", "Répartit les blessés entre les hôpitaux"],
+      "AEGIS-WHATIF": ["Et si", "Teste d'autres scénarios, comme un vent qui tourne"],
+      "AEGIS-PLAN": ["Planification", "Construit le plan : fermetures et itinéraires"],
+      "AEGIS-COMMS": ["Messages", "Rédige le briefing et les alertes au public"],
+      "AEGIS-GUARDIAN": ["Gardien", "Vérifie chaque étape avant validation"],
+      "AEGIS-LEDGER": ["Registre", "Consigne chaque décision dans un journal infalsifiable"],
+    },
     city: {
       title: "Jumeau de la ville",
       hint: "Cliquez sur un point de la carte pour lire ce que le jumeau en sait.",
@@ -396,7 +434,19 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     zoneLevel: { red: "heiß", orange: "warm", yellow: "kalt", advisory: "Hinweis" },
     openTrace: "Agentenspur öffnen",
     closeTrace: "Spur schließen",
-    timeline: "Ablauf",
+    agents: {
+      "AEGIS-INTAKE": ["Meldung", "Liest die Meldung und zieht die Fakten heraus"],
+      "AEGIS-VISION": ["Fotoprüfung", "Sucht auf Fotos nach Feuer und Rauch"],
+      "AEGIS-CONTEXT": ["Wetter", "Holt Wind und Wetter am Einsatzort"],
+      "AEGIS-HAZARD": ["Gefahrenzonen", "Zeichnet heiße, warme und kalte Zone"],
+      "AEGIS-EXPOSURE": ["Betroffene", "Schätzt, wie viele Menschen in den Zonen sind"],
+      "AEGIS-MED": ["Rettungsdienst", "Verteilt Verletzte auf die Krankenhäuser"],
+      "AEGIS-WHATIF": ["Was wäre, wenn", "Prüft Alternativen, etwa drehenden Wind"],
+      "AEGIS-PLAN": ["Einsatzplan", "Erstellt den Plan: Sperrungen und Routen"],
+      "AEGIS-COMMS": ["Meldungen", "Schreibt Lagebriefing und Warnungen"],
+      "AEGIS-GUARDIAN": ["Wächter", "Prüft jeden Schritt vor der Freigabe"],
+      "AEGIS-LEDGER": ["Protokoll", "Hält jede Entscheidung fälschungssicher fest"],
+    },
     city: {
       title: "Stadtzwilling",
       hint: "Klicken Sie auf einen Punkt der Karte, um zu sehen, was der Zwilling darüber weiß.",
@@ -487,7 +537,19 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     zoneLevel: { red: "calda", orange: "tiepida", yellow: "fredda", advisory: "avviso" },
     openTrace: "Apri la traccia dell'agente",
     closeTrace: "Chiudi traccia",
-    timeline: "Sequenza dell'esecuzione",
+    agents: {
+      "AEGIS-INTAKE": ["Lettura", "Legge la segnalazione ed estrae i fatti"],
+      "AEGIS-VISION": ["Foto", "Cerca fuoco e fumo nelle foto"],
+      "AEGIS-CONTEXT": ["Meteo", "Recupera vento e meteo sul posto"],
+      "AEGIS-HAZARD": ["Zone di pericolo", "Traccia le zone calda, tiepida e fredda"],
+      "AEGIS-EXPOSURE": ["Popolazione esposta", "Stima quante persone sono nelle zone"],
+      "AEGIS-MED": ["Soccorso sanitario", "Assegna i feriti agli ospedali"],
+      "AEGIS-WHATIF": ["E se", "Prova alternative, come un cambio di vento"],
+      "AEGIS-PLAN": ["Pianificazione", "Costruisce il piano: chiusure e percorsi"],
+      "AEGIS-COMMS": ["Messaggi", "Scrive il briefing e gli avvisi al pubblico"],
+      "AEGIS-GUARDIAN": ["Guardiano", "Verifica ogni passo prima dell'approvazione"],
+      "AEGIS-LEDGER": ["Registro", "Annota ogni decisione in un registro a prova di manomissione"],
+    },
     city: {
       title: "Gemello della città",
       hint: "Clicca su un punto della mappa per leggere cosa ne sa il gemello.",
