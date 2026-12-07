@@ -43,6 +43,7 @@ export interface ConsoleCopy {
   state: { idle: string; working: string; done: string; failed: string };
   factStatus: { confirmed: string; reported: string; conflicting: string; unknown: string };
   zoneLevel: { red: string; orange: string; yellow: string; advisory: string };
+  legend: { title: string; incident: string; zones: string; hospital: string; closure: string; route: string; smoke: string };
   openTrace: string;
   closeTrace: string;
   traceIntro: string;
@@ -161,6 +162,15 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     state: { idle: "خامل", working: "يعمل", done: "تم", failed: "فشل" },
     factStatus: { confirmed: "مؤكد", reported: "مبلغ عنه", conflicting: "متعارض", unknown: "غير معروف" },
     zoneLevel: { red: "ساخنة", orange: "دافئة", yellow: "باردة", advisory: "تحذيرية" },
+    legend: {
+      title: "مفتاح الخريطة",
+      incident: "موقع الحادث",
+      zones: "مناطق ساخنة ودافئة وباردة",
+      hospital: "مستشفى، بترتيب زمن الوصول",
+      closure: "طريق مغلق",
+      route: "مسار إلى المستشفى",
+      smoke: "اتجاه الدخان",
+    },
     openTrace: "عرض أثر الوكيل",
     closeTrace: "إغلاق الأثر",
     traceIntro: "ما استغرقته كل خطوة، وحكم الحارس عند كل نقطة تحقق.",
@@ -287,6 +297,15 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     state: { idle: "idle", working: "working", done: "done", failed: "failed" },
     factStatus: { confirmed: "confirmed", reported: "reported", conflicting: "conflicting", unknown: "unknown" },
     zoneLevel: { red: "hot", orange: "warm", yellow: "cold", advisory: "advisory" },
+    legend: {
+      title: "Map key",
+      incident: "Incident",
+      zones: "Hot, warm and cold zones",
+      hospital: "Hospital, by travel time",
+      closure: "Road closed",
+      route: "Route to hospital",
+      smoke: "Smoke drift",
+    },
     openTrace: "Open agent trace",
     closeTrace: "Close trace",
     traceIntro: "How long each step took, and what the Guardian decided at each check.",
@@ -413,6 +432,15 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     state: { idle: "inactif", working: "en cours", done: "terminé", failed: "échec" },
     factStatus: { confirmed: "confirmé", reported: "signalé", conflicting: "contradictoire", unknown: "inconnu" },
     zoneLevel: { red: "chaude", orange: "tiède", yellow: "froide", advisory: "vigilance" },
+    legend: {
+      title: "Légende",
+      incident: "Incident",
+      zones: "Zones chaude, tiède et froide",
+      hospital: "Hôpital, par temps de trajet",
+      closure: "Route fermée",
+      route: "Itinéraire vers l’hôpital",
+      smoke: "Dérive de la fumée",
+    },
     openTrace: "Ouvrir la trace de l'agent",
     closeTrace: "Fermer la trace",
     traceIntro: "La durée de chaque étape et la décision du Gardien à chaque contrôle.",
@@ -539,6 +567,15 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     state: { idle: "bereit", working: "arbeitet", done: "fertig", failed: "Fehler" },
     factStatus: { confirmed: "bestätigt", reported: "gemeldet", conflicting: "widersprüchlich", unknown: "unbekannt" },
     zoneLevel: { red: "heiß", orange: "warm", yellow: "kalt", advisory: "Hinweis" },
+    legend: {
+      title: "Legende",
+      incident: "Einsatzort",
+      zones: "Heiße, warme und kalte Zone",
+      hospital: "Klinik, nach Fahrzeit",
+      closure: "Straße gesperrt",
+      route: "Route zur Klinik",
+      smoke: "Rauchausbreitung",
+    },
     openTrace: "Agentenspur öffnen",
     closeTrace: "Spur schließen",
     traceIntro: "Wie lange jeder Schritt dauerte und wie der Wächter bei jeder Prüfung entschied.",
@@ -665,6 +702,15 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     state: { idle: "inattivo", working: "al lavoro", done: "fatto", failed: "errore" },
     factStatus: { confirmed: "confermato", reported: "segnalato", conflicting: "in conflitto", unknown: "sconosciuto" },
     zoneLevel: { red: "calda", orange: "tiepida", yellow: "fredda", advisory: "avviso" },
+    legend: {
+      title: "Legenda",
+      incident: "Incidente",
+      zones: "Zone calda, tiepida e fredda",
+      hospital: "Ospedale, per tempo di viaggio",
+      closure: "Strada chiusa",
+      route: "Percorso verso l’ospedale",
+      smoke: "Deriva del fumo",
+    },
     openTrace: "Apri la traccia dell'agente",
     closeTrace: "Chiudi traccia",
     traceIntro: "Quanto è durato ogni passaggio e cosa ha deciso il Guardiano a ogni controllo.",

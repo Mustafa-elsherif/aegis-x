@@ -10,7 +10,10 @@ import {
 import "maplibre-gl/dist/maplibre-gl.css";
 import MAP_WORKER from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useEffect, useRef } from "react";
-import type { Conditions, GeoZone, HospitalAssignment, LatLon } from "./api";
+import type { Conditions, GeoZone, HospitalAssignment, IncidentActionPlan, LatLon } from "./api";
+
+type Closure = IncidentActionPlan["closures"][number];
+type Route = IncidentActionPlan["response_routes"][number];
 import { warmBasemap } from "./mapTheme";
 
 // MapLibre looks for its worker next to its own module, which a bundle moves; point it
@@ -27,8 +30,7 @@ const RTL_PLUGIN = new URL(
 // building footprints with render_height, which the console raises into 3D.
 const STYLE = "https://tiles.openfreemap.org/styles/fiord";
 
-/** The opening frames Greater Cairo, then settles on the Al-Warraq reference incident. */
-const REGION = { center: [31.235, 30.044] as [number, number], zoom: 9.2, pitch: 0, bearing: 0 };
+/** The map opens on the Al-Warraq reference incident. */
 const WARRAQ = {
   center: [31.2017, 30.101] as [number, number],
   zoom: 15.4,
@@ -61,12 +63,16 @@ function zonesGeoJson(zones: GeoZone[]): Collection {
   };
 }
 
-function pointsGeoJson(pin: LatLon | null, hospitals: HospitalAssignment[]): Collection {
-  const features: GeoJSON.Feature[] = hospitals.map((h) => ({
+/** Hospitals carry their rank by travel time, the same order as the hospital list. */
+function pointsGeoJson(pin: LatLon | null, hospitals: HospitalAssignment[], closures: Closure[], digits: (n: number) => string): Collection {
+  const features: GeoJSON.Feature[] = hospitals.map((h, i) => ({
     type: "Feature",
-    properties: { kind: "hospital", label: h.patients > 0 ? String(h.patients) : "" },
+    properties: { kind: "hospital", label: digits(i + 1) },
     geometry: { type: "Point", coordinates: [h.lon, h.lat] },
   }));
+  for (const c of closures) {
+    features.push({ type: "Feature", properties: { kind: "closure", label: "" }, geometry: { type: "Point", coordinates: [c.lon, c.lat] } });
+  }
   if (pin) {
     features.push({
       type: "Feature",
@@ -75,6 +81,20 @@ function pointsGeoJson(pin: LatLon | null, hospitals: HospitalAssignment[]): Col
     });
   }
   return { type: "FeatureCollection", features };
+}
+
+/** Road paths from the casualty collection point; receiving hospitals are drawn stronger. */
+function routesGeoJson(routes: Route[]): Collection {
+  return {
+    type: "FeatureCollection",
+    features: routes
+      .filter((r) => r.path.length > 1)
+      .map((r) => ({
+        type: "Feature",
+        properties: { receiving: r.patients > 0 },
+        geometry: { type: "LineString", coordinates: r.path },
+      })),
+  };
 }
 
 /** Metres to degrees around a latitude, for drawing the wind cone. */
@@ -108,25 +128,29 @@ interface Props {
   pin: LatLon | null;
   zones: GeoZone[];
   hospitals: HospitalAssignment[];
+  closures: Closure[];
+  routes: Route[];
+  /** Formats a hospital rank in the reader's numerals. */
+  digits: (n: number) => string;
   wind: Conditions | null;
   /** Space the rails cover on each side, so fitted views stay in the open middle. */
   padding: { left: number; right: number; top: number; bottom: number };
   reduced: boolean;
   onPick: (p: LatLon) => void;
-  /** Called once the opening has finished or was skipped. */
+  /** Called once the map has loaded and the incident is in view. */
   onSettled: () => void;
   label: string;
 }
 
-export function ConsoleMap({ pin, zones, hospitals, wind, padding, reduced, onPick, onSettled, label }: Props) {
+export function ConsoleMap({ pin, zones, hospitals, closures, routes, digits, wind, padding, reduced, onPick, onSettled, label }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const ready = useRef(false);
   const handlers = useRef({ onPick, onSettled });
-  const latest = useRef({ pin, zones, hospitals, wind, padding });
+  const latest = useRef({ pin, zones, hospitals, closures, routes, digits, wind, padding });
   useEffect(() => {
     handlers.current = { onPick, onSettled };
-    latest.current = { pin, zones, hospitals, wind, padding };
+    latest.current = { pin, zones, hospitals, closures, routes, digits, wind, padding };
   });
 
   useEffect(() => {
@@ -134,14 +158,13 @@ export function ConsoleMap({ pin, zones, hospitals, wind, padding, reduced, onPi
     if (getRTLTextPluginStatus() === "unavailable") {
       void setRTLTextPlugin(RTL_PLUGIN, true);
     }
-    const start = reduced ? WARRAQ : REGION;
     const m = new MlMap({
       container: container.current,
       style: STYLE,
-      center: start.center,
-      zoom: start.zoom,
-      pitch: start.pitch,
-      bearing: start.bearing,
+      center: WARRAQ.center,
+      zoom: WARRAQ.zoom,
+      pitch: WARRAQ.pitch,
+      bearing: WARRAQ.bearing,
       maxPitch: 70,
       attributionControl: { compact: true },
     });
@@ -155,21 +178,6 @@ export function ConsoleMap({ pin, zones, hospitals, wind, padding, reduced, onPi
       m.off("sourcedata", foldAttribution);
     };
     m.on("sourcedata", foldAttribution);
-
-    let settled = false;
-    const settle = () => {
-      if (settled) return;
-      settled = true;
-      for (const ev of SKIP_EVENTS) window.removeEventListener(ev, skip, true);
-      handlers.current.onSettled();
-    };
-    const skip = () => {
-      if (settled) return;
-      m.stop();
-      m.jumpTo(WARRAQ);
-      settle();
-    };
-    const SKIP_EVENTS = ["mousedown", "wheel", "touchstart", "keydown"] as const;
 
     m.on("load", () => {
       warmBasemap(m);
@@ -195,6 +203,7 @@ export function ConsoleMap({ pin, zones, hospitals, wind, padding, reduced, onPi
       m.addSource("plume", { type: "geojson", data: empty() });
       m.addSource("zones", { type: "geojson", data: empty() });
       m.addSource("points", { type: "geojson", data: empty() });
+      m.addSource("routes", { type: "geojson", data: empty() });
       m.addLayer({
         id: "plume-fill",
         type: "fill",
@@ -238,12 +247,42 @@ export function ConsoleMap({ pin, zones, hospitals, wind, padding, reduced, onPi
         paint: { "line-color": ADVISORY, "line-width": 1.5, "line-dasharray": [3, 2] },
       });
       m.addLayer({
+        id: "route-casing",
+        type: "line",
+        source: "routes",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#0E0D0B", "line-width": ["case", ["get", "receiving"], 6, 4], "line-opacity": 0.7 },
+      });
+      m.addLayer({
+        id: "route",
+        type: "line",
+        source: "routes",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": "#7FB8E6",
+          "line-width": ["case", ["get", "receiving"], 3.5, 2],
+          "line-opacity": ["case", ["get", "receiving"], 0.95, 0.55],
+        },
+      });
+      m.addLayer({
+        id: "closure",
+        type: "circle",
+        source: "points",
+        filter: ["==", ["get", "kind"], "closure"],
+        paint: {
+          "circle-radius": 5,
+          "circle-color": "#0E0D0B",
+          "circle-stroke-color": HAZARD.red,
+          "circle-stroke-width": 2.5,
+        },
+      });
+      m.addLayer({
         id: "hospital",
         type: "circle",
         source: "points",
         filter: ["==", ["get", "kind"], "hospital"],
         paint: {
-          "circle-radius": 7,
+          "circle-radius": 10,
           "circle-color": "#EDE9E2",
           "circle-stroke-color": "#0E0D0B",
           "circle-stroke-width": 2,
@@ -258,9 +297,10 @@ export function ConsoleMap({ pin, zones, hospitals, wind, padding, reduced, onPi
           "text-field": ["get", "label"],
           "text-font": ["Noto Sans Bold"],
           "text-size": 12,
-          "text-offset": [0, 1.4],
+          "text-allow-overlap": true,
+          "text-ignore-placement": true,
         },
-        paint: { "text-color": "#EDE9E2", "text-halo-color": "#0E0D0B", "text-halo-width": 1.5 },
+        paint: { "text-color": "#0E0D0B" },
       });
       m.addLayer({
         id: "incident",
@@ -277,18 +317,11 @@ export function ConsoleMap({ pin, zones, hospitals, wind, padding, reduced, onPi
       ready.current = true;
       draw(m, latest.current, reduced);
 
-      if (reduced) {
-        settle();
-        return;
-      }
-      for (const ev of SKIP_EVENTS) window.addEventListener(ev, skip, true);
-      m.flyTo({ ...WARRAQ, duration: 3800, curve: 1.3, essential: false });
-      m.once("moveend", settle);
+      handlers.current.onSettled();
     });
     m.on("click", (e: MapMouseEvent) => handlers.current.onPick({ lat: e.lngLat.lat, lon: e.lngLat.lng }));
 
     return () => {
-      for (const ev of SKIP_EVENTS) window.removeEventListener(ev, skip, true);
       ready.current = false;
       map.current = null;
       // Removing the map while its workers still parse tiles rejects their pending
@@ -314,8 +347,8 @@ export function ConsoleMap({ pin, zones, hospitals, wind, padding, reduced, onPi
   useEffect(() => {
     const m = map.current;
     if (!m || !ready.current) return;
-    return draw(m, { pin, zones, hospitals, wind, padding }, reduced);
-  }, [pin, zones, hospitals, wind, padding, reduced]);
+    return draw(m, { pin, zones, hospitals, closures, routes, digits, wind, padding }, reduced);
+  }, [pin, zones, hospitals, closures, routes, digits, wind, padding, reduced]);
 
   return <div ref={container} className="console-map" role="application" aria-label={label} />;
 }
@@ -323,10 +356,11 @@ export function ConsoleMap({ pin, zones, hospitals, wind, padding, reduced, onPi
 /** Puts the current state on the map; zones grow hot, warm, then cold, 250 ms apart. */
 function draw(
   m: MlMap,
-  s: { pin: LatLon | null; zones: GeoZone[]; hospitals: HospitalAssignment[]; wind: Conditions | null; padding: Props["padding"] },
+  s: Pick<Props, "pin" | "zones" | "hospitals" | "closures" | "routes" | "digits" | "wind" | "padding">,
   reduced: boolean,
 ): () => void {
-  (m.getSource("points") as GeoJSONSource).setData(pointsGeoJson(s.pin, s.hospitals));
+  (m.getSource("points") as GeoJSONSource).setData(pointsGeoJson(s.pin, s.hospitals, s.closures, s.digits));
+  (m.getSource("routes") as GeoJSONSource).setData(routesGeoJson(s.routes));
   (m.getSource("plume") as GeoJSONSource).setData(plumeGeoJson(s.pin, s.wind, s.zones));
   const zonesSource = m.getSource("zones") as GeoJSONSource;
   const timers: number[] = [];
@@ -346,7 +380,11 @@ function draw(
   if (s.zones.length > 0) {
     const bounds = new LngLatBounds();
     for (const z of s.zones) for (const p of z.polygon) bounds.extend(p);
-    for (const h of s.hospitals) bounds.extend([h.lon, h.lat]);
+    // The zones and the nearest hospital; farther hospitals stay a pan away
+    // so the zones are not shrunk to specks.
+    if (s.pin) bounds.extend([s.pin.lon, s.pin.lat]);
+    const nearest = s.hospitals[0];
+    if (nearest) bounds.extend([nearest.lon, nearest.lat]);
     m.fitBounds(bounds, {
       padding: { left: s.padding.left + 32, right: s.padding.right + 32, top: s.padding.top + 32, bottom: s.padding.bottom + 32 },
       pitch: 50,

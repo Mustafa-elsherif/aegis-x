@@ -29,6 +29,7 @@ import { IconChevron, IconClose, IconMenu } from "./icons";
 import { useReducedMotion } from "./hooks";
 import { LanguageSwitch, Menu, Placard } from "./Landing";
 import { LogoMark } from "./Logo";
+import { MapLegend } from "./MapLegend";
 import { ReplayView } from "./ReplayView";
 import { VoiceReport } from "./VoiceReport";
 import { CALL_SIGNS, SITE } from "./site";
@@ -321,10 +322,13 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
   const pin = state.record?.location.value ?? picked;
   const zones = useMemo(() => state.hazard?.zones ?? [], [state.hazard]);
   const hospitals = useMemo(() => state.medical?.assignments ?? [], [state.medical]);
+  const closures = useMemo(() => state.iap?.closures ?? [], [state.iap]);
+  const routes = useMemo(() => state.iap?.response_routes ?? [], [state.iap]);
+  const digits = useCallback((n: number) => formatNumber(n, lang), [lang]);
   const padding = useMemo(
     () =>
       narrow
-        ? { left: 0, right: 0, top: 64, bottom: 260 }
+        ? { left: 0, right: 0, top: 120, bottom: 360 }
         : {
             left: startOpen ? railWidth : 0,
             right: endOpen ? railWidth : 0,
@@ -748,12 +752,27 @@ ${heard}` : heard))}
         pin={pin}
         zones={zones}
         hospitals={hospitals}
+        closures={closures}
+        routes={routes}
+        digits={digits}
         wind={state.conditions ?? null}
         padding={mapPadding}
         reduced={reduced}
         onPick={onPick}
         onSettled={onSettled}
         label={c.map}
+      />
+      <MapLegend
+        copy={c.legend}
+        incident={pin !== null}
+        zones={zones.length > 0}
+        hospital={hospitals.length > 0 ? digits(1) : null}
+        closure={closures.length > 0}
+        route={routes.some((r) => r.path.length > 1)}
+        smoke={state.conditions != null}
+        compact={narrow}
+        // Rails float 16px from the edge, so the key clears them by the same gap.
+        style={{ top: padding.top + 8, insetInlineStart: narrow ? 12 : railWidth + 32 }}
       />
 
       <header className="site-header console-header">
@@ -953,15 +972,21 @@ function IncidentFacts({
         <section>
           <h3>{c.hospitals}</h3>
           <dl className="console-dl">
-            {state.medical.assignments
-              .filter((h) => h.patients > 0)
-              .map((h) => (
+            {state.medical.assignments.map((h, i) => (
                 <div key={h.hospital_id} className="console-fact">
-                  <dt dir="auto">{h.name}</dt>
-                  <dd>
-                    <span>
-                      {formatNumber(h.patients, lang)} / {formatNumber(h.capacity, lang)} {c.beds}
+                  <dt>
+                    {/* The same number marks this hospital on the map. */}
+                    <span className="console-rank" aria-hidden="true">
+                      {formatNumber(i + 1, lang)}
                     </span>
+                    <span dir="auto">{h.name}</span>
+                  </dt>
+                  <dd>
+                    {h.patients > 0 && (
+                      <span>
+                        {formatNumber(h.patients, lang)} / {formatNumber(h.capacity, lang)} {c.beds}
+                      </span>
+                    )}
                     <span className="console-sub">
                       {formatNumber(Math.round(h.travel_time_s / 60), lang)} {t.minutes}
                       {h.burn_capable ? `, ${c.burn}` : ""}

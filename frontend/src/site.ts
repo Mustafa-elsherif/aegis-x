@@ -444,7 +444,7 @@ const de: SiteCopy = {
   demoBody: "Die erste Meldung des Tanklasterbrands vom November 2026 geht ein, und elf Agenten erstellen den Plan vor Ihren Augen.",
   footerLinks: { apiDocs: "API-Dokumentation", licences: "Lizenzen" },
   nav: { console: "Konsole", modes: "Modi", evaluation: "Auswertung", city: "Ihre Stadt", about: "Über uns" },
-  modeNames: { replay: "Nachspielen", whatIf: "Was wäre, wenn", city: "Ihre Stadt", alerts: "Warnungen" },
+  modeNames: { replay: "Rückblick", whatIf: "Szenario", city: "Ihre Stadt", alerts: "Alarme" },
   product: "Produkt",
   productLine: "Entscheidungshilfe bei Gefahrstoffeinsätzen, Zahl für Zahl geprüft.",
   release: "Version",

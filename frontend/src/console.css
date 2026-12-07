@@ -35,6 +35,127 @@
   border-radius: var(--radius-m);
 }
 
+/* Map key: one row per mark drawn, swatches match the map layers. */
+.map-legend {
+  position: absolute;
+  z-index: 2;
+  max-width: 16rem;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--surface-1) 92%, transparent);
+  color: var(--text-muted);
+  font-size: var(--fs-label);
+  line-height: 1.4;
+}
+
+.map-legend summary {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.map-legend-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+details.map-legend[open] .map-legend-list {
+  margin-top: 8px;
+}
+
+.map-legend-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.map-key {
+  flex: none;
+  width: 20px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.map-key-incident::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 2px solid #0e0d0b;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.map-key-zones {
+  gap: 2px;
+}
+
+.map-key-zones i {
+  width: 6px;
+  height: 12px;
+  border-radius: 2px;
+  background: #e5484d;
+}
+
+.map-key-zones i:nth-child(2) {
+  background: #f08a24;
+}
+
+.map-key-zones i:nth-child(3) {
+  background: #f2c94c;
+}
+
+.map-key-hospital,
+.console-rank {
+  height: 20px;
+  border-radius: 50%;
+  background: #ede9e2;
+  color: #0e0d0b;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-key-route::before {
+  content: "";
+  width: 20px;
+  height: 3px;
+  border-radius: 2px;
+  background: #7fb8e6;
+}
+
+.map-key-closure::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: 2.5px solid #e5484d;
+  border-radius: 50%;
+  background: #0e0d0b;
+}
+
+.map-key-smoke::before {
+  content: "";
+  width: 20px;
+  height: 0;
+  border-top: 2px dashed rgb(237 233 226 / 0.6);
+}
+
+.console-rank {
+  flex: none;
+  width: 20px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
+
 .console-map .maplibregl-ctrl-attrib-button {
   filter: invert(1);
   opacity: 0.6;
@@ -920,7 +1041,8 @@ a.console-sub {
 }
 
 .console.is-narrow .console-header {
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 1fr auto auto 1fr;
+  column-gap: var(--space-2);
   row-gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
 }
@@ -929,13 +1051,29 @@ a.console-sub {
   display: contents;
 }
 
+.console.is-narrow .console-header > .site-menu-button {
+  grid-column: 1;
+  justify-self: start;
+}
+
+.console.is-narrow .console-header > .site-languages {
+  grid-column: 4;
+  grid-row: 1;
+  justify-self: end;
+}
+
+/* Logo and UN placard sit together in the middle of the top row. */
 .console.is-narrow .console-header-middle .site-mark {
   grid-column: 2;
   grid-row: 1;
-  justify-self: center;
 }
 
-.console.is-narrow .console-header-middle .site-placard,
+.console.is-narrow .console-header-middle .site-placard {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+}
+
 .console.is-narrow .console-header-middle .site-mark span {
   display: none;
 }
@@ -950,11 +1088,19 @@ a.console-sub {
 
 .console.is-narrow .console-modes a {
   flex: 1 0 auto;
-  min-height: 36px;
+  min-height: var(--tap);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-2);
+}
+
+/* The smallest phones need a touch less room so all five tabs fit without scrolling. */
+@media (max-width: 399px) {
+  .console.is-narrow .console-modes a {
+    padding-inline: 6px;
+    font-size: 0.8125rem;
+  }
 }
 
 .console.is-narrow .console-rail {
