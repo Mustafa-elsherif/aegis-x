@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getReferenceIncident } from "./api";
-import { type Lang, STRINGS, formatNumber } from "./i18n";
+import { type Lang, STRINGS, formatNumber, localDigits } from "./i18n";
+import { IconBack, IconClose, IconForward, IconPause, IconPlay, IconSkipBack, IconSkipForward } from "./icons";
 
 interface TimelineEntry {
   time: string;
@@ -134,6 +135,7 @@ export function ReplayView({ incidentId, lang, onClose, onReplayAtTime }: Replay
 
   const current = timeline[index];
   const factOf = (entry: TimelineEntry) => entry.fact[lang] ?? entry.fact.en ?? "";
+  const shownFact = (entry: TimelineEntry) => localDigits(factOf(entry), lang);
   const confidenceLabel = (value: string) =>
     value === "official"
       ? t.confidenceOfficial
@@ -157,14 +159,11 @@ export function ReplayView({ incidentId, lang, onClose, onReplayAtTime }: Replay
     <div className="replay-view">
       <header className="replay-header">
         <div>
-          <h2>{t.replayTitle}</h2>
-          <p className="replay-incident">
-            {incident.title[lang] ?? incident.title.en}
-          </p>
-          <p className="replay-subtitle">{t.replaySubtitle}</p>
+          <p className="replay-eyebrow">{t.replayTitle}</p>
+          <h2>{incident.title[lang] ?? incident.title.en}</h2>
         </div>
-        <button type="button" className="replay-close" onClick={onClose}>
-          {t.close}
+        <button type="button" className="replay-close" onClick={onClose} aria-label={t.close} title={t.close}>
+          <IconClose />
         </button>
       </header>
 
@@ -184,92 +183,69 @@ export function ReplayView({ incidentId, lang, onClose, onReplayAtTime }: Replay
                   <span className={`timeline-confidence timeline-confidence--${entry.confidence}`}>
                     {confidenceLabel(entry.confidence)}
                   </span>
-                  <span className="timeline-text">{factOf(entry)}</span>
-                  {entry.note && <span className="timeline-note">{entry.note}</span>}
+                  <span className="timeline-text">{shownFact(entry)}</span>
+                  {entry.note && <span className="timeline-note">{localDigits(entry.note, lang)}</span>}
                 </button>
               </li>
             ))}
           </ol>
 
           <aside className="replay-side" aria-label={t.currentEntry}>
-            <div className="replay-progress">
-              <span className="replay-count">
-                {formatNumber(index + 1, lang)} / {formatNumber(count, lang)}
-              </span>
+            <div className="replay-progress" dir="ltr">
               <div
                 className="replay-bar"
                 role="progressbar"
+                aria-label={t.timelineLabel}
                 aria-valuemin={1}
                 aria-valuemax={count}
                 aria-valuenow={index + 1}
               >
                 <div style={{ width: `${((index + 1) / count) * 100}%` }} />
               </div>
+              <span className="replay-count">
+                {formatNumber(index + 1, lang)} / {formatNumber(count, lang)}
+              </span>
             </div>
 
-            <div className="replay-controls">
-              <button type="button" onClick={() => go(0)} disabled={index === 0}>
-                {t.first}
+            <div className="replay-controls" dir="ltr" role="group" aria-label={t.timelineLabel}>
+              <button type="button" onClick={() => go(0)} disabled={index === 0} aria-label={t.first} title={t.first}>
+                <IconSkipBack />
               </button>
-              <button type="button" onClick={() => go(index - 1)} disabled={index === 0}>
-                {t.previous}
+              <button type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label={t.previous} title={t.previous}>
+                <IconBack />
               </button>
               <button
                 type="button"
                 className="replay-play"
+                aria-label={playing ? t.pause : t.play}
+                title={playing ? t.pause : t.play}
                 onClick={() => {
                   if (index >= count - 1) setIndex(0);
                   setPlaying((p) => !p);
                 }}
               >
-                {playing ? t.pause : t.play}
+                {playing ? <IconPause /> : <IconPlay />}
               </button>
-              <button type="button" onClick={() => go(index + 1)} disabled={index >= count - 1}>
-                {t.next}
+              <button type="button" onClick={() => go(index + 1)} disabled={index >= count - 1} aria-label={t.next} title={t.next}>
+                <IconForward />
               </button>
-              <button type="button" onClick={() => go(count - 1)} disabled={index >= count - 1}>
-                {t.last}
+              <button type="button" onClick={() => go(count - 1)} disabled={index >= count - 1} aria-label={t.last} title={t.last}>
+                <IconSkipForward />
               </button>
             </div>
 
             {current && (
               <>
-                <h3 className="replay-current-title">{t.currentEntry}</h3>
-                <dl className="replay-current">
-                  <div>
-                    <dt>{t.time}</dt>
-                    <dd>{timeLabel(current.time, incident.date, lang)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t.confidence}</dt>
-                    <dd className={`timeline-confidence--${current.confidence}`}>
-                      {confidenceLabel(current.confidence)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t.source}</dt>
-                    <dd>
-                      <a
-                        className="replay-source"
-                        href={current.source_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        dir="ltr"
-                      >
-                        {new URL(current.source_url).hostname.replace(/^www\./, "")}
-                      </a>
-                    </dd>
-                  </div>
-                </dl>
+                <p className="replay-source-line">
+                  <span>{t.source}</span>{" "}
+                  <a className="replay-source" href={current.source_url} target="_blank" rel="noreferrer" dir="ltr">
+                    {new URL(current.source_url).hostname.replace(/^www\./, "")}
+                  </a>
+                </p>
 
                 {onReplayAtTime && (
                   <>
-                    <button
-                      type="button"
-                      className="replay-run"
-                      onClick={replayFromHere}
-                      disabled={!clock}
-                    >
+                    <button type="button" className="replay-run" onClick={replayFromHere} disabled={!clock}>
                       {t.replayFromHere}
                     </button>
                     {!clock && <p className="replay-hint">{t.replayNoClock}</p>}

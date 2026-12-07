@@ -85,6 +85,20 @@ export const IconForward = () => (
   </Icon>
 );
 
+export const IconSkipBack = () => (
+  <Icon flip>
+    <polyline points="200 208 120 128 200 48" />
+    <line x1="72" y1="48" x2="72" y2="208" />
+  </Icon>
+);
+
+export const IconSkipForward = () => (
+  <Icon flip>
+    <polyline points="56 48 136 128 56 208" />
+    <line x1="184" y1="48" x2="184" y2="208" />
+  </Icon>
+);
+
 export const IconPause = () => (
   <Icon>
     <rect x="64" y="40" width="40" height="176" rx="8" />

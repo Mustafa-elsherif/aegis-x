@@ -988,18 +988,18 @@ a.console-sub {
   gap: 16px;
 }
 
+.replay-eyebrow {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-label);
+  color: var(--text-faint);
+}
+
 .replay-header h2 {
   margin: 0;
   font-size: var(--fs-h3);
+  line-height: 1.35;
 }
 
-.replay-incident {
-  margin: 4px 0 0;
-  font-size: var(--fs-lead);
-  color: var(--text);
-}
-
-.replay-subtitle,
 .replay-hint,
 .replay-loading,
 .replay-empty {
@@ -1126,8 +1126,13 @@ a.console-sub {
 }
 
 .replay-progress {
-  display: grid;
-  gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.replay-progress .replay-bar {
+  flex: 1;
 }
 
 .replay-count {
@@ -1151,14 +1156,27 @@ a.console-sub {
 
 .replay-controls {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.replay-controls button,
+.replay-close {
+  display: inline-grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  flex: none;
+}
+
+.replay-controls .replay-play {
+  width: calc(var(--tap) + var(--space-4));
 }
 
 .replay-controls button,
 .replay-close,
 .replay-run {
-  padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: transparent;
@@ -1166,6 +1184,19 @@ a.console-sub {
   font: inherit;
   font-size: var(--fs-small);
   cursor: pointer;
+  transition: border-color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+}
+
+.replay-run {
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+}
+
+.replay-controls button:focus-visible,
+.replay-close:focus-visible,
+.replay-run:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .replay-controls button:hover:not(:disabled),
@@ -1186,31 +1217,10 @@ a.console-sub {
   color: var(--surface-0);
 }
 
-.replay-current-title {
-  margin: 0;
-  font-size: var(--fs-body);
-}
-
-.replay-current {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-}
-
-.replay-current > div {
-  display: grid;
-  grid-template-columns: 7rem 1fr;
-  gap: 12px;
-}
-
-.replay-current dt {
-  font-size: var(--fs-label);
-  color: var(--text-faint);
-}
-
-.replay-current dd {
+.replay-source-line {
   margin: 0;
   font-size: var(--fs-small);
+  color: var(--text-muted);
 }
 
 .replay-source {

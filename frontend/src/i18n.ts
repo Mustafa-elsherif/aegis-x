@@ -1024,3 +1024,9 @@ export function formatNumber(value: number, lang: Lang, digits = 0): string {
     maximumFractionDigits: digits,
   }).format(value);
 }
+
+/** Shows the Latin digits inside running text as Arabic-Indic ones when the page is Arabic. */
+export function localDigits(text: string, lang: Lang): string {
+  if (lang !== "ar") return text;
+  return text.replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + Number(d)));
+}

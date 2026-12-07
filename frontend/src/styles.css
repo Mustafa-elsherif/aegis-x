@@ -827,3 +827,8 @@ button.btn-ghost {
 :root[dir="rtl"] body * {
   letter-spacing: normal !important;
 }
+
+/* Directional icons point the reading way; a dir="ltr" island (media transport) keeps them as drawn. */
+.icon-flip:dir(rtl) {
+  transform: scaleX(-1);
+}
