@@ -453,12 +453,6 @@ button.btn-ghost {
   font-weight: 700;
 }
 
-.whatif-description {
-  font-size: var(--fs-label);
-  color: var(--text-muted);
-  margin: 0;
-}
-
 .whatif-metrics {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

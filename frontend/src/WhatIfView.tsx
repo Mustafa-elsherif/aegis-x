@@ -32,8 +32,6 @@ export function WhatIfView({ baseline, scenarios, onLaunch, lang, t }: WhatIfVie
               {plan.intervention === "baseline" ? t.baseline : (t.interventions as Record<string, string>)[plan.intervention] ?? plan.intervention}
             </h3>
 
-            <p className="whatif-description">{plan.description}</p>
-
             <dl className="whatif-metrics">
               <div className="whatif-metric">
                 <dt>{t.vehiclesInRed}</dt>
