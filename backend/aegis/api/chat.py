@@ -171,7 +171,11 @@ SYSTEM = (
     "another script and never make up a new name. Write a UN number once, as UN 1202. List in "
     "sources the bracketed keys of the lines you used, and never write a key or a ledger id "
     "such as tool:... in the answer itself. Set what_if_triggered when "
-    "the user asks to compare or try other plans. No emoji, no markdown.\n\nContext:\n{context}"
+    "the user asks to compare or try other plans. When the conversation already answered the "
+    "same question, never repeat that answer: say in a few words that the plan has not "
+    "changed, then give one fact from the context you have not given yet. When the plan "
+    "expects 0 patients, say the count is not known yet rather than stating 0 casualties. "
+    "No emoji, no markdown.\n\nContext:\n{context}"
 )
 
 
@@ -217,7 +221,7 @@ def run_chat(
         return {"response": "", "sources": [], "what_if_triggered": False, "lang": lang}
     prompt = Prompt(
         id="ask_aegis",
-        version="5",
+        version="6",
         system=SYSTEM.format(language=LANGS[lang], context="\n".join(lines) or "(nothing yet)"),
     )
     try:
@@ -232,10 +236,13 @@ def run_chat(
         if text and blocked:
             # The Guardian withholds a worded answer that carries a number the plan does not
             # hold, and answers from the plan itself instead.
-            out = fallback(state, question, lang)
+            out = fallback(state, question, lang, messages)
             out["guardian_blocked"] = blocked
             return out
-        if text:
+        said = {str(m.get("content", "")).strip() for m in messages if m.get("role") == "assistant"}
+        if text and text not in said:
+            if _arabic(lang):
+                text = text.translate(_ARABIC_DIGITS)
             return {
                 "response": text,
                 "sources": sources,
@@ -246,7 +253,7 @@ def run_chat(
             }
     except (LlmUnavailableError, LlmInvalidOutputError):
         pass
-    return fallback(state, question, lang)
+    return fallback(state, question, lang, messages)
 
 
 # --- Offline answers -----------------------------------------------------------------------
@@ -288,22 +295,43 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
     ),
     "hospitals": (
         "hospital",
-        "casualt",
-        "injur",
         "ambulance",
         "مستشف",
-        "إصاب",
-        "اصاب",
-        "مصاب",
         "إسعاف",
         "اسعاف",
         "hôpital",
         "hopital",
-        "blessé",
+        "hôpitaux",
+        "hopitaux",
         "krankenhaus",
-        "verletz",
+        "krankenhäuser",
+        "klinik",
         "ospedal",
+    ),
+    "casualties": (
+        "casualt",
+        "injur",
+        "victim",
+        "wounded",
+        "affected",
+        "how many people",
+        "إصاب",
+        "اصاب",
+        "مصاب",
+        "ضحايا",
+        "جرحى",
+        "متضرر",
+        "blessé",
+        "victime",
+        "combien de personnes",
+        "verletz",
+        "opfer",
+        "betroffen",
+        "wie viele menschen",
         "feriti",
+        "vittim",
+        "coinvolt",
+        "quante persone",
     ),
     "substance": (
         "substance",
@@ -334,7 +362,7 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
 
 def _intent(q: str) -> str:
     low = q.lower()
-    for intent in ("whatif", "zones", "hospitals", "substance"):
+    for intent in ("whatif", "zones", "hospitals", "casualties", "substance"):
         if any(k in low for k in KEYWORDS[intent]):
             return intent
     return "summary"
@@ -353,6 +381,13 @@ T: dict[str, dict[str, str]] = {
         "hosp": "{n} patients go to {name}, {min} min away.",
         "no_hosp": "No hospital assignments yet.",
         "hosp_standby": "{name} is on standby, {min} min away.",
+        "cas": "Reported casualties: {cas}.",
+        "cas_plan": "The plan prepares for {planned} patients.",
+        "cas_none": "Hospitals are ranked by travel time until a count comes in.",
+        "cas_pop": "{low} to {high} people live inside the hazard zones.",
+        "unnamed": "An unnamed hospital",
+        "same": "The plan has not changed since my last answer.",
+        "also": "One more point:",
         "sub": "Substance {sub}, UN {un}. Wind {ws} m/s from {wd} degrees, {t} C.",
         "whatif": (
             "The best alternative is {desc}: {red} vehicles enter the red zone and patients "
@@ -373,16 +408,23 @@ T: dict[str, dict[str, str]] = {
             "يمتد {kind} {level} إلى {dist} م من المصدر ({model})، وفيه من {low} إلى {high} ساكن."
         ),
         "no_zones": "لم تُحسب مناطق الخطر بعد.",
-        "hosp": "يتجه {n} مصابين إلى {name}، على بعد {min} دقيقة.",
+        "hosp": "يتجه {n} مصابين إلى {name}، على بعد {mins}.",
         "no_hosp": "لا توزيع على المستشفيات بعد.",
-        "hosp_standby": "{name} في وضع الاستعداد، على بعد {min} دقيقة.",
+        "hosp_standby": "{name} في وضع الاستعداد، على بعد {mins}.",
+        "cas": "المصابون المبلَّغ عنهم: {cas}.",
+        "cas_plan": "الخطة تستعد لاستقبال {planned} مصابًا.",
+        "cas_none": "المستشفيات مرتبة حسب زمن الوصول إلى أن يصل عدد مؤكد.",
+        "cas_pop": "يعيش ما بين {low} و{high} شخصًا داخل مناطق الخطر.",
+        "unnamed": "مستشفى بلا اسم مسجّل",
+        "same": "لم تتغير الخطة منذ إجابتي السابقة.",
+        "also": "نقطة إضافية:",
         "sub": (
             "المادة {sub}، رقم الأمم المتحدة {un}. الرياح {ws} م/ث من {wd} درجة، والحرارة {t} "
             "مئوية."
         ),
         "whatif": (
             "أفضل بديل هو {desc}: تدخل {red} مركبات المنطقة الحمراء ويصل المصابون إلى العلاج "
-            "خلال {min} دقيقة. افتح «ماذا لو» للمقارنة."
+            "خلال {mins}. افتح «ماذا لو» للمقارنة."
         ),
         "no_whatif": "الخطط البديلة ليست جاهزة بعد.",
         "offline": "الإجابة من حالة الحادث مباشرة دون نموذج لغوي.",
@@ -399,16 +441,23 @@ T: dict[str, dict[str, str]] = {
             "{kind} {level} واصل لحد {dist} متر من المصدر ({model})، وجواه من {low} لـ {high} ساكن."
         ),
         "no_zones": "لسه محسبناش مناطق الخطر.",
-        "hosp": "{n} مصابين رايحين {name}، المشوار {min} دقيقة.",
+        "hosp": "{n} مصابين رايحين {name}، المشوار {mins}.",
         "no_hosp": "لسه مفيش توزيع على المستشفيات.",
-        "hosp_standby": "{name} مستعد، المشوار {min} دقيقة.",
+        "hosp_standby": "{name} مستعد، المشوار {mins}.",
+        "cas": "المصابين المبلّغ عنهم: {cas}.",
+        "cas_plan": "الخطة جاهزة لـ {planned} مصاب.",
+        "cas_none": "المستشفيات مترتبة حسب وقت الوصول لحد ما يوصل عدد مؤكد.",
+        "cas_pop": "فيه من {low} لـ {high} شخص ساكنين جوه مناطق الخطر.",
+        "unnamed": "مستشفى من غير اسم مسجّل",
+        "same": "الخطة ما اتغيرتش من آخر رد.",
+        "also": "ومعلومة كمان:",
         "sub": (
             "المادة {sub}، رقم الأمم المتحدة {un}. الهوا {ws} متر في الثانية جاي من {wd} "
             "درجة، والحرارة {t}."
         ),
         "whatif": (
             "أحسن بديل {desc}: {red} عربيات بس هيدخلوا المنطقة الحمرا والمصابين هيوصلوا "
-            "للعلاج في {min} دقيقة. افتح «ماذا لو» وقارن."
+            "للعلاج في {mins}. افتح «ماذا لو» وقارن."
         ),
         "no_whatif": "الخطط البديلة لسه مش جاهزة.",
         "offline": "الرد ده من حالة الحادثة على طول من غير نموذج لغوي.",
@@ -426,6 +475,13 @@ T: dict[str, dict[str, str]] = {
         "hosp": "{n} patients vont à {name}, à {min} min.",
         "no_hosp": "Aucune affectation hospitalière pour l'instant.",
         "hosp_standby": "{name} est en attente, à {min} min.",
+        "cas": "Victimes signalées : {cas}.",
+        "cas_plan": "Le plan prévoit {planned} patients.",
+        "cas_none": "Les hôpitaux sont classés par temps de trajet en attendant un bilan.",
+        "cas_pop": "Entre {low} et {high} personnes vivent dans les zones de danger.",
+        "unnamed": "Un hôpital sans nom",
+        "same": "Le plan n'a pas changé depuis ma dernière réponse.",
+        "also": "Autre point :",
         "sub": "Substance {sub}, ONU {un}. Vent {ws} m/s venant de {wd} degrés, {t} C.",
         "whatif": (
             "La meilleure alternative est {desc} : {red} véhicules entrent en zone rouge et "
@@ -452,6 +508,13 @@ T: dict[str, dict[str, str]] = {
         "hosp": "{n} Patienten gehen nach {name}, {min} min entfernt.",
         "no_hosp": "Noch keine Krankenhauszuweisung.",
         "hosp_standby": "{name} ist in Bereitschaft, {min} min entfernt.",
+        "cas": "Gemeldete Verletzte: {cas}.",
+        "cas_plan": "Der Plan rechnet mit {planned} Patienten.",
+        "cas_none": "Bis eine Zahl vorliegt, sind die Krankenhäuser nach Fahrzeit geordnet.",
+        "cas_pop": "{low} bis {high} Menschen leben in den Gefahrenzonen.",
+        "unnamed": "Ein Krankenhaus ohne Namen",
+        "same": "Der Plan hat sich seit meiner letzten Antwort nicht geändert.",
+        "also": "Außerdem:",
         "sub": "Stoff {sub}, UN {un}. Wind {ws} m/s aus {wd} Grad, {t} C.",
         "whatif": (
             "Die beste Alternative ist {desc}: {red} Fahrzeuge fahren in die rote Zone, "
@@ -476,6 +539,13 @@ T: dict[str, dict[str, str]] = {
         "hosp": "{n} pazienti vanno a {name}, a {min} min.",
         "no_hosp": "Nessuna assegnazione ospedaliera per ora.",
         "hosp_standby": "{name} è in attesa, a {min} min.",
+        "cas": "Feriti segnalati: {cas}.",
+        "cas_plan": "Il piano prevede {planned} pazienti.",
+        "cas_none": "Gli ospedali sono ordinati per tempo di viaggio in attesa di un conteggio.",
+        "cas_pop": "Tra {low} e {high} persone vivono nelle zone di pericolo.",
+        "unnamed": "Un ospedale senza nome",
+        "same": "Il piano non è cambiato dalla mia ultima risposta.",
+        "also": "Inoltre:",
         "sub": "Sostanza {sub}, ONU {un}. Vento {ws} m/s da {wd} gradi, {t} C.",
         "whatif": (
             "La migliore alternativa è {desc}: {red} veicoli entrano nella zona rossa e i "
@@ -565,12 +635,109 @@ def _class(state: dict[str, Any], record: dict[str, Any], lang: str) -> str:
     return labels.get(value, labels[""])
 
 
-def fallback(state: dict[str, Any], question: str, lang: str) -> dict[str, Any]:
+SUBSTANCE_NAMES: dict[str, dict[str, str]] = {
+    "gasoline": {"en": "gasoline", "ar": "بنزين", "fr": "essence", "de": "Benzin", "it": "benzina"},
+    "diesel": {"en": "diesel", "ar": "سولار", "fr": "gazole", "de": "Diesel", "it": "gasolio"},
+    "lpg": {"en": "LPG", "ar": "غاز البترول المسال", "fr": "GPL", "de": "Flüssiggas", "it": "GPL"},
+    "propane": {"en": "propane", "ar": "بروبان", "fr": "propane", "de": "Propan", "it": "propano"},
+    "chlorine": {"en": "chlorine", "ar": "كلور", "fr": "chlore", "de": "Chlor", "it": "cloro"},
+    "ammonia": {
+        "en": "ammonia",
+        "ar": "أمونيا",
+        "fr": "ammoniac",
+        "de": "Ammoniak",
+        "it": "ammoniaca",
+    },
+}
+_ARABIC = re.compile(r"[\u0600-\u06FF]")
+_ARABIC_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+
+def _arabic(lang: str) -> bool:
+    return lang in ("ar", "ar-EG")
+
+
+def _substance(record: dict[str, Any], lang: str, unknown: str) -> Any:
+    """The substance in the reader's language when it is one the physics models know."""
+    value = _v(record, "substance", unknown)
+    names = SUBSTANCE_NAMES.get(str(value).lower())
+    if not names:
+        return value
+    return names.get("ar" if _arabic(lang) else lang, names["en"])
+
+
+def _hospital(a: dict[str, Any], lang: str, t: dict[str, str]) -> str:
+    """A hospital name a reader of this language can use: the English name outside Arabic
+    when the map has one, and a plain label for a facility the map leaves unnamed."""
+    name = str(a.get("name") or "")
+    if not _arabic(lang) and a.get("name_en"):
+        name = str(a["name_en"])
+    if not name or name.startswith("OSM "):
+        return t["unnamed"]
+    return name
+
+
+def _minutes(n: int, lang: str) -> str:
+    """Minutes with the right Arabic noun form; other languages write "min"."""
+    if lang == "ar":
+        return (
+            "دقيقة واحدة"
+            if n == 1
+            else "دقيقتين"
+            if n == 2
+            else f"{n} دقائق"
+            if 3 <= n <= 10
+            else f"{n} دقيقة"
+        )
+    if lang == "ar-EG":
+        return (
+            "دقيقة"
+            if n == 1
+            else "دقيقتين"
+            if n == 2
+            else f"{n} دقايق"
+            if 3 <= n <= 10
+            else f"{n} دقيقة"
+        )
+    return f"{n} min"
+
+
+def fallback(
+    state: dict[str, Any],
+    question: str,
+    lang: str,
+    history: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """An answer read straight from the incident state. A question asked again gets one
+    more fact instead of the same words, so the assistant never repeats itself."""
+    intent = _intent(question)
+    out = _answer(state, intent, lang)
+    digits = _ARABIC_DIGITS if _arabic(lang) else {}
+    out["response"] = out["response"].translate(digits)
+    said = {
+        str(m.get("content", "")).strip() for m in history or [] if m.get("role") == "assistant"
+    }
+    if out["response"] in said:
+        t = T[lang]
+        text = t["same"]
+        for other in ("summary", "casualties", "zones", "hospitals", "substance"):
+            if other == intent:
+                continue
+            extra = _answer(state, other, lang)
+            extra["response"] = extra["response"].translate(digits)
+            if extra["response"] not in said and extra["response"] not in out["response"]:
+                text += " " + t["also"] + " " + extra["response"]
+                out["sources"] = list(dict.fromkeys(out["sources"] + extra["sources"]))
+                break
+        out["response"] = text
+    return out
+
+
+def _answer(state: dict[str, Any], intent: str, lang: str) -> dict[str, Any]:
     t = T[lang]
     words = LEVELS.get(lang, {})
     record = state.get("record") or {}
     u = t["unknown"]
-    intent = _intent(question)
     sources: list[str] = []
     parts: list[str] = []
 
@@ -601,17 +768,34 @@ def fallback(state: dict[str, Any], question: str, lang: str) -> dict[str, Any]:
         receiving = [a for a in assignments if a.get("patients", 0) > 0]
         for a in (receiving or assignments)[:4]:
             minutes = round(a.get("travel_time_s", 0) / 60)
+            name = _hospital(a, lang, t)
+            mins = _minutes(minutes, lang)
             if a.get("patients", 0) > 0:
-                parts.append(t["hosp"].format(n=a["patients"], name=a.get("name"), min=minutes))
+                parts.append(t["hosp"].format(n=a["patients"], name=name, min=minutes, mins=mins))
             else:
-                parts.append(t["hosp_standby"].format(name=a.get("name"), min=minutes))
+                parts.append(t["hosp_standby"].format(name=name, min=minutes, mins=mins))
         sources = ["medical", "record.casualties_reported"] if parts else []
         parts = parts or [t["no_hosp"]]
+    elif intent == "casualties":
+        med = state.get("medical") or {}
+        parts.append(t["cas"].format(cas=_v(record, "casualties_reported", u)))
+        planned = med.get("casualties_planned") or 0
+        parts.append(t["cas_plan"].format(planned=planned) if planned else t["cas_none"])
+        zones = (state.get("exposure") or {}).get("zones") or []
+        widest = max(zones, key=lambda z: z.get("population_high") or 0, default=None)
+        if widest and widest.get("population_high"):
+            parts.append(
+                t["cas_pop"].format(
+                    low=_count(widest.get("population_low", u)),
+                    high=_count(widest.get("population_high")),
+                )
+            )
+        sources = ["record.casualties_reported", "medical"] + (["exposure"] if zones else [])
     elif intent == "substance":
         c = state.get("conditions") or {}
         parts.append(
             t["sub"].format(
-                sub=_v(record, "substance", u),
+                sub=_substance(record, lang, u),
                 un=_un(record, u),
                 ws=c.get("wind_speed_m_s", u),
                 wd=c.get("wind_from_deg", u),
@@ -628,6 +812,7 @@ def fallback(state: dict[str, Any], question: str, lang: str) -> dict[str, Any]:
                     desc=p.get("description") or p.get("intervention"),
                     red=p.get("vehicles_entering_red"),
                     min=p.get("minutes_to_definitive_care"),
+                    mins=_minutes(round(p.get("minutes_to_definitive_care") or 0), lang),
                 )
             )
             sources = ["counterfactual"] + ([p["ledger_id"]] if p.get("ledger_id") else [])
@@ -642,7 +827,7 @@ def fallback(state: dict[str, Any], question: str, lang: str) -> dict[str, Any]:
                 t["summary"].format(
                     cls=_class(state, record, lang),
                     place=_place(record, u),
-                    sub=_v(record, "substance", u),
+                    sub=_substance(record, lang, u),
                     un=_un(record, u),
                     cas=_v(record, "casualties_reported", u),
                 )

@@ -134,6 +134,7 @@ class HospitalAssignment(BaseModel):
     burn_capable: bool | None
     capacity: int
     capacity_source: str
+    name_en: str = ""
 
 
 class MedicalPlan(BaseModel):

@@ -204,6 +204,7 @@ def run_medical(
             HospitalAssignment(
                 hospital_id=f.fac_id,
                 name=f.name or f.name_ar or f.name_en or _unnamed(f.fac_id),
+                name_en=f.name_en or "",
                 lat=f.lat,
                 lon=f.lon,
                 patients=take,
