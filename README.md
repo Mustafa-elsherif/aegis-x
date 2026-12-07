@@ -458,3 +458,5 @@ The interface lists the same credits on its About page.
 Built by Mustafa Nabil Abdelraheem (Mustafa ElSherif), Mahmoud Hesham, Hazem Hisham Ibrahim,
 Malak Tamer and Yassin Osama, supervised by Dr. Nehal Anees, Head of the Data Science and AI
 Program, Elsewedy University of Technology (Polytechnic of Egypt).
+
+Source code: https://github.com/Mustafa-elsherif/aegis-x
