@@ -50,7 +50,6 @@
 /* Label / value pairs */
 
 .eval-meta,
-.eval-metric dl,
 .about-list {
   margin: 0;
 }
@@ -62,7 +61,6 @@
 }
 
 .eval-meta dt,
-.eval-metric dt,
 .about-list dt {
   color: var(--text-muted);
 }
@@ -106,62 +104,65 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 16px;
 }
 
 .eval-metric {
   display: grid;
   align-content: start;
-  gap: 20px;
+  gap: 12px;
   padding: 24px;
   background: var(--surface-1);
-  border-inline-start: 3px solid var(--text-faint);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
 }
 
-.eval-metric.is-met {
-  border-inline-start-color: var(--status-confirmed);
-}
-
-.eval-metric.is-below {
-  border-inline-start-color: var(--zone-warm);
+.eval-metric-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .eval-metric h3 {
   margin: 0;
-  font-size: var(--fs-body);
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.eval-metric dl {
-  display: grid;
-  gap: 12px;
-}
-
-.eval-metric dl > div {
-  display: grid;
-  grid-template-columns: 7.5rem 1fr;
-  gap: 12px;
-  align-items: baseline;
   font-size: var(--fs-small);
-}
-
-.eval-metric dd {
-  margin: 0;
+  font-weight: 500;
   line-height: 1.5;
+  color: var(--text-muted);
 }
 
 .eval-measured {
-  font-family: var(--font-mono);
+  margin: 0;
   font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.5;
   color: var(--text);
 }
 
+.eval-target {
+  margin: 0;
+  font-size: var(--fs-label);
+  line-height: 1.5;
+  color: var(--text-faint);
+}
+
+.eval-target span {
+  color: var(--text-muted);
+}
+
+/* The status is a small badge; its word carries the meaning, the colour only repeats it. */
 .eval-status {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-label);
   font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--text-muted);
 }
 
 .is-met .eval-status {
@@ -170,10 +171,6 @@
 
 .is-below .eval-status {
   color: var(--zone-warm);
-}
-
-.is-unmeasured .eval-status {
-  color: var(--text-muted);
 }
 
 /* Per-incident table */
@@ -254,15 +251,13 @@
     font-size: var(--fs-h2);
   }
 
-  .about-list > div,
-  .eval-metric dl > div {
+  .about-list > div {
     grid-template-columns: 1fr;
     gap: 4px;
   }
 }
 
 /* IBM Plex Mono has no Arabic glyphs; in Arabic, keep the reading font and only align the digits. */
-[dir="rtl"] .eval-measured,
 [dir="rtl"] .eval-meta dd,
 [dir="rtl"] .eval-table .num {
   font-family: inherit;

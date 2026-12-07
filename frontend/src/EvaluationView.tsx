@@ -29,8 +29,6 @@ type Copy = {
   missing: string;
   metricsTitle: string;
   target: string;
-  measured: string;
-  status: string;
   statuses: Record<Status, string>;
   claims: { label: string; target: string; value: (n: number, runs: number) => string };
   intake: { label: string; target: string; value: (ok: number, all: number, pct: string) => string };
@@ -69,8 +67,6 @@ const COPY: Record<Lang, Copy> = {
     missing: "No evaluation run is stored on this server yet. Run the evaluation harness in the backend to create one.",
     metricsTitle: "Targets from the proposal",
     target: "Target",
-    measured: "Measured",
-    status: "Status",
     statuses: { met: "Met", below: "Below target", unmeasured: "Not measured" },
     claims: {
       label: "Unsupported claims",
@@ -150,8 +146,6 @@ const COPY: Record<Lang, Copy> = {
     missing: "لا يوجد تشغيل تقييم محفوظ على هذا الخادم بعد. شغّل أداة التقييم في الخادم لإنشائه.",
     metricsTitle: "الأهداف المحددة في المقترح",
     target: "الهدف",
-    measured: "المقيس",
-    status: "الحالة",
     statuses: { met: "متحقق", below: "دون الهدف", unmeasured: "غير مقيس" },
     claims: {
       label: "ادعاءات بلا سند",
@@ -231,8 +225,6 @@ const COPY: Record<Lang, Copy> = {
     missing: "Aucune évaluation n'est encore stockée sur ce serveur. Lancez le banc d'évaluation du backend pour en créer une.",
     metricsTitle: "Objectifs de la proposition",
     target: "Objectif",
-    measured: "Mesuré",
-    status: "Statut",
     statuses: { met: "Atteint", below: "Sous l'objectif", unmeasured: "Non mesuré" },
     claims: {
       label: "Affirmations sans source",
@@ -312,8 +304,6 @@ const COPY: Record<Lang, Copy> = {
     missing: "Auf diesem Server ist noch kein Evaluierungslauf gespeichert. Starten Sie das Evaluierungswerkzeug im Backend, um einen zu erzeugen.",
     metricsTitle: "Ziele aus dem Projektvorschlag",
     target: "Ziel",
-    measured: "Gemessen",
-    status: "Status",
     statuses: { met: "Erreicht", below: "Unter dem Ziel", unmeasured: "Nicht gemessen" },
     claims: {
       label: "Unbelegte Aussagen",
@@ -393,8 +383,6 @@ const COPY: Record<Lang, Copy> = {
     missing: "Su questo server non è ancora salvata alcuna valutazione. Avvia lo strumento di valutazione nel backend per crearne una.",
     metricsTitle: "Obiettivi della proposta",
     target: "Obiettivo",
-    measured: "Misurato",
-    status: "Stato",
     statuses: { met: "Raggiunto", below: "Sotto l'obiettivo", unmeasured: "Non misurato" },
     claims: {
       label: "Affermazioni senza fonte",
@@ -479,7 +467,7 @@ function metrics(run: EvaluationRun, c: Copy, lang: Lang): Metric[] {
   const sec = (v: number) => c.seconds(formatNumber(v, lang, 1));
   const pct = (v: number) => `${formatNumber(v * 100, lang)}%`;
   const langs = Math.min(...run.results.map((r) => r.languages_generated.length));
-  return [
+  const list: Metric[] = [
     {
       key: "claims",
       label: c.claims.label,
@@ -531,6 +519,9 @@ function metrics(run: EvaluationRun, c: Copy, lang: Lang): Metric[] {
       status: "unmeasured",
     },
   ];
+  // The copy interpolates plain numbers; Arabic shows them in Arabic-Indic digits.
+  if (lang !== "ar") return list;
+  return list.map((m) => ({ ...m, value: m.value.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) }));
 }
 
 export function EvaluationView({ t, lang }: { t: Strings; lang: Lang }) {
@@ -582,21 +573,14 @@ export function EvaluationView({ t, lang }: { t: Strings; lang: Lang }) {
             <ul className="eval-metrics">
               {metrics(run, c, lang).map((m) => (
                 <li key={m.key} className={`eval-metric is-${m.status}`}>
-                  <h3>{m.label}</h3>
-                  <dl>
-                    <div>
-                      <dt>{c.target}</dt>
-                      <dd>{m.target}</dd>
-                    </div>
-                    <div>
-                      <dt>{c.measured}</dt>
-                      <dd className="eval-measured">{m.value}</dd>
-                    </div>
-                    <div>
-                      <dt>{c.status}</dt>
-                      <dd className="eval-status">{c.statuses[m.status]}</dd>
-                    </div>
-                  </dl>
+                  <div className="eval-metric-head">
+                    <h3>{m.label}</h3>
+                    <span className="eval-status">{c.statuses[m.status]}</span>
+                  </div>
+                  <p className="eval-measured">{m.value}</p>
+                  <p className="eval-target">
+                    <span>{c.target}</span> {m.target}
+                  </p>
                 </li>
               ))}
             </ul>
