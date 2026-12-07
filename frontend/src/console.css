@@ -742,10 +742,16 @@ a.console-sub {
 }
 
 /* Agent rail */
+/* The list takes the height the rail has left and scrolls, so every agent stays reachable. */
 .console-agents {
   list-style: none;
   margin: 0;
   padding: var(--space-1) 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .console-agent {

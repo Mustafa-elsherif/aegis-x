@@ -181,9 +181,8 @@ export function Menu({
   return (
     <div id="site-menu" className="site-menu" role="dialog" aria-modal="true" aria-label={copy.menu} ref={ref}>
       <div className="site-menu-top">
-        <button type="button" className="site-menu-button" onClick={onClose}>
+        <button type="button" className="site-menu-button" onClick={onClose} aria-label={copy.closeMenu} title={copy.closeMenu}>
           <IconClose />
-          <span>{copy.closeMenu}</span>
         </button>
       </div>
       <nav className="site-menu-nav">

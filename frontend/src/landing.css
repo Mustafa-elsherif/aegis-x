@@ -152,13 +152,20 @@ body.no-scroll {
 .site-menu-top button {
   display: inline-grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: transparent;
   color: var(--text);
   cursor: pointer;
+  transition: background var(--t-fast) var(--ease-in);
+}
+
+.site-menu-top button:hover {
+  background: var(--surface-2);
 }
 
 .site-menu-nav ul {
@@ -166,13 +173,21 @@ body.no-scroll {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 4px;
+  gap: 0;
+}
+
+.site-menu-nav li + li {
+  border-top: 1px solid var(--surface-2);
 }
 
 .site-menu-nav a,
 .site-menu-nav button {
-  display: inline-block;
-  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 0;
+  text-align: start;
   border: 0;
   background: none;
   color: var(--text);
@@ -1089,6 +1104,18 @@ body.no-scroll {
 
   .site-menu {
     padding: 16px 16px 48px;
+  }
+
+  .site-menu-top {
+    margin-bottom: 24px;
+  }
+
+  .site-menu-modes {
+    margin: 24px 0;
+  }
+
+  .site-menu-incidents {
+    margin-bottom: 32px;
   }
 
   .site-menu-nav a,
