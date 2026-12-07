@@ -3,9 +3,9 @@ import { PROPOSAL } from "./proposalContent";
 import { VisionModelCard } from "./VisionCard";
 import "./pages.css";
 
-function Pairs({ rows }: { rows: [string, string][] }) {
+function Pairs({ rows, compact = false }: { rows: [string, string][]; compact?: boolean }) {
   return (
-    <dl className="about-list">
+    <dl className={compact ? "about-list is-compact" : "about-list"}>
       {rows.map(([label, value]) => (
         <div key={label}>
           <dt>{label}</dt>
@@ -18,12 +18,9 @@ function Pairs({ rows }: { rows: [string, string][] }) {
 
 export function AboutView({ t, lang }: { t: Strings; lang: Lang }) {
   const p = PROPOSAL[lang];
-  const rows: [string, string][] = [
+  // Methods, data and technology have their own sections; this keeps only the release facts.
+  const facts: [string, string][] = [
     [t.aboutVersion, __APP_VERSION__],
-    [t.aboutBuiltWith, t.aboutTechStack],
-    [t.aboutPhysicsModels, t.aboutPhysicsList],
-    [t.aboutTwinData, t.aboutTwinList],
-    [t.aboutGuardian, t.aboutGuardianList],
     [t.aboutLanguages, t.aboutLanguagesList],
     [t.aboutReferenceIncidents, t.aboutRefList],
     [t.aboutLicense, t.aboutLicenseText],
@@ -44,8 +41,6 @@ export function AboutView({ t, lang }: { t: Strings; lang: Lang }) {
         ))}
       </section>
 
-      <Pairs rows={rows} />
-
       <section className="about-section" aria-labelledby="about-loop">
         <h2 id="about-loop">{p.loopTitle}</h2>
         <ol className="about-loop">
@@ -54,7 +49,7 @@ export function AboutView({ t, lang }: { t: Strings; lang: Lang }) {
           ))}
         </ol>
         <p className="about-note">{p.loopNote}</p>
-        <Pairs rows={p.modes} />
+        <Pairs rows={p.modes} compact />
       </section>
 
       <section className="about-section" aria-labelledby="about-classes">
@@ -94,17 +89,17 @@ export function AboutView({ t, lang }: { t: Strings; lang: Lang }) {
 
       <section className="about-section" aria-labelledby="about-methods">
         <h2 id="about-methods">{p.methodsTitle}</h2>
-        <Pairs rows={p.methods} />
+        <Pairs rows={p.methods} compact />
       </section>
 
       <section className="about-section" aria-labelledby="about-data">
         <h2 id="about-data">{p.dataTitle}</h2>
-        <Pairs rows={p.data} />
+        <Pairs rows={p.data} compact />
       </section>
 
       <section className="about-section" aria-labelledby="about-tech">
         <h2 id="about-tech">{p.techTitle}</h2>
-        <Pairs rows={p.tech} />
+        <Pairs rows={p.tech} compact />
       </section>
 
       <VisionModelCard lang={lang} />
@@ -125,6 +120,7 @@ export function AboutView({ t, lang }: { t: Strings; lang: Lang }) {
             <li key={r}>{r}</li>
           ))}
         </ul>
+        <Pairs rows={facts} />
       </section>
     </article>
   );

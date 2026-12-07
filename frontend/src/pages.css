@@ -255,6 +255,10 @@
     grid-template-columns: 1fr;
     gap: 4px;
   }
+
+  .about-list.is-compact {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* IBM Plex Mono has no Arabic glyphs; in Arabic, keep the reading font and only align the digits. */
@@ -265,13 +269,33 @@
 }
 
 .about-section {
-  margin-top: 56px;
 }
 
 .about-section h2 {
-  margin: 0 0 16px;
-  font-size: var(--fs-h3, 1.375rem);
-  font-weight: 500;
+  margin: 0 0 24px;
+  font-size: var(--fs-h3);
+  font-weight: 600;
+}
+
+/* Long lists of short pairs read in two columns on wide screens. */
+.about-list.is-compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+}
+
+.about-list.is-compact > div {
+  grid-template-columns: 1fr;
+  gap: 4px;
+  padding: 12px 0;
+}
+
+.about-list.is-compact dd {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+
+.about-section > .about-list:not(:first-child) {
+  margin-top: 24px;
 }
 
 .about-note {
