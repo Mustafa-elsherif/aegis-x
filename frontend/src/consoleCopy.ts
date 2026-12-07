@@ -76,7 +76,7 @@ export interface ConsoleCopy {
     loading: string;
   };
   whatIfWaiting: string;
-  whatIfCta: string;
+  replayCta: string;
   planApproved: string;
   planFailed: string;
   alertsWaiting: string;
@@ -215,10 +215,10 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       loading: "جارٍ القراءة… خارج التوائم المبنية يُستعلم أوبن ستريت ماب مباشرة، وقد يستغرق ذلك نصف دقيقة.",
     },
     whatIfWaiting: "تظهر البدائل بعد انتهاء التشغيل.",
-    whatIfCta: "أعد تشغيل حادث الوراق",
+    replayCta: "أعد تشغيل حادث الوراق",
     planApproved: "تم اعتماد الخطة وتوقيعها في السجل.",
     planFailed: "تعذّر تسجيل الاعتماد. حاول مرة أخرى.",
-    alertsWaiting: "تظهر الرسائل بعد أن يكتب وكيل الاتصالات.",
+    alertsWaiting: "تظهر هنا التنبيهات العامة وموجز القائد بعد انتهاء التشغيل.",
     photo: {
       attach: "إرفاق صورة",
       sample: "تجربة صورة نموذجية",
@@ -351,10 +351,10 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       loading: "Reading… outside the built twins OpenStreetMap is queried live, which can take half a minute.",
     },
     whatIfWaiting: "Alternatives appear once the run finishes.",
-    whatIfCta: "Replay Al-Warraq",
+    replayCta: "Replay Al-Warraq",
     planApproved: "Plan approved and signed in the ledger.",
     planFailed: "Couldn’t record the approval. Try again.",
-    alertsWaiting: "Messages appear once the communications agent has written them.",
+    alertsWaiting: "Public alerts and the commander brief appear here once a run finishes.",
     photo: {
       attach: "Attach a photo",
       sample: "Try the sample photo",
@@ -487,10 +487,10 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       loading: "Lecture… hors des jumeaux construits, OpenStreetMap est interrogé en direct, ce qui peut prendre une demi-minute.",
     },
     whatIfWaiting: "Les alternatives apparaissent à la fin de l'exécution.",
-    whatIfCta: "Rejouer Al-Warraq",
+    replayCta: "Rejouer Al-Warraq",
     planApproved: "Plan approuvé et signé dans le registre.",
     planFailed: "Impossible d’enregistrer l’approbation. Réessayez.",
-    alertsWaiting: "Les messages apparaissent une fois rédigés par l'agent de communication.",
+    alertsWaiting: "Les alertes publiques et le point pour le commandant apparaissent ici à la fin de l'exécution.",
     photo: {
       attach: "Joindre une photo",
       sample: "Essayer la photo d’exemple",
@@ -623,10 +623,10 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       loading: "Wird gelesen… außerhalb der gebauten Zwillinge wird OpenStreetMap live abgefragt, das kann eine halbe Minute dauern.",
     },
     whatIfWaiting: "Alternativen erscheinen, sobald der Lauf fertig ist.",
-    whatIfCta: "Al-Warraq abspielen",
+    replayCta: "Al-Warraq abspielen",
     planApproved: "Plan freigegeben und im Protokoll signiert.",
     planFailed: "Die Freigabe konnte nicht gespeichert werden. Bitte erneut versuchen.",
-    alertsWaiting: "Meldungen erscheinen, sobald der Kommunikationsagent sie geschrieben hat.",
+    alertsWaiting: "Öffentliche Warnungen und das Lagebild für die Einsatzleitung erscheinen hier nach dem Lauf.",
     photo: {
       attach: "Foto anhängen",
       sample: "Beispielfoto testen",
@@ -759,10 +759,10 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       loading: "Lettura… fuori dai gemelli costruiti OpenStreetMap viene interrogato in diretta, può richiedere mezzo minuto.",
     },
     whatIfWaiting: "Le alternative compaiono a fine esecuzione.",
-    whatIfCta: "Rivivi Al-Warraq",
+    replayCta: "Rivivi Al-Warraq",
     planApproved: "Piano approvato e firmato nel registro.",
     planFailed: "Impossibile registrare l’approvazione. Riprova.",
-    alertsWaiting: "I messaggi compaiono quando l'agente di comunicazione li ha scritti.",
+    alertsWaiting: "Gli allarmi pubblici e il quadro per il comandante compaiono qui a fine esecuzione.",
     photo: {
       attach: "Allega una foto",
       sample: "Prova la foto di esempio",

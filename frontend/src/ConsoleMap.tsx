@@ -171,13 +171,18 @@ export function ConsoleMap({ pin, zones, hospitals, closures, routes, digits, wi
     map.current = m;
     // MapLibre opens the compact attribution on first load; keep it folded
     // to the (i) button so no text sits on the map.
+    // It can reopen while sources arrive, so fold on each update until the
+    // map is first idle; after that only the reader opens it.
     const foldAttribution = () => {
-      const attrib = m.getContainer().querySelector(".maplibregl-ctrl-attrib");
-      if (!attrib?.classList.contains("maplibregl-compact-show")) return;
-      attrib.classList.remove("maplibregl-compact-show");
-      m.off("sourcedata", foldAttribution);
+      m.getContainer()
+        .querySelector(".maplibregl-ctrl-attrib")
+        ?.classList.remove("maplibregl-compact-show");
     };
     m.on("sourcedata", foldAttribution);
+    m.once("idle", () => {
+      foldAttribution();
+      m.off("sourcedata", foldAttribution);
+    });
 
     m.on("load", () => {
       warmBasemap(m);

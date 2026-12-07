@@ -1077,6 +1077,9 @@ body.no-scroll {
 
   .site-mark {
     justify-self: center;
+    min-width: var(--tap);
+    min-height: var(--tap);
+    justify-content: center;
   }
 
   .site-menu {

@@ -649,7 +649,7 @@ ${heard}` : heard))}
               <p className="console-hint">{c.whatIfWaiting}</p>
               {!runId && (
                 <a className="console-empty-cta" href="#/console/replay">
-                  {c.whatIfCta}
+                  {c.replayCta}
                 </a>
               )}
             </div>
@@ -740,7 +740,14 @@ ${heard}` : heard))}
               <IapButton runId={runId} lang={lang} t={t} />
             </>
           ) : (
-            <p className="console-hint">{c.alertsWaiting}</p>
+            <div className="console-empty">
+              <p className="console-hint">{c.alertsWaiting}</p>
+              {!runId && (
+                <a className="console-empty-cta" href="#/console/replay">
+                  {c.replayCta}
+                </a>
+              )}
+            </div>
           ))}
       </section>
     );
