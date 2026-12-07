@@ -264,15 +264,16 @@ def run_chat(
     )
     try:
         user = _transcript(messages)
+        context = "\n".join(lines)
         answer = llm.generate(prompt, user=user, schema=ChatAnswer, tier="fast").data
-        words = number_words(answer.response, lang)
+        words = number_words(answer.response, lang, context)
         if words:
             # A number written in words escapes both the digit check and the reader's digits,
             # so the model gets one chance to write it again in digits.
             answer = llm.generate(
                 prompt, user=f"{user}\n\n{DIGITS_NOTE}", schema=ChatAnswer, tier="fast"
             ).data
-            words = number_words(answer.response, lang)
+            words = number_words(answer.response, lang, context)
         sources = [s for s in dict.fromkeys(answer.sources) if s in keys]
         text = answer.response.strip()
         blocked = unsupported_numbers(

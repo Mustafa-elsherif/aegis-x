@@ -134,7 +134,31 @@ _WORD_PATTERNS: dict[str, re.Pattern[str]] = {
 }
 
 
-def number_words(text: str, lang: str) -> list[str]:
-    """Numbers written out in words, which an answer must write in digits instead."""
+_NEIGHBOUR_BEFORE = re.compile(r"(\w+)\s+$")
+_NEIGHBOUR_AFTER = re.compile(r"^\s+(\w+)")
+
+
+def _in_a_name(text: str, m: re.Match[str], context: str) -> bool:
+    """A number word quoted with the same neighbour the context gives it is part of a name,
+    such as the Ring Road's "نفق عشرة" (Tunnel Ten), not a count written out."""
+    word = m.group(0)
+    before = _NEIGHBOUR_BEFORE.search(text[: m.start()])
+    after = _NEIGHBOUR_AFTER.search(text[m.end() :])
+    pairs = []
+    if before:
+        # An Arabic neighbour may carry a clinging prefix (بنفق) that the context lacks.
+        prev = before.group(1)
+        pairs += [f"{p} {word}" for p in (prev, prev[1:], prev[2:]) if len(p) >= 2]
+    if after:
+        pairs.append(f"{word} {after.group(1)}")
+    folded = context.casefold()
+    return any(p.casefold() in folded for p in pairs)
+
+
+def number_words(text: str, lang: str, context: str = "") -> list[str]:
+    """Numbers written out in words, which an answer must write in digits instead. A word
+    that is part of a name the context holds is left alone."""
     pattern = _WORD_PATTERNS.get("ar" if lang.startswith("ar") else lang)
-    return [m.group(0) for m in pattern.finditer(text)] if pattern else []
+    if not pattern:
+        return []
+    return [m.group(0) for m in pattern.finditer(text) if not _in_a_name(text, m, context)]

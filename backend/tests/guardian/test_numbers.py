@@ -86,3 +86,16 @@ def test_percent_is_not_a_spelled_number() -> None:
     assert number_words("50 pour cent", "fr") == []
     assert number_words("il 50 per cento", "it") == []
     assert number_words("vierhundert Menschen", "de") == ["vierhundert"]
+
+
+def test_a_number_word_inside_a_place_name_from_the_context_is_allowed() -> None:
+    context = "place: الطريق الدائري أعلى نفق عشرة، دائرة الوراق"
+    assert number_words("اشتعل الحريق أعلى نفق عشرة على الدائري.", "ar", context) == []
+    assert number_words("وقع الحادث بنفق عشرة.", "ar", context) == []
+    assert number_words("Fire above Tunnel Ten.", "en", "place: Tunnel Ten, Warraq") == []
+
+
+def test_the_same_word_as_a_count_is_still_caught() -> None:
+    context = "place: الطريق الدائري أعلى نفق عشرة، دائرة الوراق"
+    assert number_words("أصيب عشرة أشخاص أعلى نفق عشرة.", "ar", context) == ["عشرة"]
+    assert number_words("Ten people were hurt.", "en", "place: Tunnel Ten") == ["Ten"]
