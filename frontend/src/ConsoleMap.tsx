@@ -146,6 +146,15 @@ export function ConsoleMap({ pin, zones, hospitals, wind, padding, reduced, onPi
       attributionControl: { compact: true },
     });
     map.current = m;
+    // MapLibre opens the compact attribution on first load; keep it folded
+    // to the (i) button so no text sits on the map.
+    const foldAttribution = () => {
+      const attrib = m.getContainer().querySelector(".maplibregl-ctrl-attrib");
+      if (!attrib?.classList.contains("maplibregl-compact-show")) return;
+      attrib.classList.remove("maplibregl-compact-show");
+      m.off("sourcedata", foldAttribution);
+    };
+    m.on("sourcedata", foldAttribution);
 
     let settled = false;
     const settle = () => {

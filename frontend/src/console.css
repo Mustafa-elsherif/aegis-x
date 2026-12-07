@@ -31,6 +31,20 @@
   color: var(--text-muted);
 }
 
+.console-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  border-radius: var(--radius-m);
+}
+
+.console-map .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+  opacity: 0.6;
+}
+
+.console-map .maplibregl-ctrl-attrib-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* Header over the map */
 .console-header {
   position: absolute;
