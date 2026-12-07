@@ -56,7 +56,7 @@ def test_chat_summary_and_hospitals_read_the_run(api: TestClient) -> None:  # no
     run_id = _run(api)
     summary = _ask(api, run_id, "Give me a summary", "en")["response"]
     # The class comes from the hazard model, the place from the pin, the UN prefix once.
-    assert summary.startswith("Flammable liquid fire at 30.1050, 31.2050.")
+    assert summary.startswith("Flammable liquid fire at 30.1050° N, 31.2050° E.")
     assert "(UN 1202)" in summary
     hospitals = _ask(api, run_id, "Which hospitals?", "en")
     assert hospitals["sources"]

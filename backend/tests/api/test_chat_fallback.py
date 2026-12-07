@@ -37,7 +37,7 @@ def _state() -> dict[str, Any]:
 def test_casualty_question_is_answered_with_casualties_not_hospitals() -> None:
     out = fallback(_state(), "How many people are affected?", "en")
     assert out["response"].startswith("Reported casualties: unknown.")
-    assert "1584 to 4176 people" in out["response"]
+    assert "1,584 to 4,176 people" in out["response"]
     assert "record.casualties_reported" in out["sources"]
 
 

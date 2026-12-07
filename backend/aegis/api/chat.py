@@ -15,6 +15,8 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from aegis.agents.communications import CLASS_LABELS
+from aegis.api.iap_text import TEXT as IAP_TEXT
+from aegis.api.iap_text import normalise_lang
 from aegis.guardian.numbers import extract_numbers, unsupported_numbers
 from aegis.llm.client import LlmClient, LlmInvalidOutputError, LlmUnavailableError, Prompt
 
@@ -76,6 +78,32 @@ def _fact_line(name: str, fact: dict[str, Any]) -> str:
 def _count(value: Any) -> Any:
     """A head count as a whole number, so the model never repeats 126986.0."""
     return round(value) if isinstance(value, float) else value
+
+
+_GROUP = {"en": ",", "ar": "٬", "fr": " ", "de": ".", "it": "."}
+
+
+def _grouped(value: Any, lang: str) -> Any:
+    """A head count for a reader: whole, with the language's thousands separator."""
+    if not isinstance(value, (int, float)):
+        return value
+    return f"{round(value):,}".replace(",", _GROUP.get(normalise_lang(lang), ","))
+
+
+def _decimal(value: Any, lang: str, places: int) -> Any:
+    """A measurement rounded for reading, with the language's decimal mark."""
+    if not isinstance(value, (int, float)):
+        return value
+    text = f"{value:.{places}f}"
+    mark = {"en": ".", "ar": "٫"}.get(normalise_lang(lang), ",")
+    return text.replace(".", mark)
+
+
+def _model_label(model: Any, lang: str) -> str:
+    """The hazard model in plain words, never its internal identifier."""
+    code = normalise_lang(lang)
+    label = str(IAP_TEXT[code]["hazard"].get(model, str(model).replace("_", " ")))
+    return label[:1].lower() + label[1:] if code in ("en", "fr", "it") else label
 
 
 def build_context(state: dict[str, Any]) -> tuple[list[str], set[str]]:
@@ -388,7 +416,7 @@ T: dict[str, dict[str, str]] = {
         "unnamed": "An unnamed hospital",
         "same": "The plan has not changed since my last answer.",
         "also": "One more point:",
-        "sub": "Substance {sub}, UN {un}. Wind {ws} m/s from {wd} degrees, {t} C.",
+        "sub": "Substance {sub}, UN {un}. Wind {ws} m/s from {wd}°, {t} °C.",
         "whatif": (
             "The best alternative is {desc}: {red} vehicles enter the red zone and patients "
             "reach care in {min} min. Open What if to compare."
@@ -418,10 +446,7 @@ T: dict[str, dict[str, str]] = {
         "unnamed": "مستشفى بلا اسم مسجّل",
         "same": "لم تتغير الخطة منذ إجابتي السابقة.",
         "also": "نقطة إضافية:",
-        "sub": (
-            "المادة {sub}، رقم الأمم المتحدة {un}. الرياح {ws} م/ث من {wd} درجة، والحرارة {t} "
-            "مئوية."
-        ),
+        "sub": ("المادة {sub}، رقم الأمم المتحدة {un}. الرياح {ws} م/ث من {wd}°، والحرارة {t} °م."),
         "whatif": (
             "أفضل بديل هو {desc}: تدخل {red} مركبات المنطقة الحمراء ويصل المصابون إلى العلاج "
             "خلال {mins}. افتح «ماذا لو» للمقارنة."
@@ -452,8 +477,8 @@ T: dict[str, dict[str, str]] = {
         "same": "الخطة ما اتغيرتش من آخر رد.",
         "also": "ومعلومة كمان:",
         "sub": (
-            "المادة {sub}، رقم الأمم المتحدة {un}. الهوا {ws} متر في الثانية جاي من {wd} "
-            "درجة، والحرارة {t}."
+            "المادة {sub}، رقم الأمم المتحدة {un}. الهوا {ws} متر في الثانية جاي من {wd}°، "
+            "والحرارة {t} °م."
         ),
         "whatif": (
             "أحسن بديل {desc}: {red} عربيات بس هيدخلوا المنطقة الحمرا والمصابين هيوصلوا "
@@ -482,7 +507,7 @@ T: dict[str, dict[str, str]] = {
         "unnamed": "Un hôpital sans nom",
         "same": "Le plan n'a pas changé depuis ma dernière réponse.",
         "also": "Autre point :",
-        "sub": "Substance {sub}, ONU {un}. Vent {ws} m/s venant de {wd} degrés, {t} C.",
+        "sub": "Substance {sub}, ONU {un}. Vent {ws} m/s venant de {wd}°, {t} °C.",
         "whatif": (
             "La meilleure alternative est {desc} : {red} véhicules entrent en zone rouge et "
             "les patients sont pris en charge en {min} min. Ouvrez Et si pour comparer."
@@ -515,7 +540,7 @@ T: dict[str, dict[str, str]] = {
         "unnamed": "Ein Krankenhaus ohne Namen",
         "same": "Der Plan hat sich seit meiner letzten Antwort nicht geändert.",
         "also": "Außerdem:",
-        "sub": "Stoff {sub}, UN {un}. Wind {ws} m/s aus {wd} Grad, {t} C.",
+        "sub": "Stoff {sub}, UN {un}. Wind {ws} m/s aus {wd}°, {t} °C.",
         "whatif": (
             "Die beste Alternative ist {desc}: {red} Fahrzeuge fahren in die rote Zone, "
             "Patienten sind in {min} min versorgt. Öffnen Sie Was wäre wenn zum Vergleich."
@@ -546,7 +571,7 @@ T: dict[str, dict[str, str]] = {
         "unnamed": "Un ospedale senza nome",
         "same": "Il piano non è cambiato dalla mia ultima risposta.",
         "also": "Inoltre:",
-        "sub": "Sostanza {sub}, ONU {un}. Vento {ws} m/s da {wd} gradi, {t} C.",
+        "sub": "Sostanza {sub}, ONU {un}. Vento {ws} m/s da {wd}°, {t} °C.",
         "whatif": (
             "La migliore alternativa è {desc}: {red} veicoli entrano nella zona rossa e i "
             "pazienti arrivano alle cure in {min} min. Apri E se per confrontare."
@@ -613,7 +638,9 @@ def _place(record: dict[str, Any], unknown: str) -> Any:
         return place
     loc = _v(record, "location", None)
     if isinstance(loc, dict) and loc.get("lat") is not None and loc.get("lon") is not None:
-        return f"{loc['lat']:.4f}, {loc['lon']:.4f}"
+        lat, lon = float(loc["lat"]), float(loc["lon"])
+        ns, ew = "N" if lat >= 0 else "S", "E" if lon >= 0 else "W"
+        return f"{abs(lat):.4f}° {ns}, {abs(lon):.4f}° {ew}"
     return unknown
 
 
@@ -755,9 +782,9 @@ def _answer(state: dict[str, Any], intent: str, lang: str) -> dict[str, Any]:
                     level=words.get(z["level"], z["level"]),
                     kind=words.get(z["kind"], z["kind"]),
                     dist=round(dist) if dist else u,
-                    model=z.get("model"),
-                    low=_count(z.get("population_low", u)),
-                    high=_count(z.get("population_high", u)),
+                    model=_model_label(z.get("model"), lang),
+                    low=_grouped(z.get("population_low", u), lang),
+                    high=_grouped(z.get("population_high", u), lang),
                 )
             )
         sources = ["hazard", "exposure"] if parts else []
@@ -786,8 +813,8 @@ def _answer(state: dict[str, Any], intent: str, lang: str) -> dict[str, Any]:
         if widest and widest.get("population_high"):
             parts.append(
                 t["cas_pop"].format(
-                    low=_count(widest.get("population_low", u)),
-                    high=_count(widest.get("population_high")),
+                    low=_grouped(widest.get("population_low", u), lang),
+                    high=_grouped(widest.get("population_high"), lang),
                 )
             )
         sources = ["record.casualties_reported", "medical"] + (["exposure"] if zones else [])
@@ -797,9 +824,9 @@ def _answer(state: dict[str, Any], intent: str, lang: str) -> dict[str, Any]:
             t["sub"].format(
                 sub=_substance(record, lang, u),
                 un=_un(record, u),
-                ws=c.get("wind_speed_m_s", u),
-                wd=c.get("wind_from_deg", u),
-                t=c.get("temperature_c", u),
+                ws=_decimal(c.get("wind_speed_m_s", u), lang, 1),
+                wd=_decimal(c.get("wind_from_deg", u), lang, 0),
+                t=_decimal(c.get("temperature_c", u), lang, 1),
             )
         )
         sources = ["record.substance", "record.un_number"] + (["conditions"] if c else [])
