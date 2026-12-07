@@ -222,6 +222,9 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
   const [text, setText] = useState("");
   const [picked, setPicked] = useState<LatLon | null>(null);
   const [referenceTime, setReferenceTime] = useState<string | null>(null);
+  // "Replay from here" fills the report and then runs it, without a second click.
+  const [autoRun, setAutoRun] = useState(false);
+  const reportForm = useRef<HTMLFormElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [photo, setPhoto] = useState<PhotoUpload | null>(null);
@@ -312,6 +315,11 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
   }, [runId, phase]);
 
   const twinReady = health?.twin.status === "ready";
+  useEffect(() => {
+    if (!autoRun || mode !== "live" || !twinReady || !reportForm.current) return;
+    setAutoRun(false);
+    reportForm.current.requestSubmit();
+  }, [autoRun, mode, twinReady]);
   const statusLine = healthError
     ? t.serverDown
     : !health
@@ -486,7 +494,7 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
       {startOpen && (
         <div className="console-rail-body">
           {!hasRun ? (
-            <form className="console-report" onSubmit={submit}>
+            <form className="console-report" onSubmit={submit} ref={reportForm}>
               <label htmlFor="console-report-text">{c.report}</label>
               <p className="console-hint">{c.reportHint}</p>
               <textarea
@@ -633,6 +641,7 @@ ${heard}` : heard))}
               setText(factText);
               setReferenceTime(ref);
               setStartOpen(true);
+              setAutoRun(true);
               window.location.hash = "#/console";
             }}
           />
