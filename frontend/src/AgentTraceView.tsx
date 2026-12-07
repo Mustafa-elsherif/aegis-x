@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { getAgentTrace, type Verdict } from "./api";
-import { type Lang, formatNumber } from "./i18n";
+import { type ConsoleCopy } from "./consoleCopy";
+import type { CallSign } from "./site";
+import { type Lang, type Strings, formatNumber } from "./i18n";
 
 interface TraceNode {
   name: string;
@@ -14,175 +16,155 @@ interface TraceNode {
 interface AgentTraceViewProps {
   runId: string;
   lang: Lang;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  t: any;
+  t: Strings;
+  c: ConsoleCopy;
 }
 
-export function AgentTraceView({ runId, lang, t }: AgentTraceViewProps) {
+// Pipeline order: sense → check 1 → assess → check 2 → plan → check 3 → communicate.
+const NODE_ORDER = [
+  "intake", "vision", "context", "gate1",
+  "hazard", "exposure", "medical", "gate2",
+  "counterfactual", "planner", "gate3", "communications",
+];
+
+// Which of the 11 agents runs each graph node; the three checks are the Guardian's.
+const NODE_AGENT: Record<string, CallSign> = {
+  intake: "AEGIS-INTAKE",
+  vision: "AEGIS-VISION",
+  context: "AEGIS-CONTEXT",
+  hazard: "AEGIS-HAZARD",
+  exposure: "AEGIS-EXPOSURE",
+  medical: "AEGIS-MED",
+  counterfactual: "AEGIS-WHATIF",
+  planner: "AEGIS-PLAN",
+  communications: "AEGIS-COMMS",
+  gate1: "AEGIS-GUARDIAN",
+  gate2: "AEGIS-GUARDIAN",
+  gate3: "AEGIS-GUARDIAN",
+};
+
+type LoadState = "loading" | "ready" | "error";
+
+export function AgentTraceView({ runId, lang, t, c }: AgentTraceViewProps) {
   const [nodes, setNodes] = useState<TraceNode[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState<LoadState>("loading");
+
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    const loadTrace = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const trace = await getAgentTrace(runId);
+    let active = true;
+    getAgentTrace(runId)
+      .then((trace) => {
+        if (!active) return;
         setNodes(trace.nodes);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
-      } finally {
-        setLoading(false);
-      }
+        setState("ready");
+      })
+      .catch(() => {
+        if (active) setState("error");
+      });
+    return () => {
+      active = false;
     };
-    loadTrace();
-  }, [runId]);
+  }, [runId, attempt]);
 
-  if (loading) {
-    return <div className="trace-loading">{t.traceLoading}</div>;
+  const retry = () => {
+    setState("loading");
+    setAttempt((value) => value + 1);
+  };
+
+  const header = (
+    <header className="trace-head">
+      <h2>{t.traceTitle}</h2>
+      <p>{c.traceIntro}</p>
+    </header>
+  );
+
+  if (state === "loading") {
+    return (
+      <section className="agent-trace" aria-busy="true">
+        {header}
+        <p className="visually-hidden" role="status">{c.traceLoading}</p>
+        <ol className="trace-list" aria-hidden="true">
+          {NODE_ORDER.map((name) => (
+            <li key={name} className="trace-row trace-row--skeleton">
+              <span className="trace-skeleton" />
+              <span className="trace-skeleton" />
+            </li>
+          ))}
+        </ol>
+      </section>
+    );
   }
 
-  if (error) {
-    return <div className="trace-error">{t.traceError}: {error}</div>;
+  if (state === "error") {
+    return (
+      <section className="agent-trace">
+        {header}
+        <div className="trace-message" role="alert">
+          <p>{c.traceError}</p>
+          <button type="button" className="btn-ghost" onClick={retry}>
+            {c.traceRetry}
+          </button>
+        </div>
+      </section>
+    );
   }
 
-  // Node order for display (sense → gate1 → assess → gate2 → plan → gate3 → communications)
-  const nodeOrder = [
-    "intake", "vision", "context", "gate1",
-    "hazard", "exposure", "medical", "gate2",
-    "counterfactual", "planner", "gate3", "communications"
-  ];
-
-  const orderedNodes = [...nodes].sort((a, b) => {
-    const ai = nodeOrder.indexOf(a.name);
-    const bi = nodeOrder.indexOf(b.name);
+  const ordered = [...nodes].sort((a, b) => {
+    const ai = NODE_ORDER.indexOf(a.name);
+    const bi = NODE_ORDER.indexOf(b.name);
     return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
   });
-
-  const maxTime = Math.max(...nodes.map(n => n.end), 1);
-  const minTime = Math.min(...nodes.map(n => n.start), maxTime);
-
-  const getBarWidth = (start: number, end: number) => {
-    if (end <= start) return 0;
-    return ((end - start) / (maxTime - minTime)) * 100;
-  };
-
-  const getBarLeft = (start: number) => {
-    return ((start - minTime) / (maxTime - minTime)) * 100;
-  };
-
-  const getVerdictStatus = (verdicts: Verdict[]): string => {
-    if (!verdicts.length) return "waiting";
-    const last = verdicts[verdicts.length - 1];
-    return last.status;
-  };
+  const maxTime = Math.max(...nodes.map((n) => n.end), 1);
+  const minTime = Math.min(...nodes.map((n) => n.start), maxTime);
+  const span = Math.max(maxTime - minTime, 0.001);
+  const steps = t.steps as Record<string, string>;
 
   return (
     <section className="agent-trace">
-      <h2>{t.traceTitle}</h2>
-      <p className="trace-subtitle">{t.traceSubtitle}</p>
-
-      <div className="trace-swimlanes" role="table" aria-label={t.traceTableLabel}>
-        <div className="trace-header">
-          <div className="trace-col trace-col--name">{t.traceNode}</div>
-          <div className="trace-col trace-col--timeline">{t.traceTimeline}</div>
-        </div>
-
-        <div className="trace-time-scale">
-          <div>
-            <span>{formatNumber(0, lang)}</span>
-            <span>{formatNumber(maxTime - minTime, lang, 1)} {t.seconds}</span>
-          </div>
-        </div>
-
-        {orderedNodes.map((node, index) => {
-          const duration = node.end - node.start;
-          const verdictStatus = getVerdictStatus(node.verdicts);
-
-          return (
-            <div key={node.name} className={`trace-row ${index % 2 === 0 ? "trace-row--even" : "trace-row--odd"}`}>
-              <div className="trace-col trace-col--name">
-                <span className={`trace-node-name trace-node--${node.status}`}>
-                  {t.steps[node.name as keyof typeof t.steps] || node.name}
+      {header}
+      {ordered.length === 0 ? (
+        <p className="trace-message">{t.traceEmpty}</p>
+      ) : (
+        <ol className="trace-list">
+          {ordered.map((node) => {
+            const callSign = NODE_AGENT[node.name];
+            const agent = callSign ? c.agents[callSign] : undefined;
+            const isGate = node.name.startsWith("gate");
+            const label = isGate
+              ? `${agent?.[0] ?? ""} · ${steps[node.name] ?? node.name}`
+              : agent?.[0] ?? steps[node.name] ?? node.name;
+            const duration = Math.max(node.end - node.start, 0);
+            const verdict = node.verdicts.at(-1)?.status;
+            return (
+              <li key={node.name} className={`trace-row trace-row--${node.status}`}>
+                <span className="trace-name" title={agent?.[1]}>
+                  {label}
                 </span>
-                <span className="trace-duration">{formatNumber(duration, lang, 2)} {t.seconds}</span>
-              </div>
-
-              <div className="trace-col trace-col--timeline">
-                <div className="trace-bar-container">
-                  <div
-                    className={`trace-bar trace-bar--${node.status}`}
+                <span className="trace-track" aria-hidden="true">
+                  <span
+                    className="trace-bar"
                     style={{
-                      left: `${getBarLeft(node.start)}%`,
-                      width: `${getBarWidth(node.start, node.end)}%`,
+                      insetInlineStart: `${((node.start - minTime) / span) * 100}%`,
+                      width: `max(${(duration / span) * 100}%, 4px)`,
                     }}
-                    title={`${formatNumber(duration, lang, 2)} ${t.seconds}`}
                   />
-                </div>
-              </div>
-
-              <dl className="trace-meta">
-                <div>
-                  <dt>{t.traceStatus}</dt>
-                  <dd className={`trace-status trace-status--${node.status}`}>
-                    {t.traceStatuses[node.status] || node.status}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t.traceLedger}</dt>
-                  <dd>
-                    {(node.ledger_ids ?? []).length > 0 ? (
-                      <details className="trace-ledger-details">
-                        <summary>{formatNumber(node.ledger_ids.length, lang)}</summary>
-                        <ul>
-                          {node.ledger_ids.map((id, i) => (
-                            <li key={i} className="trace-ledger-id">{id}</li>
-                          ))}
-                        </ul>
-                      </details>
-                    ) : (
-                      <span className="trace-no-verdict">{formatNumber(0, lang)}</span>
-                    )}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t.traceVerdict}</dt>
-                  <dd>
-                    {node.verdicts.length > 0 ? (
-                      <details className="trace-verdict-details">
-                        <summary className={`trace-verdict-summary trace-verdict--${verdictStatus}`}>
-                          {t[verdictStatus] ?? verdictStatus}
-                        </summary>
-                        <ul>
-                          {node.verdicts.map((v, i) => (
-                            <li key={i}>
-                              <strong>{v.gate}:</strong> {t[v.status] ?? v.status}
-                              {(v.reasons ?? []).length > 0 && (
-                                <ul>
-                                  {v.reasons.map((r, j) => (
-                                    <li key={j}>{r}</li>
-                                  ))}
-                                </ul>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      </details>
-                    ) : (
-                      <span className="trace-no-verdict">{t.traceNoVerdict}</span>
-                    )}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          );
-        })}
-
-        {orderedNodes.length === 0 && (
-          <div className="trace-empty">{t.traceEmpty}</div>
-        )}
-      </div>
+                </span>
+                <span className="trace-duration">
+                  {duration < 1 ? `${formatNumber(Math.max(1, Math.round(duration * 1000)), lang)} ${c.traceMs}` : `${formatNumber(duration, lang, 1)} ${c.traceSeconds}`}
+                </span>
+                {isGate && verdict ? (
+                  <span className={`trace-verdict trace-verdict--${verdict}`}>
+                    {(t as unknown as Record<string, string>)[verdict] ?? verdict}
+                  </span>
+                ) : (
+                  <span />
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      )}
     </section>
   );
 }

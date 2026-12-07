@@ -226,6 +226,21 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [traceOpen, setTraceOpen] = useState(false);
+  const traceCloseRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!traceOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
+    traceCloseRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setTraceOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      opener?.focus();
+    };
+  }, [traceOpen]);
   const [ledgerEntries, setLedgerEntries] = useState<number | null>(null);
   const [whatIf, setWhatIf] = useState<{ baseline: CounterfactualPlan; scenarios: CounterfactualPlan[] } | null>(null);
   const [decision, setDecision] = useState<"approved" | "failed" | null>(null);
@@ -546,7 +561,7 @@ ${heard}` : heard))}
               {submitError && <p className="console-error">{submitError}</p>}
             </form>
           ) : (
-            <IncidentFacts state={state} c={c} t={t} lang={lang} onReset={reset} phase={phase} />
+            <IncidentFacts state={state} c={c} t={t} lang={lang} onReset={reset} phase={phase} onTrace={narrow ? () => setTraceOpen(true) : undefined} />
           )}
         </div>
       )}
@@ -781,11 +796,11 @@ ${heard}` : heard))}
 
       {traceOpen && runId && (
         <div className="console-trace" role="dialog" aria-modal="true" aria-label={c.openTrace}>
-          <button type="button" className="console-trace-close" onClick={() => setTraceOpen(false)}>
+          <button ref={traceCloseRef} type="button" className="console-trace-close" onClick={() => setTraceOpen(false)}>
             <IconClose />
             <span>{c.closeTrace}</span>
           </button>
-          <AgentTraceView runId={runId} lang={lang} t={t} />
+          <AgentTraceView runId={runId} lang={lang} t={t} c={c} />
         </div>
       )}
 
@@ -817,6 +832,7 @@ function IncidentFacts({
   lang,
   phase,
   onReset,
+  onTrace,
 }: {
   state: RunState;
   c: ConsoleCopy;
@@ -824,6 +840,7 @@ function IncidentFacts({
   lang: Lang;
   phase: Phase;
   onReset: () => void;
+  onTrace?: () => void;
 }) {
   const record = state.record;
   const exposureByLevel = new Map(
@@ -969,6 +986,11 @@ function IncidentFacts({
             ))}
           </ul>
         </section>
+      )}
+      {onTrace && (
+        <button type="button" className="btn-ghost console-trace-open" onClick={onTrace}>
+          {c.openTrace}
+        </button>
       )}
       {phase !== "running" && (
         <button type="button" className="console-start console-reset" onClick={onReset}>

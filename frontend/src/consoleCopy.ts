@@ -30,6 +30,12 @@ export interface ConsoleCopy {
   zoneLevel: { red: string; orange: string; yellow: string; advisory: string };
   openTrace: string;
   closeTrace: string;
+  traceIntro: string;
+  traceLoading: string;
+  traceError: string;
+  traceRetry: string;
+  traceSeconds: string;
+  traceMs: string;
   /** Plain name and one-line role per agent, keyed by call sign. */
   agents: Record<CallSign, readonly [name: string, role: string]>;
   city: {
@@ -127,6 +133,12 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     zoneLevel: { red: "ساخنة", orange: "دافئة", yellow: "باردة", advisory: "تحذيرية" },
     openTrace: "عرض أثر الوكيل",
     closeTrace: "إغلاق الأثر",
+    traceIntro: "ما استغرقته كل خطوة، وحكم الحارس عند كل نقطة تحقق.",
+    traceLoading: "جارٍ تحميل الأثر…",
+    traceError: "تعذّر تحميل الأثر.",
+    traceRetry: "حاول مرة أخرى",
+    traceSeconds: "ث",
+    traceMs: "ملّي ث",
     agents: {
       "AEGIS-INTAKE": ["قارئ البلاغ", "يقرأ البلاغ ويستخرج الحقائق"],
       "AEGIS-VISION": ["الرؤية", "يفحص الصور بحثًا عن نار أو دخان"],
@@ -232,6 +244,12 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     zoneLevel: { red: "hot", orange: "warm", yellow: "cold", advisory: "advisory" },
     openTrace: "Open agent trace",
     closeTrace: "Close trace",
+    traceIntro: "How long each step took, and what the Guardian decided at each check.",
+    traceLoading: "Loading the trace…",
+    traceError: "Couldn’t load the trace.",
+    traceRetry: "Try again",
+    traceSeconds: "s",
+    traceMs: "ms",
     agents: {
       "AEGIS-INTAKE": ["Report reader", "Reads the report and pulls out the facts"],
       "AEGIS-VISION": ["Photo check", "Looks for fire and smoke in photos"],
@@ -337,6 +355,12 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     zoneLevel: { red: "chaude", orange: "tiède", yellow: "froide", advisory: "vigilance" },
     openTrace: "Ouvrir la trace de l'agent",
     closeTrace: "Fermer la trace",
+    traceIntro: "La durée de chaque étape et la décision du Gardien à chaque contrôle.",
+    traceLoading: "Chargement de la trace…",
+    traceError: "Impossible de charger la trace.",
+    traceRetry: "Réessayer",
+    traceSeconds: "s",
+    traceMs: "ms",
     agents: {
       "AEGIS-INTAKE": ["Lecture", "Lit le signalement et en extrait les faits"],
       "AEGIS-VISION": ["Photos", "Cherche feu et fumée sur les photos"],
@@ -442,6 +466,12 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     zoneLevel: { red: "heiß", orange: "warm", yellow: "kalt", advisory: "Hinweis" },
     openTrace: "Agentenspur öffnen",
     closeTrace: "Spur schließen",
+    traceIntro: "Wie lange jeder Schritt dauerte und wie der Wächter bei jeder Prüfung entschied.",
+    traceLoading: "Spur wird geladen…",
+    traceError: "Die Spur konnte nicht geladen werden.",
+    traceRetry: "Erneut versuchen",
+    traceSeconds: "s",
+    traceMs: "ms",
     agents: {
       "AEGIS-INTAKE": ["Meldung", "Liest die Meldung und zieht die Fakten heraus"],
       "AEGIS-VISION": ["Fotoprüfung", "Sucht auf Fotos nach Feuer und Rauch"],
@@ -547,6 +577,12 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     zoneLevel: { red: "calda", orange: "tiepida", yellow: "fredda", advisory: "avviso" },
     openTrace: "Apri la traccia dell'agente",
     closeTrace: "Chiudi traccia",
+    traceIntro: "Quanto è durato ogni passaggio e cosa ha deciso il Guardiano a ogni controllo.",
+    traceLoading: "Caricamento della traccia…",
+    traceError: "Impossibile caricare la traccia.",
+    traceRetry: "Riprova",
+    traceSeconds: "s",
+    traceMs: "ms",
     agents: {
       "AEGIS-INTAKE": ["Lettura", "Legge la segnalazione ed estrae i fatti"],
       "AEGIS-VISION": ["Foto", "Cerca fuoco e fumo nelle foto"],
