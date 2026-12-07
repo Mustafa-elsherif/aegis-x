@@ -962,7 +962,7 @@ function IncidentFacts({
                       {formatNumber(h.patients, lang)} / {formatNumber(h.capacity, lang)} {c.beds}
                     </span>
                     <span className="console-sub">
-                      {formatNumber(Math.round(h.travel_time_s / 60), lang)} min
+                      {formatNumber(Math.round(h.travel_time_s / 60), lang)} {t.minutes}
                       {h.burn_capable ? `, ${c.burn}` : ""}
                     </span>
                   </dd>

@@ -436,7 +436,7 @@ const fr: Strings = {
   record: "Enregistrement d'incident",
   fields: {
     location: "Lieu",
-    place: "Place",
+    place: "Lieu",
     incident_class: "Type d'incident",
     substance: "Substance",
     un_number: "Numéro ONU",

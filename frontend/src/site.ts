@@ -359,6 +359,7 @@ const fr: SiteCopy = {
   links: "Liens",
   ask: {
     ...en.ask,
+    register: "Style arabe",
     pillPlaceholder: "Demandez à AEGIS à propos de l'incident",
     pillLabel: "Question pour AEGIS",
     mic: "Demander à voix haute",
@@ -451,6 +452,7 @@ const de: SiteCopy = {
   links: "Links",
   ask: {
     ...en.ask,
+    register: "Arabischer Stil",
     pillPlaceholder: "Fragen Sie AEGIS zum Einsatz",
     pillLabel: "Frage an AEGIS",
     mic: "Per Sprache fragen",
@@ -543,6 +545,7 @@ const it: SiteCopy = {
   links: "Link",
   ask: {
     ...en.ask,
+    register: "Stile arabo",
     pillPlaceholder: "Chiedi ad AEGIS dell'incidente",
     pillLabel: "Domanda per AEGIS",
     mic: "Chiedi a voce",
