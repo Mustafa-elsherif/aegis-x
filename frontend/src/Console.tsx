@@ -620,7 +620,8 @@ ${heard}` : heard))}
             incidentId={incident ?? "warraq-2026"}
             lang={lang}
             onClose={() => (window.location.hash = "#/console")}
-            onReplayAtTime={(_time, factText, ref) => {
+            onReplayAtTime={(_time, factText, ref, where) => {
+              setPicked({ lat: where.lat, lon: where.lon });
               setRunId(null);
               setText(factText);
               setReferenceTime(ref);

@@ -14,6 +14,7 @@ interface TimelineEntry {
 interface IncidentRecord {
   title: Record<string, string>;
   date: string;
+  location: { lat: number; lon: number };
   timeline: TimelineEntry[];
 }
 
@@ -21,7 +22,12 @@ interface ReplayViewProps {
   incidentId: string;
   lang: Lang;
   onClose: () => void;
-  onReplayAtTime?: (time: string, factText: string, referenceTime: string) => void;
+  onReplayAtTime?: (
+    time: string,
+    factText: string,
+    referenceTime: string,
+    location: { lat: number; lon: number },
+  ) => void;
 }
 
 const LOCALES: Record<Lang, string> = {
@@ -147,7 +153,9 @@ export function ReplayView({ incidentId, lang, onClose, onReplayAtTime }: Replay
   const replayFromHere = () => {
     if (!current || !clock || !onReplayAtTime) return;
     const referenceTime = `${incident.date}T${pad(Number(clock[1]), "en")}:${clock[2]}:00`;
-    onReplayAtTime(current.time, factOf(current), referenceTime);
+    // Everything known up to this moment, so the console starts from the same picture.
+    const known = timeline.slice(0, index + 1).map(factOf).join(" ");
+    onReplayAtTime(current.time, known, referenceTime, incident.location);
   };
 
   const go = (next: number) => {
