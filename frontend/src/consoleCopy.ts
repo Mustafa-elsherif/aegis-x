@@ -76,6 +76,7 @@ export interface ConsoleCopy {
     loading: string;
   };
   whatIfWaiting: string;
+  whatIfCta: string;
   planApproved: string;
   planFailed: string;
   alertsWaiting: string;
@@ -214,6 +215,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       loading: "جارٍ القراءة… خارج التوائم المبنية يُستعلم أوبن ستريت ماب مباشرة، وقد يستغرق ذلك نصف دقيقة.",
     },
     whatIfWaiting: "تظهر البدائل بعد انتهاء التشغيل.",
+    whatIfCta: "أعد تشغيل حادث الوراق",
     planApproved: "تم اعتماد الخطة وتوقيعها في السجل.",
     planFailed: "تعذّر تسجيل الاعتماد. حاول مرة أخرى.",
     alertsWaiting: "تظهر الرسائل بعد أن يكتب وكيل الاتصالات.",
@@ -349,6 +351,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       loading: "Reading… outside the built twins OpenStreetMap is queried live, which can take half a minute.",
     },
     whatIfWaiting: "Alternatives appear once the run finishes.",
+    whatIfCta: "Replay Al-Warraq",
     planApproved: "Plan approved and signed in the ledger.",
     planFailed: "Couldn’t record the approval. Try again.",
     alertsWaiting: "Messages appear once the communications agent has written them.",
@@ -484,6 +487,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       loading: "Lecture… hors des jumeaux construits, OpenStreetMap est interrogé en direct, ce qui peut prendre une demi-minute.",
     },
     whatIfWaiting: "Les alternatives apparaissent à la fin de l'exécution.",
+    whatIfCta: "Rejouer Al-Warraq",
     planApproved: "Plan approuvé et signé dans le registre.",
     planFailed: "Impossible d’enregistrer l’approbation. Réessayez.",
     alertsWaiting: "Les messages apparaissent une fois rédigés par l'agent de communication.",
@@ -619,6 +623,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       loading: "Wird gelesen… außerhalb der gebauten Zwillinge wird OpenStreetMap live abgefragt, das kann eine halbe Minute dauern.",
     },
     whatIfWaiting: "Alternativen erscheinen, sobald der Lauf fertig ist.",
+    whatIfCta: "Al-Warraq abspielen",
     planApproved: "Plan freigegeben und im Protokoll signiert.",
     planFailed: "Die Freigabe konnte nicht gespeichert werden. Bitte erneut versuchen.",
     alertsWaiting: "Meldungen erscheinen, sobald der Kommunikationsagent sie geschrieben hat.",
@@ -754,6 +759,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       loading: "Lettura… fuori dai gemelli costruiti OpenStreetMap viene interrogato in diretta, può richiedere mezzo minuto.",
     },
     whatIfWaiting: "Le alternative compaiono a fine esecuzione.",
+    whatIfCta: "Rivivi Al-Warraq",
     planApproved: "Piano approvato e firmato nel registro.",
     planFailed: "Impossibile registrare l’approvazione. Riprova.",
     alertsWaiting: "I messaggi compaiono quando l'agente di comunicazione li ha scritti.",

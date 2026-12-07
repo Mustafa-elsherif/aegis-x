@@ -645,7 +645,14 @@ ${heard}` : heard))}
               )}
             </>
           ) : (
-            <p className="console-hint">{c.whatIfWaiting}</p>
+            <div className="console-empty">
+              <p className="console-hint">{c.whatIfWaiting}</p>
+              {!runId && (
+                <a className="console-empty-cta" href="#/console/replay">
+                  {c.whatIfCta}
+                </a>
+              )}
+            </div>
           ))}
         {mode === "city" && (
           <div className="console-city">
