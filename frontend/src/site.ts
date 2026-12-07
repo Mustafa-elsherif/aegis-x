@@ -69,6 +69,7 @@ export interface SiteCopy {
     notAttached: string;
     starting: string;
     thinking: string;
+    analysing: string;
     failed: string;
     whatIfSent: string;
     openWhatIf: string;
@@ -175,6 +176,7 @@ const en: SiteCopy = {
     notAttached: "No incident open yet. Your first question opens the Al-Warraq replay.",
     starting: "Opening the Al-Warraq replay",
     thinking: "Reading the incident state",
+    analysing: "Analysis running; your question goes in once the plan is ready",
     failed: "The answer did not arrive. Check the connection and try again.",
     whatIfSent: "This question was sent to the what-if agent.",
     guardWithheld: (n) => `The Guardian withheld a worded answer with numbers the plan does not hold (${n}). This answer is read from the plan itself.`,
@@ -293,6 +295,7 @@ const ar: SiteCopy = {
     notAttached: "لا يوجد حادث مفتوح بعد. سؤالك الأول يفتح إعادة حادث الوراق.",
     starting: "جارٍ فتح إعادة حادث الوراق",
     thinking: "جارٍ قراءة حالة الحادث",
+    analysing: "التحليل جارٍ؛ يُرسَل سؤالك حين تجهز الخطة",
     failed: "لم تصل الإجابة. تحقق من الاتصال وحاول مرة أخرى.",
     whatIfSent: "أُرسل هذا السؤال إلى وكيل ماذا لو.",
     guardWithheld: (n) => `حجب الحارس إجابة صاغها النموذج فيها أرقام لا تحملها الخطة (${n}). هذه الإجابة مقروءة من الخطة نفسها.`,
@@ -331,6 +334,7 @@ export const DIALECT: Partial<SiteCopy["ask"]> = {
   notAttached: "مفيش حادث مفتوح لسه. أول سؤال هيفتح إعادة حادث الوراق.",
   starting: "بنفتح إعادة حادث الوراق",
   thinking: "بنقرا حالة الحادث",
+  analysing: "التحليل شغال؛ سؤالك هيتبعت لما الخطة تجهز",
   failed: "الإجابة موصلتش. اتأكد من الاتصال وجرّب تاني.",
 };
 
@@ -420,6 +424,7 @@ const fr: SiteCopy = {
     notAttached: "Aucun incident ouvert. Votre première question ouvre le rejeu d'Al-Warraq.",
     starting: "Ouverture du rejeu d'Al-Warraq",
     thinking: "Lecture de l'état de l'incident",
+    analysing: "Analyse en cours ; votre question partira dès que le plan sera prêt",
     failed: "La réponse n'est pas arrivée. Vérifiez la connexion et réessayez.",
     whatIfSent: "Cette question a été transmise à l'agent « et si ».",
     guardWithheld: (n) => `Le Gardien a retenu une réponse rédigée avec des nombres absents du plan (${n}). Cette réponse est lue dans le plan lui-même.`,
@@ -528,6 +533,7 @@ const de: SiteCopy = {
     notAttached: "Noch kein Einsatz offen. Ihre erste Frage öffnet die Wiedergabe von Al-Warraq.",
     starting: "Wiedergabe von Al-Warraq wird geöffnet",
     thinking: "Lagezustand wird gelesen",
+    analysing: "Analyse läuft; Ihre Frage geht raus, sobald der Plan steht",
     failed: "Die Antwort kam nicht an. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
     whatIfSent: "Diese Frage ging an den Was-wäre-wenn-Agenten.",
     guardWithheld: (n) => `Der Guardian hat eine formulierte Antwort mit Zahlen zurückgehalten, die der Plan nicht enthält (${n}). Diese Antwort stammt direkt aus dem Plan.`,
@@ -636,6 +642,7 @@ const it: SiteCopy = {
     notAttached: "Nessun incidente aperto. La tua prima domanda apre la ricostruzione di Al-Warraq.",
     starting: "Apertura della ricostruzione di Al-Warraq",
     thinking: "Lettura dello stato dell'incidente",
+    analysing: "Analisi in corso; la domanda partirà appena il piano è pronto",
     failed: "La risposta non è arrivata. Controlla la connessione e riprova.",
     whatIfSent: "Questa domanda è stata inviata all'agente «e se».",
     guardWithheld: (n) => `Il Guardiano ha trattenuto una risposta formulata con numeri assenti dal piano (${n}). Questa risposta è letta dal piano stesso.`,

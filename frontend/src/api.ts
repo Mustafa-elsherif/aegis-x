@@ -379,6 +379,26 @@ export interface ChatMessage {
   guardian_blocked?: string[];
 }
 
+/**
+ * Resolves once the run has finished its analysis (done, blocked or failed), so a question
+ * asked meanwhile is answered from the finished plan rather than from an empty one.
+ */
+export async function waitForRun(
+  runId: string,
+  onPending?: () => void,
+  everyMs = 1000,
+  limitMs = 180_000,
+): Promise<string> {
+  const until = Date.now() + limitMs;
+  for (let first = true; ; first = false) {
+    const run = await json<{ status: string }>(await fetch(`/api/v1/incidents/${runId}`));
+    if (run.status === "done" || run.status === "blocked" || run.status === "failed") return run.status;
+    if (Date.now() > until) return run.status;
+    if (first) onPending?.();
+    await new Promise((resolve) => setTimeout(resolve, everyMs));
+  }
+}
+
 export async function sendChatMessage(
   runId: string,
   messages: ChatMessage[],

@@ -1,5 +1,5 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { type ChatMessage, sendChatMessage } from "./api";
+import { type ChatMessage, sendChatMessage, waitForRun } from "./api";
 import type { Lang } from "./i18n";
 import { IconAssistant, IconClose, IconMic, IconSend } from "./icons";
 import { startReferenceReplay } from "./replay";
@@ -43,7 +43,7 @@ export function AskAegis({
   const [pillText, setPillText] = useState("");
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [busy, setBusy] = useState<"" | "starting" | "thinking">("");
+  const [busy, setBusy] = useState<"" | "starting" | "analysing" | "thinking">("");
   const [failed, setFailed] = useState(false);
   const [listening, setListening] = useState<"" | "pill" | "overlay">("");
   const [micMissing, setMicMissing] = useState(false);
@@ -119,6 +119,9 @@ export function AskAegis({
         id = await startReferenceReplay("warraq-2026", lang);
         onRun(id);
       }
+      // The question waits for the plan: asked of a run still analysing, it would be
+      // answered from an empty state ("nothing reported so far").
+      await waitForRun(id, () => setBusy("analysing"));
       setBusy("thinking");
       const reply = await sendChatMessage(id, next, chatLang);
       setMessages([
@@ -188,7 +191,14 @@ export function AskAegis({
     void ask(input);
   };
 
-  const status = busy === "starting" ? copy.starting : busy === "thinking" ? copy.thinking : "";
+  const status =
+    busy === "starting"
+      ? copy.starting
+      : busy === "analysing"
+        ? copy.analysing
+        : busy === "thinking"
+          ? copy.thinking
+          : "";
 
   return (
     <>
