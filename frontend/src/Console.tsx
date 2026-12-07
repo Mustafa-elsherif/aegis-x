@@ -772,10 +772,6 @@ ${heard}` : heard))}
           lang={lang}
           copy={site}
           onClose={() => setMenuOpen(false)}
-          onInside={() => {
-            setMenuOpen(false);
-            window.location.hash = "#/";
-          }}
         />
       )}
 

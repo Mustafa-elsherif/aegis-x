@@ -172,10 +172,6 @@ function PageShell({ lang, setLang, view }: { lang: Lang; setLang: (l: Lang) => 
           lang={lang}
           copy={site}
           onClose={() => setMenuOpen(false)}
-          onInside={() => {
-            setMenuOpen(false);
-            window.location.hash = "#/";
-          }}
         />
       )}
       <main className="page-shell-main">

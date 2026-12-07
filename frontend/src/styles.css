@@ -20,20 +20,35 @@
   --status-reported: #5AA9E6;
   --status-conflicting: #D77BE0;
   --status-unknown: #A39C90;
-  /* Light section */
-  --paper: #F4F1EC;
-  --paper-2: #E8E3DB;
-  --paper-text: #171512;
-  --paper-muted: #5C564D;
-  /* Type scale */
-  --fs-label: 0.8125rem;
+  /* Type scale: one 1.25 ratio from 12 px to 48 px, display capped so nothing overflows */
+  --fs-label: 0.75rem;
   --fs-small: 0.875rem;
   --fs-body: 1rem;
   --fs-lead: 1.25rem;
   --fs-h3: 1.5625rem;
-  --fs-h2: 2rem;
-  --fs-h1: 3rem;
-  --fs-display: clamp(56px, 7vw, 96px);
+  --fs-h2: clamp(1.5625rem, 1.3rem + 1vw, 1.9375rem);
+  --fs-h1: clamp(1.9375rem, 1.5rem + 1.6vw, 2.4375rem);
+  --fs-display: clamp(2.25rem, 1.6rem + 2.4vw, 3rem);
+  --lh-tight: 1.2;
+  --lh-body: 1.55;
+  /* Spacing: a 4 px base, used on an 8 px rhythm */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  /* Radii */
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 16px;
+  --radius-pill: 999px;
+  --page-max: 1200px;
+  --page-pad: clamp(16px, 4vw, 48px);
+  --tap: 44px;
   /* Motion */
   --ease-in: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0.4, 0, 1, 1);
@@ -45,22 +60,38 @@
   color-scheme: dark;
   font-family: "Readex Pro Variable", system-ui, sans-serif;
   font-size: 16px;
-  line-height: 1.5;
+  line-height: var(--lh-body);
   color: var(--text);
   background: var(--surface-0);
   font-variant-numeric: tabular-nums;
 }
 
 :lang(ar) {
-  line-height: 1.75;
+  --lh-tight: 1.45;
+  --lh-body: 1.8;
+  line-height: var(--lh-body);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 body {
   margin: 0;
+  background: var(--surface-0);
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
 }
 
 h1,
@@ -148,16 +179,18 @@ h3 {
 
 select,
 textarea,
+input,
 button {
   font: inherit;
   color: inherit;
 }
 
 select,
-textarea {
+textarea,
+input {
   background: var(--surface-0);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius-s);
   padding: 0.5rem 0.625rem;
 }
 
@@ -166,19 +199,58 @@ textarea {
   min-height: 6rem;
 }
 
+/* One button family: quiet by default, accent for the single main action */
 button {
-  border: 0;
-  border-radius: 6px;
-  padding: 0.625rem 1rem;
-  background: var(--text);
-  color: var(--surface-0);
-  font-weight: 700;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.25;
   cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease-in),
+    border-color var(--t-fast) var(--ease-in),
+    color var(--t-fast) var(--ease-in);
+}
+
+button:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: var(--text-faint);
+}
+
+button:active:not(:disabled) {
+  background: var(--surface-1);
 }
 
 button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.btn-primary,
+button.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #FFB224;
+  border-color: #FFB224;
+}
+
+.btn-ghost,
+button.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--line);
 }
 
 :focus-visible {
@@ -413,35 +485,19 @@ button:disabled {
 }
 
 .whatif-launch {
-  margin-top: 0.5rem;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--text);
-  font-weight: 500;
-  cursor: pointer;
+  margin-top: var(--space-2);
   justify-self: start;
 }
 
-.whatif-launch:hover:not(:disabled) {
-  background: var(--text);
-  color: var(--surface-0);
-}
-
-.whatif-launch:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
 .whatif-launch--primary {
-  background: var(--status-confirmed);
-  border-color: var(--status-confirmed);
-  color: var(--surface-0);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .whatif-launch--primary:hover:not(:disabled) {
-  filter: brightness(1.1);
+  background: #FFB224;
+  border-color: #FFB224;
 }
 
 /* IAP Button */
@@ -452,23 +508,16 @@ button:disabled {
 }
 
 .iap-button {
-  padding: 0.75rem 1.25rem;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: var(--text);
-  color: var(--surface-0);
-  font-weight: 700;
-  cursor: pointer;
   justify-self: start;
+  min-height: var(--tap);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .iap-button:hover:not(:disabled) {
-  filter: brightness(0.95);
-}
-
-.iap-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+  background: #FFB224;
+  border-color: #FFB224;
 }
 
 .iap-error {
@@ -772,4 +821,9 @@ button:disabled {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Arabic letters join; tracking breaks them apart. */
+:root[dir="rtl"] body * {
+  letter-spacing: normal !important;
 }
