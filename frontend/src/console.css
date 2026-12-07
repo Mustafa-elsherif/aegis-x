@@ -1461,8 +1461,41 @@ a.console-sub {
   }
 }
 
+/* The Guardian's tally, at the top of the incident panel. */
+.console-guard {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+}
+
+.console-guard > .icon {
+  flex: none;
+  color: var(--status-confirmed);
+}
+
+.console-guard-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: var(--fs-small);
+}
+
+.console-guard-head span {
+  color: var(--text-muted);
+}
+
 .console-caught {
-  margin-top: var(--space-2);
+  margin: var(--space-1) 0 0;
   font-size: var(--fs-small);
   color: var(--text-muted);
+}
+
+.console-guard + section {
+  margin-top: 20px;
 }

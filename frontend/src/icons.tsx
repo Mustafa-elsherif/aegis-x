@@ -141,3 +141,10 @@ export const IconChevron = () => (
     <polyline points="208 96 128 176 48 96" />
   </Icon>
 );
+
+export const IconShieldCheck = () => (
+  <Icon>
+    <path d="M40,114.79V56a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8v58.77c0,84.18-71.31,112.07-85.54,116.8a7.54,7.54,0,0,1-4.92,0C111.31,226.86,40,199,40,114.79Z" />
+    <polyline points="88 136 112 160 168 104" />
+  </Icon>
+);

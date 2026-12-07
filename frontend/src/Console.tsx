@@ -27,7 +27,7 @@ import { ConsoleMap } from "./ConsoleMap";
 import { CONSOLE, type ConsoleCopy } from "./consoleCopy";
 import { formatNumber, type Lang, STRINGS } from "./i18n";
 import { IapButton } from "./IapButton";
-import { IconChevron, IconClose, IconMenu } from "./icons";
+import { IconChevron, IconClose, IconMenu, IconShieldCheck } from "./icons";
 import { useReducedMotion } from "./hooks";
 import { LanguageSwitch, Menu, Placard } from "./Landing";
 import { LogoMark } from "./Logo";
@@ -910,6 +910,33 @@ function IncidentFacts({
     <div className="console-facts">
       {/* The plan PDF sits first: it is what a crew takes away once the plan is ready. */}
       {state.iap && runId && phase !== "running" && <IapButton runId={runId} lang={lang} t={t} />}
+      {state.verdicts.length > 0 && (
+        // The Guardian's tally up front: how many checks passed and how many unsupported claims it held back.
+        <section className="console-guard" title={c.agents["AEGIS-GUARDIAN"][1]}>
+          <IconShieldCheck />
+          <div>
+            <p className="console-guard-head">
+              <strong>{c.agents["AEGIS-GUARDIAN"][0]}</strong>
+              <span>
+                {c.action.guardian(
+                  formatNumber(state.verdicts.filter((v) => v.status === "pass").length, lang),
+                  formatNumber(state.verdicts.length, lang),
+                )}
+              </span>
+            </p>
+            <p className="console-caught" role="status">
+              {c.caught(
+                formatNumber(
+                  state.verdicts
+                    .filter((v) => v.status !== "pass")
+                    .reduce((n, v) => n + Math.max(v.reasons.length, 1), 0),
+                  lang,
+                ),
+              )}
+            </p>
+          </div>
+        </section>
+      )}
       {record && (
         <section>
           <h3>{c.facts}</h3>
@@ -1031,16 +1058,6 @@ function IncidentFacts({
               </div>
             ))}
           </dl>
-          <p className="console-caught" role="status">
-            {c.caught(
-              formatNumber(
-                state.verdicts
-                  .filter((v) => v.status !== "pass")
-                  .reduce((n, v) => n + Math.max(v.reasons.length, 1), 0),
-                lang,
-              ),
-            )}
-          </p>
         </section>
       )}
       {state.unresolved.length > 0 && (
