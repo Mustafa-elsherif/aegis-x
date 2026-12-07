@@ -2,6 +2,7 @@ import { type CSSProperties, type FormEvent, useCallback, useEffect, useMemo, us
 import { AgentTraceView } from "./AgentTraceView";
 import { AlertsPanel } from "./AlertsPanel";
 import {
+  ApiError,
   type CityProfile,
   type CounterfactualPlan,
   type Fact,
@@ -11,6 +12,7 @@ import {
   type NodeStatus,
   type PhotoUpload,
   type RunState,
+  friendlyError,
   getAgentTrace,
   getCity,
   getHealth,
@@ -246,7 +248,8 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
   const [whatIf, setWhatIf] = useState<{ baseline: CounterfactualPlan; scenarios: CounterfactualPlan[] } | null>(null);
   const [decision, setDecision] = useState<"approved" | "failed" | null>(null);
   const [city, setCity] = useState<CityProfile | null>(null);
-  const [cityError, setCityError] = useState<string | null>(null);
+  // The failure itself is kept, so its message follows a language switch.
+  const [cityError, setCityError] = useState<unknown>(null);
   const [cityLoading, setCityLoading] = useState(false);
   // Only the answer to the latest click is shown; a slow earlier lookup is dropped.
   const cityRequest = useRef(0);
@@ -354,7 +357,7 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
         setCityLoading(true);
         getCity(p.lat, p.lon)
           .then((profile) => current() && setCity(profile))
-          .catch((e: Error) => current() && setCityError(e.message))
+          .catch((e: unknown) => current() && setCityError(e ?? new Error("city")))
           .finally(() => current() && setCityLoading(false));
       }
     },
@@ -407,8 +410,7 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
       setPhoto(up);
       setPhotoUrl(URL.createObjectURL(file));
     } catch (err) {
-      const msg = (err as Error).message;
-      setPhotoError(msg.startsWith("503") || msg.includes("not installed") ? c.photo.unavailable : msg);
+      setPhotoError(friendlyError(err, c.errors, { 503: c.photo.unavailable }));
     } finally {
       setPhotoBusy(false);
     }
@@ -418,10 +420,10 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
   const attachSample = async () => {
     try {
       const resp = await fetch("/samples/fire-sample.jpg");
-      if (!resp.ok) throw new Error(String(resp.status));
+      if (!resp.ok) throw new ApiError(resp.status, "sample missing");
       await attachPhoto(new File([await resp.blob()], "fire-sample.jpg", { type: "image/jpeg" }));
     } catch (err) {
-      setPhotoError((err as Error).message);
+      setPhotoError(friendlyError(err, c.errors));
     }
   };
 
@@ -548,6 +550,7 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
               </div>
               <VoiceReport
                 c={c.voice}
+                errors={c.errors}
                 onTranscript={(heard) => setText((prev) => (prev.trim() ? `${prev.trim()}
 ${heard}` : heard))}
               />
@@ -657,12 +660,12 @@ ${heard}` : heard))}
         {mode === "city" && (
           <div className="console-city">
             <h2>{c.city.title}</h2>
-            {!city && !cityError && (
+            {!city && cityError == null && (
               <p className="console-hint" role="status">
                 {cityLoading ? c.city.loading : c.city.hint}
               </p>
             )}
-            {cityError && <p className="console-error">{cityError}</p>}
+            {cityError != null && <p className="console-error">{friendlyError(cityError, c.errors)}</p>}
             {city && (
               <>
                 <dl className="console-dl">

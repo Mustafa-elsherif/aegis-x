@@ -12,7 +12,7 @@ interface Recognition {
   interimResults: boolean;
   onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
   onend: (() => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((ev: { error?: string }) => void) | null;
   start: () => void;
   stop: () => void;
 }
@@ -47,6 +47,8 @@ export function AskAegis({
   const [failed, setFailed] = useState(false);
   const [listening, setListening] = useState<"" | "pill" | "overlay">("");
   const [micMissing, setMicMissing] = useState(false);
+  // Why the mic did not work, shown in place of the input's placeholder (no layout shift).
+  const [micNote, setMicNote] = useState<"" | "micUnavailable" | "micDenied" | "micFailed">("");
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -139,8 +141,10 @@ export function AskAegis({
     const Ctor = recognitionCtor();
     if (!Ctor) {
       setMicMissing(true);
+      setMicNote("micUnavailable");
       return;
     }
+    setMicNote("");
     if (listening) {
       recRef.current?.stop();
       return;
@@ -154,7 +158,11 @@ export function AskAegis({
       else setInput(said);
     };
     rec.onend = () => setListening("");
-    rec.onerror = () => setListening("");
+    rec.onerror = (ev) => {
+      setListening("");
+      if (ev.error === "aborted") return;
+      setMicNote(ev.error === "not-allowed" || ev.error === "service-not-allowed" ? "micDenied" : "micFailed");
+    };
     recRef.current = rec;
     setListening(target);
     rec.start();
@@ -176,12 +184,18 @@ export function AskAegis({
 
   return (
     <>
+      <span className="visually-hidden" role="status">
+        {micNote ? copy[micNote] : ""}
+      </span>
       {!open && (
         <form className="ask-pill" onSubmit={submitPill} aria-label={copy.pillLabel}>
           <input
             value={pillText}
-            onChange={(e) => setPillText(e.target.value)}
-            placeholder={copy.pillPlaceholder}
+            onChange={(e) => {
+              setPillText(e.target.value);
+              setMicNote("");
+            }}
+            placeholder={micNote ? copy[micNote] : copy.pillPlaceholder}
             aria-label={copy.pillLabel}
             dir="auto"
           />
@@ -283,8 +297,11 @@ export function AskAegis({
               <input
                 ref={inputRef}
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={copy.placeholder}
+                onChange={(e) => {
+                  setInput(e.target.value);
+                  setMicNote("");
+                }}
+                placeholder={micNote ? copy[micNote] : copy.placeholder}
                 aria-label={copy.inputLabel}
                 dir="auto"
               />

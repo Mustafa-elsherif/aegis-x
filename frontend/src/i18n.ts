@@ -103,8 +103,8 @@ const ar = {
 
   // IAP PDF
   iapDownload: "تنزيل خطة الإجراءات (PDF)",
-  iapGenerating: "جاري إنشاء PDF...",
-  iapError: "خطأ في إنشاء PDF",
+  iapGenerating: "جارٍ إنشاء الملف…",
+  iapError: "تعذّر إنشاء الملف. حاول مرة أخرى.",
 
   // Assistant Chat
 
@@ -300,8 +300,8 @@ const en: Strings = {
 
   // IAP PDF
   iapDownload: "Download Action Plan (PDF)",
-  iapGenerating: "Generating PDF...",
-  iapError: "PDF generation failed",
+  iapGenerating: "Preparing PDF…",
+  iapError: "Couldn't create the PDF. Try again.",
 
   // Assistant Chat
 
@@ -504,8 +504,8 @@ const fr: Strings = {
 
   // IAP PDF
   iapDownload: "Télécharger le plan d'action (PDF)",
-  iapGenerating: "Génération du PDF...",
-  iapError: "Échec de la génération du PDF",
+  iapGenerating: "Préparation du PDF…",
+  iapError: "Impossible de créer le PDF. Réessayez.",
 
   // Assistant Chat
 
@@ -732,8 +732,8 @@ const de: Strings = {
 
   // IAP PDF
   iapDownload: "Einsatzplan herunterladen (PDF)",
-  iapGenerating: "PDF wird erstellt...",
-  iapError: "PDF-Erstellung fehlgeschlagen",
+  iapGenerating: "PDF wird erstellt…",
+  iapError: "PDF konnte nicht erstellt werden. Erneut versuchen.",
 
   // Assistant Chat
 
@@ -927,8 +927,8 @@ const it: Strings = {
 
   // IAP PDF
   iapDownload: "Scarica piano d'azione (PDF)",
-  iapGenerating: "Generazione PDF in corso...",
-  iapError: "Generazione PDF fallita",
+  iapGenerating: "Preparazione PDF…",
+  iapError: "Impossibile creare il PDF. Riprova.",
 
   // Assistant Chat
 

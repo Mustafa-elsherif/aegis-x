@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { transcribeVoice } from "./api";
+import { friendlyError, transcribeVoice } from "./api";
 import type { ConsoleCopy } from "./consoleCopy";
 import { toWav } from "./wav";
 
@@ -8,7 +8,15 @@ const MAX_SECONDS = 90;
 type State = "idle" | "recording" | "working";
 
 /** Record a spoken report; the server transcribes it word for word, dialect kept. */
-export function VoiceReport({ c, onTranscript }: { c: ConsoleCopy["voice"]; onTranscript: (text: string) => void }) {
+export function VoiceReport({
+  c,
+  errors,
+  onTranscript,
+}: {
+  c: ConsoleCopy["voice"];
+  errors: ConsoleCopy["errors"];
+  onTranscript: (text: string) => void;
+}) {
   const [state, setState] = useState<State>("idle");
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -46,8 +54,7 @@ export function VoiceReport({ c, onTranscript }: { c: ConsoleCopy["voice"]; onTr
         onTranscript(out.transcript);
       }
     } catch (err) {
-      const msg = (err as Error).message;
-      setError(msg.startsWith("503") || msg.includes("offline") ? c.unavailable : msg || c.failed);
+      setError(friendlyError(err, { ...errors, failed: c.failed }, { 503: c.unavailable }));
     } finally {
       setState("idle");
     }

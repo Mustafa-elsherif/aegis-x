@@ -15,15 +15,18 @@ SPOKEN = "في حريقة في عمارة جنب محطة مترو السادا�
 
 
 class FakeGemini:
-    def __init__(self, failing: set[str] | None = None, empty: set[str] | None = None) -> None:
+    def __init__(
+        self, failing: set[str] | None = None, empty: set[str] | None = None, code: int = 503
+    ) -> None:
         self.failing = failing or set()
+        self.code = code
         self.empty = empty or set()
         self.calls: list[dict[str, Any]] = []
 
     def transcribe(self, **kwargs: Any) -> str:
         self.calls.append(kwargs)
         if kwargs["model"] in self.failing:
-            raise TransportError(503, "overloaded")
+            raise TransportError(self.code, "RESOURCE_EXHAUSTED quota details")
         if kwargs["model"] in self.empty:
             return json.dumps({"transcript": "", "language": "en"})
         return json.dumps({"transcript": f" {SPOKEN} ", "language": "ar-EG"})
@@ -96,6 +99,13 @@ def test_silence_is_reported_once_every_model_hears_nothing(make_api: Any) -> No
 def test_reports_failure_when_every_model_fails(make_api: Any) -> None:
     res = _post(make_api(FakeGemini(failing={"fast-a", "fast-b"})))
     assert res.status_code == 502
+    assert res.json()["detail"] == "Transcription failed."
+
+
+def test_quota_exhaustion_reads_as_busy_without_provider_text(make_api: Any) -> None:
+    res = _post(make_api(FakeGemini(failing={"fast-a", "fast-b"}, code=429)))
+    assert res.status_code == 429
+    assert "quota" not in res.json()["detail"].lower()
 
 
 def test_offline_server_says_so(make_api: Any) -> None:

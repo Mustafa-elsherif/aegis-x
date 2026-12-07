@@ -120,7 +120,7 @@ def media_router(engine: Engine) -> APIRouter:
         transport = engine.gemini
         if transport is None:
             raise HTTPException(503, "Voice reports need the language model, which is offline.")
-        failure = "no model configured"
+        busy = False
         heard_nothing: dict[str, Any] | None = None
         # Strong models first: in tests the lite model returned empty transcripts for clear
         # speech, so an empty reply moves on to the next model before it is believed.
@@ -136,8 +136,8 @@ def media_router(engine: Engine) -> APIRouter:
                 )
                 data = json.loads(raw)
             except (TransportError, ValueError) as exc:
-                failure = str(exc)
-                log.warning("voice transcription with %s failed: %s", model, failure)
+                busy = busy or getattr(exc, "code", None) == 429
+                log.warning("voice transcription with %s failed: %s", model, exc)
                 continue
             transcript = str(data.get("transcript", "")).strip()
             language = data.get("language")
@@ -149,7 +149,10 @@ def media_router(engine: Engine) -> APIRouter:
             heard_nothing = heard_nothing or result
         if heard_nothing is not None:
             return heard_nothing
-        raise HTTPException(502, f"Transcription failed: {failure}")
+        # The provider's own error text stays in the log; the caller gets a plain reason.
+        if busy:
+            raise HTTPException(429, "The language model is busy. Try again later.")
+        raise HTTPException(502, "Transcription failed.")
 
     @router.get("/photos/{photo_id}")
     def get_photo(photo_id: str) -> FileResponse:

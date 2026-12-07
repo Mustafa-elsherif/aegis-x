@@ -260,6 +260,37 @@ export interface Health {
   models: { configured: boolean; mode: string };
 }
 
+/** A failed API call: `status` drives the friendly, translated message shown to the user. */
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, detail: string) {
+    super(detail);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+/** HTTP status of a failed call; 0 when the server could not be reached at all. */
+export const errorStatus = (err: unknown): number => (err instanceof ApiError ? err.status : 0);
+
+/**
+ * The translated message for a failed call. `special` maps a status to its own copy
+ * (e.g. 503 → "model offline"); otherwise 429 reads as busy, an unreachable server as
+ * offline, and everything else as a plain retry hint.
+ */
+export function friendlyError(
+  err: unknown,
+  copy: { busy: string; failed: string; offline: string },
+  special: Record<number, string> = {},
+): string {
+  const status = errorStatus(err);
+  if (special[status]) return special[status];
+  if (status === 429) return copy.busy;
+  if (status === 0 && err instanceof TypeError) return copy.offline;
+  return copy.failed;
+}
+
 async function json<T>(resp: Response): Promise<T> {
   if (!resp.ok) {
     let detail = `${resp.status}`;
@@ -269,7 +300,7 @@ async function json<T>(resp: Response): Promise<T> {
     } catch {
       /* body was not JSON */
     }
-    throw new Error(detail);
+    throw new ApiError(resp.status, detail);
   }
   return (await resp.json()) as T;
 }
@@ -335,7 +366,7 @@ export async function getWhatIfScenarios(runId: string): Promise<{
 
 export async function generateIapPdf(runId: string, lang: string): Promise<Blob> {
   const resp = await fetch(`/api/v1/incidents/${runId}/iap.pdf?lang=${encodeURIComponent(lang)}`);
-  if (!resp.ok) throw new Error("Failed to generate PDF");
+  if (!resp.ok) throw new ApiError(resp.status, "PDF generation failed");
   return resp.blob();
 }
 

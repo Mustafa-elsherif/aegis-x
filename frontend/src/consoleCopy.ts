@@ -22,6 +22,8 @@ export interface ConsoleCopy {
   caught: (n: string) => string;
   unresolved: string;
   submitFailed: string;
+  /** Friendly fallbacks: raw server text never reaches the screen. */
+  errors: { busy: string; failed: string; offline: string };
   issues: {
     locationUnknown: string;
     locationOutside: string;
@@ -142,6 +144,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     caught: (n) => `ادعاءات بلا دليل أوقفها الحارس: ${n}`,
     unresolved: "بنود معلقة",
     submitFailed: "تعذّر بدء التحليل. تحقّق من الاتصال وحاول مرة أخرى.",
+    errors: { busy: "الخدمة مشغولة الآن. حاول مرة أخرى بعد دقيقة.", failed: "حدث خطأ. حاول مرة أخرى.", offline: "تعذّر الوصول إلى الخادم. تحقّق من الاتصال." },
     issues: {
       locationUnknown: "الموقع غير معروف: اسأل المبلّغ أو ضع دبوسًا على الخريطة",
       locationOutside: "الموقع خارج منطقة النموذج الرقمي",
@@ -278,6 +281,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     caught: (n) => `Unsupported claims stopped by the Guardian: ${n}`,
     unresolved: "Unresolved",
     submitFailed: "Couldn't start the analysis. Check your connection and try again.",
+    errors: { busy: "The service is busy. Try again in a minute.", failed: "Something went wrong. Try again.", offline: "Can't reach the server. Check your connection." },
     issues: {
       locationUnknown: "Location unknown: ask the caller or drop a pin on the map",
       locationOutside: "Location is outside the digital twin area",
@@ -414,6 +418,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     caught: (n) => `Affirmations sans preuve arrêtées par le Gardien : ${n}`,
     unresolved: "Points ouverts",
     submitFailed: "Impossible de lancer l'analyse. Vérifiez la connexion et réessayez.",
+    errors: { busy: "Le service est occupé. Réessayez dans une minute.", failed: "Une erreur s'est produite. Réessayez.", offline: "Serveur injoignable. Vérifiez la connexion." },
     issues: {
       locationUnknown: "Lieu inconnu : demandez à l'appelant ou placez une épingle sur la carte",
       locationOutside: "Le lieu est hors de la zone du jumeau numérique",
@@ -550,6 +555,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     caught: (n) => `Vom Wächter gestoppte unbelegte Angaben: ${n}`,
     unresolved: "Offene Punkte",
     submitFailed: "Die Analyse konnte nicht starten. Verbindung prüfen und erneut versuchen.",
+    errors: { busy: "Der Dienst ist ausgelastet. In einer Minute erneut versuchen.", failed: "Etwas ist schiefgelaufen. Erneut versuchen.", offline: "Server nicht erreichbar. Verbindung prüfen." },
     issues: {
       locationUnknown: "Ort unbekannt: Anrufer fragen oder eine Nadel auf die Karte setzen",
       locationOutside: "Der Ort liegt außerhalb des digitalen Zwillings",
@@ -686,6 +692,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     caught: (n) => `Affermazioni senza prove fermate dal Guardiano: ${n}`,
     unresolved: "Punti aperti",
     submitFailed: "Impossibile avviare l'analisi. Controlla la connessione e riprova.",
+    errors: { busy: "Il servizio è occupato. Riprova tra un minuto.", failed: "Qualcosa è andato storto. Riprova.", offline: "Server non raggiungibile. Controlla la connessione." },
     issues: {
       locationUnknown: "Posizione sconosciuta: chiedi a chi chiama o metti un segnaposto sulla mappa",
       locationOutside: "La posizione è fuori dall'area del gemello digitale",

@@ -50,6 +50,8 @@ export interface SiteCopy {
     pillLabel: string;
     mic: string;
     micUnavailable: string;
+    micDenied: string;
+    micFailed: string;
     listening: string;
     open: string;
     heading: string;
@@ -148,6 +150,8 @@ const en: SiteCopy = {
     pillLabel: "Question for AEGIS",
     mic: "Ask by voice",
     micUnavailable: "Voice input is not available in this browser",
+    micDenied: "Allow the microphone to speak your question",
+    micFailed: "Didn't catch that. Try again or type it",
     listening: "Listening",
     open: "Open Ask AEGIS",
     heading: "Ask AEGIS",
@@ -251,6 +255,8 @@ const ar: SiteCopy = {
     pillLabel: "سؤال إلى AEGIS",
     mic: "اسأل بالصوت",
     micUnavailable: "الإدخال الصوتي غير متاح في هذا المتصفح",
+    micDenied: "اسمح باستخدام الميكروفون لتسأل بصوتك",
+    micFailed: "لم أسمع جيدًا. حاول مرة أخرى أو اكتب سؤالك",
     listening: "أستمع",
     open: "افتح اسأل AEGIS",
     heading: "اسأل AEGIS",
@@ -364,6 +370,8 @@ const fr: SiteCopy = {
     pillLabel: "Question pour AEGIS",
     mic: "Demander à voix haute",
     micUnavailable: "La saisie vocale n'est pas disponible dans ce navigateur",
+    micDenied: "Autorisez le micro pour poser votre question à voix haute",
+    micFailed: "Je n'ai pas compris. Réessayez ou tapez la question",
     listening: "À l'écoute",
     open: "Ouvrir Demandez à AEGIS",
     heading: "Demandez à AEGIS",
@@ -457,6 +465,8 @@ const de: SiteCopy = {
     pillLabel: "Frage an AEGIS",
     mic: "Per Sprache fragen",
     micUnavailable: "Spracheingabe ist in diesem Browser nicht verfügbar",
+    micDenied: "Mikrofon erlauben, um die Frage zu sprechen",
+    micFailed: "Nicht verstanden. Erneut versuchen oder die Frage tippen",
     listening: "Hört zu",
     open: "Fragen Sie AEGIS öffnen",
     heading: "Fragen Sie AEGIS",
@@ -550,6 +560,8 @@ const it: SiteCopy = {
     pillLabel: "Domanda per AEGIS",
     mic: "Chiedi a voce",
     micUnavailable: "L'input vocale non è disponibile in questo browser",
+    micDenied: "Consenti il microfono per fare la domanda a voce",
+    micFailed: "Non ho capito. Riprova o scrivi la domanda",
     listening: "In ascolto",
     open: "Apri Chiedi ad AEGIS",
     heading: "Chiedi ad AEGIS",
