@@ -281,8 +281,22 @@ export function ConsoleMap({ pin, zones, hospitals, wind, padding, reduced, onPi
     return () => {
       for (const ev of SKIP_EVENTS) window.removeEventListener(ev, skip, true);
       ready.current = false;
-      m.remove();
       map.current = null;
+      // Removing the map while its workers still parse tiles rejects their pending
+      // messages; let them drain first (bounded, in case the network stalls).
+      m.stop();
+      let gone = false;
+      const remove = () => {
+        if (gone) return;
+        gone = true;
+        m.remove();
+      };
+      if (m.loaded()) remove();
+      else {
+        m.once("idle", remove);
+        m.once("error", remove);
+        window.setTimeout(remove, 4000);
+      }
     };
     // The map is built once; later prop changes are drawn by the effect below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
