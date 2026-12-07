@@ -67,3 +67,6 @@ backend/backend/
 
 # Local Ultralytics output
 runs/
+
+# Local-only demo and proposal deliverables (never pushed)
+demo/
