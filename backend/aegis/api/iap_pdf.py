@@ -10,6 +10,7 @@ in the wrong order.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from datetime import datetime
 from functools import cache
@@ -67,8 +68,20 @@ def _font(bold: bool = False) -> str:
     return name
 
 
+_ARABIC_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+_LATIN = re.compile(r"[A-Za-z]")
+
+
+def _digits(text: str) -> str:
+    """Arabic-Indic digits for Arabic readers; a token with Latin letters (the incident
+    id, a road code) keeps its digits so it still matches the console and the radio."""
+    return " ".join(w if _LATIN.search(w) else w.translate(_ARABIC_DIGITS) for w in text.split(" "))
+
+
 def _visual(text: str, rtl: bool = True) -> str:
     """Shape one line and put it in visual order around the page's base direction."""
+    if rtl:
+        text = _digits(text)
     return str(get_display(arabic_reshaper.reshape(text), base_dir="R" if rtl else "L"))
 
 
