@@ -399,7 +399,10 @@ def _intent(q: str) -> str:
 T: dict[str, dict[str, str]] = {
     "en": {
         "unknown": "unknown",
-        "summary": "{cls} at {place}. Substance: {sub} (UN {un}). Reported casualties: {cas}.",
+        "sub_un": " Substance: {sub} (UN {un}).",
+        "sub_only": " Substance: {sub}.",
+        "sub_none": " The substance is not identified yet.",
+        "summary": "{cls} at {place}.{subline} Reported casualties: {cas}.",
         "conflict": " Sources disagree on {name}: {cands}; planning uses {plan}.",
         "zones": (
             "The {level} {kind} reaches {dist} m from the source ({model}), with {low} to "
@@ -416,7 +419,7 @@ T: dict[str, dict[str, str]] = {
         "unnamed": "An unnamed hospital",
         "same": "The plan has not changed since my last answer.",
         "also": "One more point:",
-        "sub": "Substance {sub}, UN {un}. Wind {ws} m/s from {wd}°, {t} °C.",
+        "sub": "{subline} Wind {ws} m/s from {wd}°, {t} °C.",
         "whatif": (
             "The best alternative is {desc}: {red} vehicles enter the red zone and patients "
             "reach care in {min} min. Open What if to compare."
@@ -427,10 +430,10 @@ T: dict[str, dict[str, str]] = {
     },
     "ar": {
         "unknown": "غير متوفر",
-        "summary": (
-            "{cls} في {place}. المادة: {sub} (رقم الأمم المتحدة {un}). عدد المصابين المبلّغ عنهم: "
-            "{cas}."
-        ),
+        "sub_un": " المادة: {sub} (رقم الأمم المتحدة {un}).",
+        "sub_only": " المادة: {sub}.",
+        "sub_none": " لم تُحدَّد المادة بعد.",
+        "summary": "{cls} في {place}.{subline} عدد المصابين المبلّغ عنهم: {cas}.",
         "conflict": " المصادر مختلفة على {name}: {cands}، والخطة تعتمد {plan}.",
         "zones": (
             "يمتد {kind} {level} إلى {dist} م من المصدر ({model})، وفيه من {low} إلى {high} ساكن."
@@ -446,7 +449,7 @@ T: dict[str, dict[str, str]] = {
         "unnamed": "مستشفى بلا اسم مسجّل",
         "same": "لم تتغير الخطة منذ إجابتي السابقة.",
         "also": "نقطة إضافية:",
-        "sub": ("المادة {sub}، رقم الأمم المتحدة {un}. الرياح {ws} م/ث من {wd}°، والحرارة {t} °م."),
+        "sub": "{subline} الرياح {ws} م/ث من {wd}°، والحرارة {t} °م.",
         "whatif": (
             "أفضل بديل هو {desc}: تدخل {red} مركبات المنطقة الحمراء ويصل المصابون إلى العلاج "
             "خلال {mins}. افتح «ماذا لو» للمقارنة."
@@ -457,10 +460,10 @@ T: dict[str, dict[str, str]] = {
     },
     "ar-EG": {
         "unknown": "مش متوفر",
-        "summary": (
-            "عندنا {cls} في {place}. المادة: {sub} (رقم الأمم المتحدة {un}). عدد المصابين اللي "
-            "اتبلّغ عنهم: {cas}."
-        ),
+        "sub_un": " المادة: {sub} (رقم الأمم المتحدة {un}).",
+        "sub_only": " المادة: {sub}.",
+        "sub_none": " المادة لسه ما اتعرفتش.",
+        "summary": "عندنا {cls} في {place}.{subline} عدد المصابين اللي اتبلّغ عنهم: {cas}.",
         "conflict": " المصادر مش متفقة على {name}: {cands}، والخطة ماشية على {plan}.",
         "zones": (
             "{kind} {level} واصل لحد {dist} متر من المصدر ({model})، وجواه من {low} لـ {high} ساكن."
@@ -476,10 +479,7 @@ T: dict[str, dict[str, str]] = {
         "unnamed": "مستشفى من غير اسم مسجّل",
         "same": "الخطة ما اتغيرتش من آخر رد.",
         "also": "ومعلومة كمان:",
-        "sub": (
-            "المادة {sub}، رقم الأمم المتحدة {un}. الهوا {ws} متر في الثانية جاي من {wd}°، "
-            "والحرارة {t} °م."
-        ),
+        "sub": ("{subline} الهوا {ws} متر في الثانية جاي من {wd}°، والحرارة {t} °م."),
         "whatif": (
             "أحسن بديل {desc}: {red} عربيات بس هيدخلوا المنطقة الحمرا والمصابين هيوصلوا "
             "للعلاج في {mins}. افتح «ماذا لو» وقارن."
@@ -490,7 +490,10 @@ T: dict[str, dict[str, str]] = {
     },
     "fr": {
         "unknown": "non communiqué",
-        "summary": "{cls} à {place}. Substance : {sub} (ONU {un}). Victimes signalées : {cas}.",
+        "sub_un": " Substance : {sub} (ONU {un}).",
+        "sub_only": " Substance : {sub}.",
+        "sub_none": " La substance n'est pas encore identifiée.",
+        "summary": "{cls} à {place}.{subline} Victimes signalées : {cas}.",
         "conflict": " Les sources divergent sur {name} : {cands} ; le plan retient {plan}.",
         "zones": (
             "La zone {level} ({kind}) s'étend à {dist} m de la source ({model}), avec {low} à "
@@ -507,7 +510,7 @@ T: dict[str, dict[str, str]] = {
         "unnamed": "Un hôpital sans nom",
         "same": "Le plan n'a pas changé depuis ma dernière réponse.",
         "also": "Autre point :",
-        "sub": "Substance {sub}, ONU {un}. Vent {ws} m/s venant de {wd}°, {t} °C.",
+        "sub": "{subline} Vent {ws} m/s venant de {wd}°, {t} °C.",
         "whatif": (
             "La meilleure alternative est {desc} : {red} véhicules entrent en zone rouge et "
             "les patients sont pris en charge en {min} min. Ouvrez Et si pour comparer."
@@ -521,7 +524,10 @@ T: dict[str, dict[str, str]] = {
     },
     "de": {
         "unknown": "unbekannt",
-        "summary": "{cls} in {place}. Stoff: {sub} (UN {un}). Gemeldete Verletzte: {cas}.",
+        "sub_un": " Stoff: {sub} (UN {un}).",
+        "sub_only": " Stoff: {sub}.",
+        "sub_none": " Der Stoff ist noch nicht bestimmt.",
+        "summary": "{cls} in {place}.{subline} Gemeldete Verletzte: {cas}.",
         "conflict": (
             "Die Quellen widersprechen sich bei {name}: {cands}; der Plan rechnet mit {plan}."
         ),
@@ -540,7 +546,7 @@ T: dict[str, dict[str, str]] = {
         "unnamed": "Ein Krankenhaus ohne Namen",
         "same": "Der Plan hat sich seit meiner letzten Antwort nicht geändert.",
         "also": "Außerdem:",
-        "sub": "Stoff {sub}, UN {un}. Wind {ws} m/s aus {wd}°, {t} °C.",
+        "sub": "{subline} Wind {ws} m/s aus {wd}°, {t} °C.",
         "whatif": (
             "Die beste Alternative ist {desc}: {red} Fahrzeuge fahren in die rote Zone, "
             "Patienten sind in {min} min versorgt. Öffnen Sie Was wäre wenn zum Vergleich."
@@ -554,7 +560,10 @@ T: dict[str, dict[str, str]] = {
     },
     "it": {
         "unknown": "non noto",
-        "summary": "{cls} a {place}. Sostanza: {sub} (ONU {un}). Feriti segnalati: {cas}.",
+        "sub_un": " Sostanza: {sub} (ONU {un}).",
+        "sub_only": " Sostanza: {sub}.",
+        "sub_none": " La sostanza non è ancora identificata.",
+        "summary": "{cls} a {place}.{subline} Feriti segnalati: {cas}.",
         "conflict": " Le fonti non concordano su {name}: {cands}; il piano usa {plan}.",
         "zones": (
             "La zona {level} ({kind}) arriva a {dist} m dalla sorgente ({model}), con da "
@@ -571,7 +580,7 @@ T: dict[str, dict[str, str]] = {
         "unnamed": "Un ospedale senza nome",
         "same": "Il piano non è cambiato dalla mia ultima risposta.",
         "also": "Inoltre:",
-        "sub": "Sostanza {sub}, ONU {un}. Vento {ws} m/s da {wd}°, {t} °C.",
+        "sub": "{subline} Vento {ws} m/s da {wd}°, {t} °C.",
         "whatif": (
             "La migliore alternativa è {desc}: {red} veicoli entrano nella zona rossa e i "
             "pazienti arrivano alle cure in {min} min. Apri E se per confrontare."
@@ -691,6 +700,15 @@ def _substance(record: dict[str, Any], lang: str, unknown: str) -> Any:
     if not names:
         return value
     return names.get("ar" if _arabic(lang) else lang, names["en"])
+
+
+def _subline(record: dict[str, Any], lang: str, t: dict[str, str]) -> str:
+    """The substance sentence: with its UN number, without one, or not yet identified."""
+    sub = _substance(record, lang, "")
+    if not sub:
+        return t["sub_none"]
+    un = _un(record, "")
+    return t["sub_un"].format(sub=sub, un=un) if un else t["sub_only"].format(sub=sub)
 
 
 def _hospital(a: dict[str, Any], lang: str, t: dict[str, str]) -> str:
@@ -820,10 +838,12 @@ def _answer(state: dict[str, Any], intent: str, lang: str) -> dict[str, Any]:
         sources = ["record.casualties_reported", "medical"] + (["exposure"] if zones else [])
     elif intent == "substance":
         c = state.get("conditions") or {}
+        subline = _subline(record, lang, t).strip()
         parts.append(
-            t["sub"].format(
-                sub=_substance(record, lang, u),
-                un=_un(record, u),
+            subline
+            if c.get("wind_speed_m_s") is None
+            else t["sub"].format(
+                subline=subline,
                 ws=_decimal(c.get("wind_speed_m_s", u), lang, 1),
                 wd=_decimal(c.get("wind_from_deg", u), lang, 0),
                 t=_decimal(c.get("temperature_c", u), lang, 1),
@@ -854,8 +874,7 @@ def _answer(state: dict[str, Any], intent: str, lang: str) -> dict[str, Any]:
                 t["summary"].format(
                     cls=_class(state, record, lang),
                     place=_place(record, u),
-                    sub=_substance(record, lang, u),
-                    un=_un(record, u),
+                    subline=_subline(record, lang, t),
                     cas=_v(record, "casualties_reported", u),
                 )
             ]

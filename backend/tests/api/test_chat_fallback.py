@@ -57,6 +57,17 @@ def test_substance_is_translated() -> None:
     assert "gasoline" not in fallback(_state(), "ما المادة؟", "ar")["response"]
 
 
+def test_an_unidentified_substance_is_said_plainly() -> None:
+    state = _state()
+    del state["record"]["substance"], state["record"]["un_number"]
+    english = fallback(state, "What substance is it?", "en")["response"]
+    arabic = fallback(state, "ما المادة؟", "ar")["response"]
+    assert "not identified yet" in english
+    assert "unknown" not in english
+    assert "لم تُحدَّد المادة بعد" in arabic
+    assert "غير متوفر" not in arabic
+
+
 def test_plural_hospital_words_reach_the_hospital_answer() -> None:
     assert "El Shorouk" in fallback(_state(), "Quels hôpitaux ?", "fr")["response"]
     assert "El Shorouk" in fallback(_state(), "Welche Krankenhäuser?", "de")["response"]
