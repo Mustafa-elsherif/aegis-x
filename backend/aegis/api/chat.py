@@ -17,8 +17,9 @@ from pydantic import BaseModel, Field
 from aegis.agents.communications import CLASS_LABELS
 from aegis.api.iap_text import TEXT as IAP_TEXT
 from aegis.api.iap_text import normalise_lang
-from aegis.guardian.numbers import extract_numbers, unsupported_numbers
+from aegis.guardian.numbers import extract_numbers, number_words, unsupported_numbers
 from aegis.llm.client import LlmClient, LlmInvalidOutputError, LlmUnavailableError, Prompt
+from aegis.state.labels import hospital_label
 
 HISTORY_TURNS = 6
 
@@ -106,8 +107,11 @@ def _model_label(model: Any, lang: str) -> str:
     return label[:1].lower() + label[1:] if code in ("en", "fr", "it") else label
 
 
-def build_context(state: dict[str, Any]) -> tuple[list[str], set[str]]:
-    """Context lines, each tagged [source key], and the set of keys an answer may cite."""
+def build_context(state: dict[str, Any], lang: str = "en") -> tuple[list[str], set[str]]:
+    """Context lines, each tagged [source key], and the set of keys an answer may cite.
+
+    A hospital the map leaves unnamed is given a plain label in the reader's language, so
+    the model never sees, and so never repeats, a map node id."""
     lines: list[str] = []
     keys: set[str] = set()
 
@@ -157,7 +161,7 @@ def build_context(state: dict[str, Any]) -> tuple[list[str], set[str]]:
             role = f"{a['patients']} patients" if a.get("patients", 0) > 0 else "standby"
             add(
                 "medical",
-                f"hospital {a.get('name')}: {role}, "
+                f"hospital {_hospital(a, lang)}: {role}, "
                 f"{round(a.get('travel_time_s', 0) / 60)} min drive, burn unit "
                 f"{burn.get(a.get('burn_capable'), 'unconfirmed')}, capacity {a.get('capacity')}",
             )
@@ -236,12 +240,18 @@ def allowed_numbers(lines: list[str], messages: list[dict[str, Any]], lang: str)
 _COUNTED = ("hazard", "exposure", "medical", "counterfactual")
 
 
+DIGITS_NOTE = (
+    "(Note from the system: your last answer wrote a number in words. Answer again and write "
+    "every number in digits.)"
+)
+
+
 def run_chat(
     run: dict[str, Any], messages: list[dict[str, Any]], lang: str, llm: LlmClient
 ) -> dict[str, Any]:
     lang = lang if lang in LANGS else "en"
     state = run.get("state") or {}
-    lines, keys = build_context(state)
+    lines, keys = build_context(state, lang)
     question = next(
         (str(m.get("content", "")) for m in reversed(messages) if m.get("role") == "user"), ""
     ).strip()
@@ -249,23 +259,31 @@ def run_chat(
         return {"response": "", "sources": [], "what_if_triggered": False, "lang": lang}
     prompt = Prompt(
         id="ask_aegis",
-        version="6",
+        version="7",
         system=SYSTEM.format(language=LANGS[lang], context="\n".join(lines) or "(nothing yet)"),
     )
     try:
-        answer = llm.generate(
-            prompt, user=_transcript(messages), schema=ChatAnswer, tier="fast"
-        ).data
+        user = _transcript(messages)
+        answer = llm.generate(prompt, user=user, schema=ChatAnswer, tier="fast").data
+        words = number_words(answer.response, lang)
+        if words:
+            # A number written in words escapes both the digit check and the reader's digits,
+            # so the model gets one chance to write it again in digits.
+            answer = llm.generate(
+                prompt, user=f"{user}\n\n{DIGITS_NOTE}", schema=ChatAnswer, tier="fast"
+            ).data
+            words = number_words(answer.response, lang)
         sources = [s for s in dict.fromkeys(answer.sources) if s in keys]
         text = answer.response.strip()
         blocked = unsupported_numbers(
             text, _number_lang(lang), ledger_values=allowed_numbers(lines, messages, lang)
         )
-        if text and blocked:
+        if text and (blocked or words):
             # The Guardian withholds a worded answer that carries a number the plan does not
-            # hold, and answers from the plan itself instead.
+            # hold, or a number it cannot check because it is spelled out, and answers from
+            # the plan itself instead.
             out = fallback(state, question, lang, messages)
-            out["guardian_blocked"] = blocked
+            out["guardian_blocked"] = blocked + words
             return out
         said = {str(m.get("content", "")).strip() for m in messages if m.get("role") == "assistant"}
         if text and text not in said:
@@ -418,7 +436,6 @@ T: dict[str, dict[str, str]] = {
         "cas_plan": "The plan prepares for {planned} patients.",
         "cas_none": "Hospitals are ranked by travel time until a count comes in.",
         "cas_pop": "{low} to {high} people live inside the hazard zones.",
-        "unnamed": "An unnamed hospital",
         "same": "The plan has not changed since my last answer.",
         "also": "One more point:",
         "sub": "{subline} Wind {ws} m/s from {wd}°, {t} °C.",
@@ -449,7 +466,6 @@ T: dict[str, dict[str, str]] = {
         "cas_plan": "الخطة تستعد لاستقبال {planned} مصابًا.",
         "cas_none": "المستشفيات مرتبة حسب زمن الوصول إلى أن يصل عدد مؤكد.",
         "cas_pop": "يعيش ما بين {low} و{high} شخصًا داخل مناطق الخطر.",
-        "unnamed": "مستشفى بلا اسم مسجّل",
         "same": "لم تتغير الخطة منذ إجابتي السابقة.",
         "also": "نقطة إضافية:",
         "sub": "{subline} الرياح {ws} م/ث من {wd}°، والحرارة {t} °م.",
@@ -480,7 +496,6 @@ T: dict[str, dict[str, str]] = {
         "cas_plan": "الخطة جاهزة لـ {planned} مصاب.",
         "cas_none": "المستشفيات مترتبة حسب وقت الوصول لحد ما يوصل عدد مؤكد.",
         "cas_pop": "فيه من {low} لـ {high} شخص ساكنين جوه مناطق الخطر.",
-        "unnamed": "مستشفى من غير اسم مسجّل",
         "same": "الخطة ما اتغيرتش من آخر رد.",
         "also": "ومعلومة كمان:",
         "sub": ("{subline} الهوا {ws} متر في الثانية جاي من {wd}°، والحرارة {t} °م."),
@@ -512,7 +527,6 @@ T: dict[str, dict[str, str]] = {
         "cas_plan": "Le plan prévoit {planned} patients.",
         "cas_none": "Les hôpitaux sont classés par temps de trajet en attendant un bilan.",
         "cas_pop": "Entre {low} et {high} personnes vivent dans les zones de danger.",
-        "unnamed": "Un hôpital sans nom",
         "same": "Le plan n'a pas changé depuis ma dernière réponse.",
         "also": "Autre point :",
         "sub": "{subline} Vent {ws} m/s venant de {wd}°, {t} °C.",
@@ -549,7 +563,6 @@ T: dict[str, dict[str, str]] = {
         "cas_plan": "Der Plan rechnet mit {planned} Patienten.",
         "cas_none": "Bis eine Zahl vorliegt, sind die Krankenhäuser nach Fahrzeit geordnet.",
         "cas_pop": "{low} bis {high} Menschen leben in den Gefahrenzonen.",
-        "unnamed": "Ein Krankenhaus ohne Namen",
         "same": "Der Plan hat sich seit meiner letzten Antwort nicht geändert.",
         "also": "Außerdem:",
         "sub": "{subline} Wind {ws} m/s aus {wd}°, {t} °C.",
@@ -584,7 +597,6 @@ T: dict[str, dict[str, str]] = {
         "cas_plan": "Il piano prevede {planned} pazienti.",
         "cas_none": "Gli ospedali sono ordinati per tempo di viaggio in attesa di un conteggio.",
         "cas_pop": "Tra {low} e {high} persone vivono nelle zone di pericolo.",
-        "unnamed": "Un ospedale senza nome",
         "same": "Il piano non è cambiato dalla mia ultima risposta.",
         "also": "Inoltre:",
         "sub": "{subline} Vento {ws} m/s da {wd}°, {t} °C.",
@@ -746,15 +758,13 @@ def _subline(record: dict[str, Any], lang: str, t: dict[str, str]) -> str:
     return t["sub_un"].format(sub=sub, un=un) if un else t["sub_only"].format(sub=sub)
 
 
-def _hospital(a: dict[str, Any], lang: str, t: dict[str, str]) -> str:
+def _hospital(a: dict[str, Any], lang: str) -> str:
     """A hospital name a reader of this language can use: the English name outside Arabic
     when the map has one, and a plain label for a facility the map leaves unnamed."""
-    name = str(a.get("name") or "")
+    name = a.get("name")
     if not _arabic(lang) and a.get("name_en"):
-        name = str(a["name_en"])
-    if not name or name.startswith("OSM "):
-        return t["unnamed"]
-    return name
+        name = a["name_en"]
+    return hospital_label(name, lang)
 
 
 def _minutes(n: int, lang: str) -> str:
@@ -848,7 +858,7 @@ def _answer(state: dict[str, Any], intent: str, lang: str) -> dict[str, Any]:
         receiving = [a for a in assignments if a.get("patients", 0) > 0]
         for a in (receiving or assignments)[:4]:
             minutes = round(a.get("travel_time_s", 0) / 60)
-            name = _hospital(a, lang, t)
+            name = _hospital(a, lang)
             mins = _minutes(minutes, lang)
             if a.get("patients", 0) > 0:
                 parts.append(t["hosp"].format(n=a["patients"], name=name, min=minutes, mins=mins))

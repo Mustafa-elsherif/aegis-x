@@ -44,7 +44,7 @@ def test_casualty_question_is_answered_with_casualties_not_hospitals() -> None:
 def test_hospital_names_follow_the_reader_and_unnamed_ones_are_labelled() -> None:
     en = fallback(_state(), "Which hospitals are ready?", "en")["response"]
     assert "El Shorouk Hospital" in en
-    assert "An unnamed hospital" in en
+    assert "Unnamed hospital" in en
     assert "OSM" not in en
     ar = fallback(_state(), "ما المستشفيات الجاهزة؟", "ar")["response"]
     assert "مستشفى الشروق" in ar

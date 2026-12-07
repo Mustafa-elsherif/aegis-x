@@ -42,6 +42,7 @@ from aegis.api.iap_text import (
     weather_text,
 )
 from aegis.config import get_settings
+from aegis.state.labels import hospital_label
 
 INK = HexColor("#1F1A17")
 MUTED = HexColor("#6B625A")
@@ -400,7 +401,7 @@ def generate_iap_pdf(iap: dict[str, Any], run: dict[str, Any], lang: str = "ar")
     if routes:
         rows = [
             [
-                r.get("to", ""),
+                hospital_label(r.get("to"), lang),
                 _role(r, t),
                 _number(r.get("patients")),
                 _number(r.get("travel_time_min"), unit["min"]),

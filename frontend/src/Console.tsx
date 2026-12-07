@@ -25,7 +25,7 @@ import {
 import { AskAegis } from "./AskAegis";
 import { ConsoleMap } from "./ConsoleMap";
 import { CONSOLE, type ConsoleCopy } from "./consoleCopy";
-import { formatNumber, type Lang, STRINGS } from "./i18n";
+import { formatNumber, hospitalLabel, type Lang, STRINGS } from "./i18n";
 import { IapButton } from "./IapButton";
 import { IconChevron, IconClose, IconMenu, IconShieldCheck } from "./icons";
 import { useReducedMotion } from "./hooks";
@@ -724,7 +724,7 @@ ${heard}` : heard))}
                     <ul className="console-city-list">
                       {city.hospitals.map((h) => (
                         <li key={h.id}>
-                          <span dir="auto">{h.name}</span>
+                          <span dir="auto">{hospitalLabel(h.name, lang)}</span>
                           <span className="console-city-dist">
                             {metres(h.distance_m, lang)}
                             {h.burn_capable && ` · ${c.city.burn}`}
@@ -1037,7 +1037,7 @@ function IncidentFacts({
                     <span className="console-rank" aria-hidden="true">
                       {formatNumber(i + 1, lang)}
                     </span>
-                    <span dir="auto">{h.name}</span>
+                    <span dir="auto">{hospitalLabel(h.name, lang)}</span>
                   </dt>
                   <dd>
                     {h.patients > 0 && (

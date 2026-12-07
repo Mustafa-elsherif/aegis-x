@@ -94,3 +94,47 @@ def is_supported(token: NumberToken, ledger_values: Iterable[float]) -> bool:
 def unsupported_numbers(text: str, lang: str, *, ledger_values: Iterable[float]) -> list[str]:
     known = list(ledger_values)
     return [t.raw for t in extract_numbers(text, lang) if not is_supported(t, known)]
+
+
+# Numbers spelled out in words slip past the digit checks above, and past the Arabic digit
+# rendering, so an answer must write them as digits. "One" and its kin are left out: they
+# are as often a pronoun or an article as a count.
+_EN_WORDS = (
+    "zero|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|"
+    "fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|"
+    "eighty|ninety|hundreds?|thousands?|millions?|billions?"
+)
+_AR_WORDS = (
+    "(?:ثلاث|أربع|اربع|خمس|ست|سبع|ثمان|تسع)(?:مائة|مئة)|"
+    "صفر|اثنان|اثنين|اثنتان|اثنتين|ثلاث|ثلاثة|أربع|اربع|أربعة|اربعة|خمس|خمسة|ستة|سبع|سبعة|"
+    "ثمان|ثماني|ثمانية|تسع|تسعة|عشر|عشرة|إحدى عشرة|أحد عشر|عشرون|عشرين|ثلاثون|ثلاثين|"
+    "أربعون|أربعين|اربعين|خمسون|خمسين|ستون|ستين|سبعون|سبعين|ثمانون|ثمانين|تسعون|تسعين|"
+    "مائة|مئة|مئتان|مئتين|مائتين|مئات|ألف|الف|ألفا|ألفان|ألفين|آلاف|الاف|مليون|"
+    "ملايين|مليونا|مليار|مليارات"
+)
+_WORD_PATTERNS: dict[str, re.Pattern[str]] = {
+    "en": re.compile(rf"(?<!\w)(?:{_EN_WORDS})(?!\w)", re.IGNORECASE),
+    "ar": re.compile(rf"(?<!\w)(?:و|ب|ل|ال|وال|بال|لل)?(?:{_AR_WORDS})(?!\w)"),
+    "fr": re.compile(
+        r"(?<!\w)(?:vingt|trente|quarante|cinquante|soixante|(?<!pour )cents?|mille|"
+        r"millions?|milliards?)(?!\w)",
+        re.IGNORECASE,
+    ),
+    "de": re.compile(
+        r"(?<!\w)(?:(?:ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)?"
+        r"(?:hundert|tausend)|zwanzig|dreißig|vierzig|fünfzig|sechzig|siebzig|achtzig|"
+        r"neunzig|millionen?|milliarden?)(?!\w)",
+        re.IGNORECASE,
+    ),
+    "it": re.compile(
+        r"(?<!\w)(?:venti|trenta|quaranta|cinquanta|sessanta|settanta|ottanta|novanta|"
+        r"(?<!per )cento|mille|mila|milion[ei]|miliard[oi])(?!\w)",
+        re.IGNORECASE,
+    ),
+}
+
+
+def number_words(text: str, lang: str) -> list[str]:
+    """Numbers written out in words, which an answer must write in digits instead."""
+    pattern = _WORD_PATTERNS.get("ar" if lang.startswith("ar") else lang)
+    return [m.group(0) for m in pattern.finditer(text)] if pattern else []

@@ -990,3 +990,16 @@ export function localDigits(text: string, lang: Lang): string {
   if (lang !== "ar") return text;
   return text.replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + Number(d)));
 }
+
+const UNNAMED_HOSPITAL: Record<Lang, string> = {
+  ar: "مستشفى بدون اسم",
+  en: "Unnamed hospital",
+  fr: "Hôpital sans nom",
+  de: "Krankenhaus ohne Namen",
+  it: "Ospedale senza nome",
+};
+
+/** A hospital's name, or a plain label when the map gives none, never its map node id. */
+export function hospitalLabel(name: string | null | undefined, lang: Lang): string {
+  return !name || name.startsWith("OSM ") || name.startsWith("osm-") ? UNNAMED_HOSPITAL[lang] : name;
+}

@@ -1,6 +1,11 @@
 import pytest
 
-from aegis.guardian.numbers import extract_numbers, extract_times, unsupported_numbers
+from aegis.guardian.numbers import (
+    extract_numbers,
+    extract_times,
+    number_words,
+    unsupported_numbers,
+)
 
 
 def values(text: str, lang: str) -> list[float]:
@@ -57,3 +62,27 @@ def test_arabic_number_matches_ledger_value() -> None:
     text = "منطقة الخطر ٤١ متر"
     assert unsupported_numbers(text, "ar", ledger_values=[41.37]) == []
     assert unsupported_numbers(text, "ar", ledger_values=[45.0]) == ["٤١"]
+
+
+def test_english_number_words_are_found() -> None:
+    found = number_words("Node six hundred eighty-seven thousand, two roads.", "en")
+    assert found == ["six", "hundred", "eighty", "seven", "thousand", "two"]
+
+
+def test_one_and_ordinary_words_are_not_numbers() -> None:
+    assert number_words("One road is closed; someone often waits at the tent.", "en") == []
+
+
+def test_arabic_number_words_are_found_with_prefixes() -> None:
+    found = number_words("العقدة ستمائة وسبعة وثمانين ألفا", "ar")
+    assert found == ["ستمائة", "وسبعة", "وثمانين", "ألفا"]
+
+
+def test_egyptian_everyday_words_are_not_numbers() -> None:
+    assert number_words("الست دي شربت مية", "ar-EG") == []
+
+
+def test_percent_is_not_a_spelled_number() -> None:
+    assert number_words("50 pour cent", "fr") == []
+    assert number_words("il 50 per cento", "it") == []
+    assert number_words("vierhundert Menschen", "de") == ["vierhundert"]

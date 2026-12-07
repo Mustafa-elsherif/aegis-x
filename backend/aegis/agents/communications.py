@@ -25,6 +25,7 @@ from aegis.state.incident import (
     IncidentRecord,
     MedicalPlan,
 )
+from aegis.state.labels import hospital_label
 
 PRODUCER = "communications"
 LANGUAGES = ["ar", "en", "fr", "de", "it"]
@@ -428,7 +429,7 @@ def _hospital_lines(medical: MedicalPlan, lang: str) -> list[str]:
         lines.append(
             "- "
             + t[key].format(
-                name=a.name,
+                name=hospital_label(a.name, lang),
                 patients=a.patients,
                 minutes=round(a.travel_time_s / 60),
                 burn=t["burn"] if a.burn_capable else "",
