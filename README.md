@@ -15,6 +15,9 @@ LangGraph · Google Gemini · YOLO11 · PyTorch · Hugging Face · ONNX Runtime 
 ![React 19](https://img.shields.io/badge/react-19-2b2b2b.svg)
 ![Docker](https://img.shields.io/badge/deploy-single%20container-2b2b2b.svg)
 [![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-2b2b2b.svg)](CHANGELOG.md)
+[![Live demo](https://img.shields.io/badge/live%20demo-aegis--x-1f6feb.svg)](https://aegis-x-juk8.onrender.com)
+
+**[Open the live demo](https://aegis-x-juk8.onrender.com)**
 
 [العربية](README.ar.md)
 
@@ -43,6 +46,9 @@ Lebanon (Al-Tleil 2021) and Nigeria (Majiya 2024).
 </div>
 
 ## Try it in two minutes
+
+You can try it live at **<https://aegis-x-juk8.onrender.com>** — a free Render instance, so the
+first request after it has been idle takes about a minute to wake up.
 
 1. Open the landing page and press **Replay Al-Warraq** (or go straight to `#/demo`). The first
    report of the November 2026 tanker fire goes in and the eleven agents build the plan in front
@@ -374,7 +380,8 @@ takes longer, bounded by the model's response time. What is measured on every co
 AEGIS X ships as **one Docker image**: a Node stage builds the React interface, and a Python 3.12
 stage serves both the API and the static interface from a single FastAPI process. The image
 carries the six twins, the reference incidents and the ONNX fire and smoke detector; the only
-outside calls are to the language model and the weather service.
+outside calls are to the language model and the weather service. A live instance of this image runs
+on Render's free tier at <https://aegis-x-juk8.onrender.com>.
 
 ```bash
 docker compose up --build        # http://localhost:10000

@@ -15,6 +15,9 @@ LangGraph · Google Gemini · YOLO11 · PyTorch · Hugging Face · ONNX Runtime 
 ![React 19](https://img.shields.io/badge/react-19-2b2b2b.svg)
 ![Docker](https://img.shields.io/badge/deploy-single%20container-2b2b2b.svg)
 [![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-2b2b2b.svg)](CHANGELOG.md)
+[![Live demo](https://img.shields.io/badge/live%20demo-aegis--x-1f6feb.svg)](https://aegis-x-juk8.onrender.com)
+
+**[افتح النسخة الحيّة](https://aegis-x-juk8.onrender.com)**
 
 [English](README.md)
 
@@ -47,6 +50,9 @@ LangGraph · Google Gemini · YOLO11 · PyTorch · Hugging Face · ONNX Runtime 
 <div dir="rtl">
 
 ## جرّبه في دقيقتين
+
+يمكنك تجربته مباشرة على **<https://aegis-x-juk8.onrender.com>** — وهي نسخة على الخطة المجانية في
+Render، لذا يستغرق أول طلب بعد فترة سكون نحو دقيقة حتى تستيقظ.
 
 1. افتح الصفحة الرئيسية واضغط **أعد تشغيل حادث الوراق** (أو اذهب مباشرة إلى `#/demo`). يدخل أول بلاغ
    عن حريق الشاحنة في نوفمبر 2026، ويبني الوكلاء الأحد عشر الخطة أمامك؛ ومع إجابات النموذج المسجلة
@@ -395,7 +401,8 @@ make eval
 
 يُشحن AEGIS X في **صورة Docker واحدة**: مرحلة Node تبني واجهة React، ومرحلة Python 3.12 تقدّم الواجهة
 البرمجية والواجهة الثابتة معًا من عملية FastAPI واحدة. تحمل الصورة التوائم الستة والحوادث المرجعية
-وكاشف الحريق والدخان بصيغة ONNX؛ والاتصالات الخارجية الوحيدة هي للنموذج اللغوي وخدمة الطقس.
+وكاشف الحريق والدخان بصيغة ONNX؛ والاتصالات الخارجية الوحيدة هي للنموذج اللغوي وخدمة الطقس. وتعمل نسخة حيّة من هذه الصورة على الخطة
+المجانية في Render على <https://aegis-x-juk8.onrender.com>.
 
 </div>
 
