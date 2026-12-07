@@ -1,6 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { type ChatMessage, sendChatMessage, waitForRun } from "./api";
-import type { Lang } from "./i18n";
+import { type Lang, shortRef } from "./i18n";
 import { IconAssistant, IconClose, IconMic, IconSend } from "./icons";
 import { startReferenceReplay } from "./replay";
 import { DIALECT, SITE, SPEECH_LANG } from "./site";
@@ -269,7 +269,7 @@ export function AskAegis({
             </h2>
             <p className="ask-line">{copy.line}</p>
             <p className="ask-attached" role="status">
-              {runId ? `${copy.attached} ${runId}` : copy.notAttached}
+              {runId ? `${copy.attached} ${shortRef(runId)}` : copy.notAttached}
             </p>
 
             <div className="ask-suggestions" role="group" aria-label={copy.suggestionsLabel}>

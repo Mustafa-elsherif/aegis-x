@@ -318,13 +318,18 @@ function CapabilityVisual({
           <p className="site-tile-note">{city ? copy.cityTwin : ""}</p>
         </div>
       );
-    case "dialect":
+    case "dialect": {
+      /* Egyptian Arabic only when Arabic is the selected language; otherwise that language's own example. */
+      const egyptian = lang === "ar";
+      const quote = (egyptian ? DIALECT.suggestions?.[0] : undefined) ?? copy.ask.suggestions[0];
+      const note = (egyptian ? DIALECT.line : undefined) ?? copy.ask.line;
       return (
-        <div className="site-tile-data" lang="ar" dir="rtl">
-          <p className="site-tile-quote">{DIALECT.suggestions?.[0]}</p>
-          <p className="site-tile-note">{DIALECT.line}</p>
+        <div className="site-tile-data" {...(egyptian ? { lang: "ar-EG", dir: "rtl" as const } : {})}>
+          <p className="site-tile-quote">{quote}</p>
+          <p className="site-tile-note">{note}</p>
         </div>
       );
+    }
     case "photo":
       return (
         <div className="site-tile-data">
