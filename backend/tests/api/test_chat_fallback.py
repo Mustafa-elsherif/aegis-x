@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from aegis.api.chat import fallback
+from aegis.api.chat import _distance, _place, fallback
 
 
 def _state() -> dict[str, Any]:
@@ -36,7 +36,7 @@ def _state() -> dict[str, Any]:
 
 def test_casualty_question_is_answered_with_casualties_not_hospitals() -> None:
     out = fallback(_state(), "How many people are affected?", "en")
-    assert out["response"].startswith("Reported casualties: unknown.")
+    assert out["response"].startswith("No casualties reported yet.")
     assert "1,584 to 4,176 people" in out["response"]
     assert "record.casualties_reported" in out["sources"]
 
@@ -79,3 +79,14 @@ def test_a_repeated_question_gets_new_words() -> None:
         history = [{"role": "user", "content": q}, {"role": "assistant", "content": first}]
         second = fallback(_state(), q, lang, history)["response"]
         assert second != first
+
+
+def test_distances_and_coordinates_read_naturally_in_each_language() -> None:
+    assert _distance(62.4, "en") == "62 m"
+    assert _distance(10000, "en") == "10 km"
+    assert _distance(1500, "de") == "1,5 km"
+    assert _distance(10000, "ar") == "10 كم"
+    record = {"location": {"value": {"lat": 30.105, "lon": 31.205}}}
+    assert _place(record, "?", "en") == "30.1050° N, 31.2050° E"
+    assert _place(record, "?", "fr") == "30,1050° N; 31,2050° E"
+    assert _place(record, "?", "ar") == "30٫1050° ش، 31٫2050° ق"

@@ -317,6 +317,7 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
         "sperr",
         "évacu",
         "evacu",
+        "evakuier",
         "zona",
         "zonen",
         "périmètre",
@@ -402,10 +403,11 @@ T: dict[str, dict[str, str]] = {
         "sub_un": " Substance: {sub} (UN {un}).",
         "sub_only": " Substance: {sub}.",
         "sub_none": " The substance is not identified yet.",
-        "summary": "{cls} at {place}.{subline} Reported casualties: {cas}.",
+        "summary": "{cls} at {place}.{subline} {casline}",
+        "cas_unknown": "No casualties reported yet.",
         "conflict": " Sources disagree on {name}: {cands}; planning uses {plan}.",
         "zones": (
-            "The {level} {kind} reaches {dist} m from the source ({model}), with {low} to "
+            "The {level} {kind} reaches {dist} from the source ({model}), with {low} to "
             "{high} residents inside."
         ),
         "no_zones": "No hazard zones have been computed yet.",
@@ -433,10 +435,11 @@ T: dict[str, dict[str, str]] = {
         "sub_un": " المادة: {sub} (رقم الأمم المتحدة {un}).",
         "sub_only": " المادة: {sub}.",
         "sub_none": " لم تُحدَّد المادة بعد.",
-        "summary": "{cls} في {place}.{subline} عدد المصابين المبلّغ عنهم: {cas}.",
+        "summary": "{cls} في {place}.{subline} {casline}",
+        "cas_unknown": "لم يُبلَّغ عن مصابين بعد.",
         "conflict": " المصادر مختلفة على {name}: {cands}، والخطة تعتمد {plan}.",
         "zones": (
-            "يمتد {kind} {level} إلى {dist} م من المصدر ({model})، وفيه من {low} إلى {high} ساكن."
+            "يمتد {kind} {level} إلى {dist} من المصدر ({model})، وفيه من {low} إلى {high} ساكن."
         ),
         "no_zones": "لم تُحسب مناطق الخطر بعد.",
         "hosp": "يتجه {n} مصابين إلى {name}، على بعد {mins}.",
@@ -463,10 +466,11 @@ T: dict[str, dict[str, str]] = {
         "sub_un": " المادة: {sub} (رقم الأمم المتحدة {un}).",
         "sub_only": " المادة: {sub}.",
         "sub_none": " المادة لسه ما اتعرفتش.",
-        "summary": "عندنا {cls} في {place}.{subline} عدد المصابين اللي اتبلّغ عنهم: {cas}.",
+        "summary": "عندنا {cls} في {place}.{subline} {casline}",
+        "cas_unknown": "لسه ما اتبلّغش عن مصابين.",
         "conflict": " المصادر مش متفقة على {name}: {cands}، والخطة ماشية على {plan}.",
         "zones": (
-            "{kind} {level} واصل لحد {dist} متر من المصدر ({model})، وجواه من {low} لـ {high} ساكن."
+            "{kind} {level} واصل لحد {dist} من المصدر ({model})، وجواه من {low} لـ {high} ساكن."
         ),
         "no_zones": "لسه محسبناش مناطق الخطر.",
         "hosp": "{n} مصابين رايحين {name}، المشوار {mins}.",
@@ -493,10 +497,11 @@ T: dict[str, dict[str, str]] = {
         "sub_un": " Substance : {sub} (ONU {un}).",
         "sub_only": " Substance : {sub}.",
         "sub_none": " La substance n'est pas encore identifiée.",
-        "summary": "{cls} à {place}.{subline} Victimes signalées : {cas}.",
+        "summary": "{cls} à {place}.{subline} {casline}",
+        "cas_unknown": "Aucune victime signalée pour l'instant.",
         "conflict": " Les sources divergent sur {name} : {cands} ; le plan retient {plan}.",
         "zones": (
-            "La zone {level} ({kind}) s'étend à {dist} m de la source ({model}), avec {low} à "
+            "La zone {level} ({kind}) s'étend à {dist} de la source ({model}), avec {low} à "
             "{high} habitants."
         ),
         "no_zones": "Les zones de danger ne sont pas encore calculées.",
@@ -527,12 +532,13 @@ T: dict[str, dict[str, str]] = {
         "sub_un": " Stoff: {sub} (UN {un}).",
         "sub_only": " Stoff: {sub}.",
         "sub_none": " Der Stoff ist noch nicht bestimmt.",
-        "summary": "{cls} in {place}.{subline} Gemeldete Verletzte: {cas}.",
+        "summary": "{cls} in {place}.{subline} {casline}",
+        "cas_unknown": "Noch keine Verletzten gemeldet.",
         "conflict": (
             "Die Quellen widersprechen sich bei {name}: {cands}; der Plan rechnet mit {plan}."
         ),
         "zones": (
-            "Die {level} Zone ({kind}) reicht {dist} m von der Quelle ({model}), mit {low} "
+            "Die {level} Zone ({kind}) reicht {dist} von der Quelle ({model}), mit {low} "
             "bis {high} Bewohnern."
         ),
         "no_zones": "Gefahrenzonen sind noch nicht berechnet.",
@@ -563,10 +569,11 @@ T: dict[str, dict[str, str]] = {
         "sub_un": " Sostanza: {sub} (ONU {un}).",
         "sub_only": " Sostanza: {sub}.",
         "sub_none": " La sostanza non è ancora identificata.",
-        "summary": "{cls} a {place}.{subline} Feriti segnalati: {cas}.",
+        "summary": "{cls} a {place}.{subline} {casline}",
+        "cas_unknown": "Nessun ferito segnalato finora.",
         "conflict": " Le fonti non concordano su {name}: {cands}; il piano usa {plan}.",
         "zones": (
-            "La zona {level} ({kind}) arriva a {dist} m dalla sorgente ({model}), con da "
+            "La zona {level} ({kind}) arriva a {dist} dalla sorgente ({model}), con da "
             "{low} a {high} residenti."
         ),
         "no_zones": "Le zone di pericolo non sono ancora calcolate.",
@@ -640,7 +647,32 @@ def _v(record: dict[str, Any], name: str, unknown: Any) -> Any:
     return unknown if value is None else value
 
 
-def _place(record: dict[str, Any], unknown: str) -> Any:
+_COMPASS = {
+    "en": ("N", "S", "E", "W"),
+    "ar": ("ش", "ج", "ق", "غ"),
+    "fr": ("N", "S", "E", "O"),
+    "de": ("N", "S", "O", "W"),
+    "it": ("N", "S", "E", "O"),
+}
+_KM = {"ar": ("م", "كم"), "ar-EG": ("متر", "كيلو")}
+
+
+def _distance(metres: float, lang: str) -> str:
+    """A cordon distance in metres below a kilometre, else in kilometres."""
+    m, km = _KM.get(lang, _KM["ar"] if _arabic(lang) else ("m", "km"))
+    if metres < 1000:
+        return f"{round(metres)} {m}"
+    k = metres / 1000
+    return f"{_decimal(k, lang, 0 if abs(k - round(k)) < 0.05 else 1)} {km}"
+
+
+def _casline(record: dict[str, Any], t: dict[str, str]) -> str:
+    """The reported casualty count, or a plain sentence when none has come in."""
+    cas = _v(record, "casualties_reported", None)
+    return t["cas_unknown"] if cas is None else t["cas"].format(cas=cas)
+
+
+def _place(record: dict[str, Any], unknown: str, lang: str = "en") -> Any:
     """The named place, else the pin the reports gave."""
     place = _v(record, "place", None)
     if place:
@@ -648,8 +680,11 @@ def _place(record: dict[str, Any], unknown: str) -> Any:
     loc = _v(record, "location", None)
     if isinstance(loc, dict) and loc.get("lat") is not None and loc.get("lon") is not None:
         lat, lon = float(loc["lat"]), float(loc["lon"])
-        ns, ew = "N" if lat >= 0 else "S", "E" if lon >= 0 else "W"
-        return f"{abs(lat):.4f}° {ns}, {abs(lon):.4f}° {ew}"
+        n, s, e, w = _COMPASS.get(normalise_lang(lang), _COMPASS["en"])
+        ns, ew = n if lat >= 0 else s, e if lon >= 0 else w
+        comma_decimal = normalise_lang(lang) in ("fr", "de", "it")
+        sep = "، " if _arabic(lang) else ("; " if comma_decimal else ", ")
+        return f"{_decimal(abs(lat), lang, 4)}° {ns}{sep}{_decimal(abs(lon), lang, 4)}° {ew}"
     return unknown
 
 
@@ -799,7 +834,7 @@ def _answer(state: dict[str, Any], intent: str, lang: str) -> dict[str, Any]:
                 t["zones"].format(
                     level=words.get(z["level"], z["level"]),
                     kind=words.get(z["kind"], z["kind"]),
-                    dist=round(dist) if dist else u,
+                    dist=_distance(dist, lang) if dist else u,
                     model=_model_label(z.get("model"), lang),
                     low=_grouped(z.get("population_low", u), lang),
                     high=_grouped(z.get("population_high", u), lang),
@@ -823,7 +858,7 @@ def _answer(state: dict[str, Any], intent: str, lang: str) -> dict[str, Any]:
         parts = parts or [t["no_hosp"]]
     elif intent == "casualties":
         med = state.get("medical") or {}
-        parts.append(t["cas"].format(cas=_v(record, "casualties_reported", u)))
+        parts.append(_casline(record, t))
         planned = med.get("casualties_planned") or 0
         parts.append(t["cas_plan"].format(planned=planned) if planned else t["cas_none"])
         zones = (state.get("exposure") or {}).get("zones") or []
@@ -873,9 +908,9 @@ def _answer(state: dict[str, Any], intent: str, lang: str) -> dict[str, Any]:
             parts = [
                 t["summary"].format(
                     cls=_class(state, record, lang),
-                    place=_place(record, u),
+                    place=_place(record, u, lang),
                     subline=_subline(record, lang, t),
-                    cas=_v(record, "casualties_reported", u),
+                    casline=_casline(record, t),
                 )
             ]
             sources = [
