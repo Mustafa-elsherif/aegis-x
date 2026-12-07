@@ -21,6 +21,21 @@ export interface ConsoleCopy {
   checks: string;
   caught: (n: string) => string;
   unresolved: string;
+  submitFailed: string;
+  issues: {
+    locationUnknown: string;
+    locationOutside: string;
+    substanceUnknown: string;
+    unUnknown: (un: string) => string;
+    unMismatch: (un: string) => string;
+    noHospitalPlace: (n: string) => string;
+    routeRedZone: string;
+    closureOutside: string;
+    sectorsShort: string;
+    noCommander: string;
+    noReceiving: string;
+    other: string;
+  };
   ledger: string;
   beds: string;
   burn: string;
@@ -122,8 +137,23 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     temperature: "الحرارة",
     hospitals: "المستشفيات",
     checks: "فحوص الحارس",
-    caught: (n) => `ادعاءات غير مسندة أعادها الحارس أو حجبها: ${n}`,
+    caught: (n) => `ادعاءات بلا دليل أوقفها الحارس: ${n}`,
     unresolved: "بنود معلقة",
+    submitFailed: "تعذّر بدء التحليل. تحقّق من الاتصال وحاول مرة أخرى.",
+    issues: {
+      locationUnknown: "الموقع غير معروف: اسأل المبلّغ أو ضع دبوسًا على الخريطة",
+      locationOutside: "الموقع خارج منطقة النموذج الرقمي",
+      substanceUnknown: "المادة غير موجودة في جدول المواد المعتمد",
+      unUnknown: (un) => `رقم الأمم المتحدة ${un} غير موجود في جدول المواد`,
+      unMismatch: (un) => `رقم الأمم المتحدة ${un} لا يطابق المادة المبلّغ عنها`,
+      noHospitalPlace: (n) => `${n} مصابين بلا سرير في مستشفى`,
+      routeRedZone: "مسار إسعاف يمر عبر المنطقة الحمراء",
+      closureOutside: "نقطة إغلاق خارج المنطقة الحمراء",
+      sectorsShort: "عدد القطاعات المكلّفة أقل من مناطق الخطر",
+      noCommander: "لم يُعيَّن قائد للحادث",
+      noReceiving: "توجد إصابات ولا يستقبل أي مستشفى المرضى",
+      other: "بند يحتاج إلى مراجعة بشرية",
+    },
     ledger: "السجل",
     beds: "أسرة",
     burn: "حروق",
@@ -233,8 +263,23 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     temperature: "Temperature",
     hospitals: "Hospitals",
     checks: "Guardian checks",
-    caught: (n) => `Unsupported claims returned or blocked: ${n}`,
+    caught: (n) => `Unsupported claims stopped by the Guardian: ${n}`,
     unresolved: "Unresolved",
+    submitFailed: "Couldn't start the analysis. Check your connection and try again.",
+    issues: {
+      locationUnknown: "Location unknown: ask the caller or drop a pin on the map",
+      locationOutside: "Location is outside the digital twin area",
+      substanceUnknown: "Substance isn't in the approved substance table",
+      unUnknown: (un) => `UN number ${un} isn't in the substance table`,
+      unMismatch: (un) => `UN number ${un} doesn't match the reported substance`,
+      noHospitalPlace: (n) => `${n} casualties without a hospital bed`,
+      routeRedZone: "An ambulance route crosses the red zone",
+      closureOutside: "A road closure sits outside the red zone",
+      sectorsShort: "Fewer sectors assigned than hazard zones",
+      noCommander: "No incident commander assigned",
+      noReceiving: "Casualties reported but no hospital is receiving",
+      other: "An item needs a human check",
+    },
     ledger: "Ledger",
     beds: "beds",
     burn: "burn",
@@ -344,8 +389,23 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     temperature: "Température",
     hospitals: "Hôpitaux",
     checks: "Contrôles du gardien",
-    caught: (n) => `Affirmations non étayées renvoyées ou bloquées : ${n}`,
+    caught: (n) => `Affirmations sans preuve arrêtées par le Gardien : ${n}`,
     unresolved: "Points ouverts",
+    submitFailed: "Impossible de lancer l'analyse. Vérifiez la connexion et réessayez.",
+    issues: {
+      locationUnknown: "Lieu inconnu : demandez à l'appelant ou placez une épingle sur la carte",
+      locationOutside: "Le lieu est hors de la zone du jumeau numérique",
+      substanceUnknown: "La substance n'est pas dans la table des substances",
+      unUnknown: (un) => `Le numéro ONU ${un} n'est pas dans la table des substances`,
+      unMismatch: (un) => `Le numéro ONU ${un} ne correspond pas à la substance signalée`,
+      noHospitalPlace: (n) => `${n} victimes sans lit d'hôpital`,
+      routeRedZone: "Un itinéraire d'ambulance traverse la zone rouge",
+      closureOutside: "Un point de fermeture est hors de la zone rouge",
+      sectorsShort: "Moins de secteurs attribués que de zones de danger",
+      noCommander: "Aucun commandant des opérations désigné",
+      noReceiving: "Des victimes signalées mais aucun hôpital ne reçoit",
+      other: "Un point nécessite une vérification humaine",
+    },
     ledger: "Registre",
     beds: "lits",
     burn: "brûlés",
@@ -455,8 +515,23 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     temperature: "Temperatur",
     hospitals: "Kliniken",
     checks: "Wächter-Prüfungen",
-    caught: (n) => `Zurückgewiesene oder blockierte unbelegte Angaben: ${n}`,
+    caught: (n) => `Vom Wächter gestoppte unbelegte Angaben: ${n}`,
     unresolved: "Offene Punkte",
+    submitFailed: "Die Analyse konnte nicht starten. Verbindung prüfen und erneut versuchen.",
+    issues: {
+      locationUnknown: "Ort unbekannt: Anrufer fragen oder eine Nadel auf die Karte setzen",
+      locationOutside: "Der Ort liegt außerhalb des digitalen Zwillings",
+      substanceUnknown: "Stoff ist nicht in der Stofftabelle",
+      unUnknown: (un) => `UN-Nummer ${un} ist nicht in der Stofftabelle`,
+      unMismatch: (un) => `UN-Nummer ${un} passt nicht zum gemeldeten Stoff`,
+      noHospitalPlace: (n) => `${n} Verletzte ohne Krankenhausbett`,
+      routeRedZone: "Eine Rettungsroute führt durch die rote Zone",
+      closureOutside: "Eine Sperrstelle liegt außerhalb der roten Zone",
+      sectorsShort: "Weniger Abschnitte zugewiesen als Gefahrenzonen",
+      noCommander: "Kein Einsatzleiter bestimmt",
+      noReceiving: "Verletzte gemeldet, aber kein Krankenhaus nimmt auf",
+      other: "Ein Punkt braucht eine menschliche Prüfung",
+    },
     ledger: "Protokoll",
     beds: "Betten",
     burn: "Verbrennung",
@@ -566,8 +641,23 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     temperature: "Temperatura",
     hospitals: "Ospedali",
     checks: "Controlli del guardiano",
-    caught: (n) => `Affermazioni non supportate respinte o bloccate: ${n}`,
+    caught: (n) => `Affermazioni senza prove fermate dal Guardiano: ${n}`,
     unresolved: "Punti aperti",
+    submitFailed: "Impossibile avviare l'analisi. Controlla la connessione e riprova.",
+    issues: {
+      locationUnknown: "Posizione sconosciuta: chiedi a chi chiama o metti un segnaposto sulla mappa",
+      locationOutside: "La posizione è fuori dall'area del gemello digitale",
+      substanceUnknown: "La sostanza non è nella tabella delle sostanze",
+      unUnknown: (un) => `Il numero ONU ${un} non è nella tabella delle sostanze`,
+      unMismatch: (un) => `Il numero ONU ${un} non corrisponde alla sostanza segnalata`,
+      noHospitalPlace: (n) => `${n} feriti senza posto in ospedale`,
+      routeRedZone: "Un percorso di ambulanza attraversa la zona rossa",
+      closureOutside: "Un punto di chiusura è fuori dalla zona rossa",
+      sectorsShort: "Meno settori assegnati delle zone di pericolo",
+      noCommander: "Nessun comandante dell'intervento assegnato",
+      noReceiving: "Feriti segnalati ma nessun ospedale li riceve",
+      other: "Un elemento richiede un controllo umano",
+    },
     ledger: "Registro",
     beds: "letti",
     burn: "ustioni",

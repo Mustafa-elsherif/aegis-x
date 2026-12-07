@@ -378,8 +378,8 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
         reference_time: referenceTime ?? undefined,
       });
       setRunId(id);
-    } catch (err) {
-      setSubmitError((err as Error).message);
+    } catch {
+      setSubmitError(c.submitFailed);
     } finally {
       setSubmitting(false);
     }
@@ -810,6 +810,27 @@ ${heard}` : heard))}
   );
 }
 
+/** The Guardian reports problems as short English sentences; show them in the reader's language. */
+function localizeIssue(raw: string, c: ConsoleCopy, lang: Lang): string {
+  const i = c.issues;
+  const num = (value: string) => formatNumber(Number(value), lang);
+  if (raw.startsWith("location unknown")) return i.locationUnknown;
+  if (raw.startsWith("location outside")) return i.locationOutside;
+  if (raw.startsWith("substance ")) return i.substanceUnknown;
+  let m = /^UN number (\d+) is not in/.exec(raw);
+  if (m) return i.unUnknown(m[1]);
+  m = /^UN number (\d+) does not match/.exec(raw);
+  if (m) return i.unMismatch(m[1]);
+  m = /^(\d+) casualties without a hospital place/.exec(raw);
+  if (m) return i.noHospitalPlace(num(m[1]));
+  if (/^Route to .* red zone$/.test(raw)) return i.routeRedZone;
+  if (/^Closure point .* outside the red zone$/.test(raw)) return i.closureOutside;
+  if (/^Only \d+ sectors assigned/.test(raw)) return i.sectorsShort;
+  if (raw === "Incident commander not assigned") return i.noCommander;
+  if (raw.startsWith("Casualties reported but no hospital")) return i.noReceiving;
+  return lang === "en" ? raw : i.other;
+}
+
 function modeLabel(mode: ConsoleMode, c: ConsoleCopy, site: (typeof SITE)[Lang]): string {
   switch (mode) {
     case "live":
@@ -956,7 +977,7 @@ function IncidentFacts({
           <dl className="console-dl">
             {state.verdicts.map((v, i) => (
               <div key={`${v.gate}-${i}`} className="console-fact">
-                <dt dir="ltr">{v.gate}</dt>
+                <dt>{t.steps[v.gate as keyof typeof t.steps] ?? v.gate}</dt>
                 <dd>
                   <span className={`console-chip verdict-${v.status}`}>{t[v.status]}</span>
                 </dd>
@@ -979,10 +1000,8 @@ function IncidentFacts({
         <section>
           <h3>{c.unresolved}</h3>
           <ul className="console-unresolved">
-            {state.unresolved.map((u, i) => (
-              <li key={i} dir="auto">
-                {u}
-              </li>
+            {[...new Set(state.unresolved.map((u) => localizeIssue(u, c, lang)))].map((u) => (
+              <li key={u}>{u}</li>
             ))}
           </ul>
         </section>
