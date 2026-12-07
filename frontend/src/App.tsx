@@ -93,7 +93,7 @@ export default function App() {
 
   if (route.page === "console") {
     return (
-      <LoadBoundary key={routeKey(route)} lang={lang}>
+      <LoadBoundary key="console" lang={lang}>
         <Suspense fallback={<div className="route-loading" role="status" aria-label={SITE[lang].loading} />}>
           <Console
             lang={lang}
