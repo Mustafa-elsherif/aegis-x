@@ -228,7 +228,7 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
   const [traceOpen, setTraceOpen] = useState(false);
   const [ledgerEntries, setLedgerEntries] = useState<number | null>(null);
   const [whatIf, setWhatIf] = useState<{ baseline: CounterfactualPlan; scenarios: CounterfactualPlan[] } | null>(null);
-  const [decision, setDecision] = useState<string | null>(null);
+  const [decision, setDecision] = useState<"approved" | "failed" | null>(null);
   const [city, setCity] = useState<CityProfile | null>(null);
   const [cityError, setCityError] = useState<string | null>(null);
   const [cityLoading, setCityLoading] = useState(false);
@@ -420,10 +420,10 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
   const launchPlan = async (intervention: string) => {
     if (!runId) return;
     try {
-      const rec = await postDecision(runId, { decision: "approve", note: `plan:${intervention}` });
-      setDecision(rec.ledger_id);
-    } catch (err) {
-      setDecision((err as Error).message);
+      await postDecision(runId, { decision: "approve", note: `plan:${intervention}` });
+      setDecision("approved");
+    } catch {
+      setDecision("failed");
     }
   };
 
@@ -619,8 +619,8 @@ ${heard}` : heard))}
             <>
               <WhatIfView baseline={whatIf.baseline} scenarios={whatIf.scenarios} onLaunch={launchPlan} lang={lang} t={t} />
               {decision && (
-                <p className="console-hint" dir="ltr">
-                  {decision}
+                <p className="console-hint" role="status">
+                  {decision === "approved" ? c.planApproved : c.planFailed}
                 </p>
               )}
             </>
