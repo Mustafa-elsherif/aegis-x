@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { type AlertMessage, type CommunicationsPackage } from "./api";
-import { type Lang, type Strings } from "./i18n";
+import { type Lang, type Strings, withoutIds } from "./i18n";
 import { smsSize } from "./sms";
 
 interface AlertsPanelProps {
@@ -64,10 +64,17 @@ function PublicAlert({ alert, t }: { alert: AlertMessage; t: Strings }) {
 }
 
 export function AlertsPanel({ comms, lang, t }: AlertsPanelProps) {
+  // Only the interface language is shown: "ar" also covers its dialects, such as "ar-EG".
+  const mine = (code: string) => code === lang || code.startsWith(`${lang}-`);
+  const own = comms.public_alerts.filter((alert) => mine(alert.lang));
+  const picked = own.length
+    ? own
+    : comms.public_alerts.filter((alert) => alert.lang === comms.public_alerts[0]?.lang);
   const byLang = new Map<string, AlertMessage[]>();
-  for (const alert of comms.public_alerts) {
+  for (const alert of picked) {
     byLang.set(alert.lang, [...(byLang.get(alert.lang) ?? []), alert]);
   }
+  const brief = comms.commander_brief.find((b) => mine(b.lang)) ?? comms.commander_brief[0];
   const langs = Array.from(byLang.keys());
   const [chosen, setChosen] = useState<string | null>(null);
   const active = chosen && byLang.has(chosen) ? chosen : byLang.has(lang) ? lang : langs[0];
@@ -91,26 +98,22 @@ export function AlertsPanel({ comms, lang, t }: AlertsPanelProps) {
       <h2 id="alerts-title">{t.alertsTitle}</h2>
 
       <h3>{t.commanderBrief}</h3>
-      <div className="alerts-briefs">
-        {comms.commander_brief.map((brief) => (
-          <details key={brief.lang} className="alert-card" open={brief.lang === lang}>
-            <summary>
-              <span className="console-chip">{LANGUAGE_NAMES[brief.lang] ?? brief.lang}</span>
-              <span className="alert-subject" dir="auto">
-                {brief.subject}
-              </span>
-            </summary>
-            <div className="alert-card-tools">
-              <CopyButton text={`${brief.subject}\n\n${brief.body}`} t={t} />
-            </div>
-            <pre className="alert-text" dir="auto">
-              {brief.body}
-            </pre>
-          </details>
-        ))}
-      </div>
+      {brief && (
+        <article className="alert-card">
+          <header className="alert-card-head">
+            <span className="alert-subject" dir="auto">
+              {withoutIds(brief.subject ?? "")}
+            </span>
+            <CopyButton text={brief.body} t={t} />
+          </header>
+          <pre className="alert-text" dir="auto">
+            {withoutIds(brief.body)}
+          </pre>
+        </article>
+      )}
 
       <h3>{t.publicAlerts}</h3>
+      {langs.length > 1 && (
       <div className="alerts-tabs" role="tablist" aria-label={t.publicAlerts} onKeyDown={onKey}>
         {langs.map((code, i) => (
           <button
@@ -131,6 +134,7 @@ export function AlertsPanel({ comms, lang, t }: AlertsPanelProps) {
           </button>
         ))}
       </div>
+      )}
       {active && (
         <div
           role="tabpanel"

@@ -1083,7 +1083,8 @@ a.console-sub {
 
 /* Narrow screens: rails become a bottom sheet */
 .console.is-narrow {
-  --rail-top: 132px;
+  --rail-top: 148px;
+  --sheet-bottom: 80px;
 }
 
 .console.is-narrow .console-header {
@@ -1152,13 +1153,18 @@ a.console-sub {
   }
 }
 
-.console.is-narrow .console-rail {
+/* One full-width sheet at the bottom: the live rail, or the mode panel. */
+.console.is-narrow .console-rail,
+.console.is-narrow .console-panel {
   top: auto;
-  bottom: 88px;
-  inset-inline: 8px;
+  bottom: var(--sheet-bottom);
+  inset-inline: 0;
   width: auto;
-  max-height: 260px;
-  border-radius: 12px 12px 0 0;
+  height: var(--sheet, 46svh);
+  max-height: var(--sheet, 46svh);
+  border-radius: 16px 16px 0 0;
+  border-inline-width: 0;
+  border-bottom-width: 0;
 }
 
 .console.is-narrow .console-rail-end {
@@ -1166,13 +1172,12 @@ a.console-sub {
 }
 
 .console.is-narrow .console-rail-start.is-collapsed {
+  height: auto;
   max-height: none;
 }
 
-.console.is-narrow .console-panel {
-  inset-inline: 8px;
-  /* Stops 8px above the rail (88px from the bottom, 260px tall). */
-  max-height: calc(100% - var(--rail-top) - 356px);
+.console.is-narrow .console-rail-body {
+  min-height: 0;
 }
 
 /* The ask pill leaves the bottom-right corner to the map credits. */

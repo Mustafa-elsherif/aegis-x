@@ -25,7 +25,7 @@ import {
 import { AskAegis } from "./AskAegis";
 import { ConsoleMap } from "./ConsoleMap";
 import { CONSOLE, type ConsoleCopy } from "./consoleCopy";
-import { formatNumber, hospitalLabel, type Lang, STRINGS } from "./i18n";
+import { formatNumber, hospitalLabel, type Lang, shortRef, STRINGS } from "./i18n";
 import { IapButton } from "./IapButton";
 import { IconChevron, IconClose, IconMenu, IconShieldCheck } from "./icons";
 import { useReducedMotion } from "./hooks";
@@ -96,6 +96,21 @@ function useNarrow(): boolean {
     return () => mq.removeEventListener("change", on);
   }, []);
   return narrow;
+}
+
+function sheetFor(viewport: number): number {
+  return Math.max(220, Math.min(Math.round(viewport * 0.46), 360));
+}
+
+/** Height of the phone bottom sheet: enough to read, never more than half the screen. */
+function useSheetHeight(active: boolean): number {
+  const [viewport, setViewport] = useState(() => window.innerHeight);
+  useEffect(() => {
+    const read = () => setViewport(window.innerHeight);
+    window.addEventListener("resize", read);
+    return () => window.removeEventListener("resize", read);
+  }, []);
+  return active ? sheetFor(viewport) : 0;
 }
 
 const UNITS: Record<Lang, { m: string; ms: string }> = {
@@ -212,6 +227,7 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
   const reduced = useReducedMotion();
   const railWidth = useRailWidth();
   const narrow = useNarrow();
+  const sheet = useSheetHeight(narrow);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [startOpen, setStartOpen] = useState(true);
@@ -339,14 +355,14 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
   const padding = useMemo(
     () =>
       narrow
-        ? { left: 0, right: 0, top: 120, bottom: 360 }
+        ? { left: 0, right: 0, top: 148, bottom: sheet + 96 }
         : {
             left: startOpen ? railWidth : 0,
             right: endOpen ? railWidth : 0,
             top: 72,
             bottom: 140,
           },
-    [narrow, startOpen, endOpen, railWidth],
+    [narrow, sheet, startOpen, endOpen, railWidth],
   );
   // Rails sit on the start side and end side; in Arabic those are right and left.
   const mapPadding = useMemo(
@@ -649,14 +665,14 @@ ${heard}` : heard))}
         )}
         {mode === "what-if" &&
           (whatIf ? (
-            <>
-              <WhatIfView baseline={whatIf.baseline} scenarios={whatIf.scenarios} onLaunch={launchPlan} lang={lang} t={t} />
-              {decision && (
-                <p className="console-hint" role="status">
-                  {decision === "approved" ? c.planApproved : c.planFailed}
-                </p>
-              )}
-            </>
+            <WhatIfView
+              baseline={whatIf.baseline}
+              scenarios={whatIf.scenarios}
+              onLaunch={launchPlan}
+              status={decision ? (decision === "approved" ? c.planApproved : c.planFailed) : null}
+              lang={lang}
+              t={t}
+            />
           ) : (
             <div className="console-empty">
               <p className="console-hint">{c.whatIfWaiting}</p>
@@ -714,7 +730,7 @@ ${heard}` : heard))}
                   {city.twin_id && (
                     <div className="console-fact">
                       <dt>{c.city.twin}</dt>
-                      <dd dir="ltr">{city.twin_id}</dd>
+                      <dd dir="ltr">{shortRef(city.twin_id)}</dd>
                     </div>
                   )}
                 </dl>
@@ -773,7 +789,10 @@ ${heard}` : heard))}
   }, [mode, narrow]);
 
   return (
-    <div className={`console${narrow ? " is-narrow" : ""}`}>
+    <div
+      className={`console${narrow ? " is-narrow" : ""}`}
+      style={narrow ? ({ "--sheet": `${sheet}px` } as CSSProperties) : undefined}
+    >
       <h1 className="visually-hidden">AEGIS X: {SITE[lang].positioning}</h1>
       <ConsoleMap
         pin={pin}
@@ -837,8 +856,8 @@ ${heard}` : heard))}
         />
       )}
 
-      {incidentRail}
-      {agentRail}
+      {(!narrow || mode === "live") && incidentRail}
+      {!narrow && agentRail}
       {modePanel}
 
       {traceOpen && runId && (
@@ -1052,21 +1071,6 @@ function IncidentFacts({
                   </dd>
                 </div>
               ))}
-          </dl>
-        </section>
-      )}
-      {state.verdicts.length > 0 && (
-        <section>
-          <h3>{c.checks}</h3>
-          <dl className="console-dl">
-            {state.verdicts.map((v, i) => (
-              <div key={`${v.gate}-${i}`} className="console-fact">
-                <dt>{t.steps[v.gate as keyof typeof t.steps] ?? v.gate}</dt>
-                <dd>
-                  <span className={`console-chip verdict-${v.status}`}>{t[v.status]}</span>
-                </dd>
-              </div>
-            ))}
           </dl>
         </section>
       )}

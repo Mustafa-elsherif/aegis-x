@@ -374,12 +374,12 @@ function Hero({ copy }: { copy: SiteCopy }) {
       </h1>
       <p className="site-hero-body">{copy.demoBody}</p>
       <div className="site-hero-actions">
-        <a className="site-action" href="#/demo">
+        <a className="site-action site-action--lead" href="#/console">
+          {copy.liveReport} <IconArrow />
+        </a>
+        <a className="site-action site-action--quiet" href="#/demo">
           <IconPlay />
           {copy.demo}
-        </a>
-        <a className="site-action site-action--quiet" href="#/console">
-          {copy.nav.console} <IconArrow />
         </a>
       </div>
     </section>

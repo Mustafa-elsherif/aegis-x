@@ -478,6 +478,29 @@ button.btn-ghost {
   font-variant-numeric: tabular-nums;
 }
 
+.whatif-card.is-selected {
+  border-color: var(--accent);
+}
+
+.whatif-result {
+  display: grid;
+  gap: var(--space-2);
+  padding: 1rem;
+  background: var(--surface-0);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+
+.whatif-delta {
+  color: var(--text-muted);
+}
+
+.whatif-status {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-label);
+}
+
 .whatif-launch {
   margin-top: var(--space-2);
   justify-self: start;

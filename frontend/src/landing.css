@@ -653,6 +653,12 @@ body.no-scroll {
   filter: brightness(0.95);
 }
 
+.site-action--lead {
+  min-height: 56px;
+  padding-inline: var(--space-6);
+  font-size: var(--fs-lead);
+}
+
 .site .site-action--quiet {
   background: transparent;
   border-color: var(--line);

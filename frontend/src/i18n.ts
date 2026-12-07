@@ -100,6 +100,9 @@ const ar = {
   secondaryTransfers: "نقلات ثانوية",
   selectThisPlan: "اختيار هذه الخطة",
   launchWhatIf: "تشغيل السيناريو",
+  whatIfOutcome: "نتيجة الخطة المختارة",
+  whatIfDelta: "الفرق عن الخطة الأساسية",
+  whatIfNoChange: "دون تغيير",
 
   // IAP PDF
   iapDownload: "تنزيل خطة الإجراءات (PDF)",
@@ -297,6 +300,9 @@ const en: Strings = {
   secondaryTransfers: "Secondary transfers",
   selectThisPlan: "Select this plan",
   launchWhatIf: "Launch scenario",
+  whatIfOutcome: "Selected plan",
+  whatIfDelta: "Change against the baseline",
+  whatIfNoChange: "no change",
 
   // IAP PDF
   iapDownload: "Download Action Plan (PDF)",
@@ -501,6 +507,9 @@ const fr: Strings = {
   secondaryTransfers: "Transferts secondaires",
   selectThisPlan: "Sélectionner ce plan",
   launchWhatIf: "Lancer le scénario",
+  whatIfOutcome: "Plan sélectionné",
+  whatIfDelta: "Écart par rapport au plan de référence",
+  whatIfNoChange: "aucun changement",
 
   // IAP PDF
   iapDownload: "Télécharger le plan d'action (PDF)",
@@ -729,6 +738,9 @@ const de: Strings = {
   secondaryTransfers: "Sekundärverlegungen",
   selectThisPlan: "Diesen Plan wählen",
   launchWhatIf: "Szenario starten",
+  whatIfOutcome: "Gewählter Plan",
+  whatIfDelta: "Unterschied zum Ausgangsplan",
+  whatIfNoChange: "keine Änderung",
 
   // IAP PDF
   iapDownload: "Einsatzplan herunterladen (PDF)",
@@ -924,6 +936,9 @@ const it: Strings = {
   secondaryTransfers: "Trasferimenti secondari",
   selectThisPlan: "Seleziona questo piano",
   launchWhatIf: "Avvia lo scenario",
+  whatIfOutcome: "Piano selezionato",
+  whatIfDelta: "Differenza rispetto al piano base",
+  whatIfNoChange: "nessuna variazione",
 
   // IAP PDF
   iapDownload: "Scarica piano d'azione (PDF)",
@@ -1002,4 +1017,16 @@ const UNNAMED_HOSPITAL: Record<Lang, string> = {
 /** A hospital's name, or a plain label when the map gives none, never its map node id. */
 export function hospitalLabel(name: string | null | undefined, lang: Lang): string {
   return !name || name.startsWith("OSM ") || name.startsWith("osm-") ? UNNAMED_HOSPITAL[lang] : name;
+}
+
+const UUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
+
+/** A short reference a commander can read aloud, in place of a raw run or incident id. */
+export function shortRef(id: string): string {
+  return `#${id.slice(0, 6).toUpperCase()}`;
+}
+
+/** The same text with every internal id replaced by its short reference. */
+export function withoutIds(text: string): string {
+  return text.replace(UUID, (id) => shortRef(id));
 }

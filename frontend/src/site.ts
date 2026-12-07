@@ -36,6 +36,7 @@ export interface SiteCopy {
   startCity: string;
   startCityBody: string;
   demo: string;
+  liveReport: string;
   demoBody: string;
   footerLinks: { apiDocs: string; licences: string };
   nav: { console: string; modes: string; evaluation: string; city: string; about: string };
@@ -138,6 +139,7 @@ const en: SiteCopy = {
   startCity: "Start one in your city",
   startCityBody: "Pick a place on the map and AEGIS X builds its roads, hospitals and people.",
   demo: "Replay Al-Warraq",
+  liveReport: "Report an incident now",
   demoBody: "The first report of the November 2026 tanker fire goes in, and eleven agents build the plan in front of you.",
   footerLinks: { apiDocs: "API docs", licences: "Licences" },
   nav: { console: "Console", modes: "Modes", evaluation: "Evaluation", city: "Your city", about: "About" },
@@ -257,6 +259,7 @@ const ar: SiteCopy = {
   startCity: "ابدأ واحدًا في مدينتك",
   startCityBody: "اختر مكانًا على الخريطة وسيبني AEGIS X طرقه ومستشفياته وسكانه.",
   demo: "أعد تشغيل حادث الوراق",
+  liveReport: "اعمل بلاغ الآن",
   demoBody: "يدخل أول بلاغ عن حريق الشاحنة في نوفمبر ٢٠٢٦، ويبني أحد عشر وكيلًا الخطة أمامك.",
   footerLinks: { apiDocs: "وثائق الواجهة البرمجية", licences: "التراخيص" },
   nav: { console: "لوحة القيادة", modes: "الأوضاع", evaluation: "التقييم", city: "مدينتك", about: "عن المشروع" },
@@ -385,6 +388,7 @@ const fr: SiteCopy = {
   startCity: "Lancez-en un dans votre ville",
   startCityBody: "Choisissez un lieu sur la carte et AEGIS X construit ses routes, ses hôpitaux et sa population.",
   demo: "Rejouer Al-Warraq",
+  liveReport: "Signaler un incident",
   demoBody: "Le premier signalement de l’incendie du camion-citerne de novembre 2026 arrive, et onze agents construisent le plan sous vos yeux.",
   footerLinks: { apiDocs: "Documentation de l'API", licences: "Licences" },
   nav: { console: "Console", modes: "Modes", evaluation: "Évaluation", city: "Votre ville", about: "À propos" },
@@ -494,6 +498,7 @@ const de: SiteCopy = {
   startCity: "Starten Sie einen in Ihrer Stadt",
   startCityBody: "Wählen Sie einen Ort auf der Karte und AEGIS X baut seine Straßen, Krankenhäuser und Bevölkerung.",
   demo: "Al-Warraq abspielen",
+  liveReport: "Vorfall jetzt melden",
   demoBody: "Die erste Meldung des Tanklasterbrands vom November 2026 geht ein, und elf Agenten erstellen den Plan vor Ihren Augen.",
   footerLinks: { apiDocs: "API-Dokumentation", licences: "Lizenzen" },
   nav: { console: "Konsole", modes: "Modi", evaluation: "Auswertung", city: "Ihre Stadt", about: "Über uns" },
@@ -603,6 +608,7 @@ const it: SiteCopy = {
   startCity: "Avviane uno nella tua città",
   startCityBody: "Scegli un luogo sulla mappa e AEGIS X costruisce strade, ospedali e popolazione.",
   demo: "Rivivi Al-Warraq",
+  liveReport: "Segnala un incidente",
   demoBody: "Arriva la prima segnalazione dell’incendio dell’autocisterna di novembre 2026, e undici agenti costruiscono il piano davanti a te.",
   footerLinks: { apiDocs: "Documentazione API", licences: "Licenze" },
   nav: { console: "Console", modes: "Modalità", evaluation: "Valutazione", city: "La tua città", about: "Chi siamo" },
