@@ -949,11 +949,10 @@ body.no-scroll {
   color: var(--text-muted);
 }
 
-.ask-sources code {
-  padding: 2px 6px;
+.ask-source {
+  padding: 2px 8px;
   border-radius: 6px;
   background: var(--surface-2);
-  font-family: var(--font-mono);
 }
 
 .ask-whatif {

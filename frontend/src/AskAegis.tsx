@@ -266,11 +266,11 @@ export function AskAegis({
                 <li key={i} className={`ask-msg ask-${m.role}`}>
                   <span className="ask-who">{m.role === "user" ? copy.you : copy.aegis}</span>
                   <p dir="auto">{m.content}</p>
-                  {m.sources && m.sources.length > 0 && (
+                  {m.sources && m.sources.some((s) => copy.sourceNames[s]) && (
                     <p className="ask-sources">
                       <span>{copy.sources}</span>
-                      {m.sources.map((s) => (
-                        <code key={s}>{s}</code>
+                      {[...new Set(m.sources.map((s) => copy.sourceNames[s]).filter(Boolean))].map((name) => (
+                        <span className="ask-source" key={name}>{name}</span>
                       ))}
                     </p>
                   )}
