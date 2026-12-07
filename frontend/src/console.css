@@ -713,7 +713,7 @@ a.console-sub {
   gap: var(--space-1) var(--space-3);
   width: 100%;
   min-height: var(--tap);
-  padding: var(--space-2) var(--space-4);
+  padding: 6px var(--space-4);
   border: 0;
   background: transparent;
   color: inherit;
@@ -761,11 +761,15 @@ a.console-sub {
   font-weight: 500;
 }
 
+/* One line each so all eleven agents fit a laptop screen; the full text is in the tooltip and the trace. */
 .console-agent-action {
   grid-column: 2 / -1;
+  overflow: hidden;
   color: var(--text-muted);
   font-size: var(--fs-label);
   line-height: var(--lh-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .console-rail-count {

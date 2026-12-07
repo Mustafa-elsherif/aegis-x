@@ -602,7 +602,7 @@ ${heard}` : heard))}
                 onClick={() => runId && setTraceOpen(true)}
                 disabled={!runId}
                 aria-label={`${c.agents[a.sign][0]}: ${c.state[a.state]}. ${a.action || c.agents[a.sign][1]}`}
-                title={a.sign}
+                title={a.action || c.agents[a.sign][1]}
               >
                 <span className={`console-agent-dot state-${a.state}`} aria-hidden="true" />
                 <span className="console-agent-name">{c.agents[a.sign][0]}</span>
