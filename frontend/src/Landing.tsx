@@ -10,7 +10,7 @@ import {
 } from "./api";
 import { AskAegis } from "./AskAegis";
 import { formatNumber, type Lang, STRINGS } from "./i18n";
-import { IconArrow, IconClose, IconMenu, IconPlay } from "./icons";
+import { IconArrow, IconChevron, IconClose, IconGlobe, IconMenu, IconPlay } from "./icons";
 import { LogoMark } from "./Logo";
 import {
   API_DOCS_URL,
@@ -117,20 +117,17 @@ export function Site({
 
 export function LanguageSwitch({ lang, setLang, label }: { lang: Lang; setLang: (l: Lang) => void; label: string }) {
   return (
-    <div className="site-languages" role="group" aria-label={label}>
-      {LANGUAGES.map((l) => (
-        <button
-          key={l.code}
-          type="button"
-          lang={l.code}
-          aria-pressed={lang === l.code}
-          className={lang === l.code ? "is-on" : ""}
-          onClick={() => setLang(l.code)}
-        >
-          {l.name}
-        </button>
-      ))}
-    </div>
+    <label className="site-languages" title={label}>
+      <IconGlobe />
+      <select value={lang} aria-label={label} onChange={(e) => setLang(e.target.value as Lang)}>
+        {LANGUAGES.map((l) => (
+          <option key={l.code} value={l.code} lang={l.code}>
+            {l.name}
+          </option>
+        ))}
+      </select>
+      <IconChevron />
+    </label>
   );
 }
 

@@ -902,16 +902,23 @@ a.console-sub {
 
 /* Narrow screens: rails become a bottom sheet */
 .console.is-narrow {
-  --rail-top: 64px;
+  --rail-top: 112px;
 }
 
 .console.is-narrow .console-header {
   grid-template-columns: auto 1fr auto;
-  padding: 10px 12px;
+  row-gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
 }
 
 .console.is-narrow .console-header-middle {
-  justify-content: center;
+  display: contents;
+}
+
+.console.is-narrow .console-header-middle .site-mark {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
 }
 
 .console.is-narrow .console-header-middle .site-placard,
@@ -920,8 +927,20 @@ a.console-sub {
 }
 
 .console.is-narrow .console-modes {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-content: space-between;
   overflow-x: auto;
   scrollbar-width: none;
+}
+
+.console.is-narrow .console-modes a {
+  flex: 1 0 auto;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-3);
 }
 
 .console.is-narrow .console-rail {

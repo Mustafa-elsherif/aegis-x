@@ -718,6 +718,13 @@ ${heard}` : heard))}
       </section>
     );
 
+  // On a phone the mode tabs scroll sideways: keep the active one in view.
+  useEffect(() => {
+    document
+      .querySelector('.console-modes [aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [mode, narrow]);
+
   return (
     <div className={`console${narrow ? " is-narrow" : ""}`}>
       <h1 className="visually-hidden">AEGIS X: {SITE[lang].positioning}</h1>

@@ -76,34 +76,57 @@ body.no-scroll {
 }
 
 .site-languages {
+  position: relative;
   justify-self: end;
-  display: flex;
-  gap: 2px;
-  padding: 3px;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   border: 1px solid var(--line);
   border-radius: 999px;
+  color: var(--text-muted);
+  transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
 }
 
-.site-languages button {
-  min-width: 40px;
-  min-height: 36px;
-  padding: 0 10px;
+.site-languages:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.site-languages:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.site-languages .icon {
+  position: absolute;
+  pointer-events: none;
+  inset-inline-start: var(--space-3);
+}
+
+.site-languages .icon:last-child {
+  inset-inline-start: auto;
+  inset-inline-end: var(--space-3);
+  width: 12px;
+  height: 12px;
+}
+
+.site-languages select {
+  appearance: none;
+  min-height: var(--tap);
+  padding-block: 0;
+  padding-inline: calc(var(--space-3) + 24px) calc(var(--space-3) + 20px);
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--text-muted);
-  font: inherit;
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  cursor: pointer;
-}
-
-.site-languages button:hover {
   color: var(--text);
+  font: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+  outline: none;
 }
 
-.site-languages button.is-on {
-  background: var(--surface-3);
+.site-languages option {
+  background: var(--surface-1);
   color: var(--text);
 }
 
@@ -1021,19 +1044,39 @@ body.no-scroll {
 }
 
 @media (max-width: 760px) {
+  .ask-pill {
+    bottom: var(--space-4);
+  }
+
+  .ask-open {
+    width: var(--tap);
+    padding: 0;
+    justify-content: center;
+  }
+
+  .ask-open span {
+    display: none;
+  }
+
   .site-header {
-    grid-template-columns: auto 1fr;
-    padding: 10px 16px;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .site-menu-button span,
+  .site-mark span {
+    display: none;
+  }
+
+  .site-menu-button {
+    width: var(--tap);
+    padding: 0;
+    justify-content: center;
   }
 
   .site-mark {
-    justify-self: end;
-  }
-
-  .site-languages {
-    grid-column: 1 / -1;
-    justify-self: stretch;
-    justify-content: space-between;
+    justify-self: center;
   }
 
   .site-menu {
