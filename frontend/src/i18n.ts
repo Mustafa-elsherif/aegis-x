@@ -191,7 +191,7 @@ const ar = {
   aboutPhysicsList: "بركة حريق (Thomas)، انفجار (مكافئ TNT)، كرة نارية، لهب نفاث، تشتت غاوسي، دخان (Briggs)",
   aboutTwinData: "بيانات التوأم",
   aboutTwinList: "OSMnx (شبكة طرق)، WorldPop H3 r9 (سكان)، مستشفيات من OSM",
-  aboutGuardian: "الحارس (7 طبقات)",
+  aboutGuardian: "الحارس (٧ طبقات)",
   aboutGuardianList: "الأرقام من الأدوات، تسليمات مُنمّطة، سجل الأدلة، مفردات مغلقة، فحوص الاتفاق، حق الامتناع، بوابات الحارس",
   aboutLanguages: "اللغات المدعومة",
   aboutLanguagesList: "العربية (افتراضية، RTL)، العامية المصرية في المساعد، الإنجليزية، الفرنسية، الألمانية، الإيطالية",
@@ -1020,7 +1020,7 @@ const it: Strings = {
 export const STRINGS: Record<Lang, Strings> = { ar, en, fr, de, it };
 
 export function formatNumber(value: number, lang: Lang, digits = 0): string {
-  return new Intl.NumberFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+  return new Intl.NumberFormat(lang === "ar" ? "ar-EG" : lang, {
     maximumFractionDigits: digits,
   }).format(value);
 }

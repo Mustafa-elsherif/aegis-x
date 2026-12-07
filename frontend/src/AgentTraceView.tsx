@@ -117,7 +117,7 @@ export function AgentTraceView({ runId, lang, t }: AgentTraceViewProps) {
                       left: `${getBarLeft(node.start)}%`,
                       width: `${getBarWidth(node.start, node.end)}%`,
                     }}
-                    title={`${duration.toFixed(2)}s`}
+                    title={`${formatNumber(duration, lang, 2)} ${t.seconds}`}
                   />
                 </div>
               </div>

@@ -1,13 +1,15 @@
 import { type CounterfactualPlan } from "./api";
+import { formatNumber, type Lang, type Strings } from "./i18n";
 
 interface WhatIfViewProps {
   baseline: CounterfactualPlan;
   scenarios: CounterfactualPlan[];
   onLaunch: (intervention: string) => void;
-  t: any;
+  lang: Lang;
+  t: Strings;
 }
 
-export function WhatIfView({ baseline, scenarios, onLaunch, t }: WhatIfViewProps) {
+export function WhatIfView({ baseline, scenarios, onLaunch, lang, t }: WhatIfViewProps) {
   const allPlans = [baseline, ...scenarios];
 
   return (
@@ -22,12 +24,12 @@ export function WhatIfView({ baseline, scenarios, onLaunch, t }: WhatIfViewProps
             className={`whatif-card ${plan.rank === 1 ? "whatif-card--best" : ""}`}
           >
             <div className="whatif-header">
-              <span className="whatif-rank">{t.rank} {plan.rank}</span>
-              <span className="whatif-score">{t.score}: {plan.score}</span>
+              <span className="whatif-rank">{t.rank} {formatNumber(plan.rank, lang)}</span>
+              <span className="whatif-score">{t.score}: {formatNumber(plan.score, lang, 1)}</span>
             </div>
 
             <h3 className="whatif-name">
-              {plan.intervention === "baseline" ? t.baseline : t.interventions[plan.intervention] || plan.intervention}
+              {plan.intervention === "baseline" ? t.baseline : (t.interventions as Record<string, string>)[plan.intervention] ?? plan.intervention}
             </h3>
 
             <p className="whatif-description">{plan.description}</p>
@@ -35,19 +37,19 @@ export function WhatIfView({ baseline, scenarios, onLaunch, t }: WhatIfViewProps
             <dl className="whatif-metrics">
               <div className="whatif-metric">
                 <dt>{t.vehiclesInRed}</dt>
-                <dd>{plan.vehicles_entering_red}</dd>
+                <dd>{formatNumber(plan.vehicles_entering_red, lang)}</dd>
               </div>
               <div className="whatif-metric">
                 <dt>{t.populationInOrange}</dt>
-                <dd>{plan.population_in_orange_low.toLocaleString()}–{plan.population_in_orange_high.toLocaleString()}</dd>
+                <dd>{formatNumber(plan.population_in_orange_low, lang)}–{formatNumber(plan.population_in_orange_high, lang)}</dd>
               </div>
               <div className="whatif-metric">
                 <dt>{t.minutesToCare}</dt>
-                <dd>{plan.minutes_to_definitive_care.toFixed(1)}</dd>
+                <dd>{formatNumber(plan.minutes_to_definitive_care, lang, 1)}</dd>
               </div>
               <div className="whatif-metric">
                 <dt>{t.secondaryTransfers}</dt>
-                <dd>{plan.secondary_transfers}</dd>
+                <dd>{formatNumber(plan.secondary_transfers, lang)}</dd>
               </div>
             </dl>
 

@@ -617,7 +617,7 @@ ${heard}` : heard))}
         {mode === "what-if" &&
           (whatIf ? (
             <>
-              <WhatIfView baseline={whatIf.baseline} scenarios={whatIf.scenarios} onLaunch={launchPlan} t={t} />
+              <WhatIfView baseline={whatIf.baseline} scenarios={whatIf.scenarios} onLaunch={launchPlan} lang={lang} t={t} />
               {decision && (
                 <p className="console-hint" dir="ltr">
                   {decision}
