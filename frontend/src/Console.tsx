@@ -568,7 +568,7 @@ ${heard}` : heard))}
               {submitError && <p className="console-error">{submitError}</p>}
             </form>
           ) : (
-            <IncidentFacts state={state} c={c} t={t} lang={lang} onReset={reset} phase={phase} onTrace={narrow ? () => setTraceOpen(true) : undefined} />
+            <IncidentFacts state={state} runId={runId} c={c} t={t} lang={lang} onReset={reset} phase={phase} onTrace={narrow ? () => setTraceOpen(true) : undefined} />
           )}
         </div>
       )}
@@ -885,6 +885,7 @@ function modeLabel(mode: ConsoleMode, c: ConsoleCopy, site: (typeof SITE)[Lang])
 
 function IncidentFacts({
   state,
+  runId,
   c,
   t,
   lang,
@@ -893,6 +894,7 @@ function IncidentFacts({
   onTrace,
 }: {
   state: RunState;
+  runId: string | null;
   c: ConsoleCopy;
   t: (typeof STRINGS)[Lang];
   lang: Lang;
@@ -906,6 +908,8 @@ function IncidentFacts({
   );
   return (
     <div className="console-facts">
+      {/* The plan PDF sits first: it is what a crew takes away once the plan is ready. */}
+      {state.iap && runId && phase !== "running" && <IapButton runId={runId} lang={lang} t={t} />}
       {record && (
         <section>
           <h3>{c.facts}</h3>

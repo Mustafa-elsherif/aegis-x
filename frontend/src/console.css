@@ -601,7 +601,8 @@ details.map-legend[open] .map-legend-list {
 }
 
 /* Label/value form */
-.console-facts section + section {
+.console-facts section + section,
+.console-facts .iap-button-container + section {
   margin-top: 20px;
 }
 
