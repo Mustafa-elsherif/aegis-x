@@ -559,6 +559,7 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
               <VoiceReport
                 c={c.voice}
                 errors={c.errors}
+                lang={lang}
                 onTranscript={(heard) => setText((prev) => (prev.trim() ? `${prev.trim()}
 ${heard}` : heard))}
               />

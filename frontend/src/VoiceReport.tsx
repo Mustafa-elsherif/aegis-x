@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { friendlyError, transcribeVoice } from "./api";
+import { localDigits, type Lang } from "./i18n";
 import type { ConsoleCopy } from "./consoleCopy";
 import { toWav } from "./wav";
 
@@ -11,9 +12,11 @@ type State = "idle" | "recording" | "working";
 export function VoiceReport({
   c,
   errors,
+  lang,
   onTranscript,
 }: {
   c: ConsoleCopy["voice"];
+  lang: Lang;
   errors: ConsoleCopy["errors"];
   onTranscript: (text: string) => void;
 }) {
@@ -100,7 +103,7 @@ export function VoiceReport({
     if (recorder.current?.state === "recording") recorder.current.stop();
   };
 
-  const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const clock = localDigits(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`, lang);
 
   return (
     <div className="console-voice">
