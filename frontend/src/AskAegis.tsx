@@ -52,6 +52,7 @@ export function AskAegis({
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const pillInputRef = useRef<HTMLInputElement>(null);
   const recRef = useRef<Recognition | null>(null);
   const logRef = useRef<HTMLOListElement>(null);
 
@@ -60,8 +61,15 @@ export function AskAegis({
   const close = useCallback(() => {
     recRef.current?.stop();
     setOpen(false);
-    openerRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    // The pill that opened the chat remounts on close: return focus once it is back.
+    const opener = openerRef.current;
+    if (open || !opener) return;
+    openerRef.current = null;
+    (opener.isConnected ? opener : pillInputRef.current)?.focus();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -190,6 +198,7 @@ export function AskAegis({
       {!open && (
         <form className="ask-pill" onSubmit={submitPill} aria-label={copy.pillLabel}>
           <input
+            ref={pillInputRef}
             value={pillText}
             onChange={(e) => {
               setPillText(e.target.value);

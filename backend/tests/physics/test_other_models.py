@@ -122,3 +122,11 @@ def test_large_fuel_fire_smoke_is_capped_and_labelled() -> None:
     )
     assert result.zones[2].distance_m == 10_000
     assert any("10 km" in a for a in result.assumptions)
+
+
+def test_a_tanker_of_petroleum_products_is_planned_as_gasoline_in_both_languages() -> None:
+    for text in (
+        "A tanker carrying petroleum products caught fire",
+        "اشتعلت النيران في شاحنة محملة بمواد بترولية",
+    ):
+        assert [s.key for s in match_names(text)] == ["gasoline"]

@@ -51,7 +51,16 @@ SUBSTANCES: tuple[Substance, ...] = (
         "بنزين",
         "flammable_liquid_fire",
         ("pool_fire",),
-        ("gasoline", "petrol", "motor spirit", "بنزين", "بنزينة"),
+        (
+            "gasoline",
+            "petrol",
+            "motor spirit",
+            "petroleum products",
+            "بنزين",
+            "بنزينة",
+            "مواد بترولية",
+            "منتجات بترولية",
+        ),
     ),
     Substance(
         "diesel",
