@@ -7,11 +7,14 @@
 **Eleven agents turn the first raw reports of a fire, explosion or chemical release into a checked
 Incident Action Plan, with every number traced to the tool that produced it.**
 
+LangGraph · Google Gemini · YOLO11 · PyTorch · Hugging Face · ONNX Runtime · FastAPI · React · MapLibre
+
 [![CI](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2b2b2b.svg)](LICENSE)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-2b2b2b.svg)
 ![React 19](https://img.shields.io/badge/react-19-2b2b2b.svg)
 ![Docker](https://img.shields.io/badge/deploy-single%20container-2b2b2b.svg)
+[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-2b2b2b.svg)](CHANGELOG.md)
 
 [العربية](README.ar.md)
 
@@ -121,7 +124,7 @@ labelled as an estimate.
 | Agents and orchestration | LangGraph, Pydantic, Google Gemini through `google-genai` |
 | Physics and optimisation | NumPy, SciPy, Google OR-Tools, NetworkX |
 | Geospatial and twins | GeoPandas, Shapely, Uber H3, PyArrow, OpenStreetMap, WorldPop, Open-Meteo |
-| Vision | YOLO11n trained on D-Fire, ONNX Runtime, Pillow |
+| Vision | YOLO11n trained with Ultralytics on CUDA PyTorch (OpenCV data pipeline) from the D-Fire dataset on Hugging Face, exported to ONNX; ONNX Runtime and Pillow at inference |
 | API and documents | FastAPI, Uvicorn, ReportLab with Arabic shaping (`arabic-reshaper`, `python-bidi`) |
 | Interface | React 19, TypeScript, Vite, MapLibre GL with right-to-left text, Readex Pro, IBM Plex Mono |
 | Quality and delivery | pytest, ruff, mypy, oxlint, Playwright, GitHub Actions, Docker, Render |

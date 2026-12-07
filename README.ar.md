@@ -7,11 +7,14 @@
 **أحد عشر وكيلًا يحوّلون أولى البلاغات الخام عن حريق أو انفجار أو تسرب كيميائي إلى خطة عمل للحادث
 مُتحقَّق منها، وكل رقم فيها يُتتبَّع إلى الأداة التي أنتجته.**
 
+LangGraph · Google Gemini · YOLO11 · PyTorch · Hugging Face · ONNX Runtime · FastAPI · React · MapLibre
+
 [![CI](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2b2b2b.svg)](LICENSE)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-2b2b2b.svg)
 ![React 19](https://img.shields.io/badge/react-19-2b2b2b.svg)
 ![Docker](https://img.shields.io/badge/deploy-single%20container-2b2b2b.svg)
+[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-2b2b2b.svg)](CHANGELOG.md)
 
 [English](README.md)
 
@@ -125,7 +128,7 @@
 | الوكلاء والتنسيق | LangGraph، Pydantic، Google Gemini عبر `google-genai` |
 | الفيزياء والتحسين | NumPy، SciPy، Google OR-Tools، NetworkX |
 | البيانات المكانية والتوائم | GeoPandas، Shapely، Uber H3، PyArrow، OpenStreetMap، WorldPop، Open-Meteo |
-| الرؤية | YOLO11n مدرَّب على D-Fire، ONNX Runtime، Pillow |
+| الرؤية | YOLO11n مدرَّب بأداة Ultralytics على PyTorch مع CUDA (وخط بيانات OpenCV) من مجموعة D-Fire على Hugging Face، ومُصدَّر إلى ONNX؛ ويعمل الاستدلال بـ ONNX Runtime وPillow |
 | الواجهة البرمجية والمستندات | FastAPI، Uvicorn، ReportLab مع تشكيل العربية (`arabic-reshaper`، `python-bidi`) |
 | الواجهة | React 19، TypeScript، Vite، MapLibre GL مع نص من اليمين إلى اليسار، Readex Pro، IBM Plex Mono |
 | الجودة والتسليم | pytest، ruff، mypy، oxlint، Playwright، GitHub Actions، Docker، Render |
