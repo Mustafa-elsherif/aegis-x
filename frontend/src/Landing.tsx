@@ -141,13 +141,19 @@ export function Menu({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
+    // Focus goes back to whatever opened the menu once it closes, on every page.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     ref.current?.querySelector<HTMLElement>("button, a")?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        onClose();
+        close.current();
       }
     };
     document.addEventListener("keydown", onKey);
@@ -155,8 +161,9 @@ export function Menu({
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.classList.remove("no-scroll");
+      if (opener?.isConnected) opener.focus();
     };
-  }, [onClose]);
+  }, []);
 
   const nav: { key: keyof SiteCopy["nav"]; href: string }[] = [
     { key: "console", href: "#/console" },
