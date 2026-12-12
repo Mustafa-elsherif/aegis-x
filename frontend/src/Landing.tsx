@@ -102,14 +102,16 @@ export function Site({
 
       {menuOpen && <Menu lang={lang} copy={copy} onClose={closeMenu} />}
 
-      <main className="site-main">
-        <Hero copy={copy} />
-        <Stats lang={lang} copy={copy} evaluation={evaluation} />
-        <Capabilities lang={lang} copy={copy} evaluation={evaluation} city={city} vision={vision} />
-        <Incidents lang={lang} copy={copy} />
-      </main>
+      <div className="site-reading">
+        <main className="site-main">
+          <Hero copy={copy} />
+          <Stats lang={lang} copy={copy} evaluation={evaluation} />
+          <Capabilities lang={lang} copy={copy} evaluation={evaluation} city={city} vision={vision} />
+          <Incidents lang={lang} copy={copy} />
+        </main>
 
-      <Footer copy={copy} />
+        <Footer copy={copy} />
+      </div>
       <AskAegis lang={lang} runId={runId} onRun={setRunId} />
     </div>
   );

@@ -794,33 +794,6 @@ ${heard}` : heard))}
       style={narrow ? ({ "--sheet": `${sheet}px` } as CSSProperties) : undefined}
     >
       <h1 className="visually-hidden">AEGIS X: {SITE[lang].positioning}</h1>
-      <ConsoleMap
-        pin={pin}
-        zones={zones}
-        hospitals={hospitals}
-        closures={closures}
-        routes={routes}
-        digits={digits}
-        wind={state.conditions ?? null}
-        padding={mapPadding}
-        reduced={reduced}
-        onPick={onPick}
-        onSettled={onSettled}
-        label={c.map}
-      />
-      <MapLegend
-        copy={c.legend}
-        incident={pin !== null}
-        zones={zones.length > 0}
-        hospital={hospitals.length > 0 ? digits(1) : null}
-        closure={closures.length > 0}
-        route={routes.some((r) => r.path.length > 1)}
-        smoke={state.conditions != null}
-        compact={narrow}
-        // Rails float 16px from the edge, so the key clears them by the same gap.
-        style={{ top: padding.top + 8, insetInlineStart: narrow ? 12 : railWidth + 32 }}
-      />
-
       <header className="site-header console-header">
         <button
           type="button"
@@ -856,9 +829,38 @@ ${heard}` : heard))}
         />
       )}
 
-      {(!narrow || mode === "live") && incidentRail}
-      {!narrow && agentRail}
-      {modePanel}
+      <div className="console-work">
+        <div className="console-geo">
+          <ConsoleMap
+            pin={pin}
+            zones={zones}
+            hospitals={hospitals}
+            closures={closures}
+            routes={routes}
+            digits={digits}
+            wind={state.conditions ?? null}
+            padding={mapPadding}
+            reduced={reduced}
+            onPick={onPick}
+            onSettled={onSettled}
+            label={c.map}
+          />
+          <MapLegend
+            copy={c.legend}
+            incident={pin !== null}
+            zones={zones.length > 0}
+            hospital={hospitals.length > 0 ? digits(1) : null}
+            closure={closures.length > 0}
+            route={routes.some((r) => r.path.length > 1)}
+            smoke={state.conditions != null}
+            compact={narrow}
+            style={{ top: 10, insetInlineStart: 10 }}
+          />
+        </div>
+        {(!narrow || mode === "live") && incidentRail}
+        {agentRail}
+        {modePanel}
+      </div>
 
       {traceOpen && runId && (
         <div className="console-trace" role="dialog" aria-modal="true" aria-label={c.openTrace}>

@@ -20,8 +20,8 @@
   --status-reported: #5AA9E6;
   --status-conflicting: #D77BE0;
   --status-unknown: #A39C90;
-  /* Type scale: one 1.25 ratio from 12 px to 48 px, display capped so nothing overflows */
-  --fs-label: 0.75rem;
+  /* Relative type scale with a capped display size */
+  --fs-label: 0.8125rem;
   --fs-small: 0.875rem;
   --fs-body: 1rem;
   --fs-lead: 1.25rem;
@@ -59,7 +59,7 @@
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   color-scheme: dark;
   font-family: "Readex Pro Variable", system-ui, sans-serif;
-  font-size: 16px;
+  font-size: 100%;
   line-height: var(--lh-body);
   color: var(--text);
   background: var(--surface-0);
@@ -78,7 +78,6 @@
 
 html,
 body {
-  overflow-x: clip;
   max-width: 100%;
 }
 
@@ -578,9 +577,7 @@ button.btn-ghost {
 
 .trace-name {
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   cursor: help;
 }
 
@@ -658,9 +655,10 @@ button.btn-ghost {
   margin: 0;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 48rem) {
   .trace-row {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 8px;
+    grid-template-columns: minmax(0, 1fr) fit-content(30%) fit-content(26%);
     row-gap: var(--space-2);
     padding-block: var(--space-2);
   }

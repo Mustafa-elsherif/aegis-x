@@ -207,17 +207,20 @@ export function AskAegis({
       </span>
       {!open && (
         <form className="ask-pill" onSubmit={submitPill} aria-label={copy.pillLabel}>
-          <input
-            ref={pillInputRef}
-            value={pillText}
-            onChange={(e) => {
-              setPillText(e.target.value);
-              setMicNote("");
-            }}
-            placeholder={micNote ? copy[micNote] : copy.pillPlaceholder}
-            aria-label={copy.pillLabel}
-            dir="auto"
-          />
+          <span className="ask-field">
+            <input
+              ref={pillInputRef}
+              value={pillText}
+              onChange={(e) => {
+                setPillText(e.target.value);
+                setMicNote("");
+              }}
+              placeholder={micNote ? copy[micNote] : copy.pillPlaceholder}
+              aria-label={copy.pillLabel}
+              dir="auto"
+            />
+            <span aria-hidden="true">{micNote ? copy[micNote] : copy.pillPlaceholder}</span>
+          </span>
           <button
             type="button"
             className={`ask-icon ${listening === "pill" ? "is-live" : ""}`}
@@ -313,17 +316,20 @@ export function AskAegis({
             )}
 
             <form className="ask-input" onSubmit={submitOverlay}>
-              <input
-                ref={inputRef}
-                value={input}
-                onChange={(e) => {
-                  setInput(e.target.value);
-                  setMicNote("");
-                }}
-                placeholder={micNote ? copy[micNote] : copy.placeholder}
-                aria-label={copy.inputLabel}
-                dir="auto"
-              />
+              <span className="ask-field">
+                <input
+                  ref={inputRef}
+                  value={input}
+                  onChange={(e) => {
+                    setInput(e.target.value);
+                    setMicNote("");
+                  }}
+                  placeholder={micNote ? copy[micNote] : copy.placeholder}
+                  aria-label={copy.inputLabel}
+                  dir="auto"
+                />
+                <span aria-hidden="true">{micNote ? copy[micNote] : copy.placeholder}</span>
+              </span>
               <button
                 type="button"
                 className={`ask-icon ${listening === "overlay" ? "is-live" : ""}`}

@@ -1,25 +1,223 @@
-/* Console: the map fills the screen; rails and the Ask pill float over it. */
-
+/* Header and question bar have their own tracks. Only the workspace scrolls. */
 .console {
-  --rail: 320px;
-  --rail-top: 72px;
-  --rail-bottom: 88px;
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
+  --rail: clamp(21rem, 27vw, 26rem);
+  --gutter: clamp(16px, 1.4vw, 24px);
+  display: grid;
+  grid-template-rows: auto minmax(14rem, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
   background: var(--surface-0);
+  overflow-wrap: anywhere;
+}
+
+.console .ask-pill {
+  position: static;
+  transform: none;
+  justify-self: center;
+  margin-block: 8px;
+}
+
+.console-header {
+  position: relative;
+  background: var(--surface-0);
+  padding: 8px var(--gutter);
+}
+
+.console-header-middle,
+.console-modes,
+.console-modes a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.console-header .site-mark {
+  white-space: nowrap;
+}
+
+.console-modes {
+  gap: 2px;
+  flex-wrap: wrap;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-1);
+}
+
+.console-modes a {
+  min-height: var(--tap);
+  padding: 4px 15px;
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+  text-decoration: none;
+  text-align: center;
+  line-height: 1.3;
+  transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
+}
+
+.console-modes a:hover {
   color: var(--text);
 }
 
-@media (min-width: 1920px) {
-  .console {
-    --rail: 380px;
-  }
+.console-modes a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.console-work {
+  display: grid;
+  overflow-anchor: none;
+  grid-area: 2 / 1;
+  grid-template: "incident geo agents" minmax(0, 1fr) / auto minmax(0, 1fr) auto;
+  min-height: 0;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--line);
+}
+
+.console-geo {
+  grid-area: geo;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  isolation: isolate;
+  container-type: inline-size;
+  overflow: clip;
+  background: var(--surface-2);
 }
 
 .console-map {
   position: absolute;
   inset: 0;
+}
+
+/* Match the camera's existing fitBounds gutters when it draws zones.
+   Keep map attribution on the actual visible edge in either direction. */
+.console-geo {
+  --camera-start: 320px;
+  --camera-end: 320px;
+  --camera-top: 72px;
+  --camera-bottom: 140px;
+}
+
+@media (min-width: 1920px) {
+  .console-geo {
+    --camera-start: 380px;
+    --camera-end: 380px;
+  }
+}
+
+.console-work:has(.console-rail-start.is-collapsed) .console-geo {
+  --camera-start: 0px;
+}
+
+.console-work:has(.console-rail-end.is-collapsed) .console-geo {
+  --camera-end: 0px;
+}
+
+.console-geo:not(:has(.map-legend)) {
+  --camera-middle: calc((var(--camera-top) + var(--camera-bottom)) / 2);
+}
+
+.console-geo .console-map {
+  inset-block: calc(-1 * var(--camera-middle, var(--camera-top))) calc(-1 * var(--camera-middle, var(--camera-bottom)));
+  inset-inline: calc(-1 * var(--camera-start)) calc(-1 * var(--camera-end));
+}
+
+.console-geo .maplibregl-ctrl-bottom-right {
+  right: var(--camera-end);
+  bottom: var(--camera-middle, var(--camera-bottom));
+}
+
+[dir="rtl"] .console-geo .maplibregl-ctrl-bottom-right {
+  right: auto;
+  left: var(--camera-end);
+}
+
+.console-map .maplibregl-ctrl-attrib {
+  max-width: min(24rem, calc(100cqi - 28px));
+}
+
+.console-rail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  width: var(--rail);
+  background: var(--surface-1);
+}
+
+.console-rail-start {
+  grid-area: incident;
+  border-inline-end: 1px solid var(--line);
+}
+
+.console-rail-end {
+  grid-area: agents;
+  border-inline-start: 1px solid var(--line);
+}
+
+.console-rail.is-collapsed {
+  width: min-content;
+  writing-mode: vertical-rl;
+  align-items: start;
+}
+
+.console-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px var(--gutter);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.console-rail.is-collapsed .console-rail-head {
+  width: 56px;
+  padding: 14px 6px;
+  border: 0;
+}
+
+.console-rail-head h2 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.console-rail-body,
+.console-agents,
+.console-work,
+.console-panel,
+.console-trace {
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-faint) var(--surface-1);
+}
+
+.console-rail-body,
+.console-agents {
+  overflow-y: auto;
+  padding: var(--gutter);
+  margin: 0;
+}
+
+.console-agents {
+  list-style: none;
+  padding: 0;
+}
+
+.console-agents li + li {
+  border-top: 1px solid var(--surface-2);
 }
 
 .console-map .maplibregl-ctrl-attrib {
@@ -39,7 +237,9 @@
 .map-legend {
   position: absolute;
   z-index: 2;
-  max-width: 16rem;
+  max-height: calc(100% - 20px);
+  overflow-y: auto;
+  max-width: min(16rem, calc(100% - 64px));
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
@@ -50,7 +250,7 @@
 }
 
 .map-legend summary {
-  min-height: 28px;
+  min-height: var(--tap);
   display: flex;
   align-items: center;
   color: var(--text);
@@ -173,106 +373,14 @@ details.map-legend[open] .map-legend-list {
   outline-offset: 2px;
 }
 
-/* Header over the map */
-.console-header {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  z-index: 20;
-}
-
-.console-header-middle {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-width: 0;
-}
-
-.console-modes {
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface-1);
-}
-
-.console-modes a {
-  padding: 6px 14px;
-  border-radius: 999px;
-  color: var(--text-muted);
-  font-size: var(--fs-small);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
-}
-
-.console-modes a:hover {
-  color: var(--text);
-}
-
-.console-modes a[aria-current="page"] {
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 600;
-}
-
-/* Rails */
-.console-rail {
-  position: absolute;
-  top: var(--rail-top);
-  bottom: var(--rail-bottom);
-  z-index: 10;
-  width: var(--rail);
-  display: flex;
-  flex-direction: column;
-  background: var(--surface-1);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.console-rail-start {
-  inset-inline-start: 16px;
-}
-
-.console-rail-end {
-  inset-inline-end: 16px;
-}
-
-.console-rail.is-collapsed {
-  bottom: auto;
-  width: auto;
-}
-
-.console-rail-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--line);
-}
-
-.console-rail.is-collapsed .console-rail-head {
-  border-bottom: 0;
-}
-
-.console-rail-head h2 {
-  margin: 0;
-  font-size: var(--fs-label);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
-}
-
 .console-rail-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
   width: var(--tap);
   height: var(--tap);
-  margin-inline-end: calc(var(--space-2) * -1);
+
   padding: 0;
   border: 0;
   border-radius: var(--radius-s);
@@ -299,16 +407,9 @@ details.map-legend[open] .map-legend-list {
   border-color: var(--text-faint);
 }
 
-.console-rail-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 16px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--surface-3) transparent;
-}
-
 /* Report form */
 .console-report {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 10px;
 }
@@ -318,16 +419,17 @@ details.map-legend[open] .map-legend-list {
 }
 
 .console-report textarea {
+  scroll-margin-block: 4rem;
   width: 100%;
-  min-height: 140px;
+  min-height: 7rem;
+  height: 7.5rem;
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface-0);
   color: var(--text);
   font: inherit;
-  font-size: var(--fs-small);
-  line-height: 1.6;
+  line-height: 1.5;
   resize: vertical;
 }
 
@@ -339,7 +441,13 @@ details.map-legend[open] .map-legend-list {
 /* Report photo */
 .console-photo {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: 8px;
+}
+
+.console-photo-preview,
+.console-photo .console-error {
+  grid-column: 1 / -1;
 }
 
 .console-photo-attach {
@@ -389,6 +497,8 @@ details.map-legend[open] .map-legend-list {
 }
 
 .console-photo-attach input {
+  width: 100%;
+  height: 100%;
   position: absolute;
   inset: 0;
   opacity: 0;
@@ -496,7 +606,7 @@ details.map-legend[open] .map-legend-list {
   background: var(--accent);
   color: var(--accent-ink);
   font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-size: var(--fs-label);
   font-style: normal;
   white-space: nowrap;
 }
@@ -600,18 +710,22 @@ details.map-legend[open] .map-legend-list {
   border: 1px solid var(--line);
 }
 
-/* Label/value form */
-.console-facts section + section,
-.console-facts .iap-button-container + section {
-  margin-top: 20px;
+/* Evidence shares a heading line with the label. Values have the full measure. */
+.console-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.console-facts .iap-button {
+  justify-self: stretch;
 }
 
 .console-facts h3 {
-  margin: 0 0 6px;
-  font-size: var(--fs-label);
+  margin: 0 0 8px;
+  font-size: var(--fs-body);
+  color: var(--text);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--text-faint);
 }
 
 .console-dl {
@@ -620,16 +734,11 @@ details.map-legend[open] .map-legend-list {
 
 .console-fact {
   display: grid;
-  grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) fit-content(49%);
   align-items: baseline;
   gap: 4px 12px;
-  padding: 9px 0;
+  padding: 11px 0;
   border-top: 1px solid var(--line);
-  animation: console-fact-in var(--t-fast) var(--ease-out) both;
-}
-
-.console-fact:last-child {
-  border-bottom: 1px solid var(--line);
 }
 
 .console-fact dt {
@@ -645,45 +754,40 @@ details.map-legend[open] .map-legend-list {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  align-items: baseline;
   gap: 4px 8px;
   min-width: 0;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
   text-align: end;
-  overflow-wrap: anywhere;
+}
+
+.console-fact:has(.console-chip) dd {
+  display: contents;
+}
+
+.console-fact dd:has(.console-chip) > :first-child {
+  grid-area: 2 / 1 / 3 / -1;
+  justify-self: start;
+  text-align: start;
+}
+
+.console-chip {
+  grid-area: 1 / 2;
+  font-size: var(--fs-label);
+  font-weight: 500;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-s);
+  padding: 1px 7px;
 }
 
 .console-sub {
   flex-basis: 100%;
-  color: var(--text-faint);
-  font-size: var(--fs-label);
+  color: var(--text-muted);
+  font-size: var(--fs-small);
   font-weight: 400;
 }
 
 a.console-sub {
-  color: var(--text-muted);
-  text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-@keyframes console-fact-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
-/* Status labels: words first, colour second */
-.console-chip {
-  display: inline-block;
-  padding: 1px 8px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font-size: var(--fs-label);
-  font-weight: 600;
-  line-height: 1.6;
-  white-space: nowrap;
 }
 
 .status-confirmed,
@@ -741,27 +845,54 @@ a.console-sub {
   line-height: 1.6;
 }
 
-/* Agent rail */
-/* The list takes the height the rail has left and scrolls, so every agent stays reachable. */
-.console-agents {
-  list-style: none;
-  margin: 0;
-  padding: var(--space-1) 0;
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+/* The Guardian's tally, at the top of the incident panel. */
+.console-guard {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
 }
+
+.console-guard > .icon {
+  flex: none;
+  color: var(--status-confirmed);
+}
+
+.console-guard-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: var(--fs-small);
+}
+
+.console-guard-head span {
+  color: var(--text-muted);
+}
+
+.console-guard-head strong {
+  font-size: var(--fs-body);
+}
+
+.console-caught {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
 
 .console-agent {
   display: grid;
-  grid-template-columns: 8px minmax(0, 1fr) auto;
+  grid-template-columns: 8px minmax(0, 1fr) fit-content(38%);
   align-items: baseline;
   gap: var(--space-1) var(--space-3);
   width: 100%;
   min-height: var(--tap);
-  padding: 6px var(--space-4);
+  padding: 10px var(--gutter);
+  border-radius: 0;
   border: 0;
   background: transparent;
   color: inherit;
@@ -782,6 +913,7 @@ a.console-sub {
 
 .console-agent:disabled {
   cursor: default;
+  opacity: 1;
 }
 
 .console-agent-dot {
@@ -799,13 +931,13 @@ a.console-sub {
 }
 
 .console-agent-name {
-  font-size: var(--fs-small);
+  font-size: var(--fs-body);
   font-weight: 600;
   line-height: var(--lh-tight);
 }
 
 .console-agent-state {
-  font-size: var(--fs-label);
+  font-size: var(--fs-small);
   font-weight: 500;
 }
 
@@ -814,19 +946,21 @@ a.console-sub {
   grid-column: 2 / -1;
   min-width: 0;
   color: var(--text-muted);
-  font-size: var(--fs-label);
+  font-size: var(--fs-small);
   line-height: 1.4;
 }
 
 .console-rail-count {
-  margin-inline-start: var(--space-2);
-  color: var(--text-faint);
+  font-size: var(--fs-body);
+  direction: ltr;
+  unicode-bidi: isolate;
+  color: var(--text-muted);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
 .state-idle {
-  color: var(--text-faint);
+  color: var(--text-muted);
 }
 
 .state-working {
@@ -841,41 +975,15 @@ a.console-sub {
   color: var(--zone-hot);
 }
 
-/* Mode panel: replay, what-if, city, alerts */
-.console-panel {
-  position: absolute;
-  top: var(--rail-top);
-  inset-inline: calc(var(--rail) + 32px);
-  z-index: 9;
-  max-height: calc(100% - var(--rail-top) - var(--rail-bottom));
-  overflow-y: auto;
-  padding: 20px;
-  background: color-mix(in srgb, var(--surface-1) 94%, transparent);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
 .console-city h2 {
   margin: 0 0 8px;
   font-size: var(--fs-h3);
 }
 
-.console-city .console-dl {
-  max-width: 520px;
-}
-
-.console-city .console-fact {
-  grid-template-columns: minmax(12rem, auto) minmax(0, 1fr);
-}
-
-.console-city .console-fact dd {
-  margin: 0;
-}
-
 .console-city-sub {
   margin: 16px 0 6px;
   color: var(--text-muted);
-  font-size: var(--fs-label);
+  font-size: var(--fs-small);
   font-weight: 600;
 }
 
@@ -889,13 +997,14 @@ a.console-sub {
 .console-city-list li {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   padding: 4px 0;
   border-bottom: 1px solid var(--line);
 }
 
 .console-city-dist {
-  flex: none;
+  flex: 0 1 auto;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -909,7 +1018,7 @@ a.console-sub {
 .alerts-panel h3 {
   margin: 20px 0 10px;
   color: var(--text-muted);
-  font-size: var(--fs-label);
+  font-size: var(--fs-small);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -922,7 +1031,7 @@ a.console-sub {
 }
 
 .alert-card {
-  padding: 12px 14px;
+  padding: 8px 14px;
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -933,6 +1042,7 @@ a.console-sub {
   align-items: center;
   gap: 10px;
   cursor: pointer;
+  min-height: var(--tap);
   list-style: none;
 }
 
@@ -959,9 +1069,7 @@ a.console-sub {
 
 .alert-subject {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-weight: 600;
 }
 
@@ -985,18 +1093,18 @@ a.console-sub {
 .alert-meta {
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-small);
 }
 
 .alert-copy {
   margin-inline-start: auto;
   padding: 3px 10px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-s);
   background: transparent;
   color: var(--text-muted);
   font: inherit;
-  font-size: var(--fs-label);
+  font-size: var(--fs-small);
   cursor: pointer;
   transition: color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
 }
@@ -1024,14 +1132,15 @@ a.console-sub {
   margin-bottom: 10px;
   padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-s);
   background: var(--surface-1);
 }
 
 .alerts-tab {
+  min-height: var(--tap);
   padding: 5px 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-s);
   background: transparent;
   color: var(--text-muted);
   font: inherit;
@@ -1054,145 +1163,167 @@ a.console-sub {
   margin-top: 20px;
 }
 
-/* Agent trace drawer */
-.console-trace {
-  position: absolute;
-  top: var(--rail-top);
-  bottom: var(--rail-bottom);
-  inset-inline-end: 16px;
-  z-index: 30;
-  width: min(680px, calc(100% - 32px));
+/* Reading modes use the whole workspace. Live retains the mounted form,
+   list and map so drafts, selections and collapse state survive navigation. */
+.console-work:has(.console-panel) {
+  grid-template: "panel" minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.console-work:has(.console-panel) .console-rail,
+.console-work:has(.console-panel) .console-geo {
+  display: none;
+}
+
+.console-panel {
+  grid-area: panel;
   overflow-y: auto;
-  padding: 20px;
-  background: var(--surface-1);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
+  min-width: 0;
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  padding: clamp(16px, 2.5vw, 40px);
 }
 
-.console-trace-close {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-small);
-  cursor: pointer;
-}
-
-/* Narrow screens: rails become a bottom sheet */
-.console.is-narrow {
-  --rail-top: 148px;
-  --sheet-bottom: 80px;
-}
-
-.console.is-narrow .console-header {
-  grid-template-columns: 1fr auto auto 1fr;
-  column-gap: var(--space-2);
-  row-gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-}
-
-.console.is-narrow .console-header-middle {
-  display: contents;
-}
-
-.console.is-narrow .console-header > .site-menu-button {
-  grid-column: 1;
-  justify-self: start;
-}
-
-.console.is-narrow .console-header > .site-languages {
-  grid-column: 4;
-  grid-row: 1;
-  justify-self: end;
-}
-
-/* Logo and UN placard sit together in the middle of the top row. */
-.console.is-narrow .console-header-middle .site-mark {
-  grid-column: 2;
-  grid-row: 1;
-  min-width: var(--tap);
-  min-height: var(--tap);
-  justify-content: center;
-}
-
-.console.is-narrow .console-header-middle .site-placard {
-  grid-column: 3;
-  grid-row: 1;
-  align-self: center;
-}
-
-.console.is-narrow .console-header-middle .site-mark span {
-  display: none;
-}
-
-.console.is-narrow .console-modes {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  justify-content: space-between;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.console.is-narrow .console-modes a {
-  flex: 1 0 auto;
-  min-height: var(--tap);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding-inline: var(--space-2);
-}
-
-/* The smallest phones need a touch less room so all five tabs fit without scrolling. */
-@media (max-width: 399px) {
-  .console.is-narrow .console-modes a {
-    padding-inline: 6px;
-    font-size: 0.8125rem;
-  }
-}
-
-/* One full-width sheet at the bottom: the live rail, or the mode panel. */
-.console.is-narrow .console-rail,
-.console.is-narrow .console-panel {
-  top: auto;
-  bottom: var(--sheet-bottom);
-  inset-inline: 0;
-  width: auto;
-  height: var(--sheet, 46svh);
-  max-height: var(--sheet, 46svh);
-  border-radius: 16px 16px 0 0;
-  border-inline-width: 0;
-  border-bottom-width: 0;
-}
-
-.console.is-narrow .console-rail-end {
-  display: none;
-}
-
-.console.is-narrow .console-rail-start.is-collapsed {
-  height: auto;
-  max-height: none;
-}
-
-.console.is-narrow .console-rail-body {
+/* Each long view owns its scroll position. Reusing the section as the
+   scroller would open Alerts partway down after stepping through Replay. */
+.console-panel:has(.replay-view, .whatif-view) {
+  padding: 0;
+  overflow: visible;
   min-height: 0;
 }
 
-/* The ask pill leaves the bottom-right corner to the map credits. */
-.console.is-narrow .ask-pill {
-  left: 16px;
-  width: calc(100vw - 32px - 48px);
-  transform: none;
+.replay-view,
+.whatif-view {
+  height: 100%;
+  overflow-y: auto;
+  align-content: start;
+  padding: clamp(16px, 2.5vw, 40px);
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-faint) var(--surface-1);
 }
 
-.console.is-narrow .maplibregl-ctrl-bottom-right {
-  bottom: 21px;
+.replay-view {
+  padding-block: 0;
+}
+
+.replay-header {
+  padding-top: clamp(16px, 2.5vw, 40px);
+}
+
+.replay-body {
+  padding-bottom: 24px;
+}
+
+.replay-loading,
+.replay-error {
+  padding-block: 24px;
+}
+
+.console-work:has(.console-city, .console-empty) {
+  grid-template: "geo panel" minmax(0, 1fr) / minmax(0, 1fr) min(40%, 28rem);
+}
+
+.console-work:has(.console-city, .console-empty) .console-geo {
+  display: block;
+}
+
+.console-work:has(.console-city, .console-empty) .console-panel {
+  padding: var(--gutter);
+  overflow-y: auto;
+}
+
+.console-panel:has(.console-empty) {
+  align-self: center;
+}
+
+.console-empty .console-hint,
+.alert-text,
+.whatif-name,
+.whatif-metric dd {
+  font-size: var(--fs-body);
+}
+
+.alerts-panel,
+.alerts-panel + .iap-button-container {
+  max-width: 54rem;
+  margin-inline: auto;
+}
+
+.whatif-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 16px;
+}
+
+.whatif-card {
+  align-content: start;
+}
+
+.whatif-view h2,
+.trace-head h2 {
+  font-size: var(--fs-h3);
+}
+
+.whatif-header,
+.alerts-tab,
+.alert-copy,
+.whatif-metric dt,
+.whatif-subtitle,
+.whatif-status {
+  font-size: var(--fs-small);
+}
+
+.whatif-header,
+.whatif-metric,
+.alerts-tabs,
+.alert-card-head {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.whatif-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.whatif-launch,
+.alert-copy {
+  min-height: var(--tap);
+  align-self: end;
+}
+
+/* The trace is a modal. Keep the underlying console in place on close. */
+.console-trace {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  z-index: 50;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface-1);
+  padding: env(safe-area-inset-top) max(var(--gutter), (100% - 60rem) / 2) max(24px, env(safe-area-inset-bottom));
+}
+
+.console:has(.console-trace) > :is(.console-work, .console-header, .ask-pill) {
+  visibility: hidden;
+}
+
+.console-trace-close {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  width: 100%;
+  gap: 8px;
+  min-height: var(--tap);
+  margin-bottom: 12px;
+  padding-inline: 0;
+  background: var(--surface-1);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  font-size: var(--fs-small);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1220,8 +1351,8 @@ a.console-sub {
 
 .replay-eyebrow {
   margin: 0 0 var(--space-1);
-  font-size: var(--fs-label);
-  color: var(--text-faint);
+  font-size: var(--fs-small);
+  color: var(--text-muted);
 }
 
 .replay-header h2 {
@@ -1246,7 +1377,7 @@ a.console-sub {
 .replay-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
-  gap: 24px;
+  gap: clamp(16px, 3vw, 48px);
   align-items: start;
 }
 
@@ -1254,8 +1385,7 @@ a.console-sub {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: 56vh;
-  overflow-y: auto;
+  min-width: 0;
   border-inline-start: 1px solid var(--line);
 }
 
@@ -1267,7 +1397,8 @@ a.console-sub {
   content: "";
   position: absolute;
   inset-block-start: 22px;
-  inset-inline-start: -5px;
+  inset-inline-start: 4px;
+  pointer-events: none;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -1276,7 +1407,7 @@ a.console-sub {
 }
 
 .timeline-entry.is-past::before {
-  background: var(--text-faint);
+  background: var(--text-muted);
 }
 
 .timeline-entry.is-current::before {
@@ -1286,7 +1417,7 @@ a.console-sub {
 
 .timeline-select {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: minmax(0, 1fr) fit-content(52%);
   gap: 4px 12px;
   width: 100%;
   padding: 14px 16px;
@@ -1322,8 +1453,8 @@ a.console-sub {
 }
 
 .timeline-confidence {
-  justify-self: end;
-  font-size: var(--fs-label);
+  text-align: end;
+  font-size: var(--fs-small);
 }
 
 .timeline-text {
@@ -1335,7 +1466,7 @@ a.console-sub {
 .timeline-note {
   grid-column: 1 / -1;
   font-size: var(--fs-small);
-  color: var(--text-faint);
+  color: var(--text-muted);
 }
 
 .timeline-confidence--official {
@@ -1387,7 +1518,8 @@ a.console-sub {
 .replay-controls {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-2);
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .replay-controls button,
@@ -1419,7 +1551,7 @@ a.console-sub {
 
 .replay-run {
   min-height: var(--tap);
-  padding: 0 var(--space-4);
+  padding: 8px var(--space-4);
 }
 
 .replay-controls button:focus-visible,
@@ -1458,406 +1590,296 @@ a.console-sub {
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 900px) {
-  .replay-body {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .replay-bar > div {
     transition: none;
   }
 }
 
-/* The Guardian's tally, at the top of the incident panel. */
-.console-guard {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-  margin-top: var(--space-4);
-  padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-m);
-  background: var(--surface-2);
-}
-
-.console-guard > .icon {
-  flex: none;
-  color: var(--status-confirmed);
-}
-
-.console-guard-head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
-  margin: 0;
-  font-size: var(--fs-small);
-}
-
-.console-guard-head span {
-  color: var(--text-muted);
-}
-
-.console-caught {
-  margin: var(--space-1) 0 0;
-  font-size: var(--fs-small);
-  color: var(--text-muted);
-}
-
-.console-guard + section {
-  margin-top: 20px;
-}
-
-/* Let content, not the viewport, determine the layout inside each panel. */
-.console {
-  --rail-top: 84px;
-  --rail-bottom: 92px;
-}
-
-.console-header {
-  padding-inline: var(--space-4);
+/* The workspace is the timeline scroller. Playback stays alongside the
+   current event, or precedes the list when there is no room beside it. */
+.replay-side {
+  position: sticky;
+  top: 16px;
+  min-width: 0;
+  padding: 16px;
   background: var(--surface-0);
-}
-
-.console-header .site-mark {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.console-modes {
-  min-width: 0;
-}
-
-.console-modes a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-}
-
-.console-rail,
-.console-panel,
-.console-trace {
   border-radius: var(--radius-m);
-  overflow-wrap: anywhere;
 }
 
-.console-rail-head {
-  padding-block: var(--space-1);
-  background: var(--surface-2);
+.replay-source {
+  text-underline-offset: 3px;
+  font-weight: 500;
 }
 
-.console-rail-head h2 {
-  font-size: var(--fs-small);
-  letter-spacing: normal;
-  color: var(--text);
+.timeline-entry {
+  border-bottom: 1px solid var(--line);
 }
 
-.console-rail-count,
-.console .state-idle,
-.replay-eyebrow,
-.timeline-note {
-  color: var(--text-muted);
+.timeline-time {
+  font-weight: 600;
+  font-size: var(--fs-body);
 }
 
-.console-rail-toggle {
-  flex-shrink: 0;
-}
-
-.console-rail-body,
-.console-panel,
-.console-agents,
-.console-trace {
-  scrollbar-width: thin;
-  scrollbar-color: var(--text-faint) var(--surface-1);
-  overscroll-behavior: contain;
-}
-
-.console-report {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.console-report textarea {
-  min-height: clamp(92px, 14vh, 140px);
-}
-
-.console-agent {
-  gap: 2px 10px;
-  padding-block: 7px;
-  border-radius: 0;
-}
-
-.console-agent:disabled {
-  opacity: 1;
-}
-
-.console-agents li + li {
-  border-top: 1px solid var(--surface-2);
-}
-
-.console-panel {
-  container-type: inline-size;
-  background: var(--surface-1);
-}
-
-.console-trace {
-  box-shadow: none;
-}
-
-.console-trace-close {
-  min-height: var(--tap);
-}
-
-.replay-body,
-.replay-side,
-.replay-header > div,
-.console-city,
-.whatif-card,
-.alert-card {
-  min-width: 0;
-}
-
-.replay-controls,
-.alerts-tabs,
-.alert-card-head,
-.alert-card-tools,
-.whatif-header {
-  flex-wrap: wrap;
-}
-
-.replay-view,
-.replay-side,
-.whatif-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.timeline-select {
-  grid-template-columns: auto minmax(0, 1fr);
-}
-
-@container (max-width: 580px) {
-  .replay-body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
+@media (max-width: 70rem) {
+  .console-header {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 6px 10px;
+    padding: 6px 12px;
   }
 
-  .replay-header h2,
-  .console-city h2 {
+  .console-header-middle {
+    display: contents;
+  }
+
+  .console-header .site-mark {
+    justify-self: start;
+  }
+
+  .console-header .site-languages {
+    grid-area: 1 / 4;
+  }
+
+  .console-header .site-placard {
+    grid-area: 1 / 3;
+  }
+
+  .console-modes {
+    grid-column: 1 / -1;
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
+
+  .console-modes a {
+    flex: 1 0 auto;
+    padding-inline: 6px;
+    border-radius: var(--radius-s);
+  }
+
+  .console-work:not(:has(.console-panel)) {
+    grid-template: "geo geo" minmax(16rem, 40svh) "incident agents" auto / minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    overflow-y: auto;
+  }
+
+  .console-work .console-rail {
+    display: block;
+    width: auto;
+    min-height: auto;
+    writing-mode: horizontal-tb;
+    align-items: stretch;
+    border: 0;
+  }
+
+  .console-work .console-rail .console-rail-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    width: auto;
+    padding: 4px var(--gutter);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .console-rail-body,
+  .console-agents {
+    overflow: visible;
+  }
+
+  .console-rail-end {
+    border-inline-start: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 720px) {
+  .console-work:not(:has(.console-panel)) {
+    display: block;
+    scroll-padding-block: 56px 12px;
+  }
+
+  .console-work:not(:has(.console-panel)) .console-geo {
+    height: clamp(12rem, 33svh, 22rem);
+  }
+
+  .console-work:has(.console-city, .console-empty) {
+    overflow-y: auto;
+    grid-template: "geo" minmax(14rem, 1fr) "panel" auto / minmax(0, 1fr);
+  }
+
+  .console-work:has(.console-city, .console-empty) .console-panel {
+    overflow: visible;
+  }
+
+  .console-geo {
+    --camera-start: 0px;
+    --camera-end: 0px;
+    --camera-top: 148px;
+    --camera-bottom: calc(var(--sheet) + 96px);
+  }
+
+  .console-work:has(.console-rail-start.is-collapsed):not(:has(.console-panel)) .console-geo {
+    height: max(12rem, 50svh);
+  }
+
+  .console .ask-pill {
+    margin-block: 6px;
+    width: calc(100% - 20px);
+  }
+
+  .console-modes a {
+    padding-inline: 4px;
+  }
+
+  .console-header .site-mark span {
+    display: inline;
+  }
+
+  .console-header:has(.site-placard) .site-mark span {
+    display: none;
+  }
+}
+
+@media (max-width: 52rem) {
+  .replay-header h2 {
     font-size: var(--fs-lead);
   }
 
-  .replay-timeline {
-    max-height: min(32vh, 260px);
-  }
-}
-
-@container (max-width: 400px) {
-  .console-city .console-fact {
+  .replay-body {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
+    gap: 12px;
   }
 
-  .timeline-select {
-    padding-inline: 16px 8px;
-    font-size: var(--fs-small);
+  .replay-side {
+    grid-row: 1;
+    padding: 12px;
+    gap: 8px;
+    z-index: 1;
+    top: 0;
+  }
+
+  .replay-view {
+    gap: 12px;
   }
 
   .replay-controls {
-    gap: var(--space-1);
+    justify-content: space-evenly;
   }
 
   .replay-controls .replay-play {
     width: var(--tap);
   }
+
+  .timeline-entry {
+    scroll-margin-block-start: 12rem;
+  }
+
+  .timeline-select {
+    padding-inline: 20px 10px;
+  }
 }
 
-/* Allocate room for a readable center pane before the phone layout takes over. */
-@media (min-width: 721px) and (max-width: 1199px) {
-  .console {
-    --rail: clamp(224px, 25vw, 292px);
+@media (max-height: 32rem) {
+  .replay-side {
+    position: static;
   }
 
+  .timeline-entry {
+    scroll-margin-block-start: 0;
+  }
+}
+
+@media (max-width: 23rem) {
   .console-header {
-    gap: var(--space-2);
-    padding-inline: var(--space-2);
+    padding-inline: 8px;
+    column-gap: 4px;
   }
 
-  .console-header-middle {
-    gap: var(--space-2);
+  .console-header .site-placard {
+    padding-inline: 4px;
+  }
+
+  .console-header .site-mark span {
+    display: none;
   }
 
   .console-modes a {
-    padding-inline: var(--space-2);
-  }
-
-  .console-rail-start {
-    inset-inline-start: var(--space-2);
-  }
-
-  .console-rail-end {
-    inset-inline-end: var(--space-2);
-  }
-
-  .console-panel {
-    inset-inline: calc(var(--rail) + 16px);
-    padding: var(--space-3);
-  }
-
-  .console-agent,
-  .console-rail-head,
-  .console-rail-body {
-    padding-inline: var(--space-3);
+    flex-basis: 30%;
   }
 }
 
-@media (min-width: 721px) and (max-width: 959px) {
-  .console-header {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-
-  .console-header-middle {
-    justify-content: center;
-  }
-
-  .console-modes {
-    overflow-x: auto;
-  }
-
-  .console-modes a {
-    font-size: var(--fs-label);
-    padding-inline: 6px;
-  }
-
-  .console:has(.console-panel) .console-rail {
-    inset-inline: 8px auto;
-    width: 34%;
-    max-height: calc((100% - var(--rail-top) - var(--rail-bottom)) / 2 - 4px);
-  }
-
-  .console:has(.console-panel) .console-rail-end {
-    top: calc(50% + (var(--rail-top) - var(--rail-bottom)) / 2 + 4px);
-  }
-
-  .console-panel {
-    inset-inline: calc(34% + 16px) 8px;
-  }
-}
-
-@media (min-width: 721px) and (max-width: 959px) and (orientation: portrait) {
-  .console:not(:has(.console-panel)) .console-rail {
-    top: 56%;
-    width: calc(50% - 12px);
-  }
-}
-
-.console.is-narrow .console-rail,
-.console.is-narrow .console-panel {
-  border-radius: var(--radius-m);
-  border: 1px solid var(--line);
-  inset-inline: var(--space-2);
-}
-
-.console.is-narrow .console-panel {
-  padding: var(--space-3);
-}
-
-.console.is-narrow .console-rail-body {
-  padding: var(--space-3);
-}
-
-.console.is-narrow .console-modes a {
-  white-space: normal;
-  text-align: center;
-  line-height: 1.2;
-  flex: 1 1 auto;
-  padding-inline: 4px;
-}
-
-.console.is-narrow .ask-pill {
-  left: 8px;
-  width: calc(100% - 60px);
-}
-
-@media (max-height: 520px) {
+@media (max-height: 32rem) {
   .console {
-    --rail-top: 66px;
-    --rail-bottom: 68px;
+    min-height: 100dvh;
+    height: auto;
+    grid-template-rows: auto auto auto;
+  }
+
+  .console .console-work {
+    min-height: 60svh;
+    overflow: visible;
+  }
+
+  .console-work .console-rail {
+    width: 100%;
+    writing-mode: horizontal-tb;
+  }
+
+  .console-work:has(.console-panel) {
+    grid-template-rows: auto;
+  }
+
+  .console-work .console-panel,
+  .replay-view,
+  .whatif-view {
+    height: auto;
+    overflow: visible;
   }
 
   .console-header {
-    padding-block: var(--space-1);
+    position: static;
   }
 
-  .console .ask-pill {
-    bottom: var(--space-1);
-    padding-block: 2px;
-  }
-
-  .console.is-narrow {
-    --sheet-bottom: 62px;
-    --rail-top: 124px;
-  }
-
-  .console.is-narrow .console-rail,
-  .console.is-narrow .console-panel {
-    max-height: calc(100% - var(--rail-top) - var(--sheet-bottom));
-  }
-
-  .console.is-narrow .console-rail-start {
-    inset-inline-start: 48%;
-  }
-
-  .console.is-narrow .console-rail-start.is-collapsed {
-    max-height: none;
+  .console-rail-body,
+  .console-agents {
+    overflow: visible;
   }
 }
 
-.console-trace .trace-name {
-  white-space: normal;
-  overflow: visible;
+@media (max-width: 52rem) and (max-height: 46rem) {
+  .replay-side {
+    display: contents;
+  }
+
+  .replay-progress,
+  .replay-controls,
+  .replay-source-line,
+  .replay-run,
+  .replay-hint {
+    grid-column: 1;
+    order: -1;
+  }
+
+  .replay-controls {
+    position: sticky;
+    inset-block-start: 0;
+    background: var(--surface-1);
+    z-index: 2;
+    padding-block: 4px;
+  }
+
+  .timeline-entry {
+    scroll-margin-block-start: 3.5rem;
+  }
 }
 
-.console-trace .trace-row,
-.console .whatif-metrics {
-  min-width: 0;
+@media (max-height: 32rem) and (min-width: 721px) {
+  .console-work:not(:has(.console-panel)) {
+    grid-template: "geo geo" 58svh "incident agents" auto / minmax(0, 1fr) minmax(0, 1fr);
+  }
 }
 
-.console .whatif-metrics {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.console .maplibregl-ctrl-attrib-button {
-  padding: 0;
-  min-height: 0;
-}
-
-@media (max-width: 399px) {
-  .console.is-narrow .console-header {
-    grid-template-columns: auto auto auto minmax(0, 1fr);
-    gap: 6px;
-    padding-inline: var(--space-2);
-  }
-
-  .console-header .site-languages select {
-    padding-inline: 30px 24px;
-    font-size: var(--fs-label);
-  }
-
-  .console-header .site-languages .icon {
-    inset-inline-start: var(--space-2);
-  }
-
-  .console-header .site-languages .icon:last-child {
-    inset-inline: auto 8px;
-  }
-
-  .console-trace {
-    padding: var(--space-3);
-    inset-inline: var(--space-2);
-    width: auto;
-  }
-
-  .console-trace .trace-row {
-    column-gap: var(--space-2);
+@media (max-height: 32rem) and (max-width: 720px) {
+  .console-work:has(.console-city, .console-empty) {
+    grid-template-rows: 58svh auto;
   }
 }

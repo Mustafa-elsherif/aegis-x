@@ -120,7 +120,7 @@ body.no-scroll {
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: var(--fs-small);
+  font-size: var(--fs-body);
   cursor: pointer;
   outline: none;
 }
@@ -146,7 +146,7 @@ body.no-scroll {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 48px;
+  margin-bottom: 24px;
 }
 
 .site-menu-top button {
@@ -215,7 +215,7 @@ body.no-scroll {
 .site-pill {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: var(--tap);
   padding: 0 16px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -232,15 +232,13 @@ body.no-scroll {
   list-style: none;
   margin: 0 0 48px;
   padding: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   gap: 12px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
 }
 
 .site-menu-incidents li {
-  flex: 0 0 260px;
-  scroll-snap-align: start;
+  min-width: 0;
 }
 
 .site-menu-incidents a {
@@ -462,7 +460,7 @@ body.no-scroll {
 }
 
 .site-tile-media {
-  height: 240px;
+  min-height: 240px;
   border-radius: var(--radius-l);
   overflow: hidden;
   background: var(--surface-1);
@@ -498,12 +496,10 @@ body.no-scroll {
   padding: 2px 0;
   border-bottom: 1px solid var(--line);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-label);
   line-height: 1.4;
   color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .site-tile-note {
@@ -513,6 +509,7 @@ body.no-scroll {
 }
 
 .site-tile-figures {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 20px;
@@ -732,21 +729,17 @@ body.no-scroll {
 /* Ask AEGIS pill */
 
 .ask-pill {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
+  position: static;
+  margin: 0 auto 12px;
   z-index: 40;
-  transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 4px;
-  width: min(560px, calc(100vw - 32px));
+  width: min(42rem, calc(100% - 24px));
   padding: 6px;
   border: 1px solid var(--line);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-1) 92%, transparent);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 0.45);
+  border-radius: var(--radius-l);
+  background: var(--surface-1);
 }
 
 .ask-pill input {
@@ -900,7 +893,7 @@ body.no-scroll {
 }
 
 .ask-suggestions button {
-  min-height: 40px;
+  min-height: var(--tap);
   padding: 8px 16px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -1064,9 +1057,7 @@ body.no-scroll {
 }
 
 @media (max-width: 760px) {
-  .ask-pill {
-    bottom: var(--space-4);
-  }
+
 
   .ask-open {
     width: var(--tap);
@@ -1128,7 +1119,7 @@ body.no-scroll {
   }
 
   .site-tile-media {
-    height: 200px;
+    min-height: 200px;
   }
 
   .ask-heading {
@@ -1391,16 +1382,183 @@ body.no-scroll {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ask-pill input,
-  .ask-input input {
-    padding-inline: var(--space-2);
-    font-size: var(--fs-small);
-    text-overflow: ellipsis;
-  }
+
 
   .ask-input {
     margin-inline: 0;
     padding-inline: 0;
     gap: 0;
+  }
+}
+
+/* Preserve the single-line field and wrap its translated empty prompt
+   across the same grid cell. The input remains the entire hit target. */
+.ask-field {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ask-field > * {
+  grid-area: 1 / 1;
+}
+
+.ask-field input {
+  width: 100%;
+  align-self: stretch;
+  padding-inline: 12px;
+  font-size: var(--fs-body);
+}
+
+.ask-field input::placeholder {
+  color: transparent;
+}
+
+.ask-field span {
+  align-self: center;
+  padding: 6px 12px;
+  pointer-events: none;
+  color: var(--text-muted);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ask-field input:not(:placeholder-shown) + span {
+  visibility: hidden;
+}
+
+.ask-field input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.ask-icon,
+.ask-close,
+.ask-send {
+  padding: 0;
+}
+
+.ask-overlay,
+.site-menu {
+  height: 100dvh;
+  padding-block-start: max(8px, env(safe-area-inset-top));
+  padding-block-end: env(safe-area-inset-bottom);
+  overscroll-behavior: contain;
+}
+
+.ask-panel {
+  gap: 12px;
+}
+
+.ask-panel .ask-heading {
+  margin: 0;
+}
+
+.ask-line {
+  font-size: clamp(1rem, 2vw, var(--fs-lead));
+}
+
+.ask-log:empty {
+  margin: 0;
+}
+
+.ask-input input {
+  border-radius: var(--radius-m);
+}
+
+.ask-overlay {
+  scroll-padding-block: 5rem 8rem;
+}
+
+.site-menu-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-0);
+  padding-block: 4px;
+}
+
+.site-menu-columns {
+  padding-bottom: 32px;
+}
+
+.site-menu-columns a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+.site-hero-title,
+.site-hero-body {
+  text-wrap: balance;
+}
+
+@media (max-width: 760px) {
+  .site-languages select {
+    padding-inline: 30px 24px;
+  }
+
+  .site-languages .icon {
+    inset-inline-start: 6px;
+  }
+
+  .site-languages .icon:last-child {
+    inset-inline-start: auto;
+    inset-inline-end: 8px;
+  }
+
+  .ask-field span {
+    padding-inline: 8px;
+    font-size: var(--fs-small);
+  }
+
+  .ask-input {
+    padding-block: 8px;
+  }
+
+  .ask-panel {
+    padding-top: 0;
+  }
+}
+
+@media (max-height: 32rem) {
+  .site-header,
+  .site-menu-top,
+  .ask-top {
+    position: static;
+  }
+}
+
+/* Keep the home-page question field accessible without covering the page. */
+.site {
+  display: grid;
+  grid-template: "header" auto "reading" minmax(0, 1fr) "question" auto / minmax(0, 1fr);
+  min-height: 0;
+  height: 100dvh;
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+}
+
+.site-reading {
+  overflow-y: auto;
+}
+
+.site .ask-pill {
+  margin-block: 8px;
+}
+
+.site-footer {
+  padding-bottom: 32px;
+}
+
+@media (max-height: 32rem) {
+  .site {
+    display: block;
+    height: auto;
+  }
+
+  .site-reading {
+    overflow: visible;
   }
 }
