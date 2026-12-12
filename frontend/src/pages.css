@@ -409,3 +409,104 @@
 .page .site-action {
   color: var(--accent-ink);
 }
+
+/* Reading pages share the same measure and section rhythm in both directions. */
+.page,
+.page-head,
+.eval-section,
+.eval-metric,
+.about-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  gap: clamp(32px, 4vw, 48px);
+  overflow-wrap: anywhere;
+}
+
+.page-head {
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: clamp(14px, 2vw, 24px);
+  gap: var(--space-3);
+}
+
+.page-head h1 {
+  line-height: var(--lh-tight);
+  text-wrap: balance;
+}
+
+.page-shell-main {
+  padding-block-start: clamp(24px, 4vw, 56px);
+}
+
+.page-intro {
+  font-size: clamp(1rem, 1.5vw, var(--fs-lead));
+}
+
+.about-section h2 {
+  margin-bottom: var(--space-4);
+}
+
+.about-list > div,
+.eval-metric-head > *,
+.about-loop li {
+  min-width: 0;
+}
+
+.eval-section {
+  gap: var(--space-4);
+}
+
+.eval-metric {
+  gap: var(--space-2);
+  padding: clamp(14px, 1.6vw, 22px);
+  border-radius: var(--radius-s);
+}
+
+.eval-meta,
+.eval-metric-head {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.eval-measured {
+  font-size: var(--fs-lead);
+}
+
+.eval-target {
+  color: var(--text-muted);
+}
+
+.eval-status {
+  white-space: normal;
+  border: 0;
+  padding: 0;
+  line-height: var(--lh-body);
+}
+
+.eval-table-wrap,
+.about-table-wrap {
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+}
+
+.about-table {
+  min-width: min(36rem, 145vw);
+  overflow-wrap: normal;
+}
+
+@media (max-width: 640px) {
+  .page-shell-main {
+    padding-inline: var(--space-4);
+  }
+
+  .about-list.is-compact,
+  .about-list > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .eval-table th,
+  .eval-table td {
+    padding: var(--space-3);
+  }
+}
