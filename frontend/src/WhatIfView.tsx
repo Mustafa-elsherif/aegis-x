@@ -33,42 +33,102 @@ export function WhatIfView({ baseline, scenarios, onLaunch, status, lang, t }: W
     onLaunch(plan.intervention);
   };
 
+  const result = chosen && (
+    <div className="whatif-result" role="status">
+      <h3>
+        {t.whatIfOutcome}: {name(chosen)}
+      </h3>
+      {status && <p className="whatif-status">{status}</p>}
+      <p className="whatif-subtitle">{t.whatIfDelta}</p>
+      <dl className="whatif-metrics">
+        <div className="whatif-metric">
+          <dt>{t.vehiclesInRed}</dt>
+          <dd dir="ltr">
+            {formatNumber(chosen.vehicles_entering_red, lang)}{" "}
+            <span className="whatif-delta" dir="auto">
+              {delta(chosen.vehicles_entering_red, baseline.vehicles_entering_red)}
+            </span>
+          </dd>
+        </div>
+        <div className="whatif-metric">
+          <dt>{t.populationInOrange}</dt>
+          <dd dir="ltr">
+            {formatNumber(chosen.population_in_orange_low, lang)}–{formatNumber(chosen.population_in_orange_high, lang)}{" "}
+            <span className="whatif-delta" dir="auto">
+              {delta(chosen.population_in_orange_high, baseline.population_in_orange_high)}
+            </span>
+          </dd>
+        </div>
+        <div className="whatif-metric">
+          <dt>{t.minutesToCare}</dt>
+          <dd dir="ltr">
+            {formatNumber(chosen.minutes_to_definitive_care, lang, 1)}{" "}
+            <span className="whatif-delta" dir="auto">
+              {delta(chosen.minutes_to_definitive_care, baseline.minutes_to_definitive_care, 1)}
+            </span>
+          </dd>
+        </div>
+        <div className="whatif-metric">
+          <dt>{t.secondaryTransfers}</dt>
+          <dd dir="ltr">
+            {formatNumber(chosen.secondary_transfers, lang)}{" "}
+            <span className="whatif-delta" dir="auto">
+              {delta(chosen.secondary_transfers, baseline.secondary_transfers)}
+            </span>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+
   return (
     <section className="whatif-view">
       <h2>{t.whatIfTitle}</h2>
       <p className="whatif-subtitle">{t.whatIfSubtitle}</p>
 
       <div className="whatif-grid">
-        {allPlans.map((plan) => (
+        <div className="whatif-columns" aria-hidden="true">
+          <span>{t.rank}</span>
+          <span>{t.score}</span>
+          <span>{t.vehiclesInRed}</span>
+          <span>{t.populationInOrange}</span>
+          <span>{t.minutesToCare}</span>
+          <span>{t.secondaryTransfers}</span>
+        </div>
+        {allPlans.map((plan, index) => (
           <div
-            key={plan.intervention}
+            key={index === 0 ? "reference" : plan.intervention}
             className={`whatif-card ${plan.rank === 1 ? "whatif-card--best" : ""} ${
               plan.intervention === picked ? "is-selected" : ""
             }`}
           >
             <div className="whatif-header">
-              <span className="whatif-rank">{t.rank} {formatNumber(plan.rank, lang)}</span>
-              <span className="whatif-score">{t.score}: {formatNumber(plan.score, lang, 1)}</span>
+              <span className="whatif-rank">
+                {index === 0 && `${t.whatIfReference} · `}{t.rank} {formatNumber(plan.rank, lang)}
+              </span>
+              <h3 className="whatif-name">{name(plan)}</h3>
             </div>
-
-            <h3 className="whatif-name">{name(plan)}</h3>
+            <span className="whatif-score">
+              <span>{t.score} </span>
+              <bdi>{formatNumber(plan.score, lang, 1)}</bdi>
+            </span>
 
             <dl className="whatif-metrics">
               <div className="whatif-metric">
                 <dt>{t.vehiclesInRed}</dt>
-                <dd>{formatNumber(plan.vehicles_entering_red, lang)}</dd>
+                <dd dir="ltr">{formatNumber(plan.vehicles_entering_red, lang)}</dd>
               </div>
               <div className="whatif-metric">
                 <dt>{t.populationInOrange}</dt>
-                <dd>{formatNumber(plan.population_in_orange_low, lang)}–{formatNumber(plan.population_in_orange_high, lang)}</dd>
+                <dd dir="ltr">{formatNumber(plan.population_in_orange_low, lang)}–{formatNumber(plan.population_in_orange_high, lang)}</dd>
               </div>
               <div className="whatif-metric">
                 <dt>{t.minutesToCare}</dt>
-                <dd>{formatNumber(plan.minutes_to_definitive_care, lang, 1)}</dd>
+                <dd dir="ltr">{formatNumber(plan.minutes_to_definitive_care, lang, 1)}</dd>
               </div>
               <div className="whatif-metric">
                 <dt>{t.secondaryTransfers}</dt>
-                <dd>{formatNumber(plan.secondary_transfers, lang)}</dd>
+                <dd dir="ltr">{formatNumber(plan.secondary_transfers, lang)}</dd>
               </div>
             </dl>
 
@@ -81,57 +141,10 @@ export function WhatIfView({ baseline, scenarios, onLaunch, status, lang, t }: W
                 {plan.rank === 1 ? t.selectThisPlan : t.launchWhatIf}
               </button>
             )}
+            {plan.intervention === picked && result}
           </div>
         ))}
       </div>
-
-      {chosen && (
-        <div className="whatif-result" role="status">
-          <h3>
-            {t.whatIfOutcome}: {name(chosen)}
-          </h3>
-          <p className="whatif-subtitle">{t.whatIfDelta}</p>
-          <dl className="whatif-metrics">
-            <div className="whatif-metric">
-              <dt>{t.vehiclesInRed}</dt>
-              <dd>
-                {formatNumber(chosen.vehicles_entering_red, lang)}{" "}
-                <span className="whatif-delta">
-                  {delta(chosen.vehicles_entering_red, baseline.vehicles_entering_red)}
-                </span>
-              </dd>
-            </div>
-            <div className="whatif-metric">
-              <dt>{t.populationInOrange}</dt>
-              <dd>
-                {formatNumber(chosen.population_in_orange_low, lang)}–{formatNumber(chosen.population_in_orange_high, lang)}{" "}
-                <span className="whatif-delta">
-                  {delta(chosen.population_in_orange_high, baseline.population_in_orange_high)}
-                </span>
-              </dd>
-            </div>
-            <div className="whatif-metric">
-              <dt>{t.minutesToCare}</dt>
-              <dd>
-                {formatNumber(chosen.minutes_to_definitive_care, lang, 1)}{" "}
-                <span className="whatif-delta">
-                  {delta(chosen.minutes_to_definitive_care, baseline.minutes_to_definitive_care, 1)}
-                </span>
-              </dd>
-            </div>
-            <div className="whatif-metric">
-              <dt>{t.secondaryTransfers}</dt>
-              <dd>
-                {formatNumber(chosen.secondary_transfers, lang)}{" "}
-                <span className="whatif-delta">
-                  {delta(chosen.secondary_transfers, baseline.secondary_transfers)}
-                </span>
-              </dd>
-            </div>
-          </dl>
-          {status && <p className="whatif-status">{status}</p>}
-        </div>
-      )}
     </section>
   );
 }

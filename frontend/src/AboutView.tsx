@@ -54,7 +54,7 @@ export function AboutView({ t, lang }: { t: Strings; lang: Lang }) {
 
       <section className="about-section" aria-labelledby="about-classes">
         <h2 id="about-classes">{p.classesTitle}</h2>
-        <div className="about-table-wrap">
+        <div className="about-table-wrap" role="region" aria-labelledby="about-classes" tabIndex={0}>
           <table className="about-table">
             <thead>
               <tr>

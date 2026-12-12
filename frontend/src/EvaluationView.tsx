@@ -588,7 +588,7 @@ export function EvaluationView({ t, lang }: { t: Strings; lang: Lang }) {
 
           <section className="eval-section" aria-labelledby="eval-cases">
             <h2 id="eval-cases">{c.casesTitle}</h2>
-            <div className="eval-table-wrap">
+            <div className="eval-table-wrap" role="region" aria-labelledby="eval-cases" tabIndex={0}>
               <table className="eval-table">
                 <thead>
                   <tr>
@@ -612,7 +612,7 @@ export function EvaluationView({ t, lang }: { t: Strings; lang: Lang }) {
                       <tr key={r.incident_id}>
                         <th scope="row">{c.incidents[r.incident_id] ?? r.incident_title}</th>
                         <td className="num">{c.seconds(formatNumber(r.total_latency_s, lang, 1))}</td>
-                        <td className="num">
+                        <td className="num" dir="ltr">
                           {num(g.filter((s) => s === "pass").length)} / {num(g.length)}
                         </td>
                         <td>{className(r.expected_class)}</td>

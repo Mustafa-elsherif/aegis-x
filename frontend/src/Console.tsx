@@ -501,14 +501,14 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
           className="console-rail-toggle"
           onClick={() => setStartOpen((o) => !o)}
           aria-expanded={startOpen}
-          aria-label={startOpen ? c.collapse : c.expand}
+          aria-label={`${c.incidentRail} · ${startOpen ? c.collapse : c.expand}`}
           title={startOpen ? c.collapse : c.expand}
         >
           <IconChevron />
         </button>
       </div>
       {startOpen && (
-        <div className="console-rail-body">
+        <div className="console-rail-body" tabIndex={0} role="region" aria-label={c.incidentRail}>
           {!hasRun ? (
             <form className="console-report" onSubmit={submit} ref={reportForm}>
               <label htmlFor="console-report-text">{c.report}</label>
@@ -580,9 +580,11 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
 ${heard}` : heard))}
               />
               <p className="console-hint">
-                {picked
-                  ? `${c.pinSet} ${formatNumber(picked.lat, lang, 4)}, ${formatNumber(picked.lon, lang, 4)}`
-                  : c.pinNone}
+                {picked ? (
+                  <>
+                    {c.pinSet} <bdi dir="ltr">{formatNumber(picked.lat, lang, 4)}, {formatNumber(picked.lon, lang, 4)}</bdi>
+                  </>
+                ) : c.pinNone}
               </p>
               <button type="submit" className="console-start" disabled={!twinReady || submitting || !text.trim()}>
                 {submitting ? t.starting : t.start}
@@ -614,14 +616,14 @@ ${heard}` : heard))}
           className="console-rail-toggle"
           onClick={() => setEndOpen((o) => !o)}
           aria-expanded={endOpen}
-          aria-label={endOpen ? c.collapse : c.expand}
+          aria-label={`${c.agentRail} · ${endOpen ? c.collapse : c.expand}`}
           title={endOpen ? c.collapse : c.expand}
         >
           <IconChevron />
         </button>
       </div>
       {endOpen && (
-        <ol className={`console-agents${settled ? " is-settled" : ""}`}>
+        <ol aria-label={c.agentRail} className={`console-agents${settled ? " is-settled" : ""}`}>
           {agents.map((a, i) => (
             <li key={a.sign} style={{ "--i": i } as CSSProperties}>
               <button
@@ -635,7 +637,7 @@ ${heard}` : heard))}
                 <span className={`console-agent-dot state-${a.state}`} aria-hidden="true" />
                 <span className="console-agent-name">{c.agents[a.sign][0]}</span>
                 <span className={`console-agent-state state-${a.state}`}>{c.state[a.state]}</span>
-                <span className="console-agent-action">{a.action || c.agents[a.sign][1]}</span>
+                <span className="console-agent-action"><bdi>{a.action || c.agents[a.sign][1]}</bdi></span>
               </button>
             </li>
           ))}
@@ -646,7 +648,7 @@ ${heard}` : heard))}
 
   const modePanel =
     mode === "live" ? null : (
-      <section className="console-panel" aria-label={modeLabel(mode, c, site)}>
+      <section className="console-panel" tabIndex={0} aria-label={modeLabel(mode, c, site)}>
         {mode === "replay" && (
           <ReplayView
             incidentId={incident ?? "warraq-2026"}
@@ -675,6 +677,7 @@ ${heard}` : heard))}
             />
           ) : (
             <div className="console-empty">
+              <h2>{modeLabel(mode, c, site)}</h2>
               <p className="console-hint">{c.whatIfWaiting}</p>
               {!runId && (
                 <a className="console-empty-cta" href="#/console/replay">
@@ -770,6 +773,7 @@ ${heard}` : heard))}
             </>
           ) : (
             <div className="console-empty">
+              <h2>{modeLabel(mode, c, site)}</h2>
               <p className="console-hint">{c.alertsWaiting}</p>
               {!runId && (
                 <a className="console-empty-cta" href="#/console/replay">
@@ -798,6 +802,7 @@ ${heard}` : heard))}
         <button
           type="button"
           className="site-menu-button"
+          aria-label={site.menu}
           onClick={() => setMenuOpen(true)}
           aria-expanded={menuOpen}
           aria-controls="site-menu"
@@ -854,7 +859,7 @@ ${heard}` : heard))}
             route={routes.some((r) => r.path.length > 1)}
             smoke={state.conditions != null}
             compact={narrow}
-            style={{ top: 10, insetInlineStart: 10 }}
+            style={{ insetInlineStart: 10 }}
           />
         </div>
         {(!narrow || mode === "live") && incidentRail}

@@ -187,7 +187,7 @@ export function ReplayView({ incidentId, lang, onClose, onReplayAtTime }: Replay
                 aria-current={i === index ? "step" : undefined}
               >
                 <button type="button" className="timeline-select" onClick={() => go(i)}>
-                  <span className="timeline-time">{timeLabel(entry.time, incident.date, lang)}</span>
+                  <span className="timeline-time" dir="auto">{timeLabel(entry.time, incident.date, lang)}</span>
                   <span className={`timeline-confidence timeline-confidence--${entry.confidence}`}>
                     {confidenceLabel(entry.confidence)}
                   </span>
@@ -244,6 +244,10 @@ export function ReplayView({ incidentId, lang, onClose, onReplayAtTime }: Replay
 
             {current && (
               <>
+                <div className="replay-current" aria-hidden="true">
+                  <strong>{timeLabel(current.time, incident.date, lang)}</strong>
+                  <p>{shownFact(current)}</p>
+                </div>
                 <p className="replay-source-line">
                   <span>{t.source}</span>{" "}
                   <a className="replay-source" href={current.source_url} target="_blank" rel="noreferrer" dir="ltr">

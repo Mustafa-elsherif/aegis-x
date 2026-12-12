@@ -154,6 +154,7 @@ function PageShell({ lang, setLang, view }: { lang: Lang; setLang: (l: Lang) => 
         <button
           type="button"
           className="site-menu-button"
+          aria-label={site.menu}
           onClick={() => setMenuOpen(true)}
           aria-expanded={menuOpen}
           aria-controls="site-menu"

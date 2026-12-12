@@ -20,10 +20,11 @@
 }
 
 .page {
-  max-width: 1120px;
+  max-width: 88rem;
   margin: 0 auto;
   display: grid;
-  gap: 56px;
+  gap: clamp(32px, 4vw, 48px);
+  overflow-wrap: anywhere;
 }
 
 .page-head {
@@ -97,25 +98,24 @@
   color: var(--text-muted);
 }
 
-/* Metric cards: a coloured edge and a status word, never a glyph */
+/* Group measurements by target, with the status beside its label. */
 
 .eval-metrics {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0 28px;
+  border-bottom: 1px solid var(--line);
 }
 
 .eval-metric {
   display: grid;
   align-content: start;
-  gap: 12px;
-  padding: 24px;
-  background: var(--surface-1);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-m);
+  gap: var(--space-2);
+  border-top: 1px solid var(--line);
+  padding-block: var(--space-4);
 }
 
 .eval-metric-head {
@@ -127,10 +127,10 @@
 
 .eval-metric h3 {
   margin: 0;
-  font-size: var(--fs-small);
+  font-size: var(--fs-body);
   font-weight: 500;
   line-height: 1.5;
-  color: var(--text-muted);
+  color: var(--text);
 }
 
 .eval-measured {
@@ -235,7 +235,7 @@
 }
 
 .about-list dt {
-  font-size: var(--fs-small);
+  font-size: var(--fs-ui);
   padding-top: 2px;
 }
 
@@ -269,6 +269,24 @@
 }
 
 .about-section {
+  border-top: 1px solid var(--line);
+  padding-block-start: var(--space-5);
+}
+
+@media (min-width: 72rem) {
+  .page:has(.about-section) {
+    max-width: 78rem;
+  }
+
+  .about-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    column-gap: var(--space-6);
+  }
+
+  .about-section > :not(h2) {
+    grid-column: 2;
+  }
 }
 
 .about-section h2 {
@@ -290,7 +308,7 @@
 }
 
 .about-list.is-compact dd {
-  font-size: var(--fs-small);
+  font-size: var(--fs-ui);
   line-height: 1.5;
 }
 
@@ -323,10 +341,9 @@
 
 .about-loop li {
   counter-increment: phase;
-  padding: 8px 16px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-size: var(--fs-small);
+  padding: 8px 0;
+  margin-inline-end: var(--space-4);
+  font-size: var(--fs-body);
 }
 
 .about-loop li::before {
@@ -419,11 +436,6 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.page {
-  gap: clamp(32px, 4vw, 48px);
-  overflow-wrap: anywhere;
-}
-
 .page-head {
   border-inline-start: 3px solid var(--accent);
   padding-inline-start: clamp(14px, 2vw, 24px);
@@ -457,12 +469,6 @@
   gap: var(--space-4);
 }
 
-.eval-metric {
-  gap: var(--space-2);
-  padding: clamp(14px, 1.6vw, 22px);
-  border-radius: var(--radius-s);
-}
-
 .eval-meta,
 .eval-metric-head {
   flex-wrap: wrap;
@@ -470,7 +476,8 @@
 }
 
 .eval-measured {
-  font-size: var(--fs-lead);
+  font-size: 1.125rem;
+  font-weight: 500;
 }
 
 .eval-target {

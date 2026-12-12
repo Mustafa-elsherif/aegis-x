@@ -6,7 +6,7 @@ const ar = {
   twinLoading: "جاري تحميل خريطة القاهرة",
   modelsLive: "النموذج اللغوي متصل",
   modelsCached: "بدون نموذج لغوي: الردود المحفوظة فقط",
-  reportPlaceholder: "اكتب البلاغ كما وصل: المكان، ماذا يحدث، المادة، عدد المصابين",
+  reportPlaceholder: "سجّل البلاغ كما ورد، مع ذكر المكان وما حدث والمادة وعدد المصابين.",
   pinSet: "المكان محدد على الخريطة",
   replay: "إعادة تشغيل حادث سابق",
   start: "ابدأ التحليل",
@@ -81,8 +81,9 @@ const ar = {
   language: "English",
 
   // What-If Engine
-  whatIfTitle: "محرك السيناريوهات",
-  whatIfSubtitle: "مقارنة الخطط التدخلية وتأثيرها على الأذى",
+  whatIfReference: "المرجع",
+  whatIfTitle: "مقارنة خطط الاستجابة",
+  whatIfSubtitle: "قارن الأضرار المتوقعة لكل خطة بما قد يحدث دون تدخّل.",
   rank: "الترتيب",
   score: "النتيجة",
   baseline: "الأساس (بدون تدخل)",
@@ -96,7 +97,7 @@ const ar = {
   },
   vehiclesInRed: "مركبات تدخل المنطقة الحمراء",
   populationInOrange: "سكان المنطقة البرتقالية",
-  minutesToCare: "دقائق للرعاية النهائية",
+  minutesToCare: "الوقت حتى الرعاية النهائية بالدقائق",
   secondaryTransfers: "نقلات ثانوية",
   selectThisPlan: "اختيار هذه الخطة",
   launchWhatIf: "تشغيل السيناريو",
@@ -133,7 +134,7 @@ const ar = {
 
   // Alerts Panel
   alertsTitle: "التنبيهات",
-  commanderBrief: "إحاطة القائد",
+  commanderBrief: "موجز قائد الحادث",
   publicAlerts: "تنبيهات الجمهور",
   characters: "حرف",
   smsParts: "أجزاء الرسالة",
@@ -141,7 +142,7 @@ const ar = {
   alertCopied: "تم النسخ",
 
   // Replay Mode
-  replayTitle: "إعادة تشغيل الحادث",
+  replayTitle: "التسلسل الزمني للحادث",
   replaySubtitle: "جدول زمني دقيق للدقيقة مقابل السجلات العامة",
   timelineLabel: "الجدول الزمني",
   loading: "جاري تحميل الجدول الزمني...",
@@ -206,7 +207,7 @@ const en: Strings = {
   twinLoading: "Loading the Cairo map",
   modelsLive: "Language model connected",
   modelsCached: "No language model: saved answers only",
-  reportPlaceholder: "Write the report as received: place, what is happening, substance, injured",
+  reportPlaceholder: "Enter the report as received, including location, events, substance and injuries.",
   pinSet: "Location marked on the map",
   replay: "Replay a past incident",
   start: "Start analysis",
@@ -281,8 +282,9 @@ const en: Strings = {
   language: "Français",
 
   // What-If Engine
-  whatIfTitle: "What-If Engine",
-  whatIfSubtitle: "Compare intervention plans and their impact on harm",
+  whatIfReference: "Reference",
+  whatIfTitle: "Compare response plans",
+  whatIfSubtitle: "Compare the estimated harm under each plan with the baseline of no intervention.",
   rank: "Rank",
   score: "Score",
   baseline: "Baseline (no intervention)",
@@ -333,15 +335,15 @@ const en: Strings = {
 
   // Alerts Panel
   alertsTitle: "Alerts",
-  commanderBrief: "Commander Brief",
-  publicAlerts: "Public Alerts",
+  commanderBrief: "Commander brief",
+  publicAlerts: "Public alerts",
   characters: "chars",
   smsParts: "SMS parts",
   alertCopy: "Copy",
   alertCopied: "Copied",
 
   // Replay Mode
-  replayTitle: "Incident Replay",
+  replayTitle: "Incident timeline",
   replaySubtitle: "Minute-by-minute timeline against public records",
   timelineLabel: "Timeline",
   loading: "Loading timeline...",
@@ -404,7 +406,7 @@ const fr: Strings = {
   twinLoading: "Chargement de la carte du Caire",
   modelsLive: "Modèle de langue connecté",
   modelsCached: "Pas de modèle de langue : réponses sauvegardées uniquement",
-  reportPlaceholder: "Écrivez le signalement tel que reçu : lieu, ce qui se passe, substance, blessés",
+  reportPlaceholder: "Notez le signalement tel que reçu, avec le lieu, les faits, la substance et les blessés.",
   pinSet: "Lieu marqué sur la carte",
   replay: "Rejouer un incident passé",
   start: "Démarrer l'analyse",
@@ -480,7 +482,7 @@ const fr: Strings = {
 
   // Alerts Panel
   alertsTitle: "Alertes",
-  commanderBrief: "Briefing commandant",
+  commanderBrief: "Compte rendu pour le commandant",
   publicAlerts: "Alertes publiques",
   characters: "caractères",
   smsParts: "Segments SMS",
@@ -488,8 +490,9 @@ const fr: Strings = {
   alertCopied: "Copié",
 
   // What-If Engine
-  whatIfTitle: "Moteur de scénarios",
-  whatIfSubtitle: "Comparer les plans d'intervention et leur impact sur les dommages",
+  whatIfReference: "Référence",
+  whatIfTitle: "Comparer les plans d’intervention",
+  whatIfSubtitle: "Comparez les dommages estimés pour chaque plan avec ceux prévus sans intervention.",
   rank: "Rang",
   score: "Score",
   baseline: "Base (sans intervention)",
@@ -539,7 +542,7 @@ const fr: Strings = {
   traceEmpty: "Pas encore de données de suivi",
 
   // Replay Mode
-  replayTitle: "Relecture d'incident",
+  replayTitle: "Chronologie de l’incident",
   replaySubtitle: "Chronologie minute par minute contre les enregistrements publics",
   timelineLabel: "Chronologie",
   loading: "Chargement de la chronologie...",
@@ -602,7 +605,7 @@ const de: Strings = {
   twinLoading: "Karte von Kairo wird geladen",
   modelsLive: "Sprachmodell verbunden",
   modelsCached: "Kein Sprachmodell: nur gespeicherte Antworten",
-  reportPlaceholder: "Schreiben Sie den Notruf wie empfangen: Ort, was passiert, Stoff, Verletzte",
+  reportPlaceholder: "Meldung im Wortlaut mit Ort, Geschehen, Stoff und Verletzten eingeben.",
   pinSet: "Ort auf der Karte markiert",
   replay: "Vergangenen Einsatz wiederholen",
   start: "Analyse starten",
@@ -678,7 +681,7 @@ const de: Strings = {
 
   // Alerts Panel
   alertsTitle: "Warnungen",
-  commanderBrief: "Einsatzleiterbrief",
+  commanderBrief: "Lagebild für die Einsatzleitung",
   publicAlerts: "Öffentliche Warnungen",
   characters: "Zeichen",
   smsParts: "SMS-Teile",
@@ -686,7 +689,7 @@ const de: Strings = {
   alertCopied: "Kopiert",
 
   // Replay Mode
-  replayTitle: "Einsatz-Wiedergabe",
+  replayTitle: "Einsatzverlauf",
   replaySubtitle: "Minuten-genauer Zeitstrahl gegen öffentliche Aufzeichnungen",
   timelineLabel: "Zeitstrahl",
   loading: "Lade Zeitstrahl...",
@@ -719,8 +722,9 @@ const de: Strings = {
   replayNoClock: "Die Quelle nennt für diesen Eintrag keine Uhrzeit, daher ist ein Start ab hier nicht möglich.",
 
   // What-If Engine
-  whatIfTitle: "Szenarien-Engine",
-  whatIfSubtitle: "Interventionspläne und ihre Auswirkungen auf Schäden vergleichen",
+  whatIfReference: "Referenz",
+  whatIfTitle: "Einsatzpläne vergleichen",
+  whatIfSubtitle: "Vergleichen Sie die geschätzten Schäden für jeden Plan mit der Situation ohne Eingriff.",
   rank: "Rang",
   score: "Wertung",
   baseline: "Basis (kein Eingreifen)",
@@ -800,7 +804,7 @@ const it: Strings = {
   twinLoading: "Caricamento mappa del Cairo",
   modelsLive: "Modello linguistico connesso",
   modelsCached: "Nessun modello linguistico: solo risposte salvate",
-  reportPlaceholder: "Scrivi la segnalazione come ricevuta: luogo, cosa succede, sostanza, feriti",
+  reportPlaceholder: "Riporta la segnalazione ricevuta, inclusi luogo, evento, sostanza e feriti.",
   pinSet: "Posizione segnata sulla mappa",
   replay: "Riproduci un incidente passato",
   start: "Avvia analisi",
@@ -876,7 +880,7 @@ const it: Strings = {
 
   // Alerts Panel
   alertsTitle: "Avvisi",
-  commanderBrief: "Briefing comandante",
+  commanderBrief: "Riepilogo per il comandante",
   publicAlerts: "Avvisi pubblici",
   characters: "caratteri",
   smsParts: "Segmenti SMS",
@@ -884,7 +888,7 @@ const it: Strings = {
   alertCopied: "Copiato",
 
   // Replay Mode
-  replayTitle: "Riplay dell'incidente",
+  replayTitle: "Cronologia dell’incidente",
   replaySubtitle: "Cronologia minuto per minuto contro i registri pubblici",
   timelineLabel: "Cronologia",
   loading: "Caricamento cronologia...",
@@ -896,7 +900,7 @@ const it: Strings = {
   pause: "Pausa",
   next: "Successivo",
   last: "Ultimo",
-  replayFromHere: "Riplay da qui",
+  replayFromHere: "Riproduci da qui",
   currentEntry: "Voce corrente",
   time: "Ora",
   confidence: "Confidenza",
@@ -917,8 +921,9 @@ const it: Strings = {
   replayNoClock: "La fonte non indica un orario per questa voce, quindi non è possibile ripartire da qui.",
 
   // What-If Engine
-  whatIfTitle: "Motore degli scenari",
-  whatIfSubtitle: "Confronta i piani di intervento e il loro impatto sui danni",
+  whatIfReference: "Riferimento",
+  whatIfTitle: "Confronta i piani di intervento",
+  whatIfSubtitle: "Confronta i danni stimati per ogni piano con quelli previsti senza intervento.",
   rank: "Classifica",
   score: "Punteggio",
   baseline: "Base (senza intervento)",

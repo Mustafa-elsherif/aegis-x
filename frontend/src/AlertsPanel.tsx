@@ -43,7 +43,7 @@ function PublicAlert({ alert, t }: { alert: AlertMessage; t: Strings }) {
   return (
     <article className="alert-card">
       <header className="alert-card-head">
-        <span className="console-chip alert-channel">{alert.channel.toUpperCase()}</span>
+        <span className="alert-channel" dir="ltr">{alert.channel.toUpperCase()}</span>
         <span className="alert-meta" dir="ltr">
           {sms
             ? `${sms.encoding} · ${sms.units} / ${sms.encoding === "GSM-7" ? 160 : 70}`
@@ -97,56 +97,67 @@ export function AlertsPanel({ comms, lang, t }: AlertsPanelProps) {
     <section className="alerts-panel" aria-labelledby="alerts-title">
       <h2 id="alerts-title">{t.alertsTitle}</h2>
 
-      <h3>{t.commanderBrief}</h3>
-      {brief && (
-        <article className="alert-card">
-          <header className="alert-card-head">
-            <span className="alert-subject" dir="auto">
-              {withoutIds(brief.subject ?? "")}
-            </span>
-            <CopyButton text={brief.body} t={t} />
-          </header>
-          <pre className="alert-text" dir="auto">
-            {withoutIds(brief.body)}
-          </pre>
-        </article>
-      )}
-
-      <h3>{t.publicAlerts}</h3>
-      {langs.length > 1 && (
-      <div className="alerts-tabs" role="tablist" aria-label={t.publicAlerts} onKeyDown={onKey}>
-        {langs.map((code, i) => (
-          <button
-            key={code}
-            ref={(el) => {
-              tabs.current[i] = el;
-            }}
-            type="button"
-            role="tab"
-            id={`alerts-tab-${code}`}
-            aria-selected={code === active}
-            aria-controls={`alerts-panel-${code}`}
-            tabIndex={code === active ? 0 : -1}
-            className="alerts-tab"
-            onClick={() => setChosen(code)}
-          >
-            {LANGUAGE_NAMES[code] ?? code}
-          </button>
-        ))}
+      <div className="alerts-brief">
+        <h3>{t.commanderBrief}</h3>
+        {brief && (
+          <article className="alert-card">
+            <header className="alert-card-head">
+              <span className="alert-subject" dir="auto">
+                {withoutIds(brief.subject ?? "")}
+              </span>
+              <CopyButton text={brief.body} t={t} />
+            </header>
+            <div className="alert-text" lang={brief.lang} dir={brief.lang.startsWith("ar") ? "rtl" : "ltr"}>
+              {/* Style existing line breaks only. CopyButton receives the untouched body. */}
+              {withoutIds(brief.body).split(/(\n+)/).map((line, i) =>
+                line.startsWith("\n") ? line : (
+                  <span key={i} className={line.endsWith(":") ? "brief-heading" : undefined}>
+                    {line}
+                  </span>
+                ),
+              )}
+            </div>
+          </article>
+        )}
       </div>
-      )}
-      {active && (
-        <div
-          role="tabpanel"
-          id={`alerts-panel-${active}`}
-          aria-labelledby={`alerts-tab-${active}`}
-          className="alerts-channels"
-        >
-          {(byLang.get(active) ?? []).map((alert) => (
-            <PublicAlert key={alert.channel} alert={alert} t={t} />
-          ))}
-        </div>
-      )}
+
+      <div className="alerts-public">
+        <h3>{t.publicAlerts}</h3>
+        {langs.length > 1 && (
+          <div className="alerts-tabs" role="tablist" aria-label={t.publicAlerts} onKeyDown={onKey}>
+            {langs.map((code, i) => (
+              <button
+                key={code}
+                ref={(el) => {
+                  tabs.current[i] = el;
+                }}
+                type="button"
+                role="tab"
+                id={`alerts-tab-${code}`}
+                aria-selected={code === active}
+                aria-controls={`alerts-panel-${code}`}
+                tabIndex={code === active ? 0 : -1}
+                className="alerts-tab"
+                onClick={() => setChosen(code)}
+              >
+                {LANGUAGE_NAMES[code] ?? code}
+              </button>
+            ))}
+          </div>
+        )}
+        {active && (
+          <div
+            role={langs.length > 1 ? "tabpanel" : undefined}
+            id={`alerts-panel-${active}`}
+            aria-labelledby={langs.length > 1 ? `alerts-tab-${active}` : undefined}
+            className="alerts-channels"
+          >
+            {(byLang.get(active) ?? []).map((alert) => (
+              <PublicAlert key={alert.channel} alert={alert} t={t} />
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

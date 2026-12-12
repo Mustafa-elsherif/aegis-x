@@ -26,7 +26,7 @@ import {
 import roadsUrl from "./assets/warraq-roads.svg";
 
 const LICENCES_URL = "/licences/index.html";
-const CAPABILITY_ORDER: CapabilityKey[] = ["replay", "agents", "whatIf", "city", "dialect", "photo"];
+const CAPABILITY_ORDER: CapabilityKey[] = ["agents", "whatIf", "city", "dialect", "photo"];
 
 /** Runs that passed every gate, counted from the evaluation record. */
 function gatesPassed(run: EvaluationRun): number {
@@ -86,6 +86,7 @@ export function Site({
           ref={menuButton}
           type="button"
           className="site-menu-button"
+          aria-label={copy.menu}
           onClick={() => setMenuOpen(true)}
           aria-expanded={menuOpen}
           aria-controls="site-menu"
@@ -183,37 +184,42 @@ export function Menu({
   return (
     <div id="site-menu" className="site-menu" role="dialog" aria-modal="true" aria-label={copy.menu} ref={ref}>
       <div className="site-menu-top">
+        <h2>{copy.menu}</h2>
         <button type="button" className="site-menu-button" onClick={onClose} aria-label={copy.closeMenu} title={copy.closeMenu}>
           <IconClose />
         </button>
       </div>
-      <nav className="site-menu-nav">
+      <nav className="site-menu-nav" aria-label={copy.menu}>
         <ul>
           {nav.map((n) => (
             <li key={n.key}>
-              <a href={n.href}>{copy.nav[n.key]}</a>
+              <a href={n.href} aria-current={window.location.hash === n.href ? "page" : undefined}>{copy.nav[n.key]}</a>
             </li>
           ))}
         </ul>
       </nav>
       <div className="site-menu-modes" role="group" aria-label={copy.nav.modes}>
+        <h3>{copy.nav.modes}</h3>
         {modes.map((m) => (
-          <a key={m.key} href={m.href} className="site-pill">
+          <a key={m.key} href={m.href} aria-current={window.location.hash === m.href ? "page" : undefined}>
             {copy.modeNames[m.key]}
           </a>
         ))}
       </div>
-      <ul className="site-menu-incidents">
-        {INCIDENTS.map((inc) => (
-          <li key={inc.id}>
-            <a href={`#/console/replay/${inc.id}`}>
-              <Placard un={inc.un} />
-              <span className="site-menu-place">{copy.incidents[inc.id].place}</span>
-              <span className="site-meta">{formatDate(inc.date, lang)}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <section className="site-menu-replays">
+        <h3>{copy.incidentsTitle}</h3>
+        <ul className="site-menu-incidents">
+          {INCIDENTS.map((inc) => (
+            <li key={inc.id}>
+              <a href={`#/console/replay/${inc.id}`}>
+                <Placard un={inc.un} />
+                <span className="site-menu-place">{copy.incidents[inc.id].place}</span>
+                <span className="site-meta">{formatDate(inc.date, lang)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
       <div className="site-menu-columns">
         <section>
           <h2>{copy.product}</h2>
@@ -247,7 +253,7 @@ export function Menu({
 
 export function Placard({ un }: { un: string }) {
   return (
-    <span className="site-placard" aria-label={`UN ${un}`}>
+    <span className="site-placard" dir="ltr" aria-label={`UN ${un}`}>
       {un}
     </span>
   );
@@ -269,8 +275,6 @@ function CapabilityVisual({
   vision: VisionCard | null;
 }): ReactNode {
   switch (k) {
-    case "replay":
-      return <img src={roadsUrl} alt="" loading="lazy" className="site-tile-roads" />;
     case "agents":
       return (
         <div className="site-tile-data">
@@ -374,7 +378,7 @@ function CapabilityVisual({
 function Hero({ copy }: { copy: SiteCopy }) {
   return (
     <section className="site-hero" aria-labelledby="site-hero-title">
-      <p className="site-eyebrow">AEGIS X</p>
+      <p className="site-eyebrow">{copy.productLine}</p>
       <h1 id="site-hero-title" className="site-hero-title">
         {copy.positioning}
       </h1>
@@ -388,6 +392,13 @@ function Hero({ copy }: { copy: SiteCopy }) {
           {copy.demo}
         </a>
       </div>
+      <figure className="site-reference">
+        <img src={roadsUrl} alt="" loading="lazy" className="site-tile-roads" />
+        <figcaption>
+          <span>{copy.incidents["warraq-2026"].place}</span>
+          <span>{copy.capabilities.replay.name}</span>
+        </figcaption>
+      </figure>
     </section>
   );
 }
@@ -409,7 +420,7 @@ function Stats({ lang, copy, evaluation }: { lang: Lang; copy: SiteCopy; evaluat
         {items.map((i) => (
           <div key={i.key}>
             <dt>{copy.stats[i.key]}</dt>
-            <dd>{i.value ?? <span className="skeleton skeleton-figure" aria-hidden="true" />}</dd>
+            <dd dir={i.key === "gates" ? "ltr" : undefined}>{i.value ?? <span className="skeleton skeleton-figure" aria-hidden="true" />}</dd>
           </div>
         ))}
       </dl>
