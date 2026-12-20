@@ -4,8 +4,7 @@
 
 # AEGIS X
 
-**Eleven agents turn the first raw reports of a fire, explosion or chemical release into a checked
-Incident Action Plan, with every number traced to the tool that produced it.**
+**Prepare a private call brief. Compare two accounts and see how a location correction changes a decision.**
 
 LangGraph · Google Gemini · YOLO11 · PyTorch · Hugging Face · ONNX Runtime · FastAPI · React · MapLibre
 
@@ -14,7 +13,7 @@ LangGraph · Google Gemini · YOLO11 · PyTorch · Hugging Face · ONNX Runtime 
 ![Python 3.12](https://img.shields.io/badge/python-3.12-2b2b2b.svg)
 ![React 19](https://img.shields.io/badge/react-19-2b2b2b.svg)
 ![Docker](https://img.shields.io/badge/deploy-single%20container-2b2b2b.svg)
-[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-2b2b2b.svg)](CHANGELOG.md)
+[![Version 2.0.0](https://img.shields.io/badge/version-2.0.0-2b2b2b.svg)](CHANGELOG.md)
 [![Live demo](https://img.shields.io/badge/live%20demo-aegis--x-1f6feb.svg)](https://aegis-x-juk8.onrender.com)
 
 **[Open the live demo](https://aegis-x-juk8.onrender.com)**
@@ -25,52 +24,38 @@ LangGraph · Google Gemini · YOLO11 · PyTorch · Hugging Face · ONNX Runtime 
 
 ---
 
-In the first hour of a fire, explosion or chemical release, an incident commander has fragmented
-reports, no shared picture and minutes to decide where the cordon goes, which roads close, which
-hospitals take the burns and what the public is told. AEGIS X turns those raw reports into a
-checked Incident Action Plan: hazard zones computed from physics, exposed population from open
-census grids, hospital assignments solved on the real road network, ranked what-if alternatives,
-and multilingual public messages. Every number is traceable to the tool that produced it, and
-three independent gates stop the run before anything unsupported reaches a decision maker.
-
-The system is city-agnostic. A city is described by a **digital twin** built from open global
-data (OpenStreetMap roads and hospitals, WorldPop population on an H3 grid). Adding a city means
-building its twin with the same script, not writing new code. The repository ships six twins; the
-**Al-Warraq, Giza 2026** fuel tanker fire is the reference incident used throughout the
-documentation, alongside historical cases from Egypt (Ramses 2019), Jordan (Aqaba 2022),
-Lebanon (Al-Tleil 2021) and Nigeria (Majiya 2024).
-
-<div align="center">
-<img src="docs/assets/walkthrough.gif" alt="Walkthrough: a live run of Al-Warraq from first report to approved plan, then the agent trace, alerts, what-if, replay and the Arabic interface" width="880">
-<br><sub>A live run of the Al-Warraq reference incident: first report, eleven agents, the plan, the agent trace, alerts, what-if, replay and the Arabic interface.</sub>
-</div>
+**2.0 preview · Independent research software.** If you are in immediate danger, call local emergency services directly. AEGIS X does not contact agencies. In Egypt, [police 122 and civil protection 180](https://www.moi.gov.eg/home/EmergancyNumber) and [ambulance 123](https://eao.gov.eg/media-center-news-details/153) are listed before any input. Confirm your caller jurisdiction to enable dial links. A link request gives no evidence of a connection.
 
 ## Try it in two minutes
 
-You can try it live at **<https://aegis-x-juk8.onrender.com>** — a free Render instance, so the
-first request after it has been idle takes about a minute to wake up.
+1. [Open the application](https://aegis-x-juk8.onrender.com/). Choose **Prepare a report** or use the labelled choices at `#/console`. The brief works without an account, a map or model keys. Mark the facts you have already shared. Refresh clears this in-memory draft.
+2. Choose [Try safely](https://aegis-x-juk8.onrender.com/#/demo) → **Start exercise**. Pick smoke and the east entrance. Inspect the supplied D-Fire image separately. Close the crossing and save a call snapshot. Ask a second witness to choose west in another language.
+3. **Review evidence** compares both accounts. With the bridge closed, the shortest road starts at B for east and A for west. Open it under **What-if**. A now ranks first for both entrances. The disagreement remains. Restore the baseline to leave the statements unchanged.
+4. Open **Agent trace**. Guardian blocks a real geographic analysis of an unlocated exercise. The schematic uses a fictional graph and metres. Availability is unknown. Historical sources are optional and sorted together. Old replay links open the chooser.
+5. For the separate eleven-agent workflow, open **Review evidence → Advanced hazard analysis**. Use only authorised test inputs. Review an intervention before explicitly saving a hypothetical decision. Inspect the ledger and download a plan when available.
 
-1. Open the landing page and press **Replay Al-Warraq** (or go straight to `#/demo`). The first
-   report of the November 2026 tanker fire goes in and the eleven agents build the plan in front
-   of you; with the recorded model answers a replay finishes in about two seconds.
-2. In the console, open the agent trace to see each step, the evidence ledger and the three Guardian
-   verdicts, then the what-if panel for the six ranked interventions.
-3. Download the Incident Action Plan as a PDF in the interface language (Arabic, English, French,
-   German or Italian), and ask the assistant a question in any of them, or in Egyptian Arabic.
-4. Press **Try the sample photo** to run the fire and smoke detector on
-   [`frontend/public/samples/fire-sample.jpg`](frontend/public/samples/fire-sample.jpg).
-5. Open **Your city** and click any point on Earth: inside a built twin you see its roads, residents
-   and hospitals; anywhere else (Lisbon, for example) roads and hospitals are read live from
-   OpenStreetMap.
+![Entry and emergency directory](frontend/screenshots/landing-en.png)
 
-Steps 1 to 4 work with no key at all: without `GEMINI_API_KEY` the five reference replays run on
-the recorded answers in `data/llm_cache`, the assistant answers from its offline template, and the
-voice report says it needs the key.
+![Preparing an unsent brief and correcting an entrance](docs/assets/walkthrough.gif)
 
-<div align="center">
-<img src="frontend/screenshots/landing-en.png" alt="Landing page" width="880">
-<br><sub>Landing page: the incident brief, the network status and the entry point to a live run.</sub>
-</div>
+```mermaid
+flowchart LR
+  A[Observation] --> B[Private call brief]
+  B --> C[Selected snapshot]
+  C --> D[Witness comparison]
+  D --> E[Disputed entrance]
+  E --> F[Practice graph]
+  F --> G[Compare crossings]
+  G --> H[Human review]
+```
+
+### Decision API
+
+Send this JSON to `POST /api/v1/practice/review` on a local instance. The response includes possible paths, a revision, dependency IDs and the most useful question. Each question separates pairs of scenarios with different rankings. Ties favor the entrance. These counts are not probabilities.
+
+```json
+{"revision":3,"observation":"smoke","entrance":"E","second":"W","crossing":"closed","alternative":"open"}
+```
 
 ## Contents
 
@@ -271,7 +256,7 @@ on a built twin.
 | Twin | Role |
 |---|---|
 | `cairo` | Default metropolitan twin, Greater Cairo |
-| `warraq-2026` | Reference incident: Al-Warraq Ring Road fuel tanker fire, Giza |
+| `warraq-2026` | Al-Warraq Ring Road fuel tanker fire, Giza |
 | `aqaba-2022` | Port chlorine release, Jordan |
 | `ramses-2019` | Flammable-liquid fire, Cairo |
 | `tleil-2021` | Fuel tank explosion, Akkar, Lebanon |
@@ -279,12 +264,11 @@ on a built twin.
 
 ## Languages
 
-The interface runs in **Arabic** (default, right to left), **English, French, German and Italian**,
+The interface runs in **Arabic** (right to left), **English, French, German and Italian**,
 and the Ask AEGIS assistant also answers in **Egyptian Arabic**. The Communications
 agent produces the commander briefing, responder orders and public alerts in **Arabic, English,
 French, German and Italian**, and adds a public SMS variant in **Egyptian Arabic**, because the
-people who must act on an alert read it faster in the language they speak. Every message is built
-only from ledger facts and passes gate 3 before release.
+people who must act on an alert read it faster in the language they speak. Message drafts require human review.
 
 **Voice reports.** A caller can record a report in the console instead of typing it. The audio goes
 to `POST /api/v1/voice`, which asks the language model for a word-for-word transcript in the
@@ -303,7 +287,7 @@ epochs at 640 px), exported to ONNX and run with ONNX Runtime on the CPU. The 10
 a 512 MB instance. Uploads go through `POST /api/v1/photos`, which re-encodes the image and strips
 its EXIF data (location, device) before anything is stored.
 
-Measured on the D-Fire validation split (`data/models/dfire.json`):
+Original results on the D-Fire test split (`data/models/dfire.json`):
 
 | Class | Precision | Recall | mAP50 | mAP50-95 |
 |---|---|---|---|---|
@@ -349,7 +333,7 @@ commander instead of inventing a destination. Latency was measured with the resp
 the evaluation machine already warm; a run that has to call the language model for every step
 takes longer, bounded by the model's response time. What is measured on every commit:
 
-- **204 backend tests** (`pytest -m "not network"`), including the 56 physics validation tests.
+- **254 offline backend tests** (`pytest -m "not network"`), including the 56 physics validation tests.
 - **Lint, format and static types**: ruff and mypy on the backend, TypeScript build on the frontend.
 - **Image build**: the production container is built in CI.
 
@@ -360,73 +344,48 @@ takes longer, bounded by the model's response time. What is measured on every co
 
 ## Interface
 
-<table>
-<tr>
-<td width="50%"><img src="frontend/screenshots/console-en.png" alt="Console"><br><sub><b>Console.</b> Map first: the incident rail on one side, the eleven agents with call sign, status and last action on the other, the pipeline strip and the Ask AEGIS bar below.</sub></td>
-<td width="50%"><img src="frontend/screenshots/agents-en.png" alt="Agents after a run"><br><sub><b>Agents.</b> After a run each agent shows its real status and last action; hazard zones and routes are drawn on the map.</sub></td>
-</tr>
-<tr>
-<td width="50%"><img src="frontend/screenshots/trace-en.png" alt="Agent trace"><br><sub><b>Agent trace.</b> Every node of the graph with its measured duration, ledger entries and guardian verdict.</sub></td>
-<td width="50%"><img src="frontend/screenshots/replay-en.png" alt="Replay view"><br><sub><b>Replay.</b> The Al-Warraq record, entry by entry, each with its source and confidence; clock-time entries can be replayed through the agents.</sub></td>
-</tr>
-<tr>
-<td width="50%"><img src="frontend/screenshots/about-en.png" alt="About view"><br><sub><b>About.</b> Method, data sources, licences and limits.</sub></td>
-<td width="50%"><img src="frontend/screenshots/console-ar.png" alt="Console in Arabic"><br><sub><b>Arabic, right to left.</b> The same console in the default language.</sub></td>
-</tr>
-</table>
+| Call preparation | Optional exercise library |
+|---|---|
+| ![Observation](frontend/screenshots/console-en.png) | ![Chooser](frontend/screenshots/replay-en.png) |
+
+| Advanced analysis | Agent evidence |
+|---|---|
+| ![Analysis](frontend/screenshots/agents-en.png) | ![Trace](frontend/screenshots/trace-en.png) |
+
+The dedicated report stays usable without WebGL2. The specialist map is optional. The local assistant reads the current fields. Advanced chat uses run-scoped evidence. The existing physics, exposure, optimization and multilingual planning pipeline remains separate from public drafts.
 
 ## Deployment
 
-AEGIS X ships as **one Docker image**: a Node stage builds the React interface, and a Python 3.12
-stage serves both the API and the static interface from a single FastAPI process. The image
-carries the six twins, the reference incidents and the ONNX fire and smoke detector; the only
-outside calls are to the language model and the weather service. A live instance of this image runs
-on Render's free tier at <https://aegis-x-juk8.onrender.com>.
-
-```bash
-docker compose up --build        # http://localhost:10000
-```
-
-[`render.yaml`](render.yaml) deploys the same image to Render as a single web service (free
-plan, Frankfurt) with a health check on `/api/v1/health` and automatic deploys only after CI
-passes. Heavy libraries and the detector load on first use, so the service fits a 512 MB
-instance. The one secret, `GEMINI_API_KEY`, is set in the Render dashboard, never in the
-repository. The container runs as a non-root user.
+Docker builds the React app and FastAPI service into one image. Run `docker compose up --build`. [Render configuration](render.yaml) targets main after CI passes. Allow for [cold starts and ephemeral files](https://render.com/docs/free). A service worker caches only a static text help sheet after a successful visit in supported browsers. The first visit needs connectivity.
 
 ## Path to deployment
 
-- **Who uses it**: civil-protection and emergency-operations centres, industrial-park and port
-  safety teams, and hospital networks that receive mass-casualty dispatches.
-- **Pilot**: one city twin, read-only alongside existing procedures, measured against the
-  evaluation targets above on real incident logs.
-- **Scale**: agents are stateless and runs are independent, so capacity grows by adding
-  containers; new cities need a twin, not a code change.
-- **Model**: an open-source core with paid deployment, twin preparation, integration with
-  dispatch systems and operator training.
-- **Integration points**: report intake by API, plan export, and SMS gateway for public alerts.
+This preview needs operational validation, independent clinical and safety review, approved retention rules and partner agreements before field use. `GET /api/v1/partners` reports no enabled channel. The local contract has no dispatch adapter.
 
 ## Safety and data
 
-- A human stays in command. The system advises; approvals are explicit and logged.
-- Only aggregate public data is used: population grids, open road and hospital data. No personal data is collected.
-- Physics is screening-level and labelled as such. Heuristic simulator effects are flagged in the ledger.
-- The language model runs server-side; keys never reach the browser. See [`SECURITY.md`](SECURITY.md).
+- Only the caller starts a dial link. No SMS, dispatch, tracking or acknowledgements. Never enter personal information in a shared demonstration.
+- The ordinary brief is in browser memory. Explicit directory lookups send coordinates to this server. The installed Cairo OpenStreetMap snapshot (4 December 2026) has 292 hospital records, 21 fire stations, two ambulance bases and no police records. Missing data does not indicate safety. Straight-line distances are approximate. Optional analyst road lengths follow a fastest directed path between snapped nodes. They exclude approach offsets.
+- The advanced workflow can contact weather, mapping and model providers. Voice transcription needs Gemini. Only the report photo editor covers details locally. Advanced uploads go directly to the server. The detector cannot establish cause or safety.
+- **API change in 2.0**. Keep the creating client's HttpOnly cookie when reading a run, media, stream, trace, chat or PDF. Access ends after one hour or process restart. Files can outlive that access until storage cleanup. SQLite is local. The decision endpoint checks the prior revision and scenario. See [security notes](SECURITY.md).
+- Historical runs may reuse exact cached model responses. The synthetic graph submits structured values only. Its numbers describe hypothetical roads. The earlier evaluation below uses recorded inputs. Majiya still lacks hospital coverage.
 
 ## Quick start
 
-Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 24.
+Use Python 3.12, uv and Node 24. From the repository root run the following commands.
 
 ```bash
-make setup      # backend and frontend dependencies
-make dev        # API on http://localhost:7860
-cd frontend && npm run dev   # interface with hot reload
-make test       # backend tests
-make lint       # ruff and mypy
+cd frontend
+npm ci
+npm run lint
+npm run build
+cd ../backend
+uv sync --locked --group dev
+uv run pytest -m "not network"
+uv run uvicorn aegis.api.app:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Copy `.env.example` to `.env` and set `GEMINI_API_KEY`. With `LLM_OFFLINE=true` no request
-leaves the machine: model calls are answered from the local response cache, and a step with no
-cached answer is reported as unavailable rather than guessed.
+Visit `http://127.0.0.1:8000`. For hot reload run `npm run dev` from frontend in another terminal. With an offline model configuration and an isolated local runtime, run `npx playwright test tests/screenshots.spec.ts` from frontend with Chromium installed. The suite contains 18 cases. Set `AEGIS_LOCAL_URL` to your loopback production origin when testing the build. `LLM_OFFLINE=true` disables external language calls. It does not disable weather or map requests.
 
 ## Repository layout
 
@@ -458,7 +417,7 @@ Released under the [MIT License](LICENSE). Data and assets keep the licence of t
 - **WorldPop** population grids and **Open-Meteo** weather (CC BY 4.0)
 - **OpenFreeMap** base-map tiles, built from OpenStreetMap data
 - **D-Fire** fire and smoke dataset (de Venâncio et al., 2022), used to train the detector
-- **Readex Pro** and **IBM Plex Mono** fonts (SIL Open Font License 1.1)
+- **Manrope**, **Plus Jakarta Sans**, **Noto Sans Arabic**, **Readex Pro** and **IBM Plex Mono** fonts (SIL Open Font License 1.1)
 
 The interface lists the same credits on its About page.
 

@@ -6,7 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-Nothing yet.
+## [2.0.0] - 2026-12-18
+
+Research preview. Existing API clients must keep the issuing session cookie for incident and photo resources.
+
+- Added a map-independent brief, silent choices, private witness comparison and explicit Egypt contact links.
+- Replaced automatic playback with a library and an isolated fictional road exercise.
+- Added shortest-path comparisons, evidence and Guardian trace, local directory search and an offline help sheet.
+- Added explicit revision-checked scenario reviews and isolated MapLibre startup failures.
+- No agency transport or dispatch. Model and data coverage limits remain documented in both guides.
 
 ## [1.0.0] - 2026-12-06
 
