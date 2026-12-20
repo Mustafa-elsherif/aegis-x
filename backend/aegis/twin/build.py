@@ -48,7 +48,7 @@ def worldpop_urls(cov: Coverage) -> dict[str, list[str]]:
 
 
 FACILITY_TAGS: dict[str, bool | str | list[str]] = {
-    "amenity": ["hospital", "fire_station"],
+    "amenity": ["hospital", "fire_station", "police"],
     "healthcare": "hospital",
     "emergency": "ambulance_station",
 }
@@ -134,6 +134,8 @@ def _facility_kind(row: pd.Series) -> str:
         return "hospital"
     if row.get("amenity") == "fire_station":
         return "fire_station"
+    if row.get("amenity") == "police":
+        return "police"
     return "ambulance_station"
 
 
@@ -183,6 +185,8 @@ def build_facilities(cov: Coverage) -> gpd.GeoDataFrame:
     def col(name: str) -> pd.Series:
         return raw[name].fillna("").astype(str) if name in raw else pd.Series("", index=raw.index)
 
+    public = ~col("access").isin(["private", "no", "military"]) & ~col("military").astype(bool)
+    public &= ~col("police").isin(["barracks", "training_area", "offices", "checkpoint"])
     out = gpd.GeoDataFrame(
         {
             "fac_id": [f"osm-{t}-{i}" for t, i in zip(raw["element"], raw["id"], strict=True)],
@@ -197,7 +201,7 @@ def build_facilities(cov: Coverage) -> gpd.GeoDataFrame:
         geometry=points.values,
         crs="EPSG:4326",
     )
-    return _dedupe(out).reset_index(drop=True)
+    return _dedupe(out.loc[public]).reset_index(drop=True)
 
 
 def _download(url: str, dest: Path) -> Path:

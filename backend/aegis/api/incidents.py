@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -20,6 +20,7 @@ from aegis.api.chat import run_chat
 from aegis.api.engine import Engine
 from aegis.api.iap_pdf import generate_iap_pdf
 from aegis.api.iap_text import normalise_lang
+from aegis.api.ownership import grant, owns
 from aegis.state.incident import Channel, Lang, Report
 
 FINAL_EVENTS = {"run.finished", "run.failed"}
@@ -36,6 +37,12 @@ class ReportIn(BaseModel):
     lon: float | None = Field(default=None, ge=-180, le=180)
     received_at: datetime | None = None
     photo_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
+
+
+class DecisionIn(BaseModel):
+    decision: Literal["approve", "edit", "reject"]
+    note: str = Field(default="", max_length=160)
+    revision: int = Field(default=0, ge=0)
 
 
 class IncidentIn(BaseModel):
@@ -82,7 +89,7 @@ def incidents_router(engine: Engine) -> APIRouter:
     incidents_dir = engine.settings.data_dir / "incidents"
 
     @router.post("/incidents", status_code=202)
-    def create_incident(body: IncidentIn, request: Request) -> dict[str, str]:
+    def create_incident(body: IncidentIn, request: Request, response: Response) -> dict[str, str]:
         client = request.client.host if request.client else "unknown"
         if not limiter.allow(client):
             raise HTTPException(429, "Too many new runs. Wait a minute and try again.")
@@ -90,6 +97,8 @@ def incidents_router(engine: Engine) -> APIRouter:
             raise HTTPException(422, f"At most {engine.settings.max_reports_per_run} reports.")
         if body.mode == "replay" and body.reference_time is None:
             raise HTTPException(422, "Replay needs reference_time.")
+        if any(r.photo_id and not owns(request, r.photo_id) for r in body.reports):
+            raise HTTPException(404, "No such photo.")
         now = datetime.now(UTC)
         reports = [
             Report(
@@ -104,6 +113,7 @@ def incidents_router(engine: Engine) -> APIRouter:
             for r in body.reports
         ]
         run_id = engine.submit(reports, mode=body.mode, reference_time=body.reference_time)
+        grant(request, response, run_id)
         return {"id": run_id, "events": f"/api/v1/incidents/{run_id}/events"}
 
     @router.get("/incidents/{run_id}")
@@ -178,12 +188,32 @@ def incidents_router(engine: Engine) -> APIRouter:
             raise HTTPException(404, "Reference incident not found.")
         return _load_yaml(path)
 
+    @router.get("/incidents/{run_id}/decision")
+    def current_decision(run_id: str) -> dict[str, Any]:
+        for entry in reversed(engine.store.ledger_entries(run_id)):
+            if entry.kind == "approval" and entry.producer == "reviewer":
+                return entry.payload
+        return {"revision": 0}
+
+    @router.post("/incidents/{run_id}/decision")
+    def record_decision(run_id: str, body: DecisionIn) -> dict[str, Any]:
+        run = engine.store.run(run_id)
+        if not run or run["status"] != "done":
+            raise HTTPException(409, "No complete plan.")
+        scenarios = (run.get("state") or {}).get("counterfactual_plans", [])
+        if body.note not in {"plan:" + s["intervention"] for s in scenarios}:
+            raise HTTPException(422, "Select a computed scenario.")
+        saved = engine.store.review(run_id, body.decision, body.note, body.revision)
+        if saved is None:
+            raise HTTPException(409, "Review changed. Read the current revision.")
+        return saved
+
     @router.get("/incidents/{run_id}/what-if")
     def get_what_if(run_id: str) -> dict[str, Any]:
         run = engine.store.run(run_id)
         if run is None:
             raise HTTPException(404, "Run not found.")
-        state = run.get("state", {})
+        state = run.get("state") or {}
         scenarios = state.get("counterfactual_plans", [])
         baseline = None
         for s in scenarios:

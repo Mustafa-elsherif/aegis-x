@@ -13,9 +13,13 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from aegis.api.city import CityProfile, city_profile, osm_profile
+from aegis.api.directory import directory_router
 from aegis.api.engine import Engine
 from aegis.api.incidents import incidents_router
 from aegis.api.media import MEDIA_PATHS, media_router
+from aegis.api.ownership import owns
+from aegis.api.partners import Capability
+from aegis.api.practice import practice_router
 from aegis.config import Settings, get_settings
 from aegis.twin.artifacts import MANIFEST_FILE, TwinManifest
 
@@ -41,7 +45,7 @@ SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Frame-Options": "DENY",
-    "Permissions-Policy": "camera=(), geolocation=(), microphone=(self)",
+    "Permissions-Policy": "camera=(), geolocation=(self), microphone=(self)",
 }
 
 
@@ -49,6 +53,10 @@ def _health_router(settings: Settings, engine: Engine) -> APIRouter:
     router = APIRouter()
     manifest_path = settings.data_dir / "twin" / settings.twin_id / MANIFEST_FILE
     manifest = TwinManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
+
+    @router.get("/partners")
+    def partners() -> Capability:
+        return Capability()
 
     @router.get("/health")
     def health() -> dict[str, object]:
@@ -131,6 +139,20 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     async def security_headers(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
+        parts = request.url.path.split("/")
+        if (
+            parts[1:3] == ["api", "v1"]
+            and len(parts) > 4
+            and parts[3] in {"incidents", "photos"}
+            and not owns(request, parts[4])
+        ):
+            return JSONResponse(
+                {"detail": "Not Found"},
+                status_code=404,
+                headers={"Cache-Control": "no-store", **SECURITY_HEADERS},
+            )
+        if request.method != "GET" and request.headers.get("sec-fetch-site") == "cross-site":
+            return JSONResponse({"detail": "Forbidden"}, status_code=403, headers=SECURITY_HEADERS)
         length = request.headers.get("content-length")
         limit = (
             settings.max_media_bytes if request.url.path in MEDIA_PATHS else settings.max_body_bytes
@@ -139,6 +161,8 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
             response: Response = JSONResponse({"detail": "Request too large."}, status_code=413)
         else:
             response = await call_next(request)
+        if request.url.path.startswith(API_PREFIX):
+            response.headers["Cache-Control"] = "private, no-store"
         for name, value in SECURITY_HEADERS.items():
             response.headers.setdefault(name, value)
         return response
@@ -146,6 +170,8 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     app.state.engine = engine
     app.include_router(_health_router(settings, engine), prefix=API_PREFIX)
     app.include_router(incidents_router(engine), prefix=API_PREFIX)
+    app.include_router(directory_router(engine), prefix=API_PREFIX)
+    app.include_router(practice_router(engine), prefix=API_PREFIX)
     app.include_router(media_router(engine), prefix=API_PREFIX)
     _mount_interface(app, settings.static_dir)
     return app

@@ -80,6 +80,8 @@ def load_image(image_bytes: bytes) -> Image.Image:
     """Decode, honour EXIF orientation, convert to RGB. Raises ValueError on bad input."""
     try:
         image = Image.open(io.BytesIO(image_bytes))
+        if image.format not in {"JPEG", "PNG", "WEBP"} or image.width * image.height > 24_000_000:
+            raise ValueError("Unsupported or oversized image.")
         image.load()
     except Exception as exc:  # Pillow raises several unrelated types for bad files
         raise ValueError("Not a readable image.") from exc

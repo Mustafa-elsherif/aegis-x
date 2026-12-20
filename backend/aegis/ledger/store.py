@@ -105,6 +105,39 @@ class RunStore:
                 ),
             )
 
+    def review(self, run_id: str, decision: str, note: str, revision: int) -> dict[str, Any] | None:
+        """Append a hypothetical plan review with optimistic concurrency. No external effects."""
+        with self._lock, self._db:
+            self._db.execute("BEGIN IMMEDIATE")
+            row = self._db.execute(
+                "SELECT payload FROM ledger WHERE run_id=? AND kind='approval' "
+                "AND producer='reviewer' ORDER BY rowid DESC LIMIT 1",
+                (run_id,),
+            ).fetchone()
+            last: dict[str, Any] = json.loads(row[0]) if row else {"revision": 0}
+            if revision != last["revision"]:
+                if (
+                    revision + 1 == last["revision"]
+                    and last["decision"] == decision
+                    and last["note"] == note
+                ):
+                    return last
+                return None
+            stamp = datetime.now(UTC).isoformat()
+            key = f"review:{revision + 1}"
+            result = {
+                "decision": decision,
+                "note": note,
+                "revision": revision + 1,
+                "ledger_id": key,
+                "timestamp": stamp,
+            }
+            self._db.execute(
+                "INSERT INTO ledger VALUES (?,?,?,?,?,?,?)",
+                (run_id, key, "approval", stamp, "reviewer", json.dumps(result), "1"),
+            )
+            return result
+
     def ledger_entries(self, run_id: str) -> list[LedgerEntry]:
         with self._lock:
             rows = self._db.execute(

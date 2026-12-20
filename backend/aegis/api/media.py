@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from starlette.concurrency import run_in_threadpool
 
 from aegis.agents.vision import photos_dir, read_photo_result
 from aegis.api.engine import Engine
 from aegis.api.incidents import RateLimiter
+from aegis.api.ownership import grant
 from aegis.llm.client import TransportError
 from aegis.tools.vision import get_detector, load_image, model_card
 
@@ -65,6 +67,7 @@ def _declared_length(request: Request) -> int:
 def media_router(engine: Engine) -> APIRouter:
     router = APIRouter()
     settings = engine.settings
+    inference = asyncio.Semaphore(1)
     limiter = RateLimiter(settings.runs_per_ip_per_minute * 2)
 
     @router.get("/vision")
@@ -73,7 +76,7 @@ def media_router(engine: Engine) -> APIRouter:
         return {"available": settings.vision_model.is_file(), "card": card}
 
     @router.post("/photos", status_code=201)
-    async def upload_photo(request: Request) -> dict[str, Any]:
+    async def upload_photo(request: Request, response: Response) -> dict[str, Any]:
         client = request.client.host if request.client else "unknown"
         if not limiter.allow(client):
             raise HTTPException(429, "Too many uploads. Wait a minute and try again.")
@@ -85,14 +88,17 @@ def media_router(engine: Engine) -> APIRouter:
         body = await request.body()
         if not body or len(body) > settings.max_media_bytes:
             raise HTTPException(413, "Image missing or too large.")
-        detector = get_detector(settings.vision_model)
-        if detector is None:
-            raise HTTPException(503, "The vision model is not installed on this server.")
-        try:
-            image = load_image(body)
-        except ValueError as exc:
-            raise HTTPException(422, str(exc)) from exc
-        result = detector.detect(body)
+        if inference.locked():
+            raise HTTPException(503, "Image analysis busy.")
+        async with inference:
+            detector = await run_in_threadpool(get_detector, settings.vision_model)
+            if detector is None:
+                raise HTTPException(503, "Vision model unavailable.")
+            try:
+                image = await run_in_threadpool(load_image, body)
+                result = await run_in_threadpool(detector.detect, body)
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from exc
 
         photo_id = uuid.uuid4().hex
         folder = photos_dir(settings.runtime_dir)
@@ -101,6 +107,7 @@ def media_router(engine: Engine) -> APIRouter:
         image.save(folder / f"{photo_id}.jpg", "JPEG", quality=88)
         payload = {"id": photo_id, **result.model_dump(mode="json")}
         (folder / f"{photo_id}.json").write_text(json.dumps(payload), encoding="utf-8")
+        grant(request, response, photo_id)
         return payload
 
     @router.post("/voice")
