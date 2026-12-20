@@ -220,3 +220,41 @@ def run_counterfactual(
     )
 
     return plans
+
+
+def sensitivity(plans: list[CounterfactualPlan]) -> list[dict[str, object]]:
+    """Remove one assumed intervention benefit at a time, keeping other metrics fixed."""
+    baseline = next((p for p in plans if p.intervention == "baseline"), None)
+    if baseline is None:
+        return []
+    result: list[dict[str, object]] = []
+    for key in ("baseline", "close_early", "alert_early", "dispatch_burn"):
+        scores = {}
+        for p in plans:
+            item = baseline if p.intervention == key else p
+            scores[p.intervention] = round(
+                _score_plan(
+                    SimulationResult(
+                        plan_id=p.intervention,
+                        vehicles_entering_red=item.vehicles_entering_red,
+                        population_in_orange=(
+                            item.population_in_orange_low,
+                            item.population_in_orange_high,
+                        ),
+                        minutes_to_definitive_care=item.minutes_to_definitive_care,
+                        secondary_transfers=item.secondary_transfers,
+                        ledger_id=item.ledger_id,
+                    )
+                ),
+                1,
+            )
+        if key != "baseline" and key not in scores:
+            continue
+        result.append(
+            {
+                "removed": key,
+                "scores": scores,
+                "first": sorted(k for k, v in scores.items() if v == min(scores.values())),
+            }
+        )
+    return result

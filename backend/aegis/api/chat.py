@@ -246,6 +246,15 @@ DIGITS_NOTE = (
 )
 
 
+SERVICE_INFO = {
+    "en": "Egypt only. Police 122 · Ambulance 123 · Fire 180. Nothing sent.",
+    "ar": "داخل مصر فقط. النجدة 122 · الإسعاف 123 · الإطفاء 180. لم يُرسل شيء.",
+    "fr": "Égypte seulement. Police 122 · Ambulance 123 · Pompiers 180. Aucun envoi.",
+    "de": "Nur Ägypten. Polizei 122 · Rettungsdienst 123 · Feuerwehr 180. Nichts gesendet.",
+    "it": "Solo Egitto. Polizia 122 · Ambulanza 123 · Vigili del fuoco 180. Nessun invio.",
+}
+
+
 def run_chat(
     run: dict[str, Any], messages: list[dict[str, Any]], lang: str, llm: LlmClient
 ) -> dict[str, Any]:
@@ -257,6 +266,20 @@ def run_chat(
     ).strip()
     if not question:
         return {"response": "", "sources": [], "what_if_triggered": False, "lang": lang}
+    if re.search(
+        r"emergency number|call (?:an? |the )?(?:ambulance|police|fire)|"
+        r"رقم (?:الإسعاف|الاسعاف|النجدة|الشرطة|الطوارئ|المطافي)|"
+        r"اتصل ب|numéro d.urgence|notruf|numero di emergenza",
+        question,
+        re.I,
+    ):
+        return {
+            "response": SERVICE_INFO[lang.split("-")[0]],
+            "model": False,
+            "sources": ["EG-2026-12-20"],
+            "lang": lang,
+            "what_if_triggered": False,
+        }
     prompt = Prompt(
         id="ask_aegis",
         version="7",
@@ -287,7 +310,14 @@ def run_chat(
             out["guardian_blocked"] = blocked + words
             return out
         said = {str(m.get("content", "")).strip() for m in messages if m.get("role") == "assistant"}
-        if text and text not in said:
+        unsafe = re.search(
+            r"tel:|https?://|on (?:their|the) way|has been dispatched|help is coming|"
+            r"تم إرسال|في الطريق|هيجيلك|en route|unterwegs|in arrivo|"
+            r"evacuate (?:now|immediately)|اخرج فور|اتحرك فور|évacuez|evakuieren|evacua",
+            text,
+            re.I,
+        )
+        if text and sources and not unsafe and text not in said:
             # Grouping comes after the Guardian, which reads 4176 and 4,176 alike.
             text = format_numbers(text, lang)
             return {

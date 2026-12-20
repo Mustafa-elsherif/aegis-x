@@ -5,7 +5,9 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import time
 import uuid
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -64,6 +66,24 @@ def _declared_length(request: Request) -> int:
         return 0
 
 
+def expire_photos(runtime: Path) -> None:
+    """Only new uploads marked by this version, never unrelated files."""
+    folder = photos_dir(runtime)
+    for marker in folder.glob("*.expires"):
+        if (
+            marker.is_symlink()
+            or len(marker.stem) != 32
+            or any(c not in "0123456789abcdef" for c in marker.stem)
+        ):
+            continue
+        try:
+            if marker.stat().st_mtime < time.time() - 3600:
+                for ext in (".jpg", ".json", ".expires"):
+                    marker.with_suffix(ext).unlink(missing_ok=True)
+        except OSError:
+            log.warning("Photo expiry deferred")
+
+
 def media_router(engine: Engine) -> APIRouter:
     router = APIRouter()
     settings = engine.settings
@@ -104,11 +124,20 @@ def media_router(engine: Engine) -> APIRouter:
         folder = photos_dir(settings.runtime_dir)
         folder.mkdir(parents=True, exist_ok=True)
         # Re-encode: strips EXIF (location, device) and anything hidden after the image data.
+        (folder / f"{photo_id}.expires").touch()
         image.save(folder / f"{photo_id}.jpg", "JPEG", quality=88)
         payload = {"id": photo_id, **result.model_dump(mode="json")}
         (folder / f"{photo_id}.json").write_text(json.dumps(payload), encoding="utf-8")
         grant(request, response, photo_id)
         return payload
+
+    @router.delete("/photos/{photo_id}", status_code=204)
+    def discard_photo(photo_id: str, response: Response) -> None:
+        if len(photo_id) != 32 or any(x not in "0123456789abcdef" for x in photo_id):
+            raise HTTPException(404, "Unknown photo.")
+        for suffix in (".json", ".jpg", ".expires"):
+            (photos_dir(settings.runtime_dir) / (photo_id + suffix)).unlink(missing_ok=True)
+        response.delete_cookie("ax-" + photo_id, path="/api/v1")
 
     @router.post("/voice")
     async def voice_report(request: Request) -> dict[str, Any]:
@@ -144,7 +173,7 @@ def media_router(engine: Engine) -> APIRouter:
                 data = json.loads(raw)
             except (TransportError, ValueError) as exc:
                 busy = busy or getattr(exc, "code", None) == 429
-                log.warning("voice transcription with %s failed: %s", model, exc)
+                log.warning("voice transcription with %s failed: %s", model, type(exc).__name__)
                 continue
             transcript = str(data.get("transcript", "")).strip()
             language = data.get("language")

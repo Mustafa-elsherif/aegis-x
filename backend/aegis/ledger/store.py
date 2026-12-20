@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -61,6 +61,31 @@ class RunStore:
         self._db.executescript(SCHEMA)
         self._lock = threading.Lock()
 
+    def discard(self, run_id: str) -> bool:
+        """Only settled runs. Keep the three tables consistent with a single transaction."""
+        with self._lock, self._db:
+            self._db.execute("BEGIN IMMEDIATE")
+            result = self._db.execute(
+                "DELETE FROM runs WHERE id=? AND status != 'running'", (run_id,)
+            )
+            if result.rowcount != 1:
+                return False
+            self._db.execute("DELETE FROM events WHERE run_id=?", (run_id,))
+            self._db.execute("DELETE FROM ledger WHERE run_id=?", (run_id,))
+            return True
+
+    def expire(self, now: datetime) -> None:
+        # Opt in new API runs only. Leave earlier owner archives untouched.
+        cutoff = (now - timedelta(hours=1)).isoformat()
+        with self._lock:
+            expired = self._db.execute(
+                "SELECT id FROM runs WHERE created_at<? AND status != 'running' "
+                "AND json_extract(request,'$.retention')='session' LIMIT 128",
+                (cutoff,),
+            ).fetchall()
+        for (key,) in expired:
+            self.discard(key)
+
     def create_run(self, run_id: str, request: dict[str, Any]) -> None:
         with self._lock, self._db:
             self._db.execute(
@@ -109,6 +134,10 @@ class RunStore:
         """Append a hypothetical plan review with optimistic concurrency. No external effects."""
         with self._lock, self._db:
             self._db.execute("BEGIN IMMEDIATE")
+            if not self._db.execute(
+                "SELECT 1 FROM runs WHERE id=? AND status='done'", (run_id,)
+            ).fetchone():
+                return None
             row = self._db.execute(
                 "SELECT payload FROM ledger WHERE run_id=? AND kind='approval' "
                 "AND producer='reviewer' ORDER BY rowid DESC LIMIT 1",

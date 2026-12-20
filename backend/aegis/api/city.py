@@ -210,22 +210,26 @@ def osm_profile(http: httpx.Client, lat: float, lon: float) -> CityProfile:
             return _OSM_CACHE[key].model_copy(update={"lat": lat, "lon": lon})
     profile = _query_overpass(http, lat, lon)
     if profile is None:
-        return CityProfile(
-            lat=lat,
-            lon=lon,
-            source="none",
-            covered=False,
-            twin_id=None,
-            radius_m=CITY_RADIUS_M,
-            road_segments=0,
-            residents=None,
-            hospital_radius_m=None,
-            hospital_count=0,
-            hospitals=[],
-            covered_areas=covered_areas(),
-        )
+        return uncovered(lat, lon)
     with _OSM_LOCK:
         _OSM_CACHE[key] = profile
         while len(_OSM_CACHE) > _OSM_CACHE_SIZE:
             _OSM_CACHE.popitem(last=False)
     return profile
+
+
+def uncovered(lat: float, lon: float) -> CityProfile:
+    return CityProfile(
+        lat=lat,
+        lon=lon,
+        source="none",
+        covered=False,
+        twin_id=None,
+        radius_m=CITY_RADIUS_M,
+        road_segments=0,
+        residents=None,
+        hospital_radius_m=None,
+        hospital_count=0,
+        hospitals=[],
+        covered_areas=covered_areas(),
+    )

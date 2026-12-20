@@ -35,6 +35,7 @@ class Engine:
         self.settings = settings
         settings.runtime_dir.mkdir(parents=True, exist_ok=True)
         self.store = RunStore(settings.runtime_dir / "runs.sqlite3")
+        self.slots = threading.BoundedSemaphore(6)
         self.executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="run")
         self._twins: dict[str, Twin] = {}
         self._twin_errors: dict[str, str] = {}
@@ -44,20 +45,28 @@ class Engine:
         )
         key = settings.gemini_api_key
         transport = (
-            GeminiTransport(key.get_secret_value()) if key and not settings.llm_offline else None
+            GeminiTransport(key.get_secret_value())
+            if key and not settings.llm_offline and not settings.network_offline
+            else None
         )
         # Kept for the voice report, which sends audio rather than text.
         self.gemini: GeminiTransport | None = transport
         self.llm = LlmClient(
             transport=transport,
             cache=ResponseCache(
+                enabled=False,
                 recorded_dir=settings.data_dir / RECORDED_CACHE,
                 runtime_dir=settings.runtime_dir / RECORDED_CACHE,
             ),
             tiers={"fast": settings.llm_fast_models, "strong": settings.llm_strong_models},
             offline=settings.llm_offline,
         )
-        self.http = http or httpx.Client(headers={"User-Agent": "aegis-x"})
+        self.http = http or httpx.Client(
+            headers={"User-Agent": "aegis-x"},
+            transport=httpx.MockTransport(lambda _: httpx.Response(503))
+            if settings.network_offline
+            else None,
+        )
 
     def start(self) -> None:
         threading.Thread(target=self._load_twins, name="twin-load", daemon=True).start()
@@ -113,17 +122,28 @@ class Engine:
         return self.covering_twin(lat, lon) or self.twin()
 
     def submit(self, reports: list[Report], *, mode: Mode, reference_time: datetime | None) -> str:
+        if not self.slots.acquire(blocking=False):
+            raise OverflowError("Analysis queue full")
+        try:
+            return self._queue(reports, mode, reference_time)
+        except Exception:
+            self.slots.release()
+            raise
+
+    def _queue(self, reports: list[Report], mode: Mode, reference_time: datetime | None) -> str:
         run_id = str(uuid.uuid4())
         self.store.create_run(
             run_id,
             {
                 "mode": mode,
+                "retention": "session",
                 "reference_time": reference_time.isoformat() if reference_time else None,
                 "reports": [r.model_dump(mode="json") for r in reports],
             },
         )
         self.store.save_event(run_id, "run.started", {"mode": mode, "reports": len(reports)})
-        self.executor.submit(self._run, run_id, reports, mode, reference_time)
+        future = self.executor.submit(self._run, run_id, reports, mode, reference_time)
+        future.add_done_callback(lambda _: self.slots.release())
         return run_id
 
     def _run(
@@ -142,7 +162,7 @@ class Engine:
             first_report = reports[0]
             twin = (
                 self.twin_for_location(first_report.lat, first_report.lon)
-                if first_report.lat and first_report.lon
+                if first_report.lat is not None and first_report.lon is not None
                 else self.twin()
             )
 
@@ -158,7 +178,7 @@ class Engine:
             )
             final = execute(ctx, reports, self.capabilities)
         except Exception as exc:
-            log.exception("run failed", extra={"run_id": run_id})
+            log.error("run failed (%s)", type(exc).__name__)
             self.store.save_event(run_id, "run.failed", {"error": type(exc).__name__})
             self.store.finish_run(run_id, "failed", None)
             return

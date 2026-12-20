@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import threading
 import time
 from collections import defaultdict, deque
 from collections.abc import AsyncIterator
@@ -16,12 +17,13 @@ from fastapi import APIRouter, HTTPException, Query, Request, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from aegis.agents.counterfactual import sensitivity
 from aegis.api.chat import run_chat
 from aegis.api.engine import Engine
 from aegis.api.iap_pdf import generate_iap_pdf
 from aegis.api.iap_text import normalise_lang
 from aegis.api.ownership import grant, owns
-from aegis.state.incident import Channel, Lang, Report
+from aegis.state.incident import Channel, CounterfactualPlan, Lang, Report
 
 FINAL_EVENTS = {"run.finished", "run.failed"}
 POLL_S = 0.4
@@ -66,10 +68,21 @@ class RateLimiter:
 
     def __init__(self, per_minute: int) -> None:
         self.per_minute = per_minute
+        self._lock = threading.Lock()
         self._hits: dict[str, deque[float]] = defaultdict(deque)
 
     def allow(self, client: str) -> bool:
+        with self._lock:
+            return self._admit(client)
+
+    def _admit(self, client: str) -> bool:
         now = time.monotonic()
+        if len(self._hits) >= 4096 and client not in self._hits:
+            self._hits = defaultdict(
+                deque, {ip: q for ip, q in self._hits.items() if q and now - q[-1] < 60}
+            )
+            if len(self._hits) >= 4096:
+                return False
         hits = self._hits[client]
         while hits and now - hits[0] > 60:
             hits.popleft()
@@ -86,6 +99,7 @@ def _sse(seq: int, type_: str, payload: dict[str, Any]) -> str:
 def incidents_router(engine: Engine) -> APIRouter:
     router = APIRouter()
     limiter = RateLimiter(engine.settings.runs_per_ip_per_minute)
+    chat_limit = RateLimiter(12)
     incidents_dir = engine.settings.data_dir / "incidents"
 
     @router.post("/incidents", status_code=202)
@@ -112,9 +126,18 @@ def incidents_router(engine: Engine) -> APIRouter:
             )
             for r in body.reports
         ]
-        run_id = engine.submit(reports, mode=body.mode, reference_time=body.reference_time)
+        try:
+            run_id = engine.submit(reports, mode=body.mode, reference_time=body.reference_time)
+        except OverflowError as exc:
+            raise HTTPException(503, "Analysis busy.") from exc
         grant(request, response, run_id)
         return {"id": run_id, "events": f"/api/v1/incidents/{run_id}/events"}
+
+    @router.delete("/incidents/{run_id}", status_code=204)
+    def discard(run_id: str, response: Response) -> None:
+        if not engine.store.discard(run_id):
+            raise HTTPException(409, "Wait for the run to finish.")
+        response.delete_cookie("ax-" + run_id, path="/api/v1")
 
     @router.get("/incidents/{run_id}")
     def get_incident(run_id: str) -> dict[str, Any]:
@@ -134,7 +157,7 @@ def incidents_router(engine: Engine) -> APIRouter:
         if engine.store.run(run_id) is None:
             raise HTTPException(404, "Run not found.")
         header = request.headers.get("last-event-id", "0")
-        start = int(header) if header.isdigit() else 0
+        start = int(header) if len(header) < 18 and header.isascii() and header.isdigit() else 0
 
         async def generate() -> AsyncIterator[str]:
             seq = start
@@ -144,6 +167,17 @@ def incidents_router(engine: Engine) -> APIRouter:
                 if await request.is_disconnected():
                     return
                 events = await asyncio.to_thread(engine.store.events_since, run_id, seq)
+                if not events:
+                    state = await asyncio.to_thread(engine.store.run, run_id)
+                    if not state:
+                        return
+                    if state["status"] != "running":
+                        yield _sse(
+                            seq + 1,
+                            "run.failed" if state["status"] == "failed" else "run.finished",
+                            {"status": state["status"]},
+                        )
+                        return
                 for event in events:
                     seq = event.seq
                     yield _sse(event.seq, event.type, event.payload)
@@ -190,6 +224,8 @@ def incidents_router(engine: Engine) -> APIRouter:
 
     @router.get("/incidents/{run_id}/decision")
     def current_decision(run_id: str) -> dict[str, Any]:
+        if engine.store.run(run_id) is None:
+            raise HTTPException(404, "Run not found.")
         for entry in reversed(engine.store.ledger_entries(run_id)):
             if entry.kind == "approval" and entry.producer == "reviewer":
                 return entry.payload
@@ -222,7 +258,11 @@ def incidents_router(engine: Engine) -> APIRouter:
                 break
         if baseline is None and scenarios:
             baseline = scenarios[0]
-        return {"baseline": baseline, "scenarios": scenarios}
+        return {
+            "baseline": baseline,
+            "scenarios": scenarios,
+            "stress": sensitivity([CounterfactualPlan.model_validate(p) for p in scenarios]),
+        }
 
     @router.get("/incidents/{run_id}/iap.pdf")
     async def get_iap_pdf(
@@ -244,7 +284,9 @@ def incidents_router(engine: Engine) -> APIRouter:
         )
 
     @router.post("/incidents/{run_id}/chat")
-    async def chat(run_id: str, body: ChatIn) -> dict[str, Any]:
+    async def chat(run_id: str, body: ChatIn, request: Request) -> dict[str, Any]:
+        if not chat_limit.allow(request.client.host if request.client else "unknown"):
+            raise HTTPException(429, "Wait before another question.")
         run = engine.store.run(run_id)
         if run is None:
             raise HTTPException(404, "Run not found.")

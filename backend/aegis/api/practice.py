@@ -44,6 +44,7 @@ class Exercise(BaseModel):
     crossing: Crossing = "?"
     observation: Literal["smoke", "fire", "injury", "other", "?"] = "?"
     alternative: Crossing | None = None
+    blocked: Literal["AW", "WS", "ST", "TE", "BT", "BE"] | None = None
 
 
 class PathResult(BaseModel):
@@ -80,7 +81,7 @@ class Outcome(BaseModel):
     separated: dict[str, int]
 
 
-def solve(entrance: Entrance, crossing: Crossing) -> Outcome:
+def solve(entrance: Entrance, crossing: Crossing, blocked: str | None = None) -> Outcome:
     rows: list[Scenario] = []
     entrances: list[Entrance] = ["E", "W"] if entrance == "?" else [entrance]
     crossings: list[Crossing] = ["open", "closed"] if crossing == "?" else [crossing]
@@ -89,6 +90,8 @@ def solve(entrance: Entrance, crossing: Crossing) -> Outcome:
         graph.add_weighted_edges_from(EDGES, weight="metres")
         if road == "closed":
             graph.remove_edge("W", "E")
+        if blocked:
+            graph.remove_edge(*blocked)
         paths, first = rank(graph, ("A", "B"), end)
         rows.append(Scenario(entrance=end, crossing=road, paths=paths, first=first))
     # Count pairs with different rankings that an answer would separate.
@@ -128,13 +131,26 @@ def review(body: Exercise) -> dict[str, Any]:
         ).id
     )
     base = solve(target, body.crossing)
-    alternative = solve(target, body.alternative) if body.alternative else None
+    alternative = solve(target, body.alternative, body.blocked) if body.alternative else None
     ledger.append(
         "tool",
         producer="dijkstra",
         payload={"depends_on": source_ids, "stable": base.stable, "revision": body.revision},
         version="bridge-1",
     )
+    if alternative:
+        ledger.append(
+            "tool",
+            producer="what-if",
+            payload={
+                "depends_on": source_ids,
+                "revision": body.revision,
+                "crossing": body.alternative,
+                "blocked": body.blocked,
+                "stable": alternative.stable,
+            },
+            version="bridge-1",
+        )
     return {
         "revision": body.revision,
         "kind": "synthetic",

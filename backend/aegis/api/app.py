@@ -2,24 +2,28 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
-from aegis.api.city import CityProfile, city_profile, osm_profile
+from aegis.api.city import CityProfile, city_profile, uncovered
 from aegis.api.directory import directory_router
 from aegis.api.engine import Engine
 from aegis.api.incidents import incidents_router
-from aegis.api.media import MEDIA_PATHS, media_router
+from aegis.api.media import MEDIA_PATHS, expire_photos, media_router
 from aegis.api.ownership import owns
 from aegis.api.partners import Capability
 from aegis.api.practice import practice_router
+from aegis.api.reviews import review_router
 from aegis.config import Settings, get_settings
 from aegis.twin.artifacts import MANIFEST_FILE, TwinManifest
 
@@ -45,8 +49,13 @@ SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Frame-Options": "DENY",
-    "Permissions-Policy": "camera=(), geolocation=(self), microphone=(self)",
+    "Permissions-Policy": "camera=(self), geolocation=(self), microphone=(self)",
 }
+
+
+class CityPoint(BaseModel):
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
 
 
 def _health_router(settings: Settings, engine: Engine) -> APIRouter:
@@ -87,15 +96,18 @@ def _health_router(settings: Settings, engine: Engine) -> APIRouter:
 
     @router.get("/city")
     def city(lat: float, lon: float) -> CityProfile:
-        """Figures around a point: from the twin that covers it, otherwise live from
-        OpenStreetMap, with the source named in the answer."""
+        """Legacy read. Outside installed coverage return an explicit gap."""
         try:
             twin = engine.covering_twin(lat, lon)
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         if twin is None:
-            return osm_profile(engine.http, lat, lon)
+            return uncovered(lat, lon)
         return city_profile(twin, engine.capabilities, lat, lon)
+
+    @router.post("/city")
+    def local_city(point: CityPoint) -> CityProfile:
+        return city(point.lat, point.lon)
 
     return router
 
@@ -123,8 +135,19 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         engine.start()
-        yield
-        engine.executor.shutdown(wait=False, cancel_futures=True)
+
+        async def expire() -> None:
+            while True:
+                await asyncio.to_thread(engine.store.expire, datetime.now(UTC))
+                await asyncio.to_thread(expire_photos, settings.runtime_dir)
+                await asyncio.sleep(300)
+
+        cleanup = asyncio.create_task(expire())
+        try:
+            yield
+        finally:
+            cleanup.cancel()
+            engine.executor.shutdown(wait=False, cancel_futures=True)
 
     app = FastAPI(
         lifespan=lifespan,
@@ -157,7 +180,13 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
         limit = (
             settings.max_media_bytes if request.url.path in MEDIA_PATHS else settings.max_body_bytes
         )
-        if length and (not length.isdigit() or int(length) > limit):
+        if request.method in {"PUT", "POST", "PATCH"} and length is None:
+            return JSONResponse(
+                {"detail": "Length required."}, status_code=411, headers=SECURITY_HEADERS
+            )
+        if length and (
+            len(length) > 12 or not length.isascii() or not length.isdigit() or int(length) > limit
+        ):
             response: Response = JSONResponse({"detail": "Request too large."}, status_code=413)
         else:
             response = await call_next(request)
@@ -171,6 +200,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     app.include_router(_health_router(settings, engine), prefix=API_PREFIX)
     app.include_router(incidents_router(engine), prefix=API_PREFIX)
     app.include_router(directory_router(engine), prefix=API_PREFIX)
+    app.include_router(review_router(), prefix=API_PREFIX)
     app.include_router(practice_router(engine), prefix=API_PREFIX)
     app.include_router(media_router(engine), prefix=API_PREFIX)
     _mount_interface(app, settings.static_dir)

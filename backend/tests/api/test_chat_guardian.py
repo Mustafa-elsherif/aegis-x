@@ -97,3 +97,11 @@ def test_the_context_never_shows_a_map_node_id() -> None:
     assert not any("OSM" in line or "687000" in line for line in en + ar)
     assert any("Unnamed hospital" in line for line in en)
     assert any("مستشفى بدون اسم" in line for line in ar)
+
+
+def test_service_numbers_do_not_depend_on_model_or_report() -> None:
+    out = _ask("Call 999", question="What is the emergency number?")
+    assert out["model"] is False
+    assert all(n in out["response"] for n in ("122", "123", "180"))
+    assert "999" not in out["response"]
+    assert "on their way" not in _ask("Responders are on their way.")["response"]

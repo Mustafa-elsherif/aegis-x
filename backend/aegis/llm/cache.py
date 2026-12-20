@@ -13,7 +13,8 @@ from typing import Any
 
 
 class ResponseCache:
-    def __init__(self, *, recorded_dir: Path, runtime_dir: Path) -> None:
+    def __init__(self, *, recorded_dir: Path, runtime_dir: Path, enabled: bool = True) -> None:
+        self.enabled = enabled
         self.recorded_dir = recorded_dir
         self.runtime_dir = runtime_dir
 
@@ -22,6 +23,8 @@ class ResponseCache:
         return root / key[:2] / f"{key}.json"
 
     def get(self, key: str) -> dict[str, Any] | None:
+        if not self.enabled:
+            return None
         for root in (self.recorded_dir, self.runtime_dir):
             path = self._path(root, key)
             if path.is_file():
@@ -30,6 +33,8 @@ class ResponseCache:
         return None
 
     def put(self, key: str, record: dict[str, Any]) -> None:
+        if not self.enabled:
+            return
         path = self._path(self.runtime_dir, key)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
