@@ -188,7 +188,7 @@ export const egypt = {
   services: [
     ["police", "122", "https://www.moi.gov.eg/home/EmergancyNumber"],
     ["ambulance", "123", "https://eao.gov.eg/media-center-news-details/153"],
-    ["fire", "180", "https://www.moi.gov.eg/home/EmergancyNumber"],
+    ["fireService", "180", "https://www.moi.gov.eg/home/EmergancyNumber"],
   ],
 } as const;
 

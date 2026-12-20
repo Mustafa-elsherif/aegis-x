@@ -212,7 +212,7 @@ export function Directory({ request, t, lang, d, change, operator }: Inputs & { 
             }}
           >
             <option value="ambulance_station">{t("ambulance")}</option>
-            <option value="fire_station">{t("fire")}</option>
+            <option value="fire_station">{t("fireService")}</option>
             <option value="hospital">{t("hospital")}</option>
             <option value="police">{t("police")}</option>
           </select>

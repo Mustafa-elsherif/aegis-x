@@ -138,7 +138,13 @@ for (const lang of ["ar", "en", "fr", "de", "it"]) {
     await expect(page.locator("body")).not.toContainText(/Warraq|الوراق/);
     await page.locator("#begin").click();
     await expect(page.locator("#observation")).toBeEditable();
+    const label = { ar: "حريق", en: "Fire", fr: "Incendie", de: "Brand", it: "Incendio" }[lang]!;
+    await page.locator('[data-choice="fire"]').click();
+    await expect(page.locator(".ax-summary")).toContainText(label);
     await page.locator(".ax-check input").check();
+    await expect(page.locator('a[href="tel:180"]')).toContainText(
+      { ar: "الإطفاء", en: "Fire", fr: "Pompiers", de: "Feuerwehr", it: "Vigili del fuoco" }[lang]!,
+    );
     expect(
       await page.locator('a[href^="tel:"]').evaluateAll((a) => a.map((x) => x.getAttribute("href"))),
     ).toEqual(["tel:122", "tel:123", "tel:180"]);

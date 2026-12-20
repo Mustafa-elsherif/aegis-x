@@ -135,7 +135,8 @@ const dictionary = {
   egypt: "Egypt only|داخل مصر فقط|Égypte uniquement|Nur Ägypten|Solo Egitto",
   police: "Police|النجدة|Police|Polizei|Polizia",
   ambulance: "Ambulance|الإسعاف|Ambulance|Rettung|Ambulanza",
-  fire: "Fire|الإطفاء|Pompiers|Feuerwehr|Vigili del fuoco",
+  fire: "Fire|حريق|Incendie|Brand|Incendio",
+  fireService: "Fire|الإطفاء|Pompiers|Feuerwehr|Vigili del fuoco",
   here: "I’m calling from Egypt|أنا بتصل من مصر|J’appelle d’Égypte|Ich rufe aus Ägypten an|Chiamo dall’Egitto",
   abroad:
     "Elsewhere, use local numbers.|خارج مصر استخدم أرقام الطوارئ المحلية.|Ailleurs, utilisez les numéros locaux.|Im Ausland lokale Nummern nutzen.|Altrove usa i numeri locali.",
