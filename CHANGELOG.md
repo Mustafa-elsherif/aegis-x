@@ -6,10 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [2.0.0] - 2026-12-18
+## [2.0.0] - 2026-12-20
 
 Research preview. Existing API clients must keep the issuing session cookie for incident and photo resources.
 
+- Added field-level expiry, redacted shift handover, cross-revision dependencies and optional blocked edges.
+- Added a local schematic for model zones and route geometry, offline city coverage checks and sensitivity comparisons.
+- Added shared camera and voice review, on-device dictation detection and local frame comparison.
+- Disabled live response caching and public coordinate lookups for city profiles. Added session cleanup and explicit discard.
 - Added a map-independent brief, silent choices, private witness comparison and explicit Egypt contact links.
 - Replaced automatic playback with a library and an isolated fictional road exercise.
 - Added shortest-path comparisons, evidence and Guardian trace, local directory search and an offline help sheet.

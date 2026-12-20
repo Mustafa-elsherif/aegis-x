@@ -2,6 +2,8 @@ import type { Lang } from "./i18n";
 
 export const languages = { ar: "العربية", en: "English", fr: "Français", de: "Deutsch", it: "Italiano" };
 const dictionary = {
+  requested:
+    "Requested from AEGIS · No emergency report sent|طلب من AEGIS · مفيش بلاغ اتبعت للطوارئ|Demande à AEGIS · Aucun envoi aux secours|Anfrage an AEGIS · Keine Notfallmeldung gesendet|Richiesta ad AEGIS · Nessun invio ai soccorsi",
   zones: "Modelled zones|النطاقات المحسوبة|Zones simulées|Modellzonen|Zone simulate",
   red: "Inner|داخلي|Intérieure|Innen|Interna",
   orange: "Middle|أوسط|Intermédiaire|Mitte|Intermedia",

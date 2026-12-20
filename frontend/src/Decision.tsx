@@ -196,7 +196,11 @@ export function Decision({
   directory,
   checked,
   save,
+  status,
+  onReview,
 }: {
+  status: string;
+  onReview: () => void;
   d: Draft;
   prior?: Draft;
   exercise: boolean;
@@ -445,6 +449,8 @@ export function Decision({
         </>
       ) : (
         <ReviewDesk
+          status={status}
+          onReview={onReview}
           d={d}
           prior={prior}
           checked={checked}

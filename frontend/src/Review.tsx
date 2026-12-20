@@ -21,6 +21,8 @@ type Assessment = {
 };
 export type Checked = { draft: Draft; result: Assessment; previous?: Draft };
 type Props = {
+  status: string;
+  onReview: () => void;
   d: Draft;
   prior?: Draft;
   t: Translate;
@@ -30,7 +32,7 @@ type Props = {
   ask: () => void;
   edit: () => void;
 };
-export function ReviewDesk({ d, prior, t, checked, save, directory, ask, edit }: Props) {
+export function ReviewDesk({ status, onReview, d, prior, t, checked, save, directory, ask, edit }: Props) {
   const [busy, wait] = useState(false),
     [error, fail] = useState(false);
   const [expanded, select] = useState<Word>();
@@ -56,6 +58,7 @@ export function ReviewDesk({ d, prior, t, checked, save, directory, ask, edit }:
     wait(true);
     fail(false);
     try {
+      onReview();
       const r = await post<Assessment>(
         "review",
         { current: redacted(d), previous: old && redacted(old) },
@@ -209,7 +212,7 @@ export function ReviewDesk({ d, prior, t, checked, save, directory, ask, edit }:
         <p>{f.place}</p>
         <button onClick={directory}>{t("directory")}</button>
         <button onClick={ask}>{t("ask")}</button>
-        <small>{t("draft")}</small>
+        <small>{status}</small>
         <a className="primary" href="#/console/model">
           {t("model")} ↗
         </a>

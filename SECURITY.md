@@ -32,3 +32,11 @@ committed.
 - The health endpoint reports only counts and status words, never exception details.
 - Hospital capability data never overwrites itself on a duplicate name; the conflict is
   logged.
+
+## Session boundaries in 2.0
+
+Incident and media access requires the issuing HttpOnly SameSite cookie. Use HTTPS. Resource IDs alone grant no access. Cookies expire after one hour and a process restart invalidates them. Public metadata and synthetic practice endpoints are separate from private runs. Practice accepts structured choices and fixed samples only. No agency transport is configured.
+
+The service limits concurrent analysis and rejects cross-site browser writes. Keep proxy headers under the control of a trusted ingress. Location lookups use installed data. The advanced map can request external tiles, weather and model features can involve external providers, and the optional transcript service sends approved audio to Gemini. Disable external server calls for isolated evaluation with NETWORK_OFFLINE=true. Avoid sensitive input.
+
+New completed runs and marked uploads are checked for expiry at five-minute intervals while the service is running. Deletion is logical and does not guarantee removal from backups, database pages or external providers. Review exported copies separately.

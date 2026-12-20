@@ -106,7 +106,7 @@ labelled as an estimate.
   and an Egyptian-dialect SMS, and reports can be spoken in the caller's own dialect.
 - **Any city, open data only.** A twin is built from global open sources, so the same code runs
   for Cairo, Aqaba, Akkar or Jigawa. No personal data is collected.
-- **Built to be operated.** One container, a health check, CI-gated deploys and a 512 MB footprint.
+- **Built to be operated.** One container, a health check, CI-gated deploys and a 512 MB hosting target. Measure peak memory with your own workload.
 
 ## Built with
 
@@ -247,11 +247,7 @@ At run time the engine selects the twin whose bounding box contains the first re
 to the configured default. Because every source has global coverage, the same pipeline runs for any
 city where OpenStreetMap and WorldPop have data.
 
-This deployment ships the six twins below. In **Your city** mode a click inside one of them shows its
-roads, residents and hospitals; a click anywhere else reads arterial roads and hospitals live from
-OpenStreetMap through the public Overpass API (with a mirror as fallback). That lookup can take about
-half a minute, has no population figure, and says so plainly when both servers are busy. Plans run
-on a built twin.
+The six installed twins supply local road, resident and hospital data. **Your city** accepts a point on the map or a coordinate pair. The browser uses `POST /api/v1/city`. Outside coverage the server returns an explicit gap. The facility list and schematic work without WebGL. A modelled distance cannot establish vehicle availability.
 
 | Twin | Role |
 |---|---|
@@ -270,12 +266,7 @@ agent produces the commander briefing, responder orders and public alerts in **A
 French, German and Italian**, and adds a public SMS variant in **Egyptian Arabic**, because the
 people who must act on an alert read it faster in the language they speak. Message drafts require human review.
 
-**Voice reports.** A caller can record a report in the console instead of typing it. The audio goes
-to `POST /api/v1/voice`, which asks the language model for a word-for-word transcript in the
-speaker's own language and dialect (Egyptian Arabic stays Egyptian Arabic, nothing is translated or
-summarised) and returns the detected language with the model that heard it. The transcript lands in
-the report box for the caller to check before it is sent, so a mishearing is caught by a person, not
-passed to the pipeline.
+**Voice and corrections.** Use device dictation when the browser confirms an installed language. Otherwise record, play back and explicitly choose whether to ask Gemini for a transcript. Manual review stays available with no provider. Confirm the proposed text or bridge-level change before applying it. Do not assume recognition accuracy for dialects or numbers.
 
 ## Vision
 
@@ -283,8 +274,7 @@ The Vision agent runs in stage 1, in parallel with Intake and Context, so a phot
 enters the record through the same ledger and gate 1 checks as text. Its detector is a YOLO11n
 model trained on the open **D-Fire** dataset (17,221 training and 4,306 validation images, 40
 epochs at 640 px), exported to ONNX and run with ONNX Runtime on the CPU. The 10.6 MB model in
-`data/models/dfire.onnx` is loaded on the first photo, not at start-up, so the service stays inside
-a 512 MB instance. Uploads go through `POST /api/v1/photos`, which re-encodes the image and strips
+`data/models/dfire.onnx` loads on demand. Peak memory depends on concurrent requests. Uploads go through `POST /api/v1/photos`, which re-encodes the image and strips
 its EXIF data (location, device) before anything is stored.
 
 Original results on the D-Fire test split (`data/models/dfire.json`):
@@ -333,7 +323,7 @@ commander instead of inventing a destination. Latency was measured with the resp
 the evaluation machine already warm; a run that has to call the language model for every step
 takes longer, bounded by the model's response time. What is measured on every commit:
 
-- **254 offline backend tests** (`pytest -m "not network"`), including the 56 physics validation tests.
+- **259 offline backend tests** (`pytest -m "not network"`), including the 56 physics validation tests.
 - **Lint, format and static types**: ruff and mypy on the backend, TypeScript build on the frontend.
 - **Image build**: the production container is built in CI.
 
@@ -343,6 +333,18 @@ takes longer, bounded by the model's response time. What is measured on every co
 </div>
 
 ## Interface
+
+![Revision review](frontend/screenshots/revision-en.png)
+
+### Correct a report and hand it over
+
+1. Choose **Prepare a report**, a source and an entrance. Save a snapshot of the statements you already shared. Changing language preserves the snapshot. A conflicting second account withdraws entrance certainty.
+2. Select **Review evidence → Check dependencies**. The optional POST to `/api/v1/review` compares revisions using field presence, source categories, timestamps and conflict flags. No prose, image, identity or coordinates are accepted. Expand an output to inspect its evidence IDs. Dated observations age from observation, otherwise from entry. Reminders after 15 minutes for sight, 10 for hearing or vision, and 5 for forwarded or unknown accounts are review prompts only.
+3. Correct the landmark. The previous check is labelled as superseded. Recheck to see which dependencies changed. Download the previewed, redacted handover. A saved copy cannot update itself.
+4. In the separate operator workflow, **What-if → Test assumptions** reuses the heuristic model with one benefit removed at a time. A changed first place flags sensitivity. Public drafts require a human comparison with the generated source for that language. Material edits disable copying. This does not validate translations against reality or send alerts.
+
+The session cookie expires after an hour. Cleanup checks every five minutes for new settled runs and marked uploads older than one hour while the process runs. Running tasks, interrupted processes, database pages and older archives may outlast that interval. Delete a settled analysis with **Discard this analysis**. New live runs do not read or write the shared language response cache.
+
 
 | Call preparation | Optional exercise library |
 |---|---|
@@ -366,7 +368,7 @@ This preview needs operational validation, independent clinical and safety revie
 
 - Only the caller starts a dial link. No SMS, dispatch, tracking or acknowledgements. Never enter personal information in a shared demonstration.
 - The ordinary brief is in browser memory. Explicit directory lookups send coordinates to this server. The installed Cairo OpenStreetMap snapshot (4 December 2026) has 292 hospital records, 21 fire stations, two ambulance bases and no police records. Missing data does not indicate safety. Straight-line distances are approximate. Optional analyst road lengths follow a fastest directed path between snapped nodes. They exclude approach offsets.
-- The advanced workflow can contact weather, mapping and model providers. Voice transcription needs Gemini. Only the report photo editor covers details locally. Advanced uploads go directly to the server. The detector cannot establish cause or safety.
+- The advanced workflow can contact weather, mapping and model providers. Both photo flows flatten opaque covers locally before explicit upload. Two frames can be compared locally for review. The comparison rejects major alignment, brightness or quality problems and cannot establish spread. The detector cannot establish cause or safety.
 - **API change in 2.0**. Keep the creating client's HttpOnly cookie when reading a run, media, stream, trace, chat or PDF. Access ends after one hour or process restart. Files can outlive that access until storage cleanup. SQLite is local. The decision endpoint checks the prior revision and scenario. See [security notes](SECURITY.md).
 - Historical runs may reuse exact cached model responses. The synthetic graph submits structured values only. Its numbers describe hypothetical roads. The earlier evaluation below uses recorded inputs. Majiya still lacks hospital coverage.
 
@@ -385,7 +387,7 @@ uv run pytest -m "not network"
 uv run uvicorn aegis.api.app:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Visit `http://127.0.0.1:8000`. For hot reload run `npm run dev` from frontend in another terminal. With an offline model configuration and an isolated local runtime, run `npx playwright test tests/screenshots.spec.ts` from frontend with Chromium installed. The suite contains 18 cases. Set `AEGIS_LOCAL_URL` to your loopback production origin when testing the build. `LLM_OFFLINE=true` disables external language calls. It does not disable weather or map requests.
+Visit `http://127.0.0.1:8000`. For hot reload run `npm run dev` from frontend in another terminal. With an offline model configuration and an isolated local runtime, run `npx playwright test tests/screenshots.spec.ts` from frontend with Chromium installed. The suite contains 20 cases. Set `AEGIS_LOCAL_URL` to your loopback production origin when testing the build. `LLM_OFFLINE=true` disables external language calls. Add `NETWORK_OFFLINE=true` for a local server with external weather and language providers off. The browser tests separately block external tiles.
 
 ## Repository layout
 

@@ -511,6 +511,9 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
   const [copy, setCopy] = useState("");
   const [trace, setTrace] = useState<Trace>();
   const [checked, check] = useState<Checked>();
+  const [requests, record] = useState<Word[]>([]);
+  const requested = (k: Word) => record((old) => (old.includes(k) ? old : [...old, k]));
+  const status = requests.length ? t("requested") + " · " + requests.map(t).join(" / ") : t("draft");
   const latest = useRef(0);
   const home = page === "home";
   const operator = page === "analysis" || (step === "review" && !home);
@@ -595,7 +598,7 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
           </bdi>
         </p>
       ))}
-      <small>{exercise ? t("safe") + " · " + t("human") : t("draft")}</small>
+      <small>{exercise ? t("safe") + " · " + t("human") : status}</small>
     </div>
   );
   const input = (
@@ -668,7 +671,7 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
                     </button>
                     <button onClick={() => go("event")}>{t("silent")}</button>
                   </div>
-                  <small>{t("draft")}</small>
+                  <small>{status}</small>
                 </section>
                 <aside className="ax-options">
                   {(["practice", "review"] as const).map((key, i) => (
@@ -711,6 +714,8 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
               {operator ? (
                 <Decision
                   d={d}
+                  status={status}
+                  onReview={() => requested("check")}
                   checked={checked}
                   save={check}
                   prior={prior.at(-1)}
@@ -970,6 +975,7 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
                         setDraft({ ...empty(), revision: latest.current });
                         keep([]);
                         check(undefined);
+                        record([]);
                         setSnap(undefined);
                         setPrevious(undefined);
                         setTrace(undefined);
@@ -1106,10 +1112,25 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
           )}
           {sheet === "sample" && exercise && <Sample t={t} detections={sample} done={setSample} />}
           {sheet === "directory" && !exercise && (
-            <Directory lang={lang} t={t} d={d} change={change} operator={operator} />
+            <Directory
+              request={() => requested("directory")}
+              lang={lang}
+              t={t}
+              d={d}
+              change={change}
+              operator={operator}
+            />
           )}
           {(sheet === "photo" || sheet === "voice") && !exercise && (
-            <Media kind={sheet} lang={lang} t={t} d={d} change={change} close={close} />
+            <Media
+              request={() => requested(sheet)}
+              kind={sheet}
+              lang={lang}
+              t={t}
+              d={d}
+              change={change}
+              close={close}
+            />
           )}
         </Dialog>
       )}

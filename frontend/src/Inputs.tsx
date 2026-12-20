@@ -72,7 +72,7 @@ export function Sample({
   );
 }
 
-type Inputs = { t: Translate; lang: Lang; d: Draft; change: Edit };
+type Inputs = { request?: () => void; t: Translate; lang: Lang; d: Draft; change: Edit };
 type Result = {
   source: string | null;
   built: string;
@@ -86,7 +86,7 @@ type Result = {
     road: number | null;
   }[];
 };
-export function Directory({ t, lang, d, change, operator }: Inputs & { operator: boolean }) {
+export function Directory({ request, t, lang, d, change, operator }: Inputs & { operator: boolean }) {
   const [lat, setLat] = useState(String(d.coordinates?.lat ?? "")),
     [lon, setLon] = useState(String(d.coordinates?.lon ?? ""));
   const [drag, move] = useState<[number, number]>();
@@ -118,6 +118,7 @@ export function Directory({ t, lang, d, change, operator }: Inputs & { operator:
     set(undefined);
     note("…");
     change({ coordinates: { lat: x, lon: y, accuracy } });
+    request?.();
     post<Result>("directory", { lat: x, lon: y, category: kind, network: operator })
       .then((result) => {
         if (id === generation.current) {
@@ -311,6 +312,7 @@ export function Media({
   lang,
   attach,
   plainText,
+  request,
   t,
   d,
   change,
@@ -512,6 +514,7 @@ export function Media({
                         return;
                       }
                       const file = new File([blob], "covered.jpg", { type: "image/jpeg" });
+                      request?.();
                       uploadPhoto(file)
                         .then((r) => {
                           if (id !== current.current && r.id)
@@ -591,7 +594,11 @@ export function Media({
                   const id = ++current.current;
                   note("…");
                   toWav(audio)
-                    .then(transcribeVoice)
+                    .then((wav) => {
+                      if (id !== current.current) throw Error();
+                      request?.();
+                      return transcribeVoice(wav);
+                    })
                     .then((r) => {
                       if (id !== current.current) return;
                       edit(r.transcript);
