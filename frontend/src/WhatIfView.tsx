@@ -7,14 +7,16 @@ interface WhatIfViewProps {
   scenarios: CounterfactualPlan[];
   onLaunch: (intervention: string) => void;
   status?: string | null;
+  saved:string|null;
   lang: Lang;
   t: Strings;
 }
 
-export function WhatIfView({ baseline, scenarios, onLaunch, status, lang, t }: WhatIfViewProps) {
-  const allPlans = [baseline, ...scenarios];
+export function WhatIfView({ baseline, scenarios, onLaunch, status,saved, lang, t }: WhatIfViewProps) {
+  const allPlans = [baseline, ...scenarios.filter(p=>p.intervention!==baseline.intervention)];
   const [picked, setPicked] = useState<string | null>(null);
-  const chosen = allPlans.find((plan) => plan.intervention === picked) ?? null;
+  const current=picked??saved;
+  const chosen = allPlans.find((plan) => plan.intervention === current) ?? null;
 
   const name = (plan: CounterfactualPlan) =>
     plan.intervention === "baseline"
@@ -30,7 +32,7 @@ export function WhatIfView({ baseline, scenarios, onLaunch, status, lang, t }: W
 
   const run = (plan: CounterfactualPlan) => {
     setPicked(plan.intervention);
-    onLaunch(plan.intervention);
+
   };
 
   const result = chosen && (
@@ -38,7 +40,10 @@ export function WhatIfView({ baseline, scenarios, onLaunch, status, lang, t }: W
       <h3>
         {t.whatIfOutcome}: {name(chosen)}
       </h3>
-      {status && <p className="whatif-status">{status}</p>}
+      {status&&saved===current&&<p className="whatif-status">{status}</p>}
+      <button className="whatif-launch" disabled={saved===current} onClick={()=>onLaunch(chosen.intervention)}>
+        {lang==="ar"?"احفظ المراجعة فقط":lang==="fr"?"Enregistrer l’avis":lang==="de"?"Bewertung speichern":lang==="it"?"Salva revisione":"Save review only"}
+      </button>
       <p className="whatif-subtitle">{t.whatIfDelta}</p>
       <dl className="whatif-metrics">
         <div className="whatif-metric">
@@ -83,7 +88,7 @@ export function WhatIfView({ baseline, scenarios, onLaunch, status, lang, t }: W
 
   return (
     <section className="whatif-view">
-      <h2>{t.whatIfTitle}</h2>
+      <h2>{t.whatIfTitle}</h2>{status&&saved!==current&&<p className="whatif-status">{status} {saved}</p>}
       <p className="whatif-subtitle">{t.whatIfSubtitle}</p>
 
       <div className="whatif-grid">
@@ -99,7 +104,7 @@ export function WhatIfView({ baseline, scenarios, onLaunch, status, lang, t }: W
           <div
             key={index === 0 ? "reference" : plan.intervention}
             className={`whatif-card ${plan.rank === 1 ? "whatif-card--best" : ""} ${
-              plan.intervention === picked ? "is-selected" : ""
+              plan.intervention === current ? "is-selected" : ""
             }`}
           >
             <div className="whatif-header">
@@ -135,13 +140,13 @@ export function WhatIfView({ baseline, scenarios, onLaunch, status, lang, t }: W
             {plan.intervention !== "baseline" && (
               <button
                 className={`whatif-launch ${plan.rank === 1 ? "whatif-launch--primary" : ""}`}
-                aria-pressed={plan.intervention === picked}
+                aria-pressed={plan.intervention === current}
                 onClick={() => run(plan)}
               >
                 {plan.rank === 1 ? t.selectThisPlan : t.launchWhatIf}
               </button>
             )}
-            {plan.intervention === picked && result}
+            {plan.intervention === current && result}
           </div>
         ))}
       </div>

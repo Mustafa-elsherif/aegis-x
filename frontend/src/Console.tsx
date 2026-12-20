@@ -2,7 +2,6 @@ import { type CSSProperties, type FormEvent, useCallback, useEffect, useMemo, us
 import { AgentTraceView } from "./AgentTraceView";
 import { AlertsPanel } from "./AlertsPanel";
 import {
-  ApiError,
   type CityProfile,
   type CounterfactualPlan,
   type Fact,
@@ -23,7 +22,7 @@ import {
   useRun,
 } from "./api";
 import { AskAegis } from "./AskAegis";
-import { ConsoleMap } from "./ConsoleMap";
+
 import { CONSOLE, type ConsoleCopy } from "./consoleCopy";
 import { formatNumber, hospitalLabel, type Lang, shortRef, STRINGS } from "./i18n";
 import { IapButton } from "./IapButton";
@@ -32,7 +31,7 @@ import { useReducedMotion } from "./hooks";
 import { LanguageSwitch, Menu, Placard } from "./Landing";
 import { LogoMark } from "./Logo";
 import { MapLegend } from "./MapLegend";
-import { ReplayView } from "./ReplayView";
+import {MapGuard} from "./MapGuard";
 import { VoiceReport } from "./VoiceReport";
 import { CALL_SIGNS, SITE } from "./site";
 import { WhatIfView } from "./WhatIfView";
@@ -41,7 +40,7 @@ import "./console.css";
 export type ConsoleMode = "live" | "replay" | "what-if" | "city" | "alerts";
 
 const MODES: { mode: ConsoleMode; hash: string }[] = [
-  { mode: "live", hash: "#/console" },
+  { mode: "live", hash: "#/console/model" },
   { mode: "replay", hash: "#/console/replay" },
   { mode: "what-if", hash: "#/console/what-if" },
   { mode: "city", hash: "#/console/city" },
@@ -215,12 +214,11 @@ interface Props {
   lang: Lang;
   setLang: (l: Lang) => void;
   mode: ConsoleMode;
-  incident?: string;
   runId: string | null;
   setRunId: (id: string | null) => void;
 }
 
-export function Console({ lang, setLang, mode, incident, runId, setRunId }: Props) {
+export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
   const c = CONSOLE[lang];
   const site = SITE[lang];
   const t = STRINGS[lang];
@@ -236,15 +234,13 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
   const [health, setHealth] = useState<Health | null>(null);
   const [healthError, setHealthError] = useState(false);
   const [text, setText] = useState("");
+  const [point,setPoint]=useState("");
   const [picked, setPicked] = useState<LatLon | null>(null);
-  const [referenceTime, setReferenceTime] = useState<string | null>(null);
-  // "Replay from here" fills the report and then runs it, without a second click.
-  const [autoRun, setAutoRun] = useState(false);
-  const reportForm = useRef<HTMLFormElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [photo, setPhoto] = useState<PhotoUpload | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  useEffect(()=>()=>{if(photoUrl)URL.revokeObjectURL(photoUrl)},[photoUrl]);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [traceOpen, setTraceOpen] = useState(false);
@@ -265,6 +261,9 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
   }, [traceOpen]);
   const [ledgerEntries, setLedgerEntries] = useState<number | null>(null);
   const [whatIf, setWhatIf] = useState<{ baseline: CounterfactualPlan; scenarios: CounterfactualPlan[] } | null>(null);
+  const revision=useRef(0);
+  const [selection,setSelection]=useState<string|null>(null);
+  const pending=useRef(false);
   const [decision, setDecision] = useState<"approved" | "failed" | null>(null);
   const [city, setCity] = useState<CityProfile | null>(null);
   // The failure itself is kept, so its message follows a language switch.
@@ -314,7 +313,7 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
     setResultsKey(runKey);
     setLedgerEntries(null);
     setWhatIf(null);
-    setDecision(null);
+    setDecision(null);setSelection(null);
   }
   useEffect(() => {
     if (!runId || (phase !== "done" && phase !== "blocked")) return;
@@ -322,6 +321,10 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
     getAgentTrace(runId)
       .then((tr) => alive && setLedgerEntries(tr.ledger_entries.length))
       .catch(() => undefined);
+    revision.current=0;
+    fetch("/api/v1/incidents/"+runId+"/decision").then(r=>r.json()).then(value=>{
+      if(alive&&value.revision){revision.current=value.revision;setSelection(value.note.slice(5));setDecision(value.decision==="approve"?"approved":null)}
+    }).catch(()=>undefined);
     getWhatIfScenarios(runId)
       .then((w) => alive && setWhatIf(w))
       .catch(() => undefined);
@@ -331,11 +334,6 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
   }, [runId, phase]);
 
   const twinReady = health?.twin.status === "ready";
-  useEffect(() => {
-    if (!autoRun || mode !== "live" || !twinReady || !reportForm.current) return;
-    setAutoRun(false);
-    reportForm.current.requestSubmit();
-  }, [autoRun, mode, twinReady]);
   const statusLine = healthError
     ? t.serverDown
     : !health
@@ -372,7 +370,7 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
 
   const onPick = useCallback(
     (p: LatLon) => {
-      setPicked(p);
+      setPicked(p);setPoint(p.lat.toFixed(5)+", "+p.lon.toFixed(5));
       if (mode === "city") {
         const request = ++cityRequest.current;
         const current = () => request === cityRequest.current;
@@ -391,7 +389,7 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!text.trim() || !twinReady) return;
+    if (!text.trim() || !twinReady || (point.trim()&&!picked)) return;
     setSubmitting(true);
     setSubmitError(null);
     try {
@@ -405,8 +403,7 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
             photo_id: photo?.id ?? null,
           },
         ],
-        mode: referenceTime ? "replay" : "live",
-        reference_time: referenceTime ?? undefined,
+        mode: "live",
       });
       setRunId(id);
     } catch {
@@ -440,36 +437,26 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
     }
   };
 
-  // A CC0 frame from the D-Fire dataset ships with the site, so vision can be tried at once.
-  const attachSample = async () => {
-    try {
-      const resp = await fetch("/samples/fire-sample.jpg");
-      if (!resp.ok) throw new ApiError(resp.status, "sample missing");
-      await attachPhoto(new File([await resp.blob()], "fire-sample.jpg", { type: "image/jpeg" }));
-    } catch (err) {
-      setPhotoError(friendlyError(err, c.errors));
-    }
-  };
-
   const photoLabel = (label: "smoke" | "fire", confidence: number) =>
     `${label === "fire" ? c.photo.fire : c.photo.smoke} ${formatNumber(Math.round(confidence * 100), lang)}%`;
 
   const reset = () => {
     setRunId(null);
-    setText("");
+    setText("");setPoint("");setPicked(null);
     clearPhoto();
-    setReferenceTime(null);
     setTraceOpen(false);
   };
 
   const launchPlan = async (intervention: string) => {
-    if (!runId) return;
+    if (!runId||pending.current) return;
+    pending.current=true;setDecision(null);
     try {
-      await postDecision(runId, { decision: "approve", note: `plan:${intervention}` });
+      const saved=await postDecision(runId, { revision:revision.current, decision: "approve", note: `plan:${intervention}` });
+      revision.current=saved.revision;setSelection(intervention);
       setDecision("approved");
     } catch {
       setDecision("failed");
-    }
+    }finally{pending.current=false}
   };
 
   const agents = CALL_SIGNS.map((sign) => {
@@ -510,7 +497,7 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
       {startOpen && (
         <div className="console-rail-body" tabIndex={0} role="region" aria-label={c.incidentRail}>
           {!hasRun ? (
-            <form className="console-report" onSubmit={submit} ref={reportForm}>
+            <form className="console-report" onSubmit={submit}>
               <label htmlFor="console-report-text">{c.report}</label>
               <p className="console-hint">{c.reportHint}</p>
               <textarea
@@ -521,6 +508,13 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
                 rows={5}
                 dir="auto"
               />
+              <label>Latitude, Longitude
+                <input value={point} placeholder="lat, lon" onChange={e=>{
+                  const v=e.target.value;setPoint(v);
+                  const [a,b]=v.split(",");const lat=Number(a),lon=Number(b);
+                  setPicked(a?.trim()&&b?.trim()&&Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat,lon}:null);
+                }}/>
+              </label>
               <div className="console-photo">
                 {!photo && (
                   <label className="console-photo-attach">
@@ -535,11 +529,6 @@ export function Console({ lang, setLang, mode, incident, runId, setRunId }: Prop
                     />
                     <span>{photoBusy ? c.photo.uploading : c.photo.attach}</span>
                   </label>
-                )}
-                {!photo && !photoBusy && (
-                  <button type="button" className="console-photo-sample" onClick={() => void attachSample()}>
-                    {c.photo.sample}
-                  </button>
                 )}
                 {photo && photoUrl && (
                   <figure className="console-photo-preview">
@@ -586,7 +575,8 @@ ${heard}` : heard))}
                   </>
                 ) : c.pinNone}
               </p>
-              <button type="submit" className="console-start" disabled={!twinReady || submitting || !text.trim()}>
+              <p className="console-hint">{lang==="ar"?"التحليل يرسل البيانات للخادم وقد يستخدم Gemini والطقس الخارجي. لا يتم إرسال بلاغ للطوارئ.":"Analysis sends data to the server and may use Gemini and external weather. No emergency submission."}</p>
+              <button type="submit" className="console-start" disabled={!twinReady || submitting || !text.trim()||!!(point.trim()&&!picked)}>
                 {submitting ? t.starting : t.start}
               </button>
               <p className="console-status" role="status">
@@ -649,27 +639,12 @@ ${heard}` : heard))}
   const modePanel =
     mode === "live" ? null : (
       <section className="console-panel" tabIndex={0} aria-label={modeLabel(mode, c, site)}>
-        {mode === "replay" && (
-          <ReplayView
-            incidentId={incident ?? "warraq-2026"}
-            lang={lang}
-            onClose={() => (window.location.hash = "#/console")}
-            onReplayAtTime={(_time, factText, ref, where) => {
-              setPicked({ lat: where.lat, lon: where.lon });
-              setRunId(null);
-              setText(factText);
-              setReferenceTime(ref);
-              setStartOpen(true);
-              setAutoRun(true);
-              window.location.hash = "#/console";
-            }}
-          />
-        )}
         {mode === "what-if" &&
-          (whatIf ? (
+          (whatIf?.baseline ? (
             <WhatIfView
               baseline={whatIf.baseline}
               scenarios={whatIf.scenarios}
+              saved={selection}
               onLaunch={launchPlan}
               status={decision ? (decision === "approved" ? c.planApproved : c.planFailed) : null}
               lang={lang}
@@ -836,7 +811,7 @@ ${heard}` : heard))}
 
       <div className="console-work">
         <div className="console-geo">
-          <ConsoleMap
+          <MapGuard
             pin={pin}
             zones={zones}
             hospitals={hospitals}
@@ -878,7 +853,7 @@ ${heard}` : heard))}
       )}
 
 
-      <AskAegis lang={lang} runId={runId} onRun={(id) => setRunId(id)} />
+      {runId&&<AskAegis key={runId} lang={lang} runId={runId} />}
     </div>
   );
 }

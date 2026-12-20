@@ -66,10 +66,7 @@ function PublicAlert({ alert, t }: { alert: AlertMessage; t: Strings }) {
 export function AlertsPanel({ comms, lang, t }: AlertsPanelProps) {
   // Only the interface language is shown: "ar" also covers its dialects, such as "ar-EG".
   const mine = (code: string) => code === lang || code.startsWith(`${lang}-`);
-  const own = comms.public_alerts.filter((alert) => mine(alert.lang));
-  const picked = own.length
-    ? own
-    : comms.public_alerts.filter((alert) => alert.lang === comms.public_alerts[0]?.lang);
+  const picked=comms.public_alerts;
   const byLang = new Map<string, AlertMessage[]>();
   for (const alert of picked) {
     byLang.set(alert.lang, [...(byLang.get(alert.lang) ?? []), alert]);
@@ -95,7 +92,7 @@ export function AlertsPanel({ comms, lang, t }: AlertsPanelProps) {
 
   return (
     <section className="alerts-panel" aria-labelledby="alerts-title">
-      <h2 id="alerts-title">{t.alertsTitle}</h2>
+      <h2 id="alerts-title">{t.alertsTitle}</h2><p>{lang==="ar"?"مسودات للمراجعة فقط. لم تُرسل.":"Drafts for review only. Nothing sent."}</p>
 
       <div className="alerts-brief">
         <h3>{t.commanderBrief}</h3>

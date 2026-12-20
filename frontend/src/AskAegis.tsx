@@ -2,7 +2,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { type ChatMessage, sendChatMessage, waitForRun } from "./api";
 import { type Lang, shortRef } from "./i18n";
 import { IconAssistant, IconClose, IconMic, IconSend } from "./icons";
-import { startReferenceReplay } from "./replay";
+
 import { DIALECT, SITE, SPEECH_LANG } from "./site";
 
 type Register = "msa" | "dialect";
@@ -28,11 +28,9 @@ const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), a[href], [tabi
 export function AskAegis({
   lang,
   runId,
-  onRun,
 }: {
   lang: Lang;
-  runId: string | null;
-  onRun: (id: string) => void;
+  runId: string;
 }) {
   const [register, setRegister] = useState<Register>("msa");
   const base = SITE[lang].ask;
@@ -113,12 +111,7 @@ export function AskAegis({
     setMessages(next);
     setInput("");
     try {
-      let id = runId;
-      if (!id) {
-        setBusy("starting");
-        id = await startReferenceReplay("warraq-2026", lang);
-        onRun(id);
-      }
+      const id=runId;
       // The question waits for the plan: asked of a run still analysing, it would be
       // answered from an empty state ("nothing reported so far").
       await waitForRun(id, () => setBusy("analysing"));

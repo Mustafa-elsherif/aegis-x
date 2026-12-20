@@ -24,6 +24,8 @@ export function VoiceReport({
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [heard, setHeard] = useState<string | null>(null);
+  const generation=useRef(0);
+  const [preview,review]=useState<Blob>();
   const recorder = useRef<MediaRecorder | null>(null);
   const timer = useRef<number | null>(null);
 
@@ -34,6 +36,7 @@ export function VoiceReport({
 
   useEffect(
     () => () => {
+      generation.current++;
       stopTimer();
       const r = recorder.current;
       if (r && r.state !== "inactive") {
@@ -45,11 +48,13 @@ export function VoiceReport({
     [],
   );
 
-  const finish = async (chunks: Blob[], type: string) => {
+  const finish = async (blob:Blob) => {
+    const id=generation.current;
     setState("working");
     try {
-      const wav = await toWav(new Blob(chunks, { type }));
+      const wav = await toWav(blob);
       const out = await transcribeVoice(wav);
+      if(id!==generation.current)return;
       if (!out.transcript) {
         setError(c.empty);
       } else {
@@ -70,6 +75,7 @@ export function VoiceReport({
       setError(c.unsupported);
       return;
     }
+    const id=++generation.current;review(undefined);
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -78,14 +84,16 @@ export function VoiceReport({
       return;
     }
     const chunks: Blob[] = [];
-    const r = new MediaRecorder(stream);
+    if(id!==generation.current){stream.getTracks().forEach(t=>t.stop());return}
+    let r:MediaRecorder;
+    try{r=new MediaRecorder(stream)}catch{stream.getTracks().forEach(t=>t.stop());setError(c.unsupported);return}
     r.ondataavailable = (e) => {
       if (e.data.size) chunks.push(e.data);
     };
     r.onstop = () => {
       stopTimer();
       stream.getTracks().forEach((t) => t.stop());
-      void finish(chunks, r.mimeType);
+      review(new Blob(chunks,{type:r.mimeType}));setState("idle");
     };
     recorder.current = r;
     r.start();
@@ -120,6 +128,7 @@ export function VoiceReport({
           {state === "working" ? c.transcribing : c.record}
         </button>
       )}
+      {preview&&state==="idle"&&<button className="console-voice-button" type="button" onClick={()=>{review(undefined);void finish(preview)}}>{lang==="ar"?"إرسال إلى Gemini للتفريغ":"Send to Gemini for transcription"}</button>}
       <p className="console-hint">{c.hint}</p>
       {heard && <p className="console-hint">{`${c.done} (${heard})`}</p>}
       {error && <p className="console-error">{error}</p>}

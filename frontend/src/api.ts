@@ -448,7 +448,11 @@ export function useRun(runId: string | null) {
   useEffect(() => {
     if (!runId) return;
     const es = new EventSource(`/api/v1/incidents/${runId}/events`);
+    let active=true,seq=0;
     const node = (status: NodeStatus) => (ev: MessageEvent<string>) => {
+      const next=Number(ev.lastEventId);
+      if(!active||(next&&next<=seq))return;
+      seq=next||seq;
       const data = JSON.parse(ev.data) as { node: NodeName; update?: Partial<RunState> };
       const name = data.node === ("intake_retry" as NodeName) ? "intake" : data.node;
       setNodes((n) => ({ ...n, [name]: status }));
@@ -467,14 +471,15 @@ export function useRun(runId: string | null) {
     es.addEventListener("node.failed", node("failed"));
     es.addEventListener("run.finished", (ev: MessageEvent<string>) => {
       const data = JSON.parse(ev.data) as { status: "done" | "blocked" };
-      setPhase(data.status);
+      if(active)setPhase(data.status);
       es.close();
     });
     es.addEventListener("run.failed", () => {
-      setPhase("failed");
+      if(active)setPhase("failed");
       es.close();
     });
-    return () => es.close();
+    es.onerror=()=>{if(active&&es.readyState===EventSource.CLOSED)setPhase("failed")};
+    return () => {active=false;es.close()};
   }, [runId]);
 
   return { state, nodes, phase };
@@ -483,6 +488,7 @@ export function useRun(runId: string | null) {
 export type Decision = "approve" | "edit" | "reject";
 
 export interface DecisionRecord {
+  revision:number;
   decision: Decision;
   note: string;
   ledger_id: string;
@@ -492,7 +498,7 @@ export interface DecisionRecord {
 /** Records the commander's decision on the plan in the run's ledger. */
 export async function postDecision(
   runId: string,
-  body: { decision: Decision; note?: string },
+  body: { revision:number; decision: Decision; note?: string },
 ): Promise<DecisionRecord> {
   const resp = await fetch(`/api/v1/incidents/${runId}/decision`, {
     method: "POST",

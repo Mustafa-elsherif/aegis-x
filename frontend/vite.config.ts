@@ -12,6 +12,8 @@ export default defineConfig({
   // maplibre-gl v6 resolves its worker next to its own module; pre-bundling breaks that path.
   optimizeDeps: { exclude: ['maplibre-gl'] },
   build: {
+    // Keep font files on this origin under the strict font-src policy.
+    assetsInlineLimit: 0,
     rolldownOptions: {
       // The map engine is one large library that changes rarely; its own chunk stays cached.
       output: {

@@ -30,13 +30,7 @@ const RTL_PLUGIN = new URL(
 // building footprints with render_height, which the console raises into 3D.
 const STYLE = "https://tiles.openfreemap.org/styles/fiord";
 
-/** The map opens on the Al-Warraq reference incident. */
-const WARRAQ = {
-  center: [31.2017, 30.101] as [number, number],
-  zoom: 15.4,
-  pitch: 55,
-  bearing: -18,
-};
+const OVERVIEW = {center:[30.8,27.3] as [number,number], zoom:5, pitch:0, bearing:0};
 
 const HAZARD = { red: "#E5484D", orange: "#F08A24", yellow: "#F2C94C" };
 const ADVISORY = "#A39C90";
@@ -124,7 +118,8 @@ function plumeGeoJson(source: LatLon | null, wind: Conditions | null, zones: Geo
   };
 }
 
-interface Props {
+export interface Props {
+  fail?:()=>void;
   pin: LatLon | null;
   zones: GeoZone[];
   hospitals: HospitalAssignment[];
@@ -142,7 +137,7 @@ interface Props {
   label: string;
 }
 
-export function ConsoleMap({ pin, zones, hospitals, closures, routes, digits, wind, padding, reduced, onPick, onSettled, label }: Props) {
+export function ConsoleMap({ fail,pin, zones, hospitals, closures, routes, digits, wind, padding, reduced, onPick, onSettled, label }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const ready = useRef(false);
@@ -161,14 +156,17 @@ export function ConsoleMap({ pin, zones, hospitals, closures, routes, digits, wi
     const m = new MlMap({
       container: container.current,
       style: STYLE,
-      center: WARRAQ.center,
-      zoom: WARRAQ.zoom,
-      pitch: WARRAQ.pitch,
-      bearing: WARRAQ.bearing,
+      center: OVERVIEW.center,
+      zoom: OVERVIEW.zoom,
+      pitch: OVERVIEW.pitch,
+      bearing: OVERVIEW.bearing,
       maxPitch: 70,
       attributionControl: { compact: true },
     });
     map.current = m;
+    const timer=window.setTimeout(()=>{if(!ready.current)fail?.()},12000);
+    m.on("error",()=>{if(!ready.current)fail?.()});
+    m.on("webglcontextlost",()=>fail?.());
     // MapLibre opens the compact attribution on first load; keep it folded
     // to the (i) button so no text sits on the map.
     // It can reopen while sources arrive, so fold on each update until the
@@ -327,6 +325,7 @@ export function ConsoleMap({ pin, zones, hospitals, closures, routes, digits, wi
     m.on("click", (e: MapMouseEvent) => handlers.current.onPick({ lat: e.lngLat.lat, lon: e.lngLat.lng }));
 
     return () => {
+      window.clearTimeout(timer);
       ready.current = false;
       map.current = null;
       // Removing the map while its workers still parse tiles rejects their pending

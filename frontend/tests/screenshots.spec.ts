@@ -1,15 +1,22 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// Captures the README screenshots from the running app (Vite on :5173, backend on :8000).
+// Local offline backend only. Use isolated runtime storage for synthetic analysis.
 // Run with: npx playwright test tests/screenshots.spec.ts
 
 const LANGS = ["en", "ar"] as const;
 const VIEWPORT = { width: 1440, height: 900 };
 
 async function open(page: Page, lang: string, hash: string) {
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (!["localhost", "127.0.0.1"].includes(url.hostname)) return route.abort();
+    return route.continue();
+  });
   await page.addInitScript((l) => localStorage.setItem("aegis-x-language", l), lang);
   await page.setViewportSize(VIEWPORT);
   await page.goto(`/${hash}`);
+  expect(new URL(page.url()).hostname).toMatch(/^(localhost|127\.0\.0\.1)$/);
+  await page.evaluate(() => document.fonts.ready);
   await expect(page.locator("html")).toHaveAttribute("dir", lang === "ar" ? "rtl" : "ltr");
 }
 
@@ -18,35 +25,40 @@ for (const lang of LANGS) {
     test(`landing ${lang}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await open(page, lang, "#/");
-      await page.waitForTimeout(1500);
+      await expect(page.locator("#begin")).toBeVisible();
+      await expect(page.locator("body")).not.toContainText(/Warraq|الوراق/);
+      await expect(page.locator(".ax-numbers bdi")).toHaveText(["122", "123", "180"]);
       await page.screenshot({ path: `screenshots/landing-${lang}.png` });
     });
 
     test(`console ${lang}`, async ({ page }) => {
       await open(page, lang, "#/console");
-      await expect(page.locator(".console-agent").first()).toBeVisible({ timeout: 20000 });
-      await page.waitForTimeout(6000);
+      await expect(page.locator("#observation")).toBeVisible();
+      await page.locator('[data-choice="smoke"]').click();
+      await page.locator('[data-choice="seen"]').click();
+      await expect(page.locator(".ax-summary")).toContainText(lang === "ar" ? "دخان" : "Smoke");
       await page.screenshot({ path: `screenshots/console-${lang}.png` });
     });
 
     test(`replay ${lang}`, async ({ page }) => {
       await open(page, lang, "#/console/replay/aqaba-2022");
-      await page.waitForTimeout(9000);
+      await expect(page.locator("#exercise")).toBeVisible();
+      await expect(page.locator(".ax-history")).toHaveCount(5);
+      await expect(page.locator(".console-report")).toHaveCount(0);
       await page.screenshot({ path: `screenshots/replay-${lang}.png` });
     });
 
     test(`agents ${lang}`, async ({ page }) => {
       test.setTimeout(240000);
-      // A real run: the first published report of the Al-Warraq tanker fire, sent through the console.
       const report =
         lang === "ar"
-          ? "اشتعلت النيران في شاحنة محملة بمواد بترولية أعلى نفق عشرة على الطريق الدائري، وامتد الحريق إلى سيارات ودراجات نارية."
-          : "A tanker carrying petroleum products caught fire above Nafaq 10 on the Ring Road and the fire spread to cars and motorcycles.";
-      page.on("pageerror", (e) => console.log(`pageerror: ${e.message}`));
-      await open(page, lang, "#/console");
+          ? "تمرين افتراضي. حريق في ناقلة ديزل."
+          : "Fictional exercise. A diesel tanker is on fire.";
+      await open(page, lang, "#/console/model");
+      const health = await page.request.get("/api/v1/health");
+      expect((await health.json()).models.configured).toBe(false);
       await expect(page.locator(".console-agents.is-settled")).toBeVisible({ timeout: 30000 });
-      // The operator drops a pin where the map opens: the Ring Road at Al-Warraq.
-      await page.mouse.click(720, 430);
+      await page.getByPlaceholder("lat, lon").fill("30.050, 31.235");
       await page.locator("#console-report-text").fill(report);
       await expect(page.locator("button.console-start")).toBeEnabled({ timeout: 30000 });
       await page.locator("button.console-start").click();
@@ -69,5 +81,73 @@ for (const lang of LANGS) {
         await page.screenshot({ path: `screenshots/${view}-${lang}.png` });
       });
     }
+  });
+}
+
+test("conflicting witnesses, isolated simulation and language-independent snapshot", async ({ page }) => {
+  await open(page, "en", "#/");
+  await page.locator("#observation").fill("Private draft");
+  await page.locator("#nav-practice").click();
+  await page.locator("#exercise").click();
+  await expect(page.locator("#observation")).toHaveValue("");
+  await expect(page.locator('a[href^="tel:"],input[type="file"]')).toHaveCount(0);
+  await page.locator("[data-choice=smoke]").click();
+  await page.locator("[data-step=place]").click();
+  await page.locator("[data-choice=E]").click();
+  await page.locator("[data-choice=closed]").click();
+  await page.locator("[data-step=brief]").click();
+  await page.locator("#snapshot").click();
+  await page.getByRole("button", { name: "Save snapshot" }).click();
+  await page.locator(".ax-top select").selectOption("ar");
+  await expect(page.locator(".ax-change")).toHaveCount(0);
+  await page.locator("#witness").click();
+  await expect(page.locator(".ax-summary")).toHaveCount(0);
+  await page.locator("dialog select").selectOption("en");
+  await page.locator("dialog [data-choice=W]").click();
+  await page.locator("#accept").click();
+  await expect(page.locator(".ax-change").first()).toContainText("غير مؤكد");
+  await page.locator("[data-step=review]").click();
+  await expect(page.locator(".ax-result")).toContainText("2400 m");
+  await page.locator("[data-view=scenario]").click();
+  await expect(page.locator(".ax-result").nth(1)).toContainText("900 m");
+  await expect(page.locator(".ax-result").nth(1).locator("h3")).toContainText("A");
+  await page.locator(".ax-desk section:nth-child(2) .primary").click();
+  await expect(page.locator(".ax-result")).toHaveCount(1);
+  await page.locator("[data-step=brief]").click();
+  await expect(page.locator(".ax-summary")).toContainText("مغلق");
+  await page.locator(".ax-top button").click();
+  await expect(page.locator("#observation")).toHaveValue("Private draft");
+});
+
+for (const lang of ["ar", "en", "fr", "de", "it"]) {
+  test("no automatic incident and no WebGL dependency " + lang, async ({ page }) => {
+    const posts: string[] = [];
+    page.on("request", (r) => {
+      if (r.method() === "POST") posts.push(r.url());
+    });
+    await page.addInitScript(() => {
+      const old = HTMLCanvasElement.prototype.getContext;
+      Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+        value: function (type: string) {
+          return type.startsWith("webgl") ? null : Reflect.apply(old, this, [type]);
+        },
+      });
+    });
+    await open(page, lang, "#/");
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expect(page.locator("body")).not.toContainText(/Warraq|الوراق/);
+    await page.locator("#begin").click();
+    await expect(page.locator("#observation")).toBeEditable();
+    await page.locator(".ax-check input").check();
+    expect(
+      await page.locator('a[href^="tel:"]').evaluateAll((a) => a.map((x) => x.getAttribute("href"))),
+    ).toEqual(["tel:122", "tel:123", "tel:180"]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await page.goto("/#/console/replay/warraq-2026");
+    await expect(page.locator("#exercise")).toBeVisible();
+    await page.goto("/#/console/model");
+    await expect(page.locator(".map-fallback")).toBeAttached();
+    await expect(page.locator("#console-report-text")).toBeEditable();
+    expect(posts).toEqual([]);
   });
 }

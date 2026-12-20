@@ -59,7 +59,7 @@
   --gap: 12px;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   color-scheme: dark;
-  font-family: "Readex Pro Variable", system-ui, sans-serif;
+  font-family: "Manrope Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
   font-size: 100%;
   line-height: var(--lh-body);
   color: var(--text);

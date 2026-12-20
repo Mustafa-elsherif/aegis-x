@@ -4,7 +4,9 @@ export default defineConfig({
   testDir: './tests',
   timeout: 60000,
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: process.env.AEGIS_LOCAL_URL ?? 'http://localhost:5173',
+    channel: process.env.AEGIS_CHROME === "1" ? "chrome" : undefined,
+    launchOptions: {args:process.env.AEGIS_NO_GPU==="1"?["--disable-webgl"]:[]},
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
   },
