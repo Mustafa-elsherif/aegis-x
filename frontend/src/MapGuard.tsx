@@ -1,3 +1,6 @@
+import type { Lang } from "./i18n";
+import { LocalMap } from "./LocalMap";
+import { words } from "./words";
 import { Component, lazy, Suspense, type ReactNode } from "react";
 import type { Props } from "./ConsoleMap";
 
@@ -9,7 +12,7 @@ function available() {
     return false;
   }
 }
-export class MapGuard extends Component<Props, { failed: boolean }> {
+export class MapGuard extends Component<Props & { lang: Lang }, { failed: boolean }> {
   state = { failed: !available() };
   static getDerivedStateFromError() {
     return { failed: true };
@@ -26,10 +29,13 @@ export class MapGuard extends Component<Props, { failed: boolean }> {
       return (
         <div className="map-fallback">
           <strong>{this.props.label} · WebGL / offline</strong>
-          <button type="button" onClick={() => this.setState({ failed: !available() })}>
-            ↻ {this.props.label}
-          </button>
-          <a href="#/console">↗ {document.documentElement.lang === "ar" ? "البلاغ النصي" : "Text report"}</a>
+          <LocalMap {...this.props} />
+          <div className="ax-row">
+            <button type="button" onClick={() => this.setState({ failed: !available() })}>
+              ↻ {this.props.label}
+            </button>
+            <a href="#/console">↗ {words(this.props.lang)("report")}</a>
+          </div>
         </div>
       );
     return (

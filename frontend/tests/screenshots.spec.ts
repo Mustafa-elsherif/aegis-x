@@ -151,3 +151,60 @@ for (const lang of ["ar", "en", "fr", "de", "it"]) {
     expect(posts).toEqual([]);
   });
 }
+
+test("private revision review excludes content, highlights only dependent changes", async ({ page }) => {
+  await open(page, "en", "#/console");
+  await page.locator("#observation").fill("Fictional dark smoke near the bridge.");
+  await page.locator('[data-choice="seen"]').click();
+  await page.locator('[data-step="place"]').click();
+  await page.locator("#landmark").fill("Fictional building");
+  await page.locator('[data-choice="E"]').click();
+  await page.locator('[data-step="review"]').click();
+  const request = page.waitForRequest((r) => r.url().endsWith("/api/v1/review"));
+  await page.locator("[data-check]").click();
+  expect((await request).postData()).not.toMatch(/Fictional|building|smoke|lat|lon/);
+  await expect(page.locator(".ax-basis").first()).toBeVisible();
+  await page.locator('[data-step="place"]').click();
+  await page.locator("#landmark").fill("Second landmark");
+  await page.locator('[data-step="review"]').click();
+  await expect(page.locator(".ax-warn").first()).toContainText("Earlier check");
+  const comparison = page.waitForResponse((r) => r.url().endsWith("/api/v1/review"));
+  await page.locator("[data-check]").click();
+  const result = await (await comparison).json();
+  expect(result.outputs[1].changed).toEqual(["place"]);
+  await page.locator(".ax-basis button").nth(1).click();
+  await expect(page.locator(".ax-proof").first()).toContainText("Second landmark");
+  await page.screenshot({ path: "screenshots/revision-en.png" });
+  await page.route("**/api/v1/review", (route) => route.abort());
+  await page.locator("[data-check]").click();
+  await expect(page.locator('[role="alert"]').first()).toBeVisible();
+  await expect(page.locator(".ax-proof").first()).toContainText("Second landmark");
+});
+test("manual correction, denied camera and GPS preserve remote observations", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+      value: () => Promise.reject(new DOMException("Denied", "NotAllowedError")),
+    });
+    Object.defineProperty(navigator.geolocation, "getCurrentPosition", {
+      value: (_: unknown, err: () => void) => err(),
+    });
+  });
+  await open(page, "en", "#/console");
+  await page
+    .locator("#observation")
+    .fill("في دخان عند الكوبري، أنا بعيد عن المكان. لا، عند المدخل التاني. مش عارف فيه مصابين ولا لأ");
+  await page.getByRole("button", { name: "Photo +" }).click();
+  await page.getByRole("button", { name: "Rear camera" }).click();
+  await expect(page.locator("dialog [role=alert]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Voice +" }).click();
+  await page.locator("dialog textarea").fill("قصدي تحت الكوبري، مش فوقه");
+  await page.getByRole("button", { name: "Apply correction" }).click();
+  await expect(page.locator(".ax-summary")).toContainText("Under the bridge");
+  await expect(page.locator(".ax-summary")).toContainText("away from");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator(".ax-summary")).not.toContainText("Under the bridge");
+  await page.locator('[data-step="place"]').click();
+  await page.getByRole("button", { name: "Nearby records" }).click();
+  await expect(page.getByRole("button", { name: /Use my location/ })).toHaveCount(0);
+});

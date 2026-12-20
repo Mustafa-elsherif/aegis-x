@@ -1,3 +1,4 @@
+import { words } from "./words";
 import { useState } from "react";
 import { type CounterfactualPlan } from "./api";
 import { formatNumber, type Lang, type Strings } from "./i18n";
@@ -5,23 +6,33 @@ import { formatNumber, type Lang, type Strings } from "./i18n";
 interface WhatIfViewProps {
   baseline: CounterfactualPlan;
   scenarios: CounterfactualPlan[];
+  stress: import("./api").Stress[];
   onLaunch: (intervention: string) => void;
   status?: string | null;
-  saved:string|null;
+  saved: string | null;
   lang: Lang;
   t: Strings;
 }
 
-export function WhatIfView({ baseline, scenarios, onLaunch, status,saved, lang, t }: WhatIfViewProps) {
-  const allPlans = [baseline, ...scenarios.filter(p=>p.intervention!==baseline.intervention)];
+export function WhatIfView({
+  baseline,
+  scenarios,
+  stress,
+  onLaunch,
+  status,
+  saved,
+  lang,
+  t,
+}: WhatIfViewProps) {
+  const allPlans = [baseline, ...scenarios.filter((p) => p.intervention !== baseline.intervention)];
   const [picked, setPicked] = useState<string | null>(null);
-  const current=picked??saved;
+  const current = picked ?? saved;
   const chosen = allPlans.find((plan) => plan.intervention === current) ?? null;
 
   const name = (plan: CounterfactualPlan) =>
     plan.intervention === "baseline"
       ? t.baseline
-      : (t.interventions as Record<string, string>)[plan.intervention] ?? plan.intervention;
+      : ((t.interventions as Record<string, string>)[plan.intervention] ?? plan.intervention);
 
   // How the chosen plan moves each number against the baseline.
   const delta = (now: number, was: number, digits = 0) => {
@@ -32,19 +43,39 @@ export function WhatIfView({ baseline, scenarios, onLaunch, status,saved, lang, 
 
   const run = (plan: CounterfactualPlan) => {
     setPicked(plan.intervention);
-
   };
 
+  const w = words(lang);
+  const planName = (id: string) =>
+    id === "baseline" ? t.baseline : ((t.interventions as Record<string, string>)[id] ?? id);
+  const reversal = stress?.find((row) => row.first.join() !== stress[0].first.join());
   const result = chosen && (
     <div className="whatif-result" role="status">
       <h3>
         {t.whatIfOutcome}: {name(chosen)}
       </h3>
-      {status&&saved===current&&<p className="whatif-status">{status}</p>}
-      <button className="whatif-launch" disabled={saved===current} onClick={()=>onLaunch(chosen.intervention)}>
-        {lang==="ar"?"احفظ المراجعة فقط":lang==="fr"?"Enregistrer l’avis":lang==="de"?"Bewertung speichern":lang==="it"?"Salva revisione":"Save review only"}
+      {status && saved === current && <p className="whatif-status">{status}</p>}
+      <button
+        className="whatif-launch"
+        disabled={saved === current}
+        onClick={() => onLaunch(chosen.intervention)}
+      >
+        {lang === "ar"
+          ? "احفظ المراجعة فقط"
+          : lang === "fr"
+            ? "Enregistrer l’avis"
+            : lang === "de"
+              ? "Bewertung speichern"
+              : lang === "it"
+                ? "Salva revisione"
+                : "Save review only"}
       </button>
-      <p className="whatif-subtitle">{t.whatIfDelta}</p>
+      <button className="alert-copy" onClick={() => setPicked("baseline")}>
+        {w("reset")}
+      </button>
+      <p className="whatif-subtitle">
+        {t.whatIfDelta} · <bdi>{chosen.ledger_id}</bdi>
+      </p>
       <dl className="whatif-metrics">
         <div className="whatif-metric">
           <dt>{t.vehiclesInRed}</dt>
@@ -58,7 +89,8 @@ export function WhatIfView({ baseline, scenarios, onLaunch, status,saved, lang, 
         <div className="whatif-metric">
           <dt>{t.populationInOrange}</dt>
           <dd dir="ltr">
-            {formatNumber(chosen.population_in_orange_low, lang)}–{formatNumber(chosen.population_in_orange_high, lang)}{" "}
+            {formatNumber(chosen.population_in_orange_low, lang)}–
+            {formatNumber(chosen.population_in_orange_high, lang)}{" "}
             <span className="whatif-delta" dir="auto">
               {delta(chosen.population_in_orange_high, baseline.population_in_orange_high)}
             </span>
@@ -88,9 +120,36 @@ export function WhatIfView({ baseline, scenarios, onLaunch, status,saved, lang, 
 
   return (
     <section className="whatif-view">
-      <h2>{t.whatIfTitle}</h2>{status&&saved!==current&&<p className="whatif-status">{status} {saved}</p>}
+      <h2>{t.whatIfTitle}</h2>
+      {status && saved !== current && (
+        <p className="whatif-status">
+          {status} {saved}
+        </p>
+      )}
       <p className="whatif-subtitle">{t.whatIfSubtitle}</p>
 
+      {!!stress?.length && (
+        <details className="ax-stress">
+          <summary>
+            {w("sensitivity")} · {reversal ? w("rankingUncertain") : w("sameRank")}
+          </summary>
+          <p>{w("stressExplanation")}</p>
+          {stress.map((row) => (
+            <div className="ax-stress-row" key={row.removed}>
+              <span>{row.removed === "baseline" ? t.baseline : "− " + planName(row.removed)}</span>
+              <strong>{row.first.map(planName).join(" = ")}</strong>
+              <bdi>
+                {t.score} · {row.scores[row.first[0]]}
+              </bdi>
+            </div>
+          ))}
+          {reversal && (
+            <p>
+              {w("reviewing")} · {planName(reversal.removed)}
+            </p>
+          )}
+        </details>
+      )}
       <div className="whatif-grid">
         <div className="whatif-columns" aria-hidden="true">
           <span>{t.rank}</span>
@@ -109,7 +168,8 @@ export function WhatIfView({ baseline, scenarios, onLaunch, status,saved, lang, 
           >
             <div className="whatif-header">
               <span className="whatif-rank">
-                {index === 0 && `${t.whatIfReference} · `}{t.rank} {formatNumber(plan.rank, lang)}
+                {index === 0 && `${t.whatIfReference} · `}
+                {t.rank} {formatNumber(plan.rank, lang)}
               </span>
               <h3 className="whatif-name">{name(plan)}</h3>
             </div>
@@ -125,7 +185,10 @@ export function WhatIfView({ baseline, scenarios, onLaunch, status,saved, lang, 
               </div>
               <div className="whatif-metric">
                 <dt>{t.populationInOrange}</dt>
-                <dd dir="ltr">{formatNumber(plan.population_in_orange_low, lang)}–{formatNumber(plan.population_in_orange_high, lang)}</dd>
+                <dd dir="ltr">
+                  {formatNumber(plan.population_in_orange_low, lang)}–
+                  {formatNumber(plan.population_in_orange_high, lang)}
+                </dd>
               </div>
               <div className="whatif-metric">
                 <dt>{t.minutesToCare}</dt>

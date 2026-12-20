@@ -1,3 +1,4 @@
+import { words } from "./words";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { type ChatMessage, sendChatMessage, waitForRun } from "./api";
 import { type Lang, shortRef } from "./i18n";
@@ -8,6 +9,7 @@ import { DIALECT, SITE, SPEECH_LANG } from "./site";
 type Register = "msa" | "dialect";
 
 interface Recognition {
+  processLocally: boolean;
   lang: string;
   interimResults: boolean;
   onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
@@ -25,13 +27,7 @@ function recognitionCtor(): (new () => Recognition) | null {
 const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 
 /** The fixed Ask pill and the Ask AEGIS overlay. Answers come from the incident chat endpoint. */
-export function AskAegis({
-  lang,
-  runId,
-}: {
-  lang: Lang;
-  runId: string;
-}) {
+export function AskAegis({ lang, runId }: { lang: Lang; runId: string }) {
   const [register, setRegister] = useState<Register>("msa");
   const base = SITE[lang].ask;
   const copy = lang === "ar" && register === "dialect" ? { ...base, ...DIALECT } : base;
@@ -56,10 +52,34 @@ export function AskAegis({
 
   const blockedCount = messages.reduce((n, m) => n + (m.guardian_blocked?.length ?? 0), 0);
 
-  const close = useCallback(() => {
-    recRef.current?.stop();
-    setOpen(false);
+  const pending = useRef<AbortController | null>(null);
+  const cancel = useCallback(() => {
+    pending.current?.abort();
+    pending.current = null;
+    const rec = recRef.current;
+    recRef.current = null;
+    rec?.stop();
   }, []);
+  useEffect(() => {
+    const pause = () => {
+      if (document.hidden) {
+        cancel();
+        setListening("");
+        setBusy("");
+      }
+    };
+    document.addEventListener("visibilitychange", pause);
+    return () => {
+      document.removeEventListener("visibilitychange", pause);
+      cancel();
+    };
+  }, [cancel]);
+  const close = useCallback(() => {
+    cancel();
+    setListening("");
+    setBusy("");
+    setOpen(false);
+  }, [cancel]);
 
   useEffect(() => {
     // The pill that opened the chat remounts on close: return focus once it is back.
@@ -105,23 +125,39 @@ export function AskAegis({
 
   const ask = async (question: string) => {
     const text = question.trim();
-    if (!text || busy) return;
+    if (!text || busy || pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]);
+    const current = () => pending.current === controller;
+    setBusy("thinking");
     setFailed(false);
     const next: ChatMessage[] = [...messages, { role: "user", content: text, lang: chatLang }];
     setMessages(next);
     setInput("");
     try {
-      const id=runId;
+      const id = runId;
       // The question waits for the plan: asked of a run still analysing, it would be
       // answered from an empty state ("nothing reported so far").
-      await waitForRun(id, () => setBusy("analysing"));
+      await waitForRun(
+        id,
+        () => {
+          if (current()) setBusy("analysing");
+        },
+        1000,
+        28000,
+        signal,
+      );
+      if (!current()) return;
       setBusy("thinking");
-      const reply = await sendChatMessage(id, next, chatLang);
+      const reply = await sendChatMessage(id, next, chatLang, signal);
+      if (!current()) return;
       setMessages([
         ...next,
         {
           role: "assistant",
           content: reply.response,
+          model: reply.model,
           lang: chatLang,
           sources: reply.sources,
           what_if_triggered: reply.what_if_triggered,
@@ -129,9 +165,12 @@ export function AskAegis({
         },
       ]);
     } catch {
-      setFailed(true);
+      if (current()) setFailed(true);
     } finally {
-      setBusy("");
+      if (current()) {
+        pending.current = null;
+        setBusy("");
+      }
     }
   };
 
@@ -154,22 +193,44 @@ export function AskAegis({
       return;
     }
     const rec = new Ctor();
+    if (!("processLocally" in rec)) {
+      setMicNote("micUnavailable");
+      return;
+    }
+    rec.processLocally = true;
+    if (!rec.processLocally) {
+      setMicNote("micUnavailable");
+      return;
+    }
     rec.lang = SPEECH_LANG[lang];
     rec.interimResults = false;
     rec.onresult = (ev) => {
+      if (recRef.current !== rec) return;
       const said = ev.results[0]?.[0]?.transcript ?? "";
       if (target === "pill") setPillText(said);
       else setInput(said);
     };
-    rec.onend = () => setListening("");
+    rec.onend = () => {
+      if (recRef.current === rec) {
+        recRef.current = null;
+        setListening("");
+      }
+    };
     rec.onerror = (ev) => {
       setListening("");
       if (ev.error === "aborted") return;
-      setMicNote(ev.error === "not-allowed" || ev.error === "service-not-allowed" ? "micDenied" : "micFailed");
+      setMicNote(
+        ev.error === "not-allowed" || ev.error === "service-not-allowed" ? "micDenied" : "micFailed",
+      );
     };
     recRef.current = rec;
     setListening(target);
-    rec.start();
+    try {
+      rec.start();
+    } catch {
+      setListening("");
+      setMicNote("micUnavailable");
+    }
   };
 
   const submitPill = (e: FormEvent) => {
@@ -205,6 +266,9 @@ export function AskAegis({
               ref={pillInputRef}
               value={pillText}
               onChange={(e) => {
+                recRef.current?.stop();
+                recRef.current = null;
+                setListening("");
                 setPillText(e.target.value);
                 setMicNote("");
               }}
@@ -232,7 +296,13 @@ export function AskAegis({
       )}
 
       {open && (
-        <div className="ask-overlay" role="dialog" aria-modal="true" aria-labelledby="ask-heading" ref={dialogRef}>
+        <div
+          className="ask-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ask-heading"
+          ref={dialogRef}
+        >
           <div className="ask-panel">
             <div className="ask-top">
               {lang === "ar" && (
@@ -281,11 +351,19 @@ export function AskAegis({
                 <li key={i} className={`ask-msg ask-${m.role}`}>
                   <span className="ask-who">{m.role === "user" ? copy.you : copy.aegis}</span>
                   <p dir="auto">{m.content}</p>
+                  {m.role === "assistant" && (
+                    <small>
+                      {m.model ? "Gemini" : words(lang)("offline")} ·{" "}
+                      <bdi>{m.sources?.slice(0, 3).join(" · ")}</bdi>
+                    </small>
+                  )}
                   {m.sources && m.sources.some((s) => copy.sourceNames[s]) && (
                     <p className="ask-sources">
                       <span>{copy.sources}</span>
                       {[...new Set(m.sources.map((s) => copy.sourceNames[s]).filter(Boolean))].map((name) => (
-                        <span className="ask-source" key={name}>{name}</span>
+                        <span className="ask-source" key={name}>
+                          {name}
+                        </span>
                       ))}
                     </p>
                   )}
@@ -314,6 +392,9 @@ export function AskAegis({
                   ref={inputRef}
                   value={input}
                   onChange={(e) => {
+                    recRef.current?.stop();
+                    recRef.current = null;
+                    setListening("");
                     setInput(e.target.value);
                     setMicNote("");
                   }}
@@ -332,7 +413,12 @@ export function AskAegis({
               >
                 <IconMic />
               </button>
-              <button type="submit" className="ask-send" aria-label={copy.send} disabled={busy !== "" || !input.trim()}>
+              <button
+                type="submit"
+                className="ask-send"
+                aria-label={copy.send}
+                disabled={busy !== "" || !input.trim()}
+              >
                 <IconSend />
               </button>
             </form>

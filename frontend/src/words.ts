@@ -2,6 +2,99 @@ import type { Lang } from "./i18n";
 
 export const languages = { ar: "العربية", en: "English", fr: "Français", de: "Deutsch", it: "Italiano" };
 const dictionary = {
+  zones: "Modelled zones|النطاقات المحسوبة|Zones simulées|Modellzonen|Zone simulate",
+  red: "Inner|داخلي|Intérieure|Innen|Interna",
+  orange: "Middle|أوسط|Intermédiaire|Mitte|Intermedia",
+  yellow: "Outer|خارجي|Extérieure|Außen|Esterna",
+  dateSeen:
+    "Observation date · optional|تاريخ المشاهدة · اختياري|Date observée · facultative|Beobachtungsdatum · optional|Data osservata · facoltativa",
+  basisQuestion:
+    "Why did the ranking change?|ليه الترتيب اتغيّر؟|Pourquoi ce classement ?|Warum dieser Rang?|Perché cambia l’ordine?",
+  calculated:
+    "Computed on the fictional network|محسوب على شبكة خيالية|Calcul sur réseau fictif|Im fiktiven Netz berechnet|Calcolo su rete fittizia",
+  graphHelp:
+    "Each count is a pair of conflicting rankings the answer separates. A tie favours the entrance. No probabilities.|العدد هو أزواج الترتيبات المختلفة اللي الإجابة بتفصل بينهم. وقت التعادل بنسأل عن المدخل. دي مش احتمالات.|Nombre de paires en désaccord distinguées. Priorité à l’entrée en cas d’égalité. Aucune probabilité.|Anzahl getrennter Rangkonflikte. Bei Gleichstand zuerst Eingang. Keine Wahrscheinlichkeit.|Coppie discordanti separate dalla risposta. A parità, prima l’ingresso. Nessuna probabilità.",
+  marked:
+    "Time since observation if dated, otherwise time since entry|العمر من وقت المشاهدة المؤرخة أو من وقت تسجيل المعلومة|Âge depuis observation datée ou saisie|Alter ab datierter Beobachtung oder Eingabe|Età da osservazione datata o inserimento",
+  sensitivity: "Test assumptions|اختبار الافتراضات|Tester les hypothèses|Annahmen prüfen|Verifica ipotesi",
+  rankingUncertain:
+    "Ranking depends on assumptions|الترتيب متوقف على الافتراضات|Classement incertain|Reihenfolge unsicher|Ordine incerto",
+  stressExplanation:
+    "Simulation only. Each row removes one assumed benefit and shows the lowest model score. Check the missing capability before relying on a ranking.|محاكاة فقط. كل سطر بيلغي فائدة مفترضة وبيعرض أقل درجة في النموذج. راجع توافر الإمكانية قبل الاعتماد على الترتيب.|Simulation. Chaque ligne retire un avantage supposé et indique le score minimal. Vérifier les moyens.|Simulation. Jede Zeile entfernt einen angenommenen Vorteil und zeigt den kleinsten Modellwert. Kapazität prüfen.|Simulazione. Ogni riga elimina un vantaggio ipotetico e mostra il punteggio minimo. Verifica la capacità.",
+  alertCheck:
+    "Compare with source|راجع مع المصدر|Comparer à la source|Mit Quelle vergleichen|Confronta con la fonte",
+  alertNotice:
+    "Review drafts only. No alerts sent.|مسودات للمراجعة فقط. مفيش أي إرسال.|Brouillons à vérifier. Aucun envoi.|Entwürfe zur Prüfung. Kein Versand.|Bozze da verificare. Nessun invio.",
+  alertChanged:
+    "Wording or instruction changed. Copy blocked.|النص أو التعليمات اتغيروا. النسخ مقفول.|Texte modifié. Copie bloquée.|Text geändert. Kopie gesperrt.|Testo modificato. Copia bloccata.",
+  alertNumbers:
+    "Check quantities, units and time.|راجع الأرقام والوحدات والتوقيت.|Vérifier chiffres, unités et heure.|Zahlen, Einheiten und Uhrzeit prüfen.|Controlla cifre, unità e ora.",
+  alertNegation:
+    "Check missing or altered negation.|راجع النفي المحذوف أو المتغير.|Vérifier la négation.|Verneinung prüfen.|Controlla la negazione.",
+  alertSign:
+    "I checked this exact text and its evidence|راجعت النص ده وأدلته|J’ai vérifié ce texte et ses sources|Text und Belege geprüft|Ho verificato testo e fonti",
+  pinHint:
+    "Use the coordinate fields or continue without a map.|اكتب الإحداثيات أو كمّل من غير خريطة.|Saisissez les coordonnées ou continuez sans carte.|Koordinaten eingeben oder ohne Karte fortfahren.|Inserisci le coordinate o continua senza mappa.",
+  schematic:
+    "Local diagram · model output for review only|رسم محلي · ناتج نموذج للمراجعة فقط|Schéma local · calcul à vérifier|Lokale Skizze · Modell prüfen|Schema locale · simulazione da verificare",
+  discard: "Discard this analysis|امسح التحليل ده|Supprimer cette analyse|Analyse löschen|Elimina analisi",
+  analysisConsent:
+    "Analysis sends the report to AEGIS. It may use Gemini and external weather. Nothing goes to emergency services.|التحليل بيبعت البيانات لـ AEGIS وممكن يستخدم Gemini وخدمة طقس خارجية. مفيش إرسال للطوارئ.|Analyse via AEGIS avec Gemini et météo externe possibles. Aucun envoi aux secours.|Analyse durch AEGIS, eventuell mit Gemini und Wetterdienst. Kein Versand an Rettungsdienste.|Analisi su AEGIS con possibile uso di Gemini e meteo esterno. Nessun invio ai soccorsi.",
+  adjust:
+    "Move the point or edit coordinates, then look up again.|حرّك النقطة أو عدّل الإحداثيات وابحث تاني.|Déplacez le point ou modifiez les coordonnées puis relancez.|Punkt verschieben oder Koordinaten ändern und erneut suchen.|Sposta il punto o modifica le coordinate e cerca di nuovo.",
+  deviceOff:
+    "Device dictation unavailable. Type or record below.|الإملاء المحلي مش متاح. اكتب أو سجّل هنا.|Dictée locale indisponible. Tapez ou enregistrez.|Lokales Diktat fehlt. Tippen oder aufnehmen.|Dettatura locale non disponibile. Scrivi o registra.",
+  device: "Dictate on device|إملاء على جهازك|Dictée locale|Lokal diktieren|Dettatura locale",
+  verifyWords:
+    "Check names, numbers and negatives.|راجع الأسماء والأرقام والنفي.|Vérifiez noms, chiffres et négations.|Namen, Zahlen und Verneinung prüfen.|Verifica nomi, numeri e negazioni.",
+  camera: "Rear camera|كاميرا خلفية|Caméra arrière|Rückkamera|Fotocamera posteriore",
+  front: "Front camera|كاميرا أمامية|Caméra avant|Frontkamera|Fotocamera anteriore",
+  capture: "Capture|التقط|Prendre|Aufnehmen|Scatta",
+  compareFrames:
+    "Compare two frames|قارن صورتين|Comparer deux images|Zwei Bilder vergleichen|Confronta due immagini",
+  pinFrame: "Keep this frame here|احتفظ بالصورة هنا|Garder cette image|Bild hier behalten|Tieni questa foto",
+  angle:
+    "I have added a second view from the same position|اخترت صورة تانية من نفس الزاوية|Deuxième image du même angle|Zweites Bild aus demselben Winkel|Seconda foto dalla stessa angolazione",
+  frameConsent:
+    "Use only photos you may compare. Keep one here and choose another. Comparison stays on this device.|استخدم صور مسموح لك تقارنها. احتفظ بواحدة واختار التانية. المقارنة على الجهاز بس.|Avec accord, gardez une photo puis ouvrez la seconde. Comparaison locale.|Mit Einwilligung ein Bild behalten, zweites öffnen. Vergleich nur lokal.|Con consenso tieni una foto e apri la seconda. Confronto locale.",
+  frameLimits:
+    "Human review only. Pixel changes cannot establish spread or safety.|للمراجعة البشرية بس. اختلاف الصورة ما يثبتش انتشار أو أمان.|Vérification humaine. Ni propagation ni sécurité établies.|Manuell prüfen. Kein Nachweis für Ausbreitung oder Sicherheit.|Verifica umana. Nessuna prova di diffusione o sicurezza.",
+  repeatFrame: "Repeated copy|نسخة مكررة|Copie identique|Identische Kopie|Copia identica",
+  oneFrame:
+    "2 frames · 1 image source|صورتين · مصدر صورة واحد|2 images · 1 source|2 Bilder · 1 Quelle|2 immagini · 1 fonte",
+  linkFrames:
+    "Link as copies of one source|اربطهم كمصدر واحد|Relier à la même source|Als Kopien verknüpfen|Collega come copie",
+  moved:
+    "Cannot align views|الزاويتين مش متطابقين|Vues incompatibles|Ausschnitte unvereinbar|Viste non allineate",
+  lighting:
+    "Lighting changed. Compare manually.|الإضاءة اتغيّرت. راجع بنفسك.|Éclairage modifié. Comparer à la main.|Licht geändert. Manuell prüfen.|Luce diversa. Confronto manuale.",
+  quality:
+    "Insufficient contrast or detail|تفاصيل الصورة مش واضحة|Détail insuffisant|Zu wenig Details|Dettagli insufficienti",
+  difference:
+    "Review highlighted differences|راجع الفروق المحددة|Vérifier les écarts|Unterschiede prüfen|Verifica le differenze",
+  similar: "Possible duplicate|ممكن تكون نسخة|Copie possible|Mögliches Duplikat|Possibile copia",
+  added: "Added|اتضافت|Ajoutée|Hinzugefügt|Aggiunta",
+  handover: "Shift handover|استلام الوردية|Relève|Schichtübergabe|Cambio turno",
+  snapshotNote:
+    "Static copy. Check the latest revision before use.|نسخة ثابتة. راجع آخر تعديل قبل الاستخدام.|Copie figée. Vérifier la dernière version.|Statische Kopie. Aktuelle Version prüfen.|Copia statica. Verifica l’ultima versione.",
+  minimal:
+    "Send field status, times, source types and conflict flags to AEGIS for review. Text, images and coordinates stay here.|ابعت حالة الحقول والتوقيت ونوع المصدر والتعارض للمراجعة في AEGIS. النص والصور والإحداثيات هتفضل هنا.|Envoyer les états, horaires, types de sources et conflits à AEGIS. Texte, images et coordonnées restent ici.|Status, Zeiten, Quellentypen und Konflikte an AEGIS senden. Text, Bilder und Koordinaten bleiben hier.|Invia stati, orari, fonti e conflitti ad AEGIS. Testo, immagini e coordinate restano qui.",
+  check:
+    "Check dependencies|راجع تأثير التعديل|Vérifier les dépendances|Abhängigkeiten prüfen|Verifica dipendenze",
+  modified: "Changed|اتغيّر|Modifié|Geändert|Modificato",
+  reviewing: "Needs review|محتاج مراجعة|À vérifier|Prüfen|Da verificare",
+  recheck: "Review by|راجع قبل|Revoir avant|Prüfen bis|Verifica entro",
+  superseded:
+    "Earlier check. Review the new facts.|مراجعة قديمة. راجع المعلومات الجديدة.|Vérification antérieure. Revoir les faits.|Ältere Prüfung. Neue Angaben prüfen.|Controllo precedente. Verifica i nuovi dati.",
+  expired: "Review overdue|فات وقت المراجعة|Révision en retard|Prüfung überfällig|Verifica scaduta",
+  recorded: "Reported|تم تدوينه|Signalé|Gemeldet|Riferito",
+  vision: "Image model|نموذج الصور|Modèle visuel|Bildmodell|Modello visivo",
+  receiptRule:
+    "Minutes for seen / heard / forwarded / image / unknown are 15 / 10 / 5 / 10 / 5. No entry means unobserved.|بالدقائق للمشاهد والمسموع والمنقول والصورة والمجهول بالترتيب ١٥ و١٠ و٥ و١٠ و٥. غياب المعلومة مش دليل أمان.|Rappel en minutes. Vu, entendu, relayé, image, inconnu 15 / 10 / 5 / 10 / 5. Absence de données sans garantie.|Minuten für gesehen, gehört, weitergeleitet, Bild, unbekannt 15 / 10 / 5 / 10 / 5. Keine Daten sind keine Entwarnung.|Minuti per visto, sentito, inoltrato, foto, ignoto 15 / 10 / 5 / 10 / 5. Nessuna garanzia senza dati.",
+  obstruction:
+    "Also block a link|اقفل وصلة كمان|Bloquer un autre lien|Weitere Sperrung|Blocca un altro tratto",
+  changedRank: "The ranking changed|الترتيب اتغيّر|Le classement change|Reihenfolge geändert|Ordine cambiato",
+  sameRank: "Same conclusion|نفس الاستنتاج|Même conclusion|Gleicher Befund|Stessa conclusione",
   level: "Bridge level|مستوى الكوبري|Niveau du pont|Brückenebene|Livello del ponte",
   above: "On the bridge|فوق الكوبري|Sur le pont|Auf der Brücke|Sul ponte",
   below: "Under the bridge|تحت الكوبري|Sous le pont|Unter der Brücke|Sotto il ponte",

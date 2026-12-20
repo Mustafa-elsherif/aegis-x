@@ -4,9 +4,13 @@ import { LogoMark } from "./Logo";
 import { getReferenceIncident, getReferenceIncidents, type ReferenceIncident } from "./api";
 import { languages, words, type Translate, type Word } from "./words";
 import {
+  amend,
+  changed,
   empty,
   egypt,
   facts,
+  payload,
+  type Review,
   disputed,
   post,
   type Draft,
@@ -15,6 +19,7 @@ import {
   type Source,
   type Trace,
 } from "./report";
+import type { Checked } from "./Review";
 import { Decision, TraceTable } from "./Decision";
 import { Media, Directory, Sample } from "./Inputs";
 import "./journey.css";
@@ -147,7 +152,15 @@ function Choices<K extends Word | "?">({
     </div>
   );
 }
-function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+export function Dialog({
+  title,
+  close,
+  children,
+}: {
+  title: string;
+  close: () => void;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = ref.current!;
@@ -295,11 +308,45 @@ function Witness({ lang, accept }: { lang: Lang; accept: (s: Draft["second"]) =>
   );
 }
 
-function Assistant({ d, t, practice }: { d: Draft; t: Translate; practice: boolean }) {
+function Assistant({
+  d,
+  t,
+  practice,
+  prior,
+  change,
+  close,
+}: {
+  d: Draft;
+  t: Translate;
+  practice: boolean;
+  prior?: Draft;
+  change: Edit;
+  close: () => void;
+}) {
   const [q, ask] = useState("");
   const [response, set] = useState("");
   const f = facts(d, t);
+  const controller = useRef<AbortController | undefined>(undefined);
+  useEffect(() => {
+    const cancel = () => controller.current?.abort();
+    return cancel;
+  }, [d]);
+  const [calculated, mark] = useState(false);
+  const [correction, propose] = useState<Entrance>();
   function answer(text: string) {
+    controller.current?.abort();
+    mark(false);
+    propose(undefined);
+    const west =
+      /^(?:قصدي |i mean |correction |intendo |ich meine |je veux dire )?(?:المدخل الغربي|west entrance|entrée ouest|westeingang|ingresso ovest)$/i;
+    const east =
+      /^(?:قصدي |i mean |correction |intendo |ich meine |je veux dire )?(?:المدخل الشرقي|east entrance|entrée est|osteingang|ingresso est)$/i;
+    if (west.test(text.trim()) || east.test(text.trim())) {
+      const e = west.test(text.trim()) ? "W" : "E";
+      propose(e);
+      set(t("proposal") + " · " + t("entrance") + " · " + t(d.entrance) + " → " + t(e));
+      return;
+    }
     if (!text.trim()) return;
     if (
       /police|ambulance|fire service|إسعاف|اسعاف|نجدة|الطوارئ|اتصل|شرطة|مطافي|emergenc|polizei|rettung|pompiers|polizia/i.test(
@@ -311,22 +358,90 @@ function Assistant({ d, t, practice }: { d: Draft; t: Translate; practice: boole
           ? t("safe")
           : t("egypt") + " · " + egypt.services.map(([k, n]) => t(k) + " " + n).join(" · "),
       );
-    else if (text === t("question") || /uncertain|unknown|مؤكد|ناقص|unclear|مش عارف/i.test(text)) {
+    else if (
+      text === t("question") ||
+      /uncertain|unknown|مؤكد|ناقص|unclear|مش عارف|incertain|unklar|unsicher|incerto/i.test(text)
+    ) {
       const missing = (Object.keys(f) as Word[]).filter((k) => f[k] === t("?") || f[k]?.includes(t("?")));
       set(
         [disputed(d) ? t("conflict") : "", ...missing.map((k) => t(k) + " · " + t("?"))]
           .filter(Boolean)
           .join("\n") || t("human"),
       );
+    } else if (
+      practice &&
+      (text === t("basisQuestion") || /why|ليه|لماذا|pourquoi|warum|perché/i.test(text))
+    ) {
+      const ctrl = new AbortController();
+      controller.current = ctrl;
+      set("…");
+      post<Review>(
+        "practice/review",
+        payload(d, d.crossing === "closed" ? "open" : "closed"),
+        AbortSignal.any([ctrl.signal, AbortSignal.timeout(8000)]),
+      )
+        .then((r) => {
+          if (ctrl.signal.aborted || r.revision !== d.revision) return;
+          mark(true);
+          set(
+            [
+              disputed(d) ? t("conflict") : "",
+              ...[r.baseline, r.alternative].flatMap(
+                (o, i) =>
+                  o?.scenarios.map(
+                    (s) =>
+                      (i ? t("scenario") : t("base")) +
+                      " · " +
+                      t(s.entrance) +
+                      " · " +
+                      t(s.crossing) +
+                      " → A " +
+                      (s.paths.A.metres ?? "—") +
+                      " m / B " +
+                      (s.paths.B.metres ?? "—") +
+                      " m",
+                  ) ?? [],
+              ),
+              t("caution"),
+              "Dijkstra · " + r.ledger.at(-1)?.id,
+            ]
+              .filter(Boolean)
+              .join("\n"),
+          );
+        })
+        .catch(() => {
+          if (!ctrl.signal.aborted) set(t("unavailable"));
+        });
     } else if (/why|ليه|لماذا|pourquoi|warum|perché/i.test(text))
       set(disputed(d) ? t("conflict") + " · " + t("source") + " 01 / 02" : t("unknown"));
-    else if (/where|مكان|location|entrance|مدخل/i.test(text)) set(t("place") + " " + f.place);
-    else if (text === t("brief") || /brief|ملخص/i.test(text)) set(Object.values(f).join("\n"));
+    else if (/where|مكان|location|entrance|مدخل|lieu|ort\b|luogo|dove/i.test(text))
+      set(
+        t("place") +
+          " · " +
+          (prior && changed(prior, d, "place") ? facts(prior, t).place + " → " : "") +
+          f.place +
+          " · " +
+          t("source") +
+          " 01" +
+          (d.second ? " / 02" : ""),
+      );
+    else if (text === t("brief") || /brief|ملخص|résumé|zusammenfassung|riepilogo/i.test(text))
+      set(Object.values(f).join("\n"));
     else set(t("unknown") + " · " + t("question"));
   }
   return (
     <div className="ax-stack">
       <div className="ax-row">
+        {practice && (
+          <button
+            onClick={() => {
+              ask(t("basisQuestion"));
+              answer(t("basisQuestion"));
+            }}
+          >
+            {t("basisQuestion")}
+          </button>
+        )}
         {(["question", "brief"] as const).map((k) => (
           <button
             key={k}
@@ -351,6 +466,9 @@ function Assistant({ d, t, practice }: { d: Draft; t: Translate; practice: boole
           dir="auto"
           value={q}
           onChange={(e) => {
+            controller.current?.abort();
+            mark(false);
+            propose(undefined);
             ask(e.target.value);
             set("");
           }}
@@ -362,8 +480,19 @@ function Assistant({ d, t, practice }: { d: Draft; t: Translate; practice: boole
           {response}
         </div>
       )}
+      {correction && (
+        <button
+          className="primary"
+          onClick={() => {
+            change({ entrance: correction, coordinates: undefined });
+            close();
+          }}
+        >
+          {t("replace")}
+        </button>
+      )}
       <small>
-        {t("offline")} · {t("source")} {t("brief")} · R{d.revision}
+        {calculated ? t("calculated") : t("offline")} · {t("source")} {t("brief")} · R{d.revision}
       </small>
     </div>
   );
@@ -381,6 +510,7 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
   const [sample, setSample] = useState<import("./api").Detection[]>();
   const [copy, setCopy] = useState("");
   const [trace, setTrace] = useState<Trace>();
+  const [checked, check] = useState<Checked>();
   const latest = useRef(0);
   const home = page === "home";
   const operator = page === "analysis" || (step === "review" && !home);
@@ -388,12 +518,14 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
     latest.current++;
     keep((old) => [...old.slice(-18), d]);
     setTrace(undefined);
-    setDraft({ ...d, ...patch, revision: d.revision + 1, received: new Date().toISOString() });
+    setDraft(amend(d, patch));
   };
   const undo = () => {
     if (!prior.length) return;
     latest.current++;
-    setDraft({ ...prior.at(-1)!, revision: d.revision + 1, received: new Date().toISOString() });
+    setDraft(
+      amend(d, { ...empty(), second: undefined, coordinates: undefined, image: undefined, ...prior.at(-1)! }),
+    );
     keep(prior.slice(0, -1));
     setTrace(undefined);
   };
@@ -409,25 +541,34 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
     show(undefined);
     if (page === "home") move("event");
   }
+  const [rate, speed] = useState(1);
   const [redacted, redact] = useState(false);
   const reading = sheet === "reading" && redacted;
   const current = facts(
     reading
-      ? { ...d, time: "", text: "", injuries: "", coordinates: undefined, direction: "", landmark: "" }
+      ? {
+          ...d,
+          date: "",
+          time: "",
+          text: "",
+          injuries: "",
+          coordinates: undefined,
+          direction: "",
+          landmark: "",
+        }
       : d,
     t,
   );
   const keys = Object.keys(current) as Word[];
   const baseline = snap ? facts(snap.draft, t) : {};
-  const raw = words("en");
+
   const changes = snap
     ? [...new Set([...keys, ...snap.fields])].filter((k) =>
-        snap.fields.includes(k)
-          ? facts(snap.draft, raw)[k] !== facts(d, raw)[k]
-          : !!facts(d, raw)[k] && facts(d, raw)[k] !== raw("?"),
+        snap.fields.includes(k) ? changed(snap.draft, d, k) : changed(empty(), d, k),
       )
     : [];
   const text = (exercise ? t("safe") + "\n" : "") + keys.map((k) => t(k) + " " + current[k]).join("\n");
+  useEffect(() => () => window.speechSynthesis?.cancel(), [sheet, page, lang]);
   const close = () => {
     show(undefined);
     setCopy("");
@@ -570,6 +711,8 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
               {operator ? (
                 <Decision
                   d={d}
+                  checked={checked}
+                  save={check}
                   prior={prior.at(-1)}
                   exercise={exercise}
                   t={t}
@@ -628,6 +771,14 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
                               type="time"
                               value={d.time}
                               onChange={(e) => change({ time: e.target.value })}
+                            />
+                          </label>
+                          <label>
+                            {t("dateSeen")}
+                            <input
+                              type="date"
+                              value={d.date}
+                              onChange={(e) => change({ date: e.target.value })}
                             />
                           </label>
                           <label>
@@ -690,7 +841,7 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
                           <input
                             type="checkbox"
                             checked={d.remote}
-                            onChange={(e) => change({ remote: e.target.checked })}
+                            onChange={(e) => change({ remote: e.target.checked, coordinates: undefined })}
                           />
                           {t("remote")}
                         </label>
@@ -818,6 +969,7 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
                         latest.current++;
                         setDraft({ ...empty(), revision: latest.current });
                         keep([]);
+                        check(undefined);
                         setSnap(undefined);
                         setPrevious(undefined);
                         setTrace(undefined);
@@ -850,7 +1002,7 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
             <Witness
               lang={lang}
               accept={(second) => {
-                change({ second });
+                change({ second, coordinates: undefined });
                 close();
               }}
             />
@@ -913,12 +1065,24 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
                       onClick={() => {
                         const s = new SpeechSynthesisUtterance(text);
                         s.lang = lang;
+                        s.rate = rate;
                         window.speechSynthesis.cancel();
                         window.speechSynthesis.speak(s);
                       }}
                     >
                       {t("read")}
                     </button>
+                    <select
+                      aria-label={t("read")}
+                      value={rate}
+                      onChange={(e) => speed(Number(e.target.value))}
+                    >
+                      {[0.7, 1, 1.2].map((r) => (
+                        <option key={r} value={r}>
+                          {r}×
+                        </option>
+                      ))}
+                    </select>
                     <button onClick={() => window.speechSynthesis.cancel()}>{t("stop")}</button>
                   </>
                 )}
@@ -929,7 +1093,17 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
               </small>
             </>
           )}
-          {sheet === "ask" && <Assistant key={lang} t={t} d={d} practice={exercise} />}
+          {sheet === "ask" && (
+            <Assistant
+              close={close}
+              change={change}
+              prior={prior.at(-1)}
+              key={lang}
+              t={t}
+              d={d}
+              practice={exercise}
+            />
+          )}
           {sheet === "sample" && exercise && <Sample t={t} detections={sample} done={setSample} />}
           {sheet === "directory" && !exercise && (
             <Directory lang={lang} t={t} d={d} change={change} operator={operator} />

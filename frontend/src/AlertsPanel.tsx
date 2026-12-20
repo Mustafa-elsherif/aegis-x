@@ -1,3 +1,4 @@
+import { words } from "./words";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { type AlertMessage, type CommunicationsPackage } from "./api";
 import { type Lang, type Strings, withoutIds } from "./i18n";
@@ -38,12 +39,39 @@ function CopyButton({ text, t }: { text: string; t: Strings }) {
   );
 }
 
-function PublicAlert({ alert, t }: { alert: AlertMessage; t: Strings }) {
+function PublicAlert({ alert, t, lang }: { alert: AlertMessage; t: Strings; lang: Lang }) {
+  const w = words(lang);
+  const [draft, edit] = useState(alert.body);
+  const [approved, approve] = useState(false);
+  const clean = (s: string) =>
+    s
+      .replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) % 16))
+      .trim()
+      .replace(/\s+/g, " ");
+  const source = clean(alert.body),
+    candidate = clean(draft);
+  const negative = (s: string) =>
+    s
+      .toLowerCase()
+      .match(/(?<!\p{L})(?:لا|مش|ممنوع|ما|not|don't|never|ne|pas|nicht|kein|non|mai)(?!\p{L})/gu)
+      ?.join();
+  const numbers = (s: string) => s.match(/\d+(?:[.,:]\d+)*(?:\s*(?:km|m|kg|s|min|متر|كم|دقيقة))?/giu)?.join();
+  const issue =
+    source !== candidate
+      ? negative(source) !== negative(candidate)
+        ? w("alertNegation")
+        : numbers(source) !== numbers(candidate)
+          ? w("alertNumbers")
+          : w("alertChanged")
+      : "";
+
   const sms = alert.channel === "sms" ? smsSize(alert.body) : null;
   return (
     <article className="alert-card">
       <header className="alert-card-head">
-        <span className="alert-channel" dir="ltr">{alert.channel.toUpperCase()}</span>
+        <span className="alert-channel" dir="ltr">
+          {alert.channel.toUpperCase()}
+        </span>
         <span className="alert-meta" dir="ltr">
           {sms
             ? `${sms.encoding} · ${sms.units} / ${sms.encoding === "GSM-7" ? 160 : 70}`
@@ -54,19 +82,59 @@ function PublicAlert({ alert, t }: { alert: AlertMessage; t: Strings }) {
             {t.smsParts} {sms.parts}
           </span>
         )}
-        <CopyButton text={alert.body} t={t} />
+        {approved && !issue && alert.source_ledger_ids.length > 0 && <CopyButton text={draft} t={t} />}
       </header>
       <p className="alert-text" dir="auto">
         {alert.body}
       </p>
+      <details className="ax-alert-review">
+        <summary>{w("alertCheck")}</summary>
+        <small dir="ltr">{alert.source_ledger_ids.join(" · ") || "—"}</small>
+        <textarea
+          aria-label={w("proposal")}
+          dir="auto"
+          lang={alert.lang}
+          value={draft}
+          maxLength={2000}
+          onChange={(e) => {
+            edit(e.target.value);
+            approve(false);
+          }}
+        />
+        {issue ? (
+          <p role="alert">
+            {issue}
+            {issue !== w("alertChanged") ? " · " + w("alertChanged") : ""}
+          </p>
+        ) : (
+          <label>
+            <input
+              type="checkbox"
+              checked={approved}
+              disabled={!alert.source_ledger_ids.length}
+              onChange={(e) => approve(e.target.checked)}
+            />{" "}
+            {w("alertSign")}
+          </label>
+        )}
+        <button
+          className="alert-copy"
+          onClick={() => {
+            edit(alert.body);
+            approve(false);
+          }}
+        >
+          {w("reset")}
+        </button>
+      </details>
     </article>
   );
 }
 
 export function AlertsPanel({ comms, lang, t }: AlertsPanelProps) {
-  // Only the interface language is shown: "ar" also covers its dialects, such as "ar-EG".
+  // Default to the interface language. Keep each public variant separately reviewable.
   const mine = (code: string) => code === lang || code.startsWith(`${lang}-`);
-  const picked=comms.public_alerts;
+  const picked = comms.public_alerts;
   const byLang = new Map<string, AlertMessage[]>();
   for (const alert of picked) {
     byLang.set(alert.lang, [...(byLang.get(alert.lang) ?? []), alert]);
@@ -92,8 +160,10 @@ export function AlertsPanel({ comms, lang, t }: AlertsPanelProps) {
 
   return (
     <section className="alerts-panel" aria-labelledby="alerts-title">
-      <h2 id="alerts-title">{t.alertsTitle}</h2><p>{lang==="ar"?"مسودات للمراجعة فقط. لم تُرسل.":"Drafts for review only. Nothing sent."}</p>
-
+      <h2 id="alerts-title">{t.alertsTitle}</h2>
+      <p>
+        {words(lang)("alertNotice")} · <bdi>{comms.ledger_id}</bdi>
+      </p>
       <div className="alerts-brief">
         <h3>{t.commanderBrief}</h3>
         {brief && (
@@ -106,13 +176,17 @@ export function AlertsPanel({ comms, lang, t }: AlertsPanelProps) {
             </header>
             <div className="alert-text" lang={brief.lang} dir={brief.lang.startsWith("ar") ? "rtl" : "ltr"}>
               {/* Style existing line breaks only. CopyButton receives the untouched body. */}
-              {withoutIds(brief.body).split(/(\n+)/).map((line, i) =>
-                line.startsWith("\n") ? line : (
-                  <span key={i} className={line.endsWith(":") ? "brief-heading" : undefined}>
-                    {line}
-                  </span>
-                ),
-              )}
+              {withoutIds(brief.body)
+                .split(/(\n+)/)
+                .map((line, i) =>
+                  line.startsWith("\n") ? (
+                    line
+                  ) : (
+                    <span key={i} className={line.endsWith(":") ? "brief-heading" : undefined}>
+                      {line}
+                    </span>
+                  ),
+                )}
             </div>
           </article>
         )}
@@ -150,7 +224,18 @@ export function AlertsPanel({ comms, lang, t }: AlertsPanelProps) {
             className="alerts-channels"
           >
             {(byLang.get(active) ?? []).map((alert) => (
-              <PublicAlert key={alert.channel} alert={alert} t={t} />
+              <PublicAlert
+                lang={lang}
+                key={JSON.stringify([
+                  comms.ledger_id,
+                  alert.channel,
+                  alert.lang,
+                  alert.body,
+                  alert.source_ledger_ids,
+                ])}
+                alert={alert}
+                t={t}
+              />
             ))}
           </div>
         )}

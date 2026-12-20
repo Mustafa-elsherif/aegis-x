@@ -2110,3 +2110,11 @@ a.console-sub {
     grid-template-rows: 58svh auto;
   }
 }
+
+.ax-stress, .ax-alert-review {border-block:1px solid var(--line); padding-block:12px; margin-block:12px; overflow-wrap:anywhere}
+.ax-stress summary, .ax-alert-review summary {padding-block:12px;cursor:pointer;color:#ffbf5d;font-weight:700}
+.ax-stress-row {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:8px;padding:12px;margin-block:5px;background:#24221d;border-radius:10px}
+.ax-alert-review textarea,.console-city input {display:block;width:100%;background:#12110f; color:#f6f2eb; padding:12px; border:1px solid #79746d;border-radius:12px; margin-block:12px;font:inherit}
+.ax-alert-review textarea {min-height:9rem}
+.ax-alert-review [role=alert] {color:#ffb699}
+.ax-alert-review label {display:block;min-height:44px}

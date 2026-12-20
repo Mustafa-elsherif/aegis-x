@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { transcribeVoice, uploadPhoto, type Detection } from "./api";
+import { Camera, Frames } from "./Frames";
+import { Dictate } from "./Dictate";
+import { type PhotoUpload, transcribeVoice, uploadPhoto, type Detection } from "./api";
 import { toWav } from "./wav";
 import { bridgeCorrection, disputed, post, type Draft, type Edit } from "./report";
 import type { Lang } from "./i18n";
@@ -87,6 +89,8 @@ type Result = {
 export function Directory({ t, lang, d, change, operator }: Inputs & { operator: boolean }) {
   const [lat, setLat] = useState(String(d.coordinates?.lat ?? "")),
     [lon, setLon] = useState(String(d.coordinates?.lon ?? ""));
+  const [drag, move] = useState<[number, number]>();
+  const [byRoad, sort] = useState(false);
   const [kind, select] = useState("ambulance_station");
   const [data, set] = useState<Result>();
   const [msg, note] = useState("");
@@ -110,6 +114,7 @@ export function Directory({ t, lang, d, change, operator }: Inputs & { operator:
   function lookup() {
     if (!valid) return;
     const id = ++generation.current;
+    move(undefined);
     set(undefined);
     note("…");
     change({ coordinates: { lat: x, lon: y, accuracy } });
@@ -124,7 +129,17 @@ export function Directory({ t, lang, d, change, operator }: Inputs & { operator:
         if (id === generation.current) note(t("unavailable"));
       });
   }
-  const rows = data?.rows ?? [];
+  const rows = [...(data?.rows ?? [])];
+  if (byRoad && operator)
+    rows.sort(
+      (a, b) =>
+        (a.road ?? Infinity) - (b.road ?? Infinity) || a.distance - b.distance || a.id.localeCompare(b.id),
+    );
+  function position(e: React.PointerEvent<SVGSVGElement>): [number, number] {
+    const matrix = e.currentTarget.getScreenCTM();
+    const point = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix?.inverse());
+    return [Math.min(390, Math.max(10, point.x)), Math.min(250, Math.max(10, point.y))];
+  }
   const range = Math.max(0.001, ...rows.flatMap((r) => [Math.abs(r.lat - x), Math.abs(r.lon - y)]));
   return (
     <div className="ax-stack">
@@ -216,22 +231,61 @@ export function Directory({ t, lang, d, change, operator }: Inputs & { operator:
                 · {data.built.slice(0, 10)}
               </small>
               {rows.length > 0 && (
-                <svg className="ax-graph" viewBox="0 0 400 260" role="img" aria-label={t("directory")}>
-                  <path d="M200 0V260M0 130H400" stroke="#746957" />
-                  <text x="200" y="22">
-                    N
-                  </text>
-                  <circle cx="200" cy="130" r="6" fill="#ffc350" />
-                  {rows.map((r, i) => (
-                    <text
-                      key={r.id}
-                      x={200 + (((r.lon - y) * 110) / range) * Math.cos((x * Math.PI) / 180)}
-                      y={130 - ((r.lat - x) * 110) / range}
-                    >
-                      {i + 1}
+                <>
+                  {operator && (
+                    <div className="ax-row">
+                      <button onClick={() => sort(false)} aria-pressed={!byRoad}>
+                        {t("distance")}
+                      </button>
+                      <button onClick={() => sort(true)} aria-pressed={byRoad}>
+                        {t("path")}
+                      </button>
+                    </div>
+                  )}
+                  <small>{t("adjust")}</small>
+                  <svg
+                    className="ax-graph"
+                    viewBox="0 0 400 260"
+                    role="img"
+                    aria-label={t("directory")}
+                    style={{ touchAction: "none", cursor: "crosshair" }}
+                    onPointerDown={(e) => {
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                      move(position(e));
+                    }}
+                    onPointerMove={(e) => {
+                      if (drag) move(position(e));
+                    }}
+                    onPointerCancel={() => move(undefined)}
+                    onPointerUp={(e) => {
+                      if (!drag) return;
+                      const [a, b] = position(e);
+                      move(undefined);
+                      const latitude = x + ((130 - b) * range) / 110;
+                      const longitude = y + ((a - 200) * range) / (110 * Math.cos((x * Math.PI) / 180));
+                      if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return;
+                      invalidate();
+                      setLat(latitude.toFixed(5));
+                      setLon(longitude.toFixed(5));
+                      note(t("adjust"));
+                    }}
+                  >
+                    <path d="M200 0V260M0 130H400" stroke="#746957" />
+                    <text x="200" y="22">
+                      N
                     </text>
-                  ))}
-                </svg>
+                    <circle cx={drag?.[0] ?? 200} cy={drag?.[1] ?? 130} r="8" fill="#ffc350" />
+                    {rows.map((r, i) => (
+                      <text
+                        key={r.id}
+                        x={200 + (((r.lon - y) * 110) / range) * Math.cos((x * Math.PI) / 180)}
+                        y={130 - ((r.lat - x) * 110) / range}
+                      >
+                        {i + 1}
+                      </text>
+                    ))}
+                  </svg>
+                </>
               )}
               {rows.map((r, i) => (
                 <p key={r.id}>
@@ -254,11 +308,19 @@ export function Directory({ t, lang, d, change, operator }: Inputs & { operator:
 
 export function Media({
   kind,
+  lang,
+  attach,
+  plainText,
   t,
   d,
   change,
   close,
-}: Inputs & { kind: "photo" | "voice"; close: () => void }) {
+}: Inputs & {
+  kind: "photo" | "voice";
+  close: () => void;
+  plainText?: boolean;
+  attach?: (data: PhotoUpload, file: File) => void;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const rec = useRef<MediaRecorder | null>(null);
   const [ready, show] = useState(false);
@@ -269,7 +331,20 @@ export function Media({
   const [text, edit] = useState("");
   const [active, record] = useState(false);
   const [secs, tick] = useState(0);
-  const proposed = bridgeCorrection(text);
+  const [captured, stamp] = useState(""),
+    [version, advance] = useState(0);
+  const [device, onDevice] = useState(false);
+  const [upload, retain] = useState<{ data: PhotoUpload; file: File }>();
+  const [pending, wait] = useState(false);
+  const proposed = plainText ? undefined : bridgeCorrection(text);
+  const kept = useRef<string>("");
+  useEffect(
+    () => () => {
+      if (upload?.data.id && kept.current !== upload.data.id)
+        void fetch("/api/v1/photos/" + upload.data.id, { method: "DELETE" }).catch(() => {});
+    },
+    [upload],
+  );
   const current = useRef(0);
   useEffect(
     () => () => {
@@ -314,7 +389,7 @@ export function Media({
     tick(0);
     edit("");
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    if (id !== current.current) {
+    if (id !== current.current || document.hidden) {
       stream.getTracks().forEach((tr) => tr.stop());
       return;
     }
@@ -341,8 +416,12 @@ export function Media({
     const id = ++current.current;
     set(undefined);
     show(false);
+    advance((v) => v + 1);
+    stamp("");
+    retain(undefined);
+    wait(false);
     note("");
-    if (file.size > 8000000) throw Error();
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 8000000) throw Error();
     const img = await createImageBitmap(file, { imageOrientation: "from-image" });
     const c = canvas.current;
     if (!c || id !== current.current || img.width * img.height > 24000000) {
@@ -361,6 +440,24 @@ export function Media({
       {kind === "photo" ? (
         <>
           <p>{t("note")}</p>
+          <Camera
+            t={t}
+            capture={(video) => {
+              const c = canvas.current!;
+              const scale = Math.min(1, 1400 / Math.max(video.videoWidth, video.videoHeight));
+              c.width = video.videoWidth * scale;
+              c.height = video.videoHeight * scale;
+              c.getContext("2d")!.drawImage(video, 0, 0, c.width, c.height);
+              current.current++;
+              stamp(new Date().toISOString());
+              advance((v) => v + 1);
+              show(true);
+              note("");
+              set(undefined);
+              retain(undefined);
+              wait(false);
+            }}
+          />
           <input
             type="file"
             aria-label={t("photo")}
@@ -368,6 +465,7 @@ export function Media({
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) load(file).catch(fail);
+              e.target.value = "";
             }}
           />
           <canvas
@@ -386,28 +484,50 @@ export function Media({
                 size,
               );
               current.current++;
+              advance((v) => v + 1);
+              wait(false);
+              retain(undefined);
               set(undefined);
               note("");
             }}
           />
+          <div hidden={!ready}>
+            <Frames t={t} canvas={canvas} version={version} captured={captured} />
+          </div>
           {ready && (
             <>
               <p>{t("cover")}</p>
               <button
+                disabled={pending}
                 onClick={() => {
                   const id = ++current.current;
                   note("…");
+                  wait(true);
                   canvas.current!.toBlob(
                     (blob) => {
-                      if (!blob || id !== current.current) return;
-                      uploadPhoto(new File([blob], "covered.jpg", { type: "image/jpeg" }))
+                      if (id !== current.current) return;
+                      if (!blob) {
+                        wait(false);
+                        fail();
+                        return;
+                      }
+                      const file = new File([blob], "covered.jpg", { type: "image/jpeg" });
+                      uploadPhoto(file)
                         .then((r) => {
+                          if (id !== current.current && r.id)
+                            void fetch("/api/v1/photos/" + r.id, { method: "DELETE" }).catch(() => {});
                           if (id === current.current) {
+                            retain({ data: r, file });
                             set(r.detections);
                             note("");
                           }
                         })
-                        .catch(fail);
+                        .catch(() => {
+                          if (id === current.current) fail();
+                        })
+                        .finally(() => {
+                          if (id === current.current) wait(false);
+                        });
                     },
                     "image/jpeg",
                     0.9,
@@ -423,7 +543,10 @@ export function Media({
               <Findings detections={det} t={t} />
               <button
                 onClick={() => {
-                  change({ image: [...new Set(det.map((x) => x.label))] });
+                  if (attach && upload) {
+                    kept.current = upload.data.id;
+                    attach(upload.data, upload.file);
+                  } else change({ image: [...new Set(det.map((x) => x.label))] });
                   close();
                 }}
               >
@@ -434,10 +557,22 @@ export function Media({
         </>
       ) : (
         <>
-          <button onClick={() => (active ? rec.current?.stop() : start().catch(fail))}>
+          <Dictate
+            lang={lang}
+            t={t}
+            active={device}
+            onActive={onDevice}
+            disabled={active}
+            done={(s) => {
+              current.current++;
+              edit(s);
+              note(t("verifyWords"));
+            }}
+          />
+          <button disabled={device} onClick={() => (active ? rec.current?.stop() : start().catch(fail))}>
             {active ? "● " + secs + " s · " + t("stop") : t("voice") + " ●"}
           </button>
-          {audio && (
+          {audio && !device && (
             <>
               <audio controls src={url} />
               <button
@@ -460,7 +595,7 @@ export function Media({
                     .then((r) => {
                       if (id !== current.current) return;
                       edit(r.transcript);
-                      note(r.transcript ? "" : t("?"));
+                      note(r.transcript ? t("verifyWords") : t("?"));
                     })
                     .catch(() => {
                       if (id === current.current) fail();
@@ -472,6 +607,8 @@ export function Media({
             </>
           )}
           <textarea
+            disabled={device}
+            maxLength={1000}
             aria-label={t("proposal")}
             placeholder={t("hint")}
             value={text}
@@ -487,7 +624,7 @@ export function Media({
           <del>{proposed ? t(d.level) : d.text}</del>
           <p>{proposed ? t(proposed) : text}</p>
           <button
-            disabled={!text.trim() || active}
+            disabled={!text.trim() || text.length > 1000 || active || device}
             onClick={() => {
               change(proposed ? { level: proposed, coordinates: undefined } : { text });
               close();

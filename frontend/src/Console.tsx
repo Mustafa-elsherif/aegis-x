@@ -1,3 +1,8 @@
+import { createPortal } from "react-dom";
+import { Media } from "./Inputs";
+import { Dialog } from "./Journey";
+import { empty } from "./report";
+import { words } from "./words";
 import { type CSSProperties, type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AgentTraceView } from "./AgentTraceView";
 import { AlertsPanel } from "./AlertsPanel";
@@ -18,7 +23,6 @@ import {
   getWhatIfScenarios,
   postDecision,
   startIncident,
-  uploadPhoto,
   useRun,
 } from "./api";
 import { AskAegis } from "./AskAegis";
@@ -31,7 +35,7 @@ import { useReducedMotion } from "./hooks";
 import { LanguageSwitch, Menu, Placard } from "./Landing";
 import { LogoMark } from "./Logo";
 import { MapLegend } from "./MapLegend";
-import {MapGuard} from "./MapGuard";
+import { MapGuard } from "./MapGuard";
 import { VoiceReport } from "./VoiceReport";
 import { CALL_SIGNS, SITE } from "./site";
 import { WhatIfView } from "./WhatIfView";
@@ -134,10 +138,12 @@ function lastAction(
   const a = c.action;
   switch (sign) {
     case "AEGIS-INTAKE":
-      return s.record ? a.intake(
+      return s.record
+        ? a.intake(
             factValue("incident_class", s.record.incident_class, lang) ?? unknown,
             factValue("substance", s.record.substance, lang) ?? unknown,
-          ) : "";
+          )
+        : "";
     case "AEGIS-VISION": {
       if (state !== "done") return "";
       const v = s.vision;
@@ -167,20 +173,31 @@ function lastAction(
     case "AEGIS-MED":
       if (!s.medical) return "";
       return s.medical.casualties_planned > 0
-        ? a.medical(formatNumber(s.medical.casualties_planned, lang), formatNumber(s.medical.assignments.filter((h) => h.patients > 0).length, lang))
+        ? a.medical(
+            formatNumber(s.medical.casualties_planned, lang),
+            formatNumber(s.medical.assignments.filter((h) => h.patients > 0).length, lang),
+          )
         : a.medicalNone(formatNumber(s.medical.assignments.length, lang));
     case "AEGIS-WHATIF":
       return s.counterfactual_plans ? a.whatif(formatNumber(s.counterfactual_plans.length, lang)) : "";
     case "AEGIS-PLAN":
-      return s.iap ? a.plan(formatNumber(s.iap.closures.length, lang), formatNumber(s.iap.response_routes.length, lang)) : "";
+      return s.iap
+        ? a.plan(formatNumber(s.iap.closures.length, lang), formatNumber(s.iap.response_routes.length, lang))
+        : "";
     case "AEGIS-COMMS": {
       if (!s.communications) return "";
       const all = [...s.communications.commander_brief, ...s.communications.public_alerts];
-      return a.comms(formatNumber(all.length, lang), formatNumber(new Set(all.map((m) => m.lang)).size, lang));
+      return a.comms(
+        formatNumber(all.length, lang),
+        formatNumber(new Set(all.map((m) => m.lang)).size, lang),
+      );
     }
     case "AEGIS-GUARDIAN":
       return s.verdicts.length > 0
-        ? a.guardian(formatNumber(s.verdicts.filter((v) => v.status === "pass").length, lang), formatNumber(s.verdicts.length, lang))
+        ? a.guardian(
+            formatNumber(s.verdicts.filter((v) => v.status === "pass").length, lang),
+            formatNumber(s.verdicts.length, lang),
+          )
         : "";
     case "AEGIS-LEDGER":
       return ledgerEntries !== null ? a.ledger(formatNumber(ledgerEntries, lang)) : "";
@@ -234,15 +251,19 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
   const [health, setHealth] = useState<Health | null>(null);
   const [healthError, setHealthError] = useState(false);
   const [text, setText] = useState("");
-  const [point,setPoint]=useState("");
+  const [point, setPoint] = useState("");
   const [picked, setPicked] = useState<LatLon | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [photo, setPhoto] = useState<PhotoUpload | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
-  useEffect(()=>()=>{if(photoUrl)URL.revokeObjectURL(photoUrl)},[photoUrl]);
-  const [photoBusy, setPhotoBusy] = useState(false);
-  const [photoError, setPhotoError] = useState<string | null>(null);
+  useEffect(
+    () => () => {
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+    },
+    [photoUrl],
+  );
+  const [reviewPhoto, openPhoto] = useState(false);
   const [traceOpen, setTraceOpen] = useState(false);
   const traceCloseRef = useRef<HTMLButtonElement>(null);
 
@@ -260,10 +281,14 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
     };
   }, [traceOpen]);
   const [ledgerEntries, setLedgerEntries] = useState<number | null>(null);
-  const [whatIf, setWhatIf] = useState<{ baseline: CounterfactualPlan; scenarios: CounterfactualPlan[] } | null>(null);
-  const revision=useRef(0);
-  const [selection,setSelection]=useState<string|null>(null);
-  const pending=useRef(false);
+  const [whatIf, setWhatIf] = useState<{
+    baseline: CounterfactualPlan;
+    scenarios: CounterfactualPlan[];
+    stress: import("./api").Stress[];
+  } | null>(null);
+  const revision = useRef(0);
+  const [selection, setSelection] = useState<string | null>(null);
+  const pending = useRef(false);
   const [decision, setDecision] = useState<"approved" | "failed" | null>(null);
   const [city, setCity] = useState<CityProfile | null>(null);
   // The failure itself is kept, so its message follows a language switch.
@@ -313,7 +338,8 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
     setResultsKey(runKey);
     setLedgerEntries(null);
     setWhatIf(null);
-    setDecision(null);setSelection(null);
+    setDecision(null);
+    setSelection(null);
   }
   useEffect(() => {
     if (!runId || (phase !== "done" && phase !== "blocked")) return;
@@ -321,10 +347,17 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
     getAgentTrace(runId)
       .then((tr) => alive && setLedgerEntries(tr.ledger_entries.length))
       .catch(() => undefined);
-    revision.current=0;
-    fetch("/api/v1/incidents/"+runId+"/decision").then(r=>r.json()).then(value=>{
-      if(alive&&value.revision){revision.current=value.revision;setSelection(value.note.slice(5));setDecision(value.decision==="approve"?"approved":null)}
-    }).catch(()=>undefined);
+    revision.current = 0;
+    fetch("/api/v1/incidents/" + runId + "/decision")
+      .then((r) => r.json())
+      .then((value) => {
+        if (alive && value.revision) {
+          revision.current = value.revision;
+          setSelection(value.note.slice(5));
+          setDecision(value.decision === "approve" ? "approved" : null);
+        }
+      })
+      .catch(() => undefined);
     getWhatIfScenarios(runId)
       .then((w) => alive && setWhatIf(w))
       .catch(() => undefined);
@@ -370,7 +403,9 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
 
   const onPick = useCallback(
     (p: LatLon) => {
-      setPicked(p);setPoint(p.lat.toFixed(5)+", "+p.lon.toFixed(5));
+      if (mode !== "city" && runId) return;
+      setPicked(p);
+      setPoint(p.lat.toFixed(5) + ", " + p.lon.toFixed(5));
       if (mode === "city") {
         const request = ++cityRequest.current;
         const current = () => request === cityRequest.current;
@@ -383,13 +418,13 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
           .finally(() => current() && setCityLoading(false));
       }
     },
-    [mode],
+    [mode, runId],
   );
   const onSettled = useCallback(() => setSettled(true), []);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!text.trim() || !twinReady || (point.trim()&&!picked)) return;
+    if (submitting || !text.trim() || !twinReady || (point.trim() && !picked)) return;
     setSubmitting(true);
     setSubmitError(null);
     try {
@@ -414,27 +449,13 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
   };
 
   const clearPhoto = () => {
+    if (photo) void fetch("/api/v1/photos/" + photo.id, { method: "DELETE" }).catch(() => {});
     setPhoto(null);
-    setPhotoError(null);
+
     setPhotoUrl((old) => {
       if (old) URL.revokeObjectURL(old);
       return null;
     });
-  };
-
-  const attachPhoto = async (file: File | undefined) => {
-    if (!file) return;
-    clearPhoto();
-    setPhotoBusy(true);
-    try {
-      const up = await uploadPhoto(file);
-      setPhoto(up);
-      setPhotoUrl(URL.createObjectURL(file));
-    } catch (err) {
-      setPhotoError(friendlyError(err, c.errors, { 503: c.photo.unavailable }));
-    } finally {
-      setPhotoBusy(false);
-    }
   };
 
   const photoLabel = (label: "smoke" | "fire", confidence: number) =>
@@ -442,28 +463,45 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
 
   const reset = () => {
     setRunId(null);
-    setText("");setPoint("");setPicked(null);
+    setText("");
+    setPoint("");
+    setPicked(null);
     clearPhoto();
     setTraceOpen(false);
   };
 
   const launchPlan = async (intervention: string) => {
-    if (!runId||pending.current) return;
-    pending.current=true;setDecision(null);
+    if (!runId || pending.current) return;
+    pending.current = true;
+    setDecision(null);
     try {
-      const saved=await postDecision(runId, { revision:revision.current, decision: "approve", note: `plan:${intervention}` });
-      revision.current=saved.revision;setSelection(intervention);
+      const saved = await postDecision(runId, {
+        revision: revision.current,
+        decision: "approve",
+        note: `plan:${intervention}`,
+      });
+      revision.current = saved.revision;
+      setSelection(intervention);
       setDecision("approved");
     } catch {
       setDecision("failed");
-    }finally{pending.current=false}
+    } finally {
+      pending.current = false;
+    }
   };
 
   const agents = CALL_SIGNS.map((sign) => {
     const names = AGENT_NODES[sign];
     let st: AgentState;
     if (sign === "AEGIS-LEDGER") {
-      st = ledgerEntries !== null ? "done" : phase === "running" ? "working" : phase === "failed" ? "failed" : "idle";
+      st =
+        ledgerEntries !== null
+          ? "done"
+          : phase === "running"
+            ? "working"
+            : phase === "failed"
+              ? "failed"
+              : "idle";
     } else {
       st = nodeState(
         names.map((n) => nodes[n]),
@@ -508,28 +546,51 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
                 rows={5}
                 dir="auto"
               />
-              <label>Latitude, Longitude
-                <input value={point} placeholder="lat, lon" onChange={e=>{
-                  const v=e.target.value;setPoint(v);
-                  const [a,b]=v.split(",");const lat=Number(a),lon=Number(b);
-                  setPicked(a?.trim()&&b?.trim()&&Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat,lon}:null);
-                }}/>
+              <label>
+                Latitude, Longitude
+                <input
+                  value={point}
+                  placeholder="lat, lon"
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setPoint(v);
+                    const [a, b] = v.split(",");
+                    const lat = Number(a),
+                      lon = Number(b);
+                    setPicked(
+                      a?.trim() && b?.trim() && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
+                        ? { lat, lon }
+                        : null,
+                    );
+                  }}
+                />
               </label>
               <div className="console-photo">
                 {!photo && (
-                  <label className="console-photo-attach">
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      disabled={photoBusy}
-                      onChange={(e) => {
-                        void attachPhoto(e.target.files?.[0]);
-                        e.target.value = "";
-                      }}
-                    />
-                    <span>{photoBusy ? c.photo.uploading : c.photo.attach}</span>
-                  </label>
+                  <button type="button" className="console-photo-attach" onClick={() => openPhoto(true)}>
+                    {c.photo.attach}
+                  </button>
                 )}
+                {reviewPhoto &&
+                  createPortal(
+                    <div className="journey ax-media">
+                      <Dialog title={words(lang)("photo")} close={() => openPhoto(false)}>
+                        <Media
+                          lang={lang}
+                          t={words(lang)}
+                          kind="photo"
+                          close={() => openPhoto(false)}
+                          d={empty()}
+                          change={() => {}}
+                          attach={(data, file) => {
+                            setPhoto(data);
+                            setPhotoUrl(URL.createObjectURL(file));
+                          }}
+                        />
+                      </Dialog>
+                    </div>,
+                    document.body,
+                  )}
                 {photo && photoUrl && (
                   <figure className="console-photo-preview">
                     <div className="console-photo-frame" dir="ltr">
@@ -559,24 +620,26 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
                     </button>
                   </figure>
                 )}
-                {photoError && <p className="console-error">{photoError}</p>}
               </div>
-              <VoiceReport
-                c={c.voice}
-                errors={c.errors}
-                lang={lang}
-                onTranscript={(heard) => setText((prev) => (prev.trim() ? `${prev.trim()}
-${heard}` : heard))}
-              />
+              <VoiceReport lang={lang} text={text} replace={setText} />
               <p className="console-hint">
                 {picked ? (
                   <>
-                    {c.pinSet} <bdi dir="ltr">{formatNumber(picked.lat, lang, 4)}, {formatNumber(picked.lon, lang, 4)}</bdi>
+                    {c.pinSet}{" "}
+                    <bdi dir="ltr">
+                      {formatNumber(picked.lat, lang, 4)}, {formatNumber(picked.lon, lang, 4)}
+                    </bdi>
                   </>
-                ) : c.pinNone}
+                ) : (
+                  c.pinNone
+                )}
               </p>
-              <p className="console-hint">{lang==="ar"?"التحليل يرسل البيانات للخادم وقد يستخدم Gemini والطقس الخارجي. لا يتم إرسال بلاغ للطوارئ.":"Analysis sends data to the server and may use Gemini and external weather. No emergency submission."}</p>
-              <button type="submit" className="console-start" disabled={!twinReady || submitting || !text.trim()||!!(point.trim()&&!picked)}>
+              <p className="console-hint">{words(lang)("analysisConsent")}</p>
+              <button
+                type="submit"
+                className="console-start"
+                disabled={!twinReady || submitting || !text.trim() || !!(point.trim() && !picked)}
+              >
                 {submitting ? t.starting : t.start}
               </button>
               <p className="console-status" role="status">
@@ -585,7 +648,16 @@ ${heard}` : heard))}
               {submitError && <p className="console-error">{submitError}</p>}
             </form>
           ) : (
-            <IncidentFacts state={state} runId={runId} c={c} t={t} lang={lang} onReset={reset} phase={phase} onTrace={narrow ? () => setTraceOpen(true) : undefined} />
+            <IncidentFacts
+              state={state}
+              runId={runId}
+              c={c}
+              t={t}
+              lang={lang}
+              onReset={reset}
+              phase={phase}
+              onTrace={narrow ? () => setTraceOpen(true) : undefined}
+            />
           )}
         </div>
       )}
@@ -593,12 +665,16 @@ ${heard}` : heard))}
   );
 
   const agentRail = (
-    <aside className={`console-rail console-rail-end${endOpen ? "" : " is-collapsed"}`} aria-label={c.agentRail}>
+    <aside
+      className={`console-rail console-rail-end${endOpen ? "" : " is-collapsed"}`}
+      aria-label={c.agentRail}
+    >
       <div className="console-rail-head">
         <h2>
           {c.agentRail}
           <span className="console-rail-count">
-            {formatNumber(agents.filter((a) => a.state === "done").length, lang)}/{formatNumber(agents.length, lang)}
+            {formatNumber(agents.filter((a) => a.state === "done").length, lang)}/
+            {formatNumber(agents.length, lang)}
           </span>
         </h2>
         <button
@@ -627,7 +703,9 @@ ${heard}` : heard))}
                 <span className={`console-agent-dot state-${a.state}`} aria-hidden="true" />
                 <span className="console-agent-name">{c.agents[a.sign][0]}</span>
                 <span className={`console-agent-state state-${a.state}`}>{c.state[a.state]}</span>
-                <span className="console-agent-action"><bdi>{a.action || c.agents[a.sign][1]}</bdi></span>
+                <span className="console-agent-action">
+                  <bdi>{a.action || c.agents[a.sign][1]}</bdi>
+                </span>
               </button>
             </li>
           ))}
@@ -644,6 +722,7 @@ ${heard}` : heard))}
             <WhatIfView
               baseline={whatIf.baseline}
               scenarios={whatIf.scenarios}
+              stress={whatIf.stress}
               saved={selection}
               onLaunch={launchPlan}
               status={decision ? (decision === "approved" ? c.planApproved : c.planFailed) : null}
@@ -664,6 +743,37 @@ ${heard}` : heard))}
         {mode === "city" && (
           <div className="console-city">
             <h2>{c.city.title}</h2>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const values = point.split(",").map((s) => s.trim());
+                if (
+                  values.length === 2 &&
+                  values.every(Boolean) &&
+                  Math.abs(+values[0]) <= 90 &&
+                  Math.abs(+values[1]) <= 180
+                )
+                  onPick({ lat: +values[0], lon: +values[1] });
+                else setCityError(Error());
+              }}
+            >
+              <label>
+                {words(lang)("place")}
+                <input
+                  dir="ltr"
+                  placeholder="lat, lon"
+                  value={point}
+                  onChange={(e) => {
+                    cityRequest.current++;
+                    setPoint(e.target.value);
+                    setPicked(null);
+                    setCity(null);
+                    setCityLoading(false);
+                  }}
+                />
+              </label>
+              <button className="console-voice-button">{words(lang)("lookup")}</button>
+            </form>
             {!city && cityError == null && (
               <p className="console-hint" role="status">
                 {cityLoading ? c.city.loading : c.city.hint}
@@ -801,22 +911,17 @@ ${heard}` : heard))}
         </div>
         <LanguageSwitch lang={lang} setLang={setLang} label={site.language} />
       </header>
-      {menuOpen && (
-        <Menu
-          lang={lang}
-          copy={site}
-          onClose={() => setMenuOpen(false)}
-        />
-      )}
+      {menuOpen && <Menu lang={lang} copy={site} onClose={() => setMenuOpen(false)} />}
 
       <div className="console-work">
         <div className="console-geo">
           <MapGuard
-            pin={pin}
-            zones={zones}
-            hospitals={hospitals}
-            closures={closures}
-            routes={routes}
+            lang={lang}
+            pin={mode === "city" ? picked : pin}
+            zones={mode === "city" ? [] : zones}
+            hospitals={mode === "city" ? [] : hospitals}
+            closures={mode === "city" ? [] : closures}
+            routes={mode === "city" ? [] : routes}
             digits={digits}
             wind={state.conditions ?? null}
             padding={mapPadding}
@@ -828,7 +933,7 @@ ${heard}` : heard))}
           <MapLegend
             copy={c.legend}
             incident={pin !== null}
-            zones={zones.length > 0}
+            zones={mode !== "city" && zones.length > 0}
             hospital={hospitals.length > 0 ? digits(1) : null}
             closure={closures.length > 0}
             route={routes.some((r) => r.path.length > 1)}
@@ -844,7 +949,12 @@ ${heard}` : heard))}
 
       {traceOpen && runId && (
         <div className="console-trace" role="dialog" aria-modal="true" aria-label={c.openTrace}>
-          <button ref={traceCloseRef} type="button" className="console-trace-close" onClick={() => setTraceOpen(false)}>
+          <button
+            ref={traceCloseRef}
+            type="button"
+            className="console-trace-close"
+            onClick={() => setTraceOpen(false)}
+          >
             <IconClose />
             <span>{c.closeTrace}</span>
           </button>
@@ -852,8 +962,7 @@ ${heard}` : heard))}
         </div>
       )}
 
-
-      {runId&&<AskAegis key={runId} lang={lang} runId={runId} />}
+      {runId && !traceOpen && <AskAegis key={runId} lang={lang} runId={runId} />}
     </div>
   );
 }
@@ -913,6 +1022,7 @@ function IncidentFacts({
   onReset: () => void;
   onTrace?: () => void;
 }) {
+  const [error, fail] = useState(false);
   const record = state.record;
   const exposureByLevel = new Map(
     (state.exposure?.zones ?? []).filter((z) => z.kind === "cordon").map((z) => [z.level, z]),
@@ -986,7 +1096,8 @@ function IncidentFacts({
                     <span>{z.distance_m !== null ? metres(z.distance_m, lang) : c.factStatus.unknown}</span>
                     {exp && (
                       <span className="console-sub">
-                        {c.people}: {formatNumber(exp.population_low, lang)}–{formatNumber(exp.population_high, lang)}
+                        {c.people}: {formatNumber(exp.population_low, lang)}–
+                        {formatNumber(exp.population_high, lang)}
                       </span>
                     )}
                   </dd>
@@ -1019,7 +1130,12 @@ function IncidentFacts({
               <dt>{c.temperature}</dt>
               <dd>
                 <span>{formatNumber(state.conditions.temperature_c, lang, 1)} °C</span>
-                <a className="console-sub" href={state.conditions.source_url} target="_blank" rel="noreferrer">
+                <a
+                  className="console-sub"
+                  href={state.conditions.source_url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   {state.conditions.source}
                 </a>
               </dd>
@@ -1032,27 +1148,27 @@ function IncidentFacts({
           <h3>{c.hospitals}</h3>
           <dl className="console-dl">
             {state.medical.assignments.map((h, i) => (
-                <div key={h.hospital_id} className="console-fact">
-                  <dt>
-                    {/* The same number marks this hospital on the map. */}
-                    <span className="console-rank" aria-hidden="true">
-                      {formatNumber(i + 1, lang)}
+              <div key={h.hospital_id} className="console-fact">
+                <dt>
+                  {/* The same number marks this hospital on the map. */}
+                  <span className="console-rank" aria-hidden="true">
+                    {formatNumber(i + 1, lang)}
+                  </span>
+                  <span dir="auto">{hospitalLabel(h.name, lang)}</span>
+                </dt>
+                <dd>
+                  {h.patients > 0 && (
+                    <span>
+                      {formatNumber(h.patients, lang)} / {formatNumber(h.capacity, lang)} {c.beds}
                     </span>
-                    <span dir="auto">{hospitalLabel(h.name, lang)}</span>
-                  </dt>
-                  <dd>
-                    {h.patients > 0 && (
-                      <span>
-                        {formatNumber(h.patients, lang)} / {formatNumber(h.capacity, lang)} {c.beds}
-                      </span>
-                    )}
-                    <span className="console-sub">
-                      {formatNumber(Math.round(h.travel_time_s / 60), lang)} {t.minutes}
-                      {h.burn_capable ? `, ${c.burn}` : ""}
-                    </span>
-                  </dd>
-                </div>
-              ))}
+                  )}
+                  <span className="console-sub">
+                    {formatNumber(Math.round(h.travel_time_s / 60), lang)} {t.minutes}
+                    {h.burn_capable ? `, ${c.burn}` : ""}
+                  </span>
+                </dd>
+              </div>
+            ))}
           </dl>
         </section>
       )}
@@ -1072,9 +1188,30 @@ function IncidentFacts({
         </button>
       )}
       {phase !== "running" && (
-        <button type="button" className="console-start console-reset" onClick={onReset}>
-          {c.report}
-        </button>
+        <>
+          <button type="button" className="console-start console-reset" onClick={onReset}>
+            {c.report}
+          </button>
+          {runId && (
+            <button
+              type="button"
+              className="console-voice-button"
+              onClick={async () => {
+                if (!window.confirm(words(lang)("discard") + "?")) return;
+                try {
+                  const r = await fetch("/api/v1/incidents/" + runId, { method: "DELETE" });
+                  if (!r.ok) throw Error();
+                  onReset();
+                } catch {
+                  fail(true);
+                }
+              }}
+            >
+              {words(lang)("discard")}
+            </button>
+          )}
+          {error && <p role="alert">{words(lang)("unavailable")}</p>}
+        </>
       )}
       {phase === "running" && (
         <p className="console-status" role="status">

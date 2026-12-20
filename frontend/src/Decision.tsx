@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ReviewDesk, type Checked } from "./Review";
 import type { Lang } from "./i18n";
 import {
   disputed,
@@ -56,7 +57,19 @@ const points: Record<string, [number, number]> = {
   T: [340, 248],
   B: [498, 176],
 };
-function Graph({ data, road, t }: { data: Review; road: Road; t: Translate }) {
+function Graph({
+  data,
+  road,
+  t,
+  blocked,
+  route,
+}: {
+  blocked: string;
+  route?: string[];
+  data: Review;
+  road: Road;
+  t: Translate;
+}) {
   return (
     <svg viewBox="0 0 550 310" role="img" aria-label={t("result") + " · " + t(road)} className="ax-graph">
       <defs>
@@ -70,13 +83,19 @@ function Graph({ data, road, t }: { data: Review; road: Road; t: Translate }) {
         const [x, y] = points[from],
           [a, b] = points[to],
           main = from === "W" && to === "E";
-        const color = main
-          ? road === "open"
-            ? "#73ddbd"
-            : road === "closed"
-              ? "#ff967b"
-              : "#ffd081"
-          : "#998d7a";
+        const cut = blocked === from + to;
+        const along = route?.some((a, i) => a + route[i + 1] === from + to || a + route[i + 1] === to + from);
+        const color = cut
+          ? "#ff967b"
+          : along
+            ? "#ffbc4c"
+            : main
+              ? road === "open"
+                ? "#73ddbd"
+                : road === "closed"
+                  ? "#ff967b"
+                  : "#ffd081"
+              : "#998d7a";
         return (
           <g key={from + to}>
             <line
@@ -84,9 +103,9 @@ function Graph({ data, road, t }: { data: Review; road: Road; t: Translate }) {
               x2={a}
               y1={y}
               y2={b}
-              strokeWidth="5"
+              strokeWidth={along ? 9 : 5}
               stroke={color}
-              strokeDasharray={main && road !== "open" ? "9 8" : undefined}
+              strokeDasharray={cut || (main && road !== "open") ? "9 8" : undefined}
             />
             <text x={(x + a) / 2 + (x === a ? 34 : 0)} y={(y + b) / 2 + (x === a ? 6 : -12)}>
               {m}
@@ -115,7 +134,17 @@ function Graph({ data, road, t }: { data: Review; road: Road; t: Translate }) {
     </svg>
   );
 }
-function Results({ value, t, title }: { value: Outcome; t: Translate; title: string }) {
+function Results({
+  value,
+  t,
+  title,
+  focus,
+}: {
+  focus: (nodes: string[]) => void;
+  value: Outcome;
+  t: Translate;
+  title: string;
+}) {
   return (
     <div className="ax-result">
       <small>{title}</small>
@@ -126,7 +155,7 @@ function Results({ value, t, title }: { value: Outcome; t: Translate; title: str
             {t(s.entrance)} · {t(s.crossing)}
             <br />
             <small dir="ltr">
-              A {s.paths.A.metres} m · B {s.paths.B.metres} m
+              A {s.paths.A.metres ?? "—"} m · B {s.paths.B.metres ?? "—"} m
             </small>
           </span>
           <bdi>{s.first.join(" = ") || "—"}</bdi>
@@ -142,7 +171,9 @@ function Results({ value, t, title }: { value: Outcome; t: Translate; title: str
             </strong>
             {Object.entries(s.paths).map(([base, p]) => (
               <div key={base} className="ax-line" dir="ltr">
-                <span>{p.nodes.join(" → ")}</span>
+                <button disabled={!p.nodes.length} onClick={() => focus(p.nodes)}>
+                  {p.nodes.join(" → ") || base + " ×"}
+                </button>
                 <strong>{p.metres ?? "—"} m</strong>
               </div>
             ))}
@@ -163,6 +194,8 @@ export function Decision({
   edit,
   ask,
   directory,
+  checked,
+  save,
 }: {
   d: Draft;
   prior?: Draft;
@@ -174,13 +207,18 @@ export function Decision({
   edit: () => void;
   ask: () => void;
   directory: () => void;
+  checked?: Checked;
+  save: (x: Checked) => void;
 }) {
   const [data, set] = useState<Review>();
   const [alt, simulate] = useState<Road>();
   const [view, open] = useState<"result" | "agents" | "scenario">("result");
   const [error, fail] = useState(false);
   const [busy, wait] = useState(false);
-  const key = d.revision + "/" + (alt ?? "");
+  const [edge, block] = useState("");
+  const [route, highlight] = useState<{ nodes: string[]; key: string }>();
+  const blocked = alt ? edge : "";
+  const key = d.revision + "/" + (alt ?? "") + blocked;
   const [shown, mark] = useState(key);
   if (shown !== key) {
     mark(key);
@@ -192,7 +230,7 @@ export function Decision({
     const controller = new AbortController();
     post<Review>(
       "practice/review",
-      payload(d, alt),
+      { ...payload(d, alt), blocked: blocked || undefined },
       AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
     )
       .then((r) => {
@@ -202,7 +240,7 @@ export function Decision({
         if (!controller.signal.aborted) fail(true);
       });
     return () => controller.abort();
-  }, [exercise, d, alt]);
+  }, [exercise, d, alt, blocked]);
   const f = facts(d, t);
   function agents() {
     open("agents");
@@ -279,6 +317,8 @@ export function Decision({
                     if (k === "agents") agents();
                     else {
                       open(k);
+                      block("");
+                      highlight(undefined);
                       simulate(k === "scenario" ? (d.crossing === "closed" ? "open" : "closed") : undefined);
                     }
                   }}
@@ -307,7 +347,28 @@ export function Decision({
                       ))}
                     </div>
                   )}
-                  <Graph data={data} t={t} road={alt ?? d.crossing} />
+                  {view === "scenario" && (
+                    <label className="ax-line">
+                      {t("obstruction")}{" "}
+                      <select value={blocked} onChange={(e) => block(e.target.value)}>
+                        <option value="">—</option>
+                        {data.edges
+                          .filter(([a, b]) => a + b !== "WE")
+                          .map(([a, b]) => (
+                            <option key={a + b} value={a + b}>
+                              {a}–{b}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                  )}
+                  <Graph
+                    route={route?.key === key ? route.nodes : undefined}
+                    blocked={blocked}
+                    data={data}
+                    t={t}
+                    road={alt ?? d.crossing}
+                  />
                   <small>{t("caution")}</small>
                   {view === "scenario" && (
                     <button
@@ -329,6 +390,7 @@ export function Decision({
                         </bdi>
                       </p>
                     ))}
+                    <small>{t("graphHelp")}</small>
                     {data.baseline.question && (
                       <p dir="ltr">
                         E/W · {data.baseline.separated.entrance} / W–E · {data.baseline.separated.crossing}
@@ -342,9 +404,32 @@ export function Decision({
           <aside className="ax-panel ax-stack">
             {data && (
               <>
-                <Results value={data.baseline} title={t("base")} t={t} />
+                <Results
+                  focus={(nodes) => {
+                    if (alt) {
+                      open("result");
+                      simulate(undefined);
+                      block("");
+                    }
+                    highlight({ key: d.revision + "/", nodes });
+                  }}
+                  value={data.baseline}
+                  title={t("base")}
+                  t={t}
+                />
                 {data.alternative && (
-                  <Results value={data.alternative} title={t("scenario") + " · " + t(alt ?? "?")} t={t} />
+                  <Results
+                    focus={(nodes) => highlight({ key, nodes })}
+                    value={data.alternative}
+                    title={t("scenario") + " · " + t(alt ?? "?")}
+                    t={t}
+                  />
+                )}
+                {alt && data.alternative && (
+                  <small>
+                    {t("crossing")} · {t(d.crossing)} → {t(alt)} {blocked && " · × " + blocked} ·{" "}
+                    {data.alternative.stable === data.baseline.stable ? t("sameRank") : t("changedRank")}
+                  </small>
                 )}
                 {data.dispute && alt && <small>{t("pending")}</small>}
                 {data.baseline.question && !alt && (
@@ -359,21 +444,16 @@ export function Decision({
           </aside>
         </>
       ) : (
-        <section className="ax-panel ax-stack ax-wide">
-          <h1>{t("review")}</h1>
-          <p>{t("expert")}</p>
-          <p>{f.place}</p>
-          <p>{t("draft")}</p>
-          <div className="ax-row">
-            <button onClick={directory}>{t("directory")}</button>
-            <button onClick={ask}>{t("ask")}</button>
-          </div>
-          <a className="primary" href="#/console/model">
-            {t("model")} ↗
-          </a>
-          <small>{t("separate")}</small>
-          <a href="#/demo">{t("practice")} ↗</a>
-        </section>
+        <ReviewDesk
+          d={d}
+          prior={prior}
+          checked={checked}
+          save={save}
+          ask={ask}
+          directory={directory}
+          edit={edit}
+          t={t}
+        />
       )}
     </div>
   );

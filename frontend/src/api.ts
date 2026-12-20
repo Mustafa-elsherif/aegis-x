@@ -91,6 +91,7 @@ export interface MedicalPlan {
   notes: string[];
 }
 
+export type Stress={removed:string;first:string[];scores:Record<string,number>}
 export interface CounterfactualPlan {
   rank: number;
   intervention: string;
@@ -358,6 +359,7 @@ export const getVisionModel = (): Promise<{ available: boolean; card: VisionCard
 
 export async function getWhatIfScenarios(runId: string): Promise<{
   baseline: CounterfactualPlan;
+  stress:Stress[];
   scenarios: CounterfactualPlan[];
 }> {
   const resp = await fetch(`/api/v1/incidents/${runId}/what-if`);
@@ -371,6 +373,7 @@ export async function generateIapPdf(runId: string, lang: string): Promise<Blob>
 }
 
 export interface ChatMessage {
+  model?:boolean;
   role: "user" | "assistant";
   content: string;
   lang?: string;
@@ -388,10 +391,11 @@ export async function waitForRun(
   onPending?: () => void,
   everyMs = 1000,
   limitMs = 180_000,
+  signal?:AbortSignal,
 ): Promise<string> {
   const until = Date.now() + limitMs;
   for (let first = true; ; first = false) {
-    const run = await json<{ status: string }>(await fetch(`/api/v1/incidents/${runId}`));
+    const run = await json<{ status: string }>(await fetch(`/api/v1/incidents/${runId}`,{signal}));
     if (run.status === "done" || run.status === "blocked" || run.status === "failed") return run.status;
     if (Date.now() > until) return run.status;
     if (first) onPending?.();
@@ -402,7 +406,7 @@ export async function waitForRun(
 export async function sendChatMessage(
   runId: string,
   messages: ChatMessage[],
-  lang: string = "ar"
+  lang: string = "ar",signal?:AbortSignal
 ): Promise<{
   response: string;
   sources: string[];
@@ -414,7 +418,7 @@ export async function sendChatMessage(
   const resp = await fetch(`/api/v1/incidents/${runId}/chat`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ messages, lang }),
+    signal,body: JSON.stringify({ messages:messages.slice(-12), lang }),
   });
   return json(resp);
 }
@@ -542,7 +546,7 @@ export interface CityProfile {
 
 /** What is known about the area around one point: from a built twin, or live from OpenStreetMap. */
 export const getCity = (lat: number, lon: number): Promise<CityProfile> =>
-  fetch(`/api/v1/city?lat=${lat}&lon=${lon}`).then(json<CityProfile>);
+  fetch("/api/v1/city",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat,lon})}).then(json<CityProfile>);
 
 export interface EvaluationCase {
   incident_id: string;
