@@ -93,6 +93,10 @@ class Engine:
             return f"ready (partial: {len(self._twin_errors)} twin(s) failed)"
         return "ready"
 
+    def installed(self) -> tuple[Twin, ...]:
+        """Only expose fully loaded snapshots. Never race the background loader."""
+        return tuple(self._twins.values()) if self._twin_ready.is_set() else ()
+
     def twin(self, timeout: float = 120.0) -> Twin:
         self._twin_ready.wait(timeout)
         default_id = self.settings.twin_id

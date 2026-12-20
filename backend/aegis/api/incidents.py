@@ -47,6 +47,11 @@ class DecisionIn(BaseModel):
     revision: int = Field(default=0, ge=0)
 
 
+class DecisionEntry(DecisionIn):
+    ledger_id: str
+    timestamp: datetime
+
+
 class IncidentIn(BaseModel):
     reports: list[ReportIn] = Field(min_length=1)
     mode: Literal["live", "replay"] = "live"
@@ -226,10 +231,14 @@ def incidents_router(engine: Engine) -> APIRouter:
     def current_decision(run_id: str) -> dict[str, Any]:
         if engine.store.run(run_id) is None:
             raise HTTPException(404, "Run not found.")
-        for entry in reversed(engine.store.ledger_entries(run_id)):
-            if entry.kind == "approval" and entry.producer == "reviewer":
-                return entry.payload
-        return {"revision": 0}
+        records = engine.store.reviews(run_id, 1)
+        return records[0] if records else {"revision": 0}
+
+    @router.get("/incidents/{run_id}/decisions")
+    def history(run_id: str, limit: int = Query(20, ge=1, le=50)) -> list[DecisionEntry]:
+        if engine.store.run(run_id) is None:
+            raise HTTPException(404, "Run not found.")
+        return [DecisionEntry.model_validate(row) for row in engine.store.reviews(run_id, limit)]
 
     @router.post("/incidents/{run_id}/decision")
     def record_decision(run_id: str, body: DecisionIn) -> dict[str, Any]:

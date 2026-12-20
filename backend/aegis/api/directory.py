@@ -1,5 +1,6 @@
 """Private lookup against installed OSM snapshots. Never query a tile or geocoding service."""
 
+from datetime import datetime
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Request
@@ -10,6 +11,21 @@ from aegis.api.engine import Engine
 from aegis.api.incidents import RateLimiter
 from aegis.twin.network import Snap
 from aegis.twin.query import Twin
+
+
+class Coverage(BaseModel):
+    id: str
+    built: datetime
+    counts: dict[str, int]
+
+
+class Availability(BaseModel):
+    loading: bool
+    partial: bool
+    vision_installed: bool
+    provider_configured: bool
+    snapshots: list[Coverage]
+    dispatch: Literal[False] = False
 
 
 class Origin(BaseModel):
@@ -51,6 +67,33 @@ def nearby(twin: Twin, origin: Origin) -> list[dict[str, Any]]:
 def directory_router(engine: Engine) -> APIRouter:
     router = APIRouter()
     limiter = RateLimiter(30)
+
+    @router.get("/capabilities")
+    def capabilities() -> Availability:
+        """Aggregate coverage without access to incidents, media, or a device point."""
+        status = engine.twin_status
+        snapshots = []
+        for twin in engine.installed():
+            manifest = twin.network.manifest
+            counts = {
+                kind: len(
+                    {
+                        f.fac_id
+                        for f in twin.facilities
+                        if f.kind == kind and -90 <= f.lat <= 90 and -180 <= f.lon <= 180
+                    }
+                )
+                for kind in ("hospital", "fire_station", "ambulance_station", "police")
+            }
+            snapshots.append(Coverage(id=manifest.twin_id, built=manifest.built_at, counts=counts))
+        settings = engine.settings
+        return Availability(
+            loading=status == "loading",
+            partial=status not in ("loading", "ready"),
+            provider_configured=engine.gemini is not None,
+            vision_installed=settings.vision_model.is_file(),
+            snapshots=snapshots,
+        )
 
     @router.post("/directory")
     def directory(body: Origin, request: Request) -> dict[str, Any]:

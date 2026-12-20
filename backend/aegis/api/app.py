@@ -14,6 +14,7 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.middleware.gzip import GZipMiddleware
 
 from aegis.api.city import CityProfile, city_profile, uncovered
 from aegis.api.directory import directory_router
@@ -69,7 +70,7 @@ def _health_router(settings: Settings, engine: Engine) -> APIRouter:
 
     @router.get("/health")
     def health() -> dict[str, object]:
-        configured = settings.gemini_api_key is not None and not settings.llm_offline
+        configured = engine.gemini is not None
         return {
             "status": "ok",
             "version": settings.version,
@@ -116,7 +117,9 @@ def _mount_interface(app: FastAPI, static_dir: Path) -> None:
     index = static_dir / "index.html"
     assets = static_dir / "assets"
     if assets.is_dir():
-        app.mount("/assets", StaticFiles(directory=assets), name="assets")
+        # Compress only public bundles. Keep private data and event streams out of this path.
+        bundles = GZipMiddleware(StaticFiles(directory=assets), minimum_size=1024, compresslevel=5)
+        app.mount("/assets", bundles, name="assets")
 
     @app.get("/{path:path}", include_in_schema=False)
     def interface(path: str) -> Response:
@@ -192,6 +195,10 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
             response = await call_next(request)
         if request.url.path.startswith(API_PREFIX):
             response.headers["Cache-Control"] = "private, no-store"
+        elif request.url.path.startswith("/assets/") and response.status_code == 200:
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        elif request.url.path in {"/", "/index.html", "/help-worker.js", "/help.html"}:
+            response.headers["Cache-Control"] = "no-cache"
         for name, value in SECURITY_HEADERS.items():
             response.headers.setdefault(name, value)
         return response

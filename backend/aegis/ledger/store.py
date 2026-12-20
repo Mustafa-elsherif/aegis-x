@@ -130,6 +130,16 @@ class RunStore:
                 ),
             )
 
+    def reviews(self, run_id: str, limit: int = 20) -> list[dict[str, Any]]:
+        """Read a bounded window without loading model and witness payloads."""
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT payload FROM ledger WHERE run_id=? AND kind='approval' "
+                "AND producer='reviewer' ORDER BY rowid DESC LIMIT ?",
+                (run_id, limit),
+            ).fetchall()
+        return [json.loads(row[0]) for row in rows]
+
     def review(self, run_id: str, decision: str, note: str, revision: int) -> dict[str, Any] | None:
         """Append a hypothetical plan review with optimistic concurrency. No external effects."""
         with self._lock, self._db:

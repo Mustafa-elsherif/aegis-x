@@ -60,3 +60,27 @@ def test_evaluation_serves_the_recorded_run(tmp_path: Path) -> None:
     summary = body["summary"]
     assert summary["classification_total"] == len(body["results"])
     assert isinstance(summary["avg_latency_s"], float)
+
+
+def test_network_offline_disables_both_provider_indicators(tmp_path: Path) -> None:
+    c = client(tmp_path, gemini_api_key="unused", network_offline=True)
+    assert c.get("/api/v1/health").json()["models"]["configured"] is False
+    assert c.get("/api/v1/capabilities").json()["provider_configured"] is False
+
+
+def test_public_bundle_compression_does_not_cache_private_responses(tmp_path: Path) -> None:
+    static = tmp_path / "public"
+    assets = static / "assets"
+    assets.mkdir(parents=True)
+    (static / "index.html").write_text("<title>Test</title>")
+    bundle = "const test = 1; " * 1000
+    (assets / "index-12345678.js").write_text(bundle)
+    settings = Settings(static_dir=static, runtime_dir=tmp_path / "var", llm_offline=True)
+    c = TestClient(create_app(settings), headers={"Accept-Encoding": "gzip"})
+    response = c.get("/assets/index-12345678.js")
+    assert response.text == bundle
+    assert response.headers["content-encoding"] == "gzip"
+    assert "immutable" in response.headers["cache-control"]
+    assert c.get("/").headers["cache-control"] == "no-cache"
+    assert "no-store" in c.get("/api/v1/capabilities").headers["cache-control"]
+    assert "content-encoding" not in c.get("/api/v1/health").headers

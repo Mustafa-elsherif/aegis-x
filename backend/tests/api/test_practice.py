@@ -77,7 +77,46 @@ def test_private_decision(api: TestClient) -> None:  # noqa: F811
     assert api.post(url + "/decision", json=body).json() == response.json()
     assert api.get(url + "/decision").json() == response.json()
     assert api.post(url + "/decision", json={**body, "decision": "reject"}).status_code == 409
+    history = url + "/decisions"
+    assert api.get(history).status_code == 200
+    assert [x["revision"] for x in api.get(history).json()] == [1]
+    assert (
+        api.post(url + "/decision", json={**body, "revision": 1, "decision": "reject"}).status_code
+        == 200
+    )
+    assert [x["revision"] for x in api.get(history).json()] == [2, 1]
+    assert api.get(history + "?limit=1").json()[0]["decision"] == "reject"
+    assert api.get(history + "?limit=51").status_code == 422
+    assert "no-store" in api.get(history).headers["cache-control"]
     api.cookies.clear()
+    assert api.get(history).status_code == 404
     for suffix in ("", "/ledger", "/events", "/decision", "/trace", "/what-if", "/iap.pdf"):
         assert api.get(url + suffix).status_code == 404
     assert api.post(url + "/decision", json=body).status_code == 404
+
+
+def test_capability_inventory(api: TestClient) -> None:  # noqa: F811
+    response = api.get("/api/v1/capabilities")
+    assert response.status_code == 200
+    assert "no-store" in response.headers["cache-control"]
+    result = response.json()
+    assert result["dispatch"] is False
+    assert result["provider_configured"] is False
+    assert set(result) == {
+        "dispatch",
+        "loading",
+        "partial",
+        "snapshots",
+        "provider_configured",
+        "vision_installed",
+    }
+    if not result["loading"]:
+        assert result["snapshots"]
+        for snapshot in result["snapshots"]:
+            assert set(snapshot) == {"id", "built", "counts"}
+            assert set(snapshot["counts"]) == {
+                "hospital",
+                "ambulance_station",
+                "fire_station",
+                "police",
+            }
