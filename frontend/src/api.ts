@@ -91,7 +91,7 @@ export interface MedicalPlan {
   notes: string[];
 }
 
-export type Stress={removed:string;first:string[];scores:Record<string,number>}
+export type Stress = { removed: string; first: string[]; scores: Record<string, number> };
 export interface CounterfactualPlan {
   rank: number;
   intervention: string;
@@ -109,7 +109,12 @@ export interface IncidentActionPlan {
   incident_id: string;
   timestamp: string;
   closures: { edge_id: number; lat: number; lon: number; road_name: string }[];
-  detours: { closed_road: string; detour_via: string; estimated_delay_min: number; detour_length_km: number }[];
+  detours: {
+    closed_road: string;
+    detour_via: string;
+    estimated_delay_min: number;
+    detour_length_km: number;
+  }[];
   response_routes: {
     from: string;
     to: string;
@@ -119,7 +124,15 @@ export interface IncidentActionPlan {
     role: string;
     path: [number, number][];
   }[];
-  sector_assignments: { sector: string; model: string; hazard: string; distance_m: number | null; population: number; closed_roads: string[]; teams: string[] }[];
+  sector_assignments: {
+    sector: string;
+    model: string;
+    hazard: string;
+    distance_m: number | null;
+    population: number;
+    closed_roads: string[];
+    teams: string[];
+  }[];
   weather_summary: string;
   resources: {
     patients_to_transport: number;
@@ -130,7 +143,12 @@ export interface IncidentActionPlan {
     detours: number;
     sectors: number;
   };
-  command: { incident_commander: string; operations_chief: string; safety_officer: string; liaison_officer: string };
+  command: {
+    incident_commander: string;
+    operations_chief: string;
+    safety_officer: string;
+    liaison_officer: string;
+  };
   notes: string[];
   ledger_id: string;
 }
@@ -292,6 +310,11 @@ export function friendlyError(
   return copy.failed;
 }
 
+function deadline(signal?: AbortSignal, ms = 15000) {
+  const timer = AbortSignal.timeout(ms);
+  return signal ? AbortSignal.any([timer, signal]) : timer;
+}
+
 async function json<T>(resp: Response): Promise<T> {
   if (!resp.ok) {
     let detail = `${resp.status}`;
@@ -306,13 +329,14 @@ async function json<T>(resp: Response): Promise<T> {
   return (await resp.json()) as T;
 }
 
-export const getHealth = (): Promise<Health> => fetch("/api/v1/health").then(json<Health>);
+export const getHealth = (): Promise<Health> =>
+  fetch("/api/v1/health", { signal: AbortSignal.timeout(8000) }).then(json<Health>);
 
-export const getReferenceIncidents = (): Promise<ReferenceIncident[]> =>
-  fetch("/api/v1/reference-incidents").then(json<ReferenceIncident[]>);
+export const getReferenceIncidents = (signal?: AbortSignal): Promise<ReferenceIncident[]> =>
+  fetch("/api/v1/reference-incidents", { signal: deadline(signal, 12000) }).then(json<ReferenceIncident[]>);
 
-export const getReferenceIncident = (id: string): Promise<Record<string, unknown>> =>
-  fetch(`/api/v1/reference-incidents/${encodeURIComponent(id)}`).then(
+export const getReferenceIncident = (id: string, signal?: AbortSignal): Promise<Record<string, unknown>> =>
+  fetch(`/api/v1/reference-incidents/${encodeURIComponent(id)}`, { signal: deadline(signal, 12000) }).then(
     json<Record<string, unknown>>,
   );
 
@@ -322,6 +346,7 @@ export async function startIncident(body: {
   reference_time?: string;
 }): Promise<string> {
   const resp = await fetch("/api/v1/incidents", {
+    signal: deadline(undefined, 60000),
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
@@ -331,6 +356,7 @@ export async function startIncident(body: {
 
 export async function uploadPhoto(file: File): Promise<PhotoUpload> {
   const resp = await fetch("/api/v1/photos", {
+    signal: deadline(undefined, 60000),
     method: "POST",
     headers: { "content-type": file.type },
     body: file,
@@ -347,6 +373,7 @@ export interface VoiceTranscript {
 /** Send a 16 kHz mono WAV recording; returns the verbatim transcript. */
 export async function transcribeVoice(wav: Blob): Promise<VoiceTranscript> {
   const resp = await fetch("/api/v1/voice", {
+    signal: deadline(undefined, 60000),
     method: "POST",
     headers: { "content-type": "audio/wav" },
     body: wav,
@@ -355,25 +382,30 @@ export async function transcribeVoice(wav: Blob): Promise<VoiceTranscript> {
 }
 
 export const getVisionModel = (): Promise<{ available: boolean; card: VisionCard | null }> =>
-  fetch("/api/v1/vision").then(json<{ available: boolean; card: VisionCard | null }>);
+  fetch("/api/v1/vision", { signal: deadline() }).then(json<{ available: boolean; card: VisionCard | null }>);
 
-export async function getWhatIfScenarios(runId: string): Promise<{
+export async function getWhatIfScenarios(
+  runId: string,
+  signal?: AbortSignal,
+): Promise<{
   baseline: CounterfactualPlan;
-  stress:Stress[];
+  stress: Stress[];
   scenarios: CounterfactualPlan[];
 }> {
-  const resp = await fetch(`/api/v1/incidents/${runId}/what-if`);
+  const resp = await fetch(`/api/v1/incidents/${runId}/what-if`, { signal: deadline(signal) });
   return json(resp);
 }
 
 export async function generateIapPdf(runId: string, lang: string): Promise<Blob> {
-  const resp = await fetch(`/api/v1/incidents/${runId}/iap.pdf?lang=${encodeURIComponent(lang)}`);
+  const resp = await fetch(`/api/v1/incidents/${runId}/iap.pdf?lang=${encodeURIComponent(lang)}`, {
+    signal: deadline(undefined, 45000),
+  });
   if (!resp.ok) throw new ApiError(resp.status, "PDF generation failed");
   return resp.blob();
 }
 
 export interface ChatMessage {
-  model?:boolean;
+  model?: boolean;
   role: "user" | "assistant";
   content: string;
   lang?: string;
@@ -391,11 +423,13 @@ export async function waitForRun(
   onPending?: () => void,
   everyMs = 1000,
   limitMs = 180_000,
-  signal?:AbortSignal,
+  signal?: AbortSignal,
 ): Promise<string> {
   const until = Date.now() + limitMs;
   for (let first = true; ; first = false) {
-    const run = await json<{ status: string }>(await fetch(`/api/v1/incidents/${runId}`,{signal}));
+    const run = await json<{ status: string }>(
+      await fetch(`/api/v1/incidents/${runId}`, { signal: deadline(signal) }),
+    );
     if (run.status === "done" || run.status === "blocked" || run.status === "failed") return run.status;
     if (Date.now() > until) return run.status;
     if (first) onPending?.();
@@ -406,7 +440,8 @@ export async function waitForRun(
 export async function sendChatMessage(
   runId: string,
   messages: ChatMessage[],
-  lang: string = "ar",signal?:AbortSignal
+  lang: string = "ar",
+  signal?: AbortSignal,
 ): Promise<{
   response: string;
   sources: string[];
@@ -418,16 +453,33 @@ export async function sendChatMessage(
   const resp = await fetch(`/api/v1/incidents/${runId}/chat`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    signal,body: JSON.stringify({ messages:messages.slice(-12), lang }),
+    signal: deadline(signal, 90000),
+    body: JSON.stringify({ messages: messages.slice(-12), lang }),
   });
   return json(resp);
 }
 
-export async function getAgentTrace(runId: string): Promise<{
-  nodes: { name: string; start: number; end: number; status: string; ledger_ids: string[]; verdicts: Verdict[] }[];
-  ledger_entries: { id: string; type: string; producer: string; timestamp: string; payload: Record<string, unknown> }[];
+export async function getAgentTrace(
+  runId: string,
+  signal?: AbortSignal,
+): Promise<{
+  nodes: {
+    name: string;
+    start: number;
+    end: number;
+    status: string;
+    ledger_ids: string[];
+    verdicts: Verdict[];
+  }[];
+  ledger_entries: {
+    id: string;
+    type: string;
+    producer: string;
+    timestamp: string;
+    payload: Record<string, unknown>;
+  }[];
 }> {
-  const resp = await fetch(`/api/v1/incidents/${runId}/trace`);
+  const resp = await fetch(`/api/v1/incidents/${runId}/trace`, { signal: deadline(signal) });
   return json(resp);
 }
 
@@ -452,11 +504,12 @@ export function useRun(runId: string | null) {
   useEffect(() => {
     if (!runId) return;
     const es = new EventSource(`/api/v1/incidents/${runId}/events`);
-    let active=true,seq=0;
+    let active = true,
+      seq = 0;
     const node = (status: NodeStatus) => (ev: MessageEvent<string>) => {
-      const next=Number(ev.lastEventId);
-      if(!active||(next&&next<=seq))return;
-      seq=next||seq;
+      const next = Number(ev.lastEventId);
+      if (!active || (next && next <= seq)) return;
+      seq = next || seq;
       const data = JSON.parse(ev.data) as { node: NodeName; update?: Partial<RunState> };
       const name = data.node === ("intake_retry" as NodeName) ? "intake" : data.node;
       setNodes((n) => ({ ...n, [name]: status }));
@@ -475,15 +528,20 @@ export function useRun(runId: string | null) {
     es.addEventListener("node.failed", node("failed"));
     es.addEventListener("run.finished", (ev: MessageEvent<string>) => {
       const data = JSON.parse(ev.data) as { status: "done" | "blocked" };
-      if(active)setPhase(data.status);
+      if (active) setPhase(data.status);
       es.close();
     });
     es.addEventListener("run.failed", () => {
-      if(active)setPhase("failed");
+      if (active) setPhase("failed");
       es.close();
     });
-    es.onerror=()=>{if(active&&es.readyState===EventSource.CLOSED)setPhase("failed")};
-    return () => {active=false;es.close()};
+    es.onerror = () => {
+      if (active && es.readyState === EventSource.CLOSED) setPhase("failed");
+    };
+    return () => {
+      active = false;
+      es.close();
+    };
   }, [runId]);
 
   return { state, nodes, phase };
@@ -492,7 +550,7 @@ export function useRun(runId: string | null) {
 export type Decision = "approve" | "edit" | "reject";
 
 export interface DecisionRecord {
-  revision:number;
+  revision: number;
   decision: Decision;
   note: string;
   ledger_id: string;
@@ -502,14 +560,24 @@ export interface DecisionRecord {
 /** Records the commander's decision on the plan in the run's ledger. */
 export async function postDecision(
   runId: string,
-  body: { revision:number; decision: Decision; note?: string },
+  body: { revision: number; decision: Decision; note?: string },
 ): Promise<DecisionRecord> {
   const resp = await fetch(`/api/v1/incidents/${runId}/decision`, {
+    signal: AbortSignal.timeout(12000),
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
   });
-  return json(resp);
+  const result = await json<DecisionRecord>(resp);
+  if (
+    result.revision !== body.revision + 1 ||
+    result.decision !== body.decision ||
+    result.note !== body.note ||
+    typeof result.ledger_id !== "string" ||
+    !Number.isFinite(Date.parse(result.timestamp))
+  )
+    throw new Error("Invalid saved review");
+  return result;
 }
 
 export interface CityHospital {
@@ -545,8 +613,13 @@ export interface CityProfile {
 }
 
 /** What is known about the area around one point: from a built twin, or live from OpenStreetMap. */
-export const getCity = (lat: number, lon: number): Promise<CityProfile> =>
-  fetch("/api/v1/city",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat,lon})}).then(json<CityProfile>);
+export const getCity = (lat: number, lon: number, signal?: AbortSignal): Promise<CityProfile> =>
+  fetch("/api/v1/city", {
+    signal: deadline(signal),
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ lat, lon }),
+  }).then(json<CityProfile>);
 
 export interface EvaluationCase {
   incident_id: string;
@@ -583,7 +656,7 @@ export interface EvaluationRun {
 
 /** The latest offline evaluation over the reference incidents, or null if none has been run. */
 export async function getEvaluation(): Promise<EvaluationRun | null> {
-  const resp = await fetch("/api/v1/evaluation");
+  const resp = await fetch("/api/v1/evaluation", { signal: deadline() });
   if (resp.status === 404) return null;
   return json(resp);
 }

@@ -12,36 +12,49 @@ function available() {
     return false;
   }
 }
-export class MapGuard extends Component<Props & { lang: Lang }, { failed: boolean }> {
-  state = { failed: !available() };
+export class MapGuard extends Component<Props & { lang: Lang }, { failed: boolean; online: boolean }> {
+  state = { failed: false, online: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
   componentDidMount() {
-    if (this.state.failed) this.props.onSettled();
+    this.props.onSettled();
   }
   componentDidUpdate(_: Props, old: { failed: boolean }) {
     if (!old.failed && this.state.failed) this.props.onSettled();
   }
   fail = () => this.setState({ failed: true });
   render(): ReactNode {
-    if (this.state.failed)
+    const t = words(this.props.lang);
+    if (!this.state.online || this.state.failed)
       return (
         <div className="map-fallback">
-          <strong>{this.props.label} · WebGL / offline</strong>
+          <strong>
+            {this.props.label} · {t("diagram")}
+          </strong>
           <LocalMap {...this.props} />
-          <div className="ax-row">
-            <button type="button" onClick={() => this.setState({ failed: !available() })}>
-              ↻ {this.props.label}
+          <div className="map-choice">
+            {this.state.failed && <p role="alert">{t("tileError")}</p>}
+            <button
+              type="button"
+              aria-describedby="tile-notice"
+              onClick={() => this.setState({ online: true, failed: !available() })}
+            >
+              {t("onlineMap")}
             </button>
-            <a href="#/console">↗ {words(this.props.lang)("report")}</a>
+            <small id="tile-notice">{t("tileNotice")}</small>
           </div>
         </div>
       );
     return (
-      <Suspense>
-        <MapCanvas {...this.props} fail={this.fail} />
-      </Suspense>
+      <>
+        <button type="button" className="map-local" onClick={() => this.setState({ online: false })}>
+          {t("diagram")}
+        </button>
+        <Suspense fallback={<p role="status">{words(this.props.lang)("loadingNow")}</p>}>
+          <MapCanvas {...this.props} fail={this.fail} />
+        </Suspense>
+      </>
     );
   }
 }

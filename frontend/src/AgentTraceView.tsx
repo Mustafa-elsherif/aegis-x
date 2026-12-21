@@ -1,3 +1,4 @@
+import { words } from "./words";
 import { useEffect, useState } from "react";
 import { getAgentTrace, type Verdict } from "./api";
 import { type ConsoleCopy } from "./consoleCopy";
@@ -14,6 +15,7 @@ interface TraceNode {
 }
 
 interface AgentTraceViewProps {
+  selected?: CallSign;
   runId: string;
   lang: Lang;
   t: Strings;
@@ -22,9 +24,18 @@ interface AgentTraceViewProps {
 
 // Pipeline order: sense → check 1 → assess → check 2 → plan → check 3 → communicate.
 const NODE_ORDER = [
-  "intake", "vision", "context", "gate1",
-  "hazard", "exposure", "medical", "gate2",
-  "counterfactual", "planner", "gate3", "communications",
+  "intake",
+  "vision",
+  "context",
+  "gate1",
+  "hazard",
+  "exposure",
+  "medical",
+  "gate2",
+  "counterfactual",
+  "planner",
+  "gate3",
+  "communications",
 ];
 
 // Which of the 11 agents runs each graph node; the three checks are the Guardian's.
@@ -45,7 +56,8 @@ const NODE_AGENT: Record<string, CallSign> = {
 
 type LoadState = "loading" | "ready" | "error";
 
-export function AgentTraceView({ runId, lang, t, c }: AgentTraceViewProps) {
+export function AgentTraceView({ runId, lang, t, c, selected }: AgentTraceViewProps) {
+  const [ledger, links] = useState<Awaited<ReturnType<typeof getAgentTrace>>["ledger_entries"]>([]);
   const [nodes, setNodes] = useState<TraceNode[]>([]);
   const [state, setState] = useState<LoadState>("loading");
 
@@ -53,10 +65,12 @@ export function AgentTraceView({ runId, lang, t, c }: AgentTraceViewProps) {
 
   useEffect(() => {
     let active = true;
-    getAgentTrace(runId)
+    const ctrl = new AbortController();
+    getAgentTrace(runId, ctrl.signal)
       .then((trace) => {
         if (!active) return;
         setNodes(trace.nodes);
+        links(trace.ledger_entries);
         setState("ready");
       })
       .catch(() => {
@@ -64,6 +78,7 @@ export function AgentTraceView({ runId, lang, t, c }: AgentTraceViewProps) {
       });
     return () => {
       active = false;
+      ctrl.abort();
     };
   }, [runId, attempt]);
 
@@ -83,7 +98,9 @@ export function AgentTraceView({ runId, lang, t, c }: AgentTraceViewProps) {
     return (
       <section className="agent-trace" aria-busy="true">
         {header}
-        <p className="visually-hidden" role="status">{c.traceLoading}</p>
+        <p className="visually-hidden" role="status">
+          {c.traceLoading}
+        </p>
         <ol className="trace-list" aria-hidden="true">
           {NODE_ORDER.map((name) => (
             <li key={name} className="trace-row trace-row--skeleton">
@@ -123,21 +140,34 @@ export function AgentTraceView({ runId, lang, t, c }: AgentTraceViewProps) {
   return (
     <section className="agent-trace">
       {header}
+      {selected === "AEGIS-LEDGER" && (
+        <div className="node-proof">
+          {ledger.map((x) => (
+            <div key={x.id}>
+              <bdi>{x.id}</bdi> · <bdi>{x.producer}</bdi> · {new Date(x.timestamp).toLocaleString(lang)}
+            </div>
+          ))}
+        </div>
+      )}
       {ordered.length === 0 ? (
         <p className="trace-message">{t.traceEmpty}</p>
       ) : (
         <ol className="trace-list">
-          {ordered.map((node) => {
+          {ordered.map((node, i) => {
             const callSign = NODE_AGENT[node.name];
             const agent = callSign ? c.agents[callSign] : undefined;
             const isGate = node.name.startsWith("gate");
             const label = isGate
               ? `${agent?.[0] ?? ""} · ${steps[node.name] ?? node.name}`
-              : agent?.[0] ?? steps[node.name] ?? node.name;
+              : (agent?.[0] ?? steps[node.name] ?? node.name);
             const duration = Math.max(node.end - node.start, 0);
             const verdict = node.verdicts.at(-1)?.status;
             return (
-              <li key={node.name} className={`trace-row trace-row--${node.status}`}>
+              <li
+                data-focus={callSign === selected}
+                key={node.name + i}
+                className={`trace-row trace-row--${node.status}`}
+              >
                 <span className="trace-name" title={agent?.[1]}>
                   {label}
                 </span>
@@ -151,7 +181,9 @@ export function AgentTraceView({ runId, lang, t, c }: AgentTraceViewProps) {
                   />
                 </span>
                 <span className="trace-duration">
-                  {duration < 1 ? `${formatNumber(Math.max(1, Math.round(duration * 1000)), lang)} ${c.traceMs}` : `${formatNumber(duration, lang, 1)} ${c.traceSeconds}`}
+                  {duration < 1
+                    ? `${formatNumber(Math.max(1, Math.round(duration * 1000)), lang)} ${c.traceMs}`
+                    : `${formatNumber(duration, lang, 1)} ${c.traceSeconds}`}
                 </span>
                 {isGate && verdict ? (
                   <span className={`trace-verdict trace-verdict--${verdict}`}>
@@ -159,6 +191,30 @@ export function AgentTraceView({ runId, lang, t, c }: AgentTraceViewProps) {
                   </span>
                 ) : (
                   <span />
+                )}
+                {!!node.ledger_ids.length && (
+                  <details className="node-proof" open={callSign === selected}>
+                    <summary>
+                      {words(lang)("evidence")} · {node.ledger_ids.length}
+                    </summary>
+                    {node.ledger_ids.map((id) => {
+                      const entry = ledger.find((e) => e.id === id);
+                      return (
+                        <div key={id}>
+                          <bdi>{id}</bdi>
+                          {entry && (
+                            <>
+                              {" "}
+                              · <bdi>{entry.producer}</bdi> ·{" "}
+                              <time dateTime={entry.timestamp}>
+                                {new Date(entry.timestamp).toLocaleString(lang)}
+                              </time>
+                            </>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </details>
                 )}
               </li>
             );

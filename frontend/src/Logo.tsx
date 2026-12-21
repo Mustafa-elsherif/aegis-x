@@ -9,19 +9,12 @@ export function LogoMark({ size = 28 }: { size?: number }) {
         strokeWidth="2.2"
         strokeLinejoin="round"
       />
-      <path d="M10.5 10.5 21.5 22M21.5 10.5 10.5 22" stroke="#F2A007" strokeWidth="2.6" strokeLinecap="round" />
+      <path
+        d="M10.5 10.5 21.5 22M21.5 10.5 10.5 22"
+        stroke="#ffba51"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
     </svg>
-  );
-}
-
-export function Logo({ label }: { label: string }) {
-  return (
-    <span className="logo">
-      <LogoMark />
-      <span className="logo-word" dir="ltr">
-        AEGIS<span className="logo-x"> X</span>
-      </span>
-      <span className="visually-hidden">{label}</span>
-    </span>
   );
 }

@@ -1,13 +1,29 @@
 import { useState } from "react";
 import type { Props } from "./ConsoleMap";
 import type { Lang } from "./i18n";
+import { Mark } from "./Surface";
 import { words } from "./words";
 
 /** Local equirectangular projection of actual solver output. No backdrop or guessed streets. */
 export function LocalMap({ pin, zones, hospitals, closures, routes, label, lang }: Props & { lang: Lang }) {
   const [wide, show] = useState(false);
   const t = words(lang);
-  if (!pin) return <p>{t("pinHint")}</p>;
+  if (!pin)
+    return (
+      <div className="map-intro">
+        <Mark icon="location" />
+        <p>{t("pinHint")}</p>
+      </div>
+    );
+  if (!zones.length && !routes.length && !hospitals.length && !closures.length)
+    return (
+      <div className="map-intro">
+        <Mark icon="location" />
+        <bdi dir="ltr">
+          {pin.lat.toFixed(5)}, {pin.lon.toFixed(5)}
+        </bdi>
+      </div>
+    );
   const cos = Math.cos((pin.lat * Math.PI) / 180);
   const offset = ([lon, lat]: number[]) => [(lon - pin.lon) * 111320 * cos, (pin.lat - lat) * 111320];
   const polygon = zones.flatMap((z) => z.polygon);

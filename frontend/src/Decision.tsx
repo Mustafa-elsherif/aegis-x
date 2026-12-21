@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { STRINGS } from "./i18n";
+import { useEffect, useState, useRef } from "react";
 import { ReviewDesk, type Checked } from "./Review";
 import type { Lang } from "./i18n";
 import {
@@ -14,13 +15,17 @@ import {
 } from "./report";
 import type { Translate } from "./words";
 
-export function TraceTable({ trace, t }: { trace: Trace; t: Translate }) {
+export function TraceTable({ trace, t, lang }: { trace: Trace; t: Translate; lang: Lang }) {
+  const strings = STRINGS[lang];
+  const step = (id: string) =>
+    (strings.steps as Record<string, string>)[id === "intake_retry" ? "intake" : id] ?? id;
   return (
     <div className="ax-stack">
       {trace.verdicts.map((v, i) => (
         <div className="ax-warn" key={i}>
-          <strong dir="ltr">
-            Guardian · {v.gate} · {v.status}
+          <strong>
+            <bdi>Guardian</bdi> · {step(v.gate)} ·{" "}
+            {v.status === "block" ? strings.block : v.status === "pass" ? strings.pass : strings.return}
           </strong>
           <p>{trace.kind === "synthetic" && v.status === "block" ? t("gate") : v.reasons.join(" · ")}</p>
         </div>
@@ -28,7 +33,7 @@ export function TraceTable({ trace, t }: { trace: Trace; t: Translate }) {
       <div>
         {trace.nodes.map((n, i) => (
           <div className="ax-history" key={i}>
-            <bdi>{n.name}</bdi>
+            <bdi>{step(n.name)}</bdi>
             <bdi>{Math.round(n.seconds * 1000)} ms</bdi>
           </div>
         ))}
@@ -161,7 +166,7 @@ function Results({
           <bdi>{s.first.join(" = ") || "—"}</bdi>
         </div>
       ))}
-      {value.question && <p>{t(value.question === "entrance" ? "why" : "whyRoad")}</p>}
+      {value.question && <p className="reason">{t(value.question === "entrance" ? "why" : "whyRoad")}</p>}
       <details>
         <summary>{t("path")}</summary>
         {value.scenarios.map((s) => (
@@ -188,6 +193,7 @@ export function Decision({
   d,
   prior,
   exercise,
+  lang,
   t,
   trace,
   setTrace,
@@ -215,6 +221,7 @@ export function Decision({
   save: (x: Checked) => void;
 }) {
   const [data, set] = useState<Review>();
+  const [attempt, retry] = useState(0);
   const [alt, simulate] = useState<Road>();
   const [view, open] = useState<"result" | "agents" | "scenario">("result");
   const [error, fail] = useState(false);
@@ -230,7 +237,7 @@ export function Decision({
     fail(false);
   }
   useEffect(() => {
-    if (!exercise) return;
+    if (!exercise || view === "agents") return;
     const controller = new AbortController();
     post<Review>(
       "practice/review",
@@ -244,22 +251,52 @@ export function Decision({
         if (!controller.signal.aborted) fail(true);
       });
     return () => controller.abort();
-  }, [exercise, d, alt, blocked]);
+  }, [exercise, d, alt, blocked, attempt, view]);
   const f = facts(d, t);
+  const traceRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => traceRequest.current?.abort(), [d]);
   function agents() {
     open("agents");
     if (!trace && !busy) {
       wait(true);
       fail(false);
-      post<Trace>("practice/trace", payload(d))
-        .then(setTrace)
-        .catch(() => fail(true))
-        .finally(() => wait(false));
+      const ctrl = new AbortController();
+      traceRequest.current = ctrl;
+      post<Trace>("practice/trace", payload(d), AbortSignal.any([ctrl.signal, AbortSignal.timeout(45000)]))
+        .then((result) => {
+          if (!ctrl.signal.aborted) setTrace(result);
+        })
+        .catch(() => {
+          if (!ctrl.signal.aborted) fail(true);
+        })
+        .finally(() => {
+          if (!ctrl.signal.aborted) wait(false);
+        });
     }
   }
   const before = prior ? facts(prior, t) : undefined;
+  const match = data?.alternative?.scenarios.flatMap((row) => {
+    const previous = data.baseline.scenarios.filter((x) => x.entrance === row.entrance);
+    if (previous.length !== 1) return [];
+    return Object.keys(row.paths).flatMap((name) => {
+      const from = previous[0].paths[name].metres,
+        to = row.paths[name].metres;
+      if (from === null || to === null || from === to) return [];
+      return [
+        {
+          name,
+          entry: row.entrance,
+          delta: to - from,
+          to,
+          from,
+          crossing: row.crossing,
+          nodes: row.paths[name].nodes,
+        },
+      ];
+    });
+  });
   return (
-    <div className="ax-desk">
+    <div className="ax-desk" data-viewing={exercise ? view : "review"}>
       <section className="ax-panel ax-stack">
         <div className="ax-line">
           <h2>{t("evidence")}</h2>
@@ -300,7 +337,7 @@ export function Decision({
           <small>{t("crossing")}</small>
           <p>{t(d.crossing)}</p>
         </div>
-        {before && before.place !== f.place && (
+        {before && before.place !== f.place && !disputed(d) && (
           <div className="ax-change">
             <del>{before.place}</del>
             <p>{f.place}</p>
@@ -318,8 +355,15 @@ export function Decision({
                   data-view={k}
                   aria-pressed={view === k}
                   onClick={() => {
-                    if (k === "agents") agents();
-                    else {
+                    if (k === "agents") {
+                      simulate(undefined);
+                      block("");
+                      highlight(undefined);
+                      agents();
+                    } else {
+                      traceRequest.current?.abort();
+                      wait(false);
+                      fail(false);
                       open(k);
                       block("");
                       highlight(undefined);
@@ -331,12 +375,26 @@ export function Decision({
                 </button>
               ))}
             </div>
-            {error && <p role="alert">{t("unavailable")}</p>}
+            {error && (
+              <div role="alert">
+                {t("unavailable")}{" "}
+                <button
+                  onClick={() => {
+                    fail(false);
+                    if (view === "agents") agents();
+                    else retry((i) => i + 1);
+                  }}
+                >
+                  {t("refresh")}
+                </button>
+              </div>
+            )}
+            {!data && !error && view !== "agents" && <p role="status">{t("loadingNow")}</p>}
             {view === "agents" ? (
               trace ? (
-                <TraceTable t={t} trace={trace} />
+                <TraceTable lang={lang} t={t} trace={trace} />
               ) : busy ? (
-                "…"
+                <p role="status">{t("loadingNow")}</p>
               ) : null
             ) : (
               data && (
@@ -352,7 +410,7 @@ export function Decision({
                     </div>
                   )}
                   {view === "scenario" && (
-                    <label className="ax-line">
+                    <label className="ax-line obstruction">
                       {t("obstruction")}{" "}
                       <select value={blocked} onChange={(e) => block(e.target.value)}>
                         <option value="">—</option>
@@ -373,6 +431,27 @@ export function Decision({
                     t={t}
                     road={alt ?? d.crossing}
                   />
+                  {alt && !!match?.length && (
+                    <details className="delta-log">
+                      <summary>
+                        {t("changeDistance")} · {match.length}
+                      </summary>
+                      {match.map((row) => (
+                        <button
+                          key={row.name + row.entry + row.crossing}
+                          onClick={() => highlight({ nodes: row.nodes, key })}
+                        >
+                          <span>
+                            {t(row.entry)} · {t(row.crossing)}
+                          </span>
+                          <bdi dir="ltr">
+                            {row.name} · {row.from} → {row.to} m ({row.delta > 0 ? "+" : ""}
+                            {row.delta} m)
+                          </bdi>
+                        </button>
+                      ))}
+                    </details>
+                  )}
                   <small>{t("caution")}</small>
                   {view === "scenario" && (
                     <button
@@ -406,7 +485,7 @@ export function Decision({
             )}
           </section>
           <aside className="ax-panel ax-stack">
-            {data && (
+            {data && view !== "agents" && (
               <>
                 <Results
                   focus={(nodes) => {
@@ -441,6 +520,13 @@ export function Decision({
                     {t(data.baseline.question)}
                   </button>
                 )}
+              </>
+            )}
+            {view === "agents" && (
+              <>
+                <h2>{t("method")}</h2>
+                <p>{t("assessment")}</p>
+                <small>{t("caution")}</small>
               </>
             )}
             <button onClick={ask}>{t("ask")}</button>

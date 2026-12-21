@@ -1,5 +1,5 @@
 // Only the public, text-only help sheet is cached. No draft or API data.
-const cacheName = "ax-help-20261218";
+const cacheName = "ax-help-2.1.0";
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.add("/help.html")));
 });

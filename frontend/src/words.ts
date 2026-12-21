@@ -2,6 +2,82 @@ import type { Lang } from "./i18n";
 
 export const languages = { ar: "العربية", en: "English", fr: "Français", de: "Deutsch", it: "Italiano" };
 const dictionary = {
+  "aqaba-2022":
+    "Aqaba port chlorine gas release|تسرّب الكلور في ميناء العقبة|Fuite de chlore au port d’Aqaba|Chlorgasaustritt im Hafen von Aqaba|Fuga di cloro nel porto di Aqaba",
+  "majiya-2024":
+    "Majiya fuel tanker explosion|انفجار ناقلة وقود في ماجيا|Explosion d’un camion-citerne à Majiya|Tankwagenexplosion in Majiya|Esplosione di un’autocisterna a Majiya",
+  "ramses-2019":
+    "Ramses Station locomotive crash and fire|اصطدام جرار وحريق بمحطة رمسيس|Collision et incendie à la gare Ramsès|Lokunfall und Brand im Ramses-Bahnhof|Incidente ferroviario e incendio alla stazione Ramses",
+  "tleil-2021":
+    "Al-Tleil fuel tank explosion, Akkar|انفجار خزان وقود في التليل بعكار|Explosion d’un réservoir à Al-Tleil, Akkar|Tankexplosion in Al-Tleil, Akkar|Esplosione di un serbatoio ad Al-Tleil, Akkar",
+  "warraq-2026":
+    "Al-Warraq Ring Road fuel tanker fire|حريق ناقلة وقود على الدائري بالوراق|Incendie d’un camion-citerne à Al-Warraq|Tankwagenbrand auf der Ringstraße in Al-Warraq|Incendio di un’autocisterna sulla tangenziale di Al-Warraq",
+  official: "Official source|مصدر رسمي|Source officielle|Offizielle Quelle|Fonte ufficiale",
+  press: "Press|صحافة|Presse|Presse|Stampa",
+  conflicting:
+    "Conflicting accounts|روايات متضاربة|Récits contradictoires|Widersprüchliche Angaben|Versioni discordanti",
+  original: "Original text|النص الأصلي|Texte original|Originaltext|Testo originale",
+  cairo: "Cairo|القاهرة|Le Caire|Kairo|Il Cairo",
+  onlineMap: "Load street map|تحميل خريطة الشوارع|Charger le plan|Straßenkarte laden|Carica mappa stradale",
+  tileNotice:
+    "OpenFreeMap receives your IP address and the area in view.|هيظهر لـ OpenFreeMap عنوان IP والمنطقة المعروضة.|OpenFreeMap reçoit votre adresse IP et la zone affichée.|OpenFreeMap erhält Ihre IP-Adresse und den angezeigten Bereich.|OpenFreeMap riceve il tuo indirizzo IP e la zona visualizzata.",
+  tileError:
+    "Street map unavailable. The local diagram still works.|خريطة الشوارع غير متاحة. الرسم المحلي ما زال متاحًا.|Plan indisponible. Le schéma local reste disponible.|Karte nicht verfügbar. Die lokale Skizze bleibt verfügbar.|Mappa non disponibile. Lo schema locale funziona ancora.",
+  invalidPoint:
+    "Enter latitude (−90 to 90), then longitude (−180 to 180), separated by a comma.|اكتب دائرة العرض (من ‎−90 إلى 90) ثم فاصلة ثم خط الطول (من ‎−180 إلى 180).|Saisissez la latitude (−90 à 90), une virgule et la longitude (−180 à 180).|Breite (−90 bis 90) und Länge (−180 bis 180) mit Komma trennen.|Inserisci latitudine (da −90 a 90) e longitudine (da −180 a 180) separate da virgola.",
+  diagram: "Local diagram|رسم محلي|Schéma local|Lokale Skizze|Schema locale",
+  changeDistance:
+    "Distance changes|التغيّر في المسافة|Écarts de distance|Distanzänderungen|Variazioni di distanza",
+  contents: "On this page|محتويات الصفحة|Sur cette page|Auf dieser Seite|In questa pagina",
+  assessment:
+    "Simulation only. Model output needs human review.|محاكاة فقط. النتائج محتاجة مراجعة بشرية.|Simulation uniquement. Vérification humaine nécessaire.|Nur Simulation. Ergebnisse von Menschen prüfen lassen.|Solo simulazione. È necessaria una verifica umana.",
+
+  routes: "Navigation|التنقل|Navigation|Navigation|Navigazione",
+  language: "Language|اللغة|Langue|Sprache|Lingua",
+  timeline:
+    "Decision history|سجل القرارات|Historique des décisions|Entscheidungsverlauf|Cronologia decisioni",
+  revisions: "Recent changes|آخر التعديلات|Modifications récentes|Letzte Änderungen|Modifiche recenti",
+  restore:
+    "Restore this version|استرجع النسخة دي|Restaurer cette version|Diese Version wiederherstellen|Ripristina questa versione",
+  system: "System status|حالة النظام|État du système|Systemstatus|Stato del sistema",
+  licences: "Licences|التراخيص|Licences|Lizenzen|Licenze",
+  coverage: "Map coverage|تغطية الخريطة|Couverture cartographique|Kartenabdeckung|Copertura della mappa",
+  coverageNote:
+    "OpenStreetMap records by area. Counts do not indicate availability.|سجلات OpenStreetMap حسب المنطقة. الأعداد لا تعني جاهزية الخدمة.|Données OpenStreetMap par zone, sans garantie de disponibilité.|OpenStreetMap-Einträge je Gebiet, ohne Verfügbarkeitsgarantie.|Dati OpenStreetMap per zona, senza garanzia di disponibilità.",
+  localBrief:
+    "You can prepare a brief on this page without a map, location or AI provider.|تقدر تجهز الملخص هنا من غير خريطة أو تحديد موقعك أو خدمة ذكاء اصطناعي.|Préparez un résumé ici sans carte, localisation ou IA.|Eine Gesprächsnotiz ist hier ohne Karte, Standort oder KI möglich.|Prepara un riepilogo qui senza mappa, posizione o IA.",
+  dispatch:
+    "Agency dispatch|إرسال للجهات الرسمية|Envoi aux secours|Alarmierung von Einsatzkräften|Invio ai soccorsi",
+  configured: "Configured|مُعدّ|Configuré|Konfiguriert|Configurato",
+  disabled: "Off|متوقف|Désactivé|Aus|Disattivato",
+  detector:
+    "Image detector · YOLO11|كاشف الصور · YOLO11|Détection visuelle · YOLO11|Bilderkennung · YOLO11|Rilevamento immagini · YOLO11",
+  provider:
+    "External AI · Gemini|ذكاء اصطناعي خارجي · Gemini|IA externe · Gemini|Externe KI · Gemini|IA esterna · Gemini",
+  refresh: "Refresh|تحديث|Actualiser|Aktualisieren|Aggiorna",
+  loadingNow: "Loading…|جار التحميل…|Chargement…|Ladevorgang…|Caricamento…",
+  partial:
+    "Some areas could not load.|تعذر تحميل بعض المناطق.|Certaines zones sont indisponibles.|Einige Gebiete fehlen.|Alcune zone non sono disponibili.",
+  closeSheet: "Close|إغلاق|Fermer|Schließen|Chiudi",
+  location: "Location|المكان|Lieu|Ort|Luogo",
+  intelligence: "Incident analysis|تحليل الحادث|Analyse d’incident|Ereignisanalyse|Analisi incidente",
+  describe:
+    "Describe what you saw or heard|احكي اللي شفته أو سمعته|Décrivez ce que vous avez vu ou entendu|Was haben Sie gesehen oder gehört?|Descrivi ciò che hai visto o sentito",
+  moveOn: "Continue|متابعة|Continuer|Weiter|Continua",
+  situation:
+    "Prepare a call brief|جهّز ملخص المكالمة|Préparer un résumé d’appel|Gesprächsnotiz vorbereiten|Prepara una nota per la chiamata",
+  readOnly:
+    "Review only · No dispatch|للمراجعة فقط · لا يوجد إرسال|Examen uniquement · Aucun envoi|Nur zur Prüfung · Kein Versand|Solo revisione · Nessun invio",
+  approve: "Selected|تم الاختيار|Choisi|Ausgewählt|Selezionato",
+  reject: "Rejected|مرفوض|Rejeté|Abgelehnt|Rifiutato",
+  correction: "Edited|تم التعديل|Modifié|Bearbeitet|Modificato",
+  lat: "Latitude|دائرة العرض|Latitude|Breitengrad|Latitudine",
+  lon: "Longitude|خط الطول|Longitude|Längengrad|Longitudine",
+  safeExit: "Exit|خروج|Quitter|Beenden|Esci",
+  stepLabel: "Steps|الخطوات|Étapes|Schritte|Passaggi",
+  callNumbers:
+    "Egypt · Emergency numbers|مصر · أرقام الطوارئ|Égypte · Urgences|Ägypten · Notruf|Egitto · Emergenze",
+
   requested:
     "Requested from AEGIS · No emergency report sent|طلب من AEGIS · مفيش بلاغ اتبعت للطوارئ|Demande à AEGIS · Aucun envoi aux secours|Anfrage an AEGIS · Keine Notfallmeldung gesendet|Richiesta ad AEGIS · Nessun invio ai soccorsi",
   zones: "Modelled zones|النطاقات المحسوبة|Zones simulées|Modellzonen|Zone simulate",
@@ -146,7 +222,7 @@ const dictionary = {
     "What did you notice?|إيه اللي لاحظته؟|Qu’avez-vous remarqué ?|Was haben Sie bemerkt?|Cosa hai notato?",
   sub: "Put what you know into a short call brief.|رتّب اللي تعرفه في ملخص تقراه وقت المكالمة.|Préparez un résumé à lire au téléphone.|Bereiten Sie eine kurze Gesprächsnotiz vor.|Prepara un breve riepilogo per la chiamata.",
   hint: "Describe only what you know…|اكتب اللي تعرفه بس…|Décrivez les faits…|Nur bekannte Fakten…|Descrivi solo ciò che sai…",
-  silent: "Use choices only|بلاغ من غير كلام|Sans parler|Ohne Sprache|Senza parlare",
+  silent: "Use choices only|استخدم الاختيارات بس|Utiliser les choix|Nur Auswahlfelder|Usa solo le opzioni",
   next: "Add a location|حدّد المكان|Préciser le lieu|Ort ergänzen|Indica il luogo",
   draft:
     "Private draft · Nothing sent|مسودة خاصة · لم يُرسل لأي جهة|Brouillon privé · Rien envoyé|Privater Entwurf · Nichts gesendet|Bozza privata · Nulla inviato",
@@ -251,6 +327,11 @@ const dictionary = {
   path: "Paths and sources|المسارات والمصادر|Trajets et sources|Wege und Quellen|Percorsi e fonti",
   details: "More details|تفاصيل أكتر|Détails|Details|Dettagli",
 };
+export function areaName(id: string, t: Translate) {
+  return ["cairo", "aqaba-2022", "majiya-2024", "ramses-2019", "tleil-2021", "warraq-2026"].includes(id)
+    ? t(id as Word)
+    : id;
+}
 export type Word = keyof typeof dictionary;
 export const words = (lang: Lang) => (key: Word | "?") =>
   dictionary[key === "?" ? "unknown" : key].split("|")[["en", "ar", "fr", "de", "it"].indexOf(lang)];

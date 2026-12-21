@@ -30,10 +30,11 @@ import { AskAegis } from "./AskAegis";
 import { CONSOLE, type ConsoleCopy } from "./consoleCopy";
 import { formatNumber, hospitalLabel, type Lang, shortRef, STRINGS } from "./i18n";
 import { IapButton } from "./IapButton";
-import { IconChevron, IconClose, IconMenu, IconShieldCheck } from "./icons";
+import { IconChevron, IconClose, IconShieldCheck } from "./icons";
 import { useReducedMotion } from "./hooks";
-import { LanguageSwitch, Menu, Placard } from "./Landing";
-import { LogoMark } from "./Logo";
+import { Masthead } from "./Surface";
+import { decisions } from "./availability";
+import type { DecisionRecord } from "./api";
 import { MapLegend } from "./MapLegend";
 import { MapGuard } from "./MapGuard";
 import { VoiceReport } from "./VoiceReport";
@@ -41,11 +42,11 @@ import { CALL_SIGNS, SITE } from "./site";
 import { WhatIfView } from "./WhatIfView";
 import "./console.css";
 
-export type ConsoleMode = "live" | "replay" | "what-if" | "city" | "alerts";
+export type ConsoleMode = "live" | "what-if" | "city" | "alerts";
 
 const MODES: { mode: ConsoleMode; hash: string }[] = [
   { mode: "live", hash: "#/console/model" },
-  { mode: "replay", hash: "#/console/replay" },
+
   { mode: "what-if", hash: "#/console/what-if" },
   { mode: "city", hash: "#/console/city" },
   { mode: "alerts", hash: "#/console/alerts" },
@@ -235,6 +236,18 @@ interface Props {
   setRunId: (id: string | null) => void;
 }
 
+function coordinates(value: string): LatLon | null {
+  const parts = value
+    .trim()
+    .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632))
+    .replaceAll("٫", ".")
+    .split(/[,،]/)
+    .map((x) => x.trim());
+  if (parts.length !== 2 || !parts.every((x) => /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x))) return null;
+  const [lat, lon] = parts.map(Number);
+  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
+}
+
 export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
   const c = CONSOLE[lang];
   const site = SITE[lang];
@@ -244,7 +257,13 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
   const narrow = useNarrow();
   const sheet = useSheetHeight(narrow);
 
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [history, setHistory] = useState<DecisionRecord[]>([]);
+  const [loadingHistory, loading] = useState(true);
+  const [historyError, problem] = useState(false);
+  const [epoch, refresh] = useState(0);
+  const [saving, save] = useState(false);
+  const generation = useRef(0);
+
   const [startOpen, setStartOpen] = useState(true);
   const [endOpen, setEndOpen] = useState(true);
   const [settled, setSettled] = useState(false);
@@ -254,7 +273,7 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
   const [point, setPoint] = useState("");
   const [picked, setPicked] = useState<LatLon | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState(false);
   const [photo, setPhoto] = useState<PhotoUpload | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   useEffect(
@@ -264,6 +283,7 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
     [photoUrl],
   );
   const [reviewPhoto, openPhoto] = useState(false);
+  const [selectedAgent, selectAgent] = useState<(typeof CALL_SIGNS)[number]>();
   const [traceOpen, setTraceOpen] = useState(false);
   const traceCloseRef = useRef<HTMLButtonElement>(null);
 
@@ -281,6 +301,8 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
     };
   }, [traceOpen]);
   const [ledgerEntries, setLedgerEntries] = useState<number | null>(null);
+  const [plansFailed, setPlansFailed] = useState(false);
+  const [retryCount, loadPlans] = useState(0);
   const [whatIf, setWhatIf] = useState<{
     baseline: CounterfactualPlan;
     scenarios: CounterfactualPlan[];
@@ -295,7 +317,10 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
   const [cityError, setCityError] = useState<unknown>(null);
   const [cityLoading, setCityLoading] = useState(false);
   // Only the answer to the latest click is shown; a slow earlier lookup is dropped.
-  const cityRequest = useRef(0);
+  const cityRequest = useRef<AbortController | null>(null);
+  const [cityPoint, setCityPoint] = useState("");
+  const [cityPin, setCityPin] = useState<LatLon | null>(null);
+  useEffect(() => () => cityRequest.current?.abort(), []);
 
   const { state, nodes, phase } = useRun(runId);
 
@@ -309,7 +334,7 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
           if (!alive) return;
           setHealth(h);
           setHealthError(false);
-          if (h.twin.status !== "ready") timer = window.setTimeout(poll, 3000);
+          if (h.twin.status === "loading") timer = window.setTimeout(poll, 3000);
         })
         .catch(() => {
           if (!alive) return;
@@ -324,12 +349,32 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
     };
   }, []);
 
-  // Menu links are hash links; leaving the page closes the menu.
   useEffect(() => {
-    const close = () => setMenuOpen(false);
-    window.addEventListener("hashchange", close);
-    return () => window.removeEventListener("hashchange", close);
-  }, []);
+    const sequence = ++generation.current;
+    pending.current = false;
+    if (!runId || phase !== "done") return;
+    const ctrl = new AbortController();
+
+    decisions(runId, ctrl.signal)
+      .then((rows) => {
+        if (ctrl.signal.aborted) return;
+        setHistory(rows);
+        const last = rows[0];
+        revision.current = last?.revision ?? 0;
+        setSelection(last?.decision === "approve" ? last.note.slice(5) : null);
+        setDecision(last?.decision === "approve" ? "approved" : null);
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) problem(true);
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) loading(false);
+      });
+    return () => {
+      generation.current = sequence + 1;
+      ctrl.abort();
+    };
+  }, [runId, phase, epoch]);
 
   // Counts the ledger and fetches the what-if scenarios once the run has finished.
   const runKey = `${runId ?? ""}|${phase}`;
@@ -337,36 +382,34 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
   if (resultsKey !== runKey) {
     setResultsKey(runKey);
     setLedgerEntries(null);
+    setHistory([]);
+    loading(true);
+    save(false);
+    problem(false);
+    setPlansFailed(false);
     setWhatIf(null);
     setDecision(null);
     setSelection(null);
   }
   useEffect(() => {
     if (!runId || (phase !== "done" && phase !== "blocked")) return;
-    let alive = true;
-    getAgentTrace(runId)
-      .then((tr) => alive && setLedgerEntries(tr.ledger_entries.length))
-      .catch(() => undefined);
-    revision.current = 0;
-    fetch("/api/v1/incidents/" + runId + "/decision")
-      .then((r) => r.json())
-      .then((value) => {
-        if (alive && value.revision) {
-          revision.current = value.revision;
-          setSelection(value.note.slice(5));
-          setDecision(value.decision === "approve" ? "approved" : null);
-        }
+    const ctrl = new AbortController();
+    getAgentTrace(runId, ctrl.signal)
+      .then((tr) => {
+        if (!ctrl.signal.aborted) setLedgerEntries(tr.ledger_entries.length);
       })
       .catch(() => undefined);
-    getWhatIfScenarios(runId)
-      .then((w) => alive && setWhatIf(w))
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [runId, phase]);
+    getWhatIfScenarios(runId, ctrl.signal)
+      .then((w) => {
+        if (!ctrl.signal.aborted) setWhatIf(w);
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) setPlansFailed(true);
+      });
+    return () => ctrl.abort();
+  }, [runId, phase, retryCount]);
 
-  const twinReady = health?.twin.status === "ready";
+  const twinReady = !healthError && health?.twin.status.startsWith("ready");
   const statusLine = healthError
     ? t.serverDown
     : !health
@@ -403,22 +446,28 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
 
   const onPick = useCallback(
     (p: LatLon) => {
-      if (mode !== "city" && runId) return;
-      setPicked(p);
-      setPoint(p.lat.toFixed(5) + ", " + p.lon.toFixed(5));
+      const display = p.lat.toFixed(5) + ", " + p.lon.toFixed(5);
+      if (mode === "live" && !runId && !submitting) {
+        setPicked(p);
+        setPoint(display);
+      }
       if (mode === "city") {
-        const request = ++cityRequest.current;
-        const current = () => request === cityRequest.current;
+        setCityPin(p);
+        setCityPoint(display);
+        cityRequest.current?.abort();
+        const request = new AbortController();
+        cityRequest.current = request;
+        const current = () => !request.signal.aborted;
         setCity(null);
         setCityError(null);
         setCityLoading(true);
-        getCity(p.lat, p.lon)
+        getCity(p.lat, p.lon, request.signal)
           .then((profile) => current() && setCity(profile))
           .catch((e: unknown) => current() && setCityError(e ?? new Error("city")))
           .finally(() => current() && setCityLoading(false));
       }
     },
-    [mode, runId],
+    [mode, runId, submitting],
   );
   const onSettled = useCallback(() => setSettled(true), []);
 
@@ -426,7 +475,7 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
     e.preventDefault();
     if (submitting || !text.trim() || !twinReady || (point.trim() && !picked)) return;
     setSubmitting(true);
-    setSubmitError(null);
+    setSubmitError(false);
     try {
       const id = await startIncident({
         reports: [
@@ -442,7 +491,7 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
       });
       setRunId(id);
     } catch {
-      setSubmitError(c.submitFailed);
+      setSubmitError(true);
     } finally {
       setSubmitting(false);
     }
@@ -464,6 +513,12 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
   const reset = () => {
     setRunId(null);
     setText("");
+    cityRequest.current?.abort();
+    setCityPoint("");
+    setCityPin(null);
+    setCity(null);
+    setCityError(null);
+    setCityLoading(false);
     setPoint("");
     setPicked(null);
     clearPhoto();
@@ -471,8 +526,10 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
   };
 
   const launchPlan = async (intervention: string) => {
-    if (!runId || pending.current) return;
+    if (!runId || pending.current || loadingHistory || historyError) return;
+    const token = generation.current;
     pending.current = true;
+    save(true);
     setDecision(null);
     try {
       const saved = await postDecision(runId, {
@@ -480,13 +537,21 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
         decision: "approve",
         note: `plan:${intervention}`,
       });
+      if (token !== generation.current) return;
       revision.current = saved.revision;
+      setHistory((old) => [saved, ...old.filter((x) => x.revision !== saved.revision)].slice(0, 20));
       setSelection(intervention);
       setDecision("approved");
     } catch {
-      setDecision("failed");
+      if (token === generation.current) {
+        setDecision("failed");
+        problem(true);
+      }
     } finally {
-      pending.current = false;
+      if (token === generation.current) {
+        pending.current = false;
+        save(false);
+      }
     }
   };
 
@@ -520,7 +585,10 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
       aria-label={c.incidentRail}
     >
       <div className="console-rail-head">
-        <h2>{c.incidentRail}</h2>
+        <h2>
+          {c.incidentRail}
+          {un && <bdi className="un-code">{un}</bdi>}
+        </h2>
         <button
           type="button"
           className="console-rail-toggle"
@@ -540,6 +608,8 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
               <p className="console-hint">{c.reportHint}</p>
               <textarea
                 id="console-report-text"
+                maxLength={4000}
+                disabled={submitting}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder={t.reportPlaceholder}
@@ -547,24 +617,21 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
                 dir="auto"
               />
               <label>
-                Latitude, Longitude
+                {words(lang)("lat")} · {words(lang)("lon")}
                 <input
+                  aria-invalid={!!point.trim() && !picked}
+                  id="incident-coordinates"
+                  dir="ltr"
                   value={point}
-                  placeholder="lat, lon"
+                  placeholder={words(lang)("lat") + ", " + words(lang)("lon")}
                   onChange={(e) => {
                     const v = e.target.value;
                     setPoint(v);
-                    const [a, b] = v.split(",");
-                    const lat = Number(a),
-                      lon = Number(b);
-                    setPicked(
-                      a?.trim() && b?.trim() && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
-                        ? { lat, lon }
-                        : null,
-                    );
+                    setPicked(coordinates(v));
                   }}
                 />
               </label>
+              {!!point.trim() && !picked && <p className="console-hint">{words(lang)("invalidPoint")}</p>}
               <div className="console-photo">
                 {!photo && (
                   <button type="button" className="console-photo-attach" onClick={() => openPhoto(true)}>
@@ -645,7 +712,11 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
               <p className="console-status" role="status">
                 {statusLine}
               </p>
-              {submitError && <p className="console-error">{submitError}</p>}
+              {submitError && (
+                <p className="console-error" role="alert">
+                  {c.submitFailed}
+                </p>
+              )}
             </form>
           ) : (
             <IncidentFacts
@@ -656,7 +727,14 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
               lang={lang}
               onReset={reset}
               phase={phase}
-              onTrace={narrow ? () => setTraceOpen(true) : undefined}
+              onTrace={
+                narrow
+                  ? () => {
+                      selectAgent(undefined);
+                      setTraceOpen(true);
+                    }
+                  : undefined
+              }
             />
           )}
         </div>
@@ -690,25 +768,39 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
       </div>
       {endOpen && (
         <ol aria-label={c.agentRail} className={`console-agents${settled ? " is-settled" : ""}`}>
-          {agents.map((a, i) => (
-            <li key={a.sign} style={{ "--i": i } as CSSProperties}>
-              <button
-                type="button"
-                className="console-agent"
-                onClick={() => runId && setTraceOpen(true)}
-                disabled={!runId}
-                aria-label={`${c.agents[a.sign][0]}: ${c.state[a.state]}. ${a.action || c.agents[a.sign][1]}`}
-                title={a.action || c.agents[a.sign][1]}
-              >
-                <span className={`console-agent-dot state-${a.state}`} aria-hidden="true" />
-                <span className="console-agent-name">{c.agents[a.sign][0]}</span>
-                <span className={`console-agent-state state-${a.state}`}>{c.state[a.state]}</span>
-                <span className="console-agent-action">
-                  <bdi>{a.action || c.agents[a.sign][1]}</bdi>
-                </span>
-              </button>
+          {!runId && (
+            <li className="preflight">
+              <p>{words(lang)("readOnly")}</p>
+              <p>{words(lang)("separate")}</p>
+              <a href="#/demo">{words(lang)("practice")} ↗</a>
             </li>
-          ))}
+          )}
+          {hasRun &&
+            agents.map((a, i) => (
+              <li key={a.sign} style={{ "--i": i } as CSSProperties}>
+                <button
+                  type="button"
+                  className="console-agent"
+                  onClick={() => {
+                    selectAgent(a.sign);
+                    setTraceOpen(true);
+                  }}
+                  disabled={!runId}
+                  aria-label={`${c.agents[a.sign][0]}: ${c.state[a.state]}. ${a.action || c.agents[a.sign][1]}`}
+                  title={a.action || c.agents[a.sign][1]}
+                >
+                  <span className={`console-agent-dot state-${a.state}`} aria-hidden="true" />
+                  <span className="console-agent-name">
+                    <bdi className="node-index">{String(i + 1).padStart(2, "0")}</bdi>
+                    {c.agents[a.sign][0]}
+                  </span>
+                  <span className={`console-agent-state state-${a.state}`}>{c.state[a.state]}</span>
+                  <span className="console-agent-action" hidden={a.state === "done"}>
+                    <bdi>{a.action || c.agents[a.sign][1]}</bdi>
+                  </span>
+                </button>
+              </li>
+            ))}
         </ol>
       )}
     </aside>
@@ -724,6 +816,14 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
               scenarios={whatIf.scenarios}
               stress={whatIf.stress}
               saved={selection}
+              history={history}
+              saving={saving || loadingHistory}
+              unavailable={historyError}
+              retry={() => {
+                loading(true);
+                problem(false);
+                refresh((x) => x + 1);
+              }}
               onLaunch={launchPlan}
               status={decision ? (decision === "approved" ? c.planApproved : c.planFailed) : null}
               lang={lang}
@@ -732,10 +832,32 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
           ) : (
             <div className="console-empty">
               <h2>{modeLabel(mode, c, site)}</h2>
-              <p className="console-hint">{c.whatIfWaiting}</p>
+              {plansFailed ? (
+                <div role="alert">
+                  {words(lang)("unavailable")}{" "}
+                  <button
+                    onClick={() => {
+                      setPlansFailed(false);
+                      loadPlans((v) => v + 1);
+                    }}
+                  >
+                    {words(lang)("refresh")}
+                  </button>
+                </div>
+              ) : (
+                <p className="console-hint" role="status">
+                  {phase === "blocked"
+                    ? t.blocked
+                    : phase === "failed"
+                      ? c.submitFailed
+                      : phase === "done" && !whatIf
+                        ? words(lang)("loadingNow")
+                        : c.whatIfWaiting}
+                </p>
+              )}
               {!runId && (
-                <a className="console-empty-cta" href="#/console/replay">
-                  {c.replayCta}
+                <a className="console-empty-cta" href="#/console/model">
+                  {words(lang)("model")}
                 </a>
               )}
             </div>
@@ -743,30 +865,27 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
         {mode === "city" && (
           <div className="console-city">
             <h2>{c.city.title}</h2>
+            <p>{words(lang)("lookupNotice")}</p>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                const values = point.split(",").map((s) => s.trim());
-                if (
-                  values.length === 2 &&
-                  values.every(Boolean) &&
-                  Math.abs(+values[0]) <= 90 &&
-                  Math.abs(+values[1]) <= 180
-                )
-                  onPick({ lat: +values[0], lon: +values[1] });
-                else setCityError(Error());
+                const location = coordinates(cityPoint);
+                if (location) onPick(location);
+                else setCityError("invalid");
               }}
             >
               <label>
                 {words(lang)("place")}
                 <input
                   dir="ltr"
-                  placeholder="lat, lon"
-                  value={point}
+                  placeholder={words(lang)("lat") + ", " + words(lang)("lon")}
+                  id="city-coordinates"
+                  value={cityPoint}
                   onChange={(e) => {
-                    cityRequest.current++;
-                    setPoint(e.target.value);
-                    setPicked(null);
+                    cityRequest.current?.abort();
+                    setCityPoint(e.target.value);
+                    setCityError(null);
+                    setCityPin(null);
                     setCity(null);
                     setCityLoading(false);
                   }}
@@ -779,7 +898,11 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
                 {cityLoading ? c.city.loading : c.city.hint}
               </p>
             )}
-            {cityError != null && <p className="console-error">{friendlyError(cityError, c.errors)}</p>}
+            {cityError != null && (
+              <p className="console-error">
+                {cityError === "invalid" ? words(lang)("invalidPoint") : friendlyError(cityError, c.errors)}
+              </p>
+            )}
             {city && (
               <>
                 <dl className="console-dl">
@@ -861,8 +984,8 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
               <h2>{modeLabel(mode, c, site)}</h2>
               <p className="console-hint">{c.alertsWaiting}</p>
               {!runId && (
-                <a className="console-empty-cta" href="#/console/replay">
-                  {c.replayCta}
+                <a className="console-empty-cta" href="#/console/model">
+                  {words(lang)("model")}
                 </a>
               )}
             </div>
@@ -870,85 +993,69 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
       </section>
     );
 
-  // On a phone the mode tabs scroll sideways: keep the active one in view.
-  useEffect(() => {
-    document
-      .querySelector('.console-modes [aria-current="page"]')
-      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [mode, narrow]);
-
   return (
     <div
       className={`console${narrow ? " is-narrow" : ""}`}
       style={narrow ? ({ "--sheet": `${sheet}px` } as CSSProperties) : undefined}
     >
-      <h1 className="visually-hidden">AEGIS X: {SITE[lang].positioning}</h1>
-      <header className="site-header console-header">
-        <button
-          type="button"
-          className="site-menu-button"
-          aria-label={site.menu}
-          onClick={() => setMenuOpen(true)}
-          aria-expanded={menuOpen}
-          aria-controls="site-menu"
-        >
-          <IconMenu />
-          <span>{site.menu}</span>
-        </button>
-        <div className="console-header-middle">
-          <a href="#/" className="site-mark" aria-label={site.home}>
-            <LogoMark size={28} />
-            <span>AEGIS X</span>
-          </a>
-          {un && <Placard un={un} />}
-          <nav className="console-modes" aria-label={c.map}>
-            {MODES.map((m) => (
-              <a key={m.mode} href={m.hash} aria-current={m.mode === mode ? "page" : undefined}>
-                {modeLabel(m.mode, c, site)}
-              </a>
-            ))}
-          </nav>
-        </div>
-        <LanguageSwitch lang={lang} setLang={setLang} label={site.language} />
-      </header>
-      {menuOpen && <Menu lang={lang} copy={site} onClose={() => setMenuOpen(false)} />}
+      <h1 className="visually-hidden">AEGIS X: {words(lang)("intelligence")}</h1>
+      <Masthead lang={lang} setLang={setLang} page="operator">
+        <nav className="console-modes" aria-label={words(lang)("intelligence")}>
+          {MODES.map((m) => (
+            <a key={m.mode} href={m.hash} aria-current={m.mode === mode ? "page" : undefined}>
+              {m.mode === "live" ? words(lang)("intelligence") : modeLabel(m.mode, c, site)}
+            </a>
+          ))}
+          {runId && !traceOpen && <AskAegis key={runId} lang={lang} runId={runId} />}
+        </nav>
+      </Masthead>
 
-      <div className="console-work">
+      <main className="console-work" data-active={!!runId}>
         <div className="console-geo">
           <MapGuard
             lang={lang}
-            pin={mode === "city" ? picked : pin}
+            key={mode === "city" ? "city" : "incident"}
+            pin={mode === "city" ? cityPin : pin}
             zones={mode === "city" ? [] : zones}
             hospitals={mode === "city" ? [] : hospitals}
             closures={mode === "city" ? [] : closures}
             routes={mode === "city" ? [] : routes}
             digits={digits}
-            wind={state.conditions ?? null}
+            wind={mode === "city" ? null : (state.conditions ?? null)}
             padding={mapPadding}
             reduced={reduced}
             onPick={onPick}
             onSettled={onSettled}
             label={c.map}
           />
-          <MapLegend
-            copy={c.legend}
-            incident={pin !== null}
-            zones={mode !== "city" && zones.length > 0}
-            hospital={hospitals.length > 0 ? digits(1) : null}
-            closure={closures.length > 0}
-            route={routes.some((r) => r.path.length > 1)}
-            smoke={state.conditions != null}
-            compact={narrow}
-            style={{ insetInlineStart: 10 }}
-          />
+          {mode !== "city" && (
+            <MapLegend
+              copy={c.legend}
+              incident={pin !== null}
+              zones={zones.length > 0}
+              hospital={hospitals.length > 0 ? digits(1) : null}
+              closure={closures.length > 0}
+              route={routes.some((r) => r.path.length > 1)}
+              smoke={state.conditions != null}
+              compact={narrow}
+              style={{ insetInlineStart: 10 }}
+            />
+          )}
         </div>
         {(!narrow || mode === "live") && incidentRail}
         {agentRail}
         {modePanel}
-      </div>
+      </main>
 
       {traceOpen && runId && (
-        <div className="console-trace" role="dialog" aria-modal="true" aria-label={c.openTrace}>
+        <dialog
+          className="console-trace"
+          aria-label={c.openTrace}
+          ref={(node) => {
+            if (node && !node.open) node.showModal();
+          }}
+          onCancel={() => setTraceOpen(false)}
+        >
           <button
             ref={traceCloseRef}
             type="button"
@@ -958,11 +1065,9 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
             <IconClose />
             <span>{c.closeTrace}</span>
           </button>
-          <AgentTraceView runId={runId} lang={lang} t={t} c={c} />
-        </div>
+          <AgentTraceView selected={selectedAgent} runId={runId} lang={lang} t={t} c={c} />
+        </dialog>
       )}
-
-      {runId && !traceOpen && <AskAegis key={runId} lang={lang} runId={runId} />}
     </div>
   );
 }
@@ -992,8 +1097,7 @@ function modeLabel(mode: ConsoleMode, c: ConsoleCopy, site: (typeof SITE)[Lang])
   switch (mode) {
     case "live":
       return c.live;
-    case "replay":
-      return site.modeNames.replay;
+
     case "what-if":
       return site.modeNames.whatIf;
     case "city":

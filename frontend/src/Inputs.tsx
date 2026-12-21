@@ -180,7 +180,7 @@ export function Directory({ request, t, lang, d, change, operator }: Inputs & { 
           )}
           <div className="ax-accounts" dir="ltr">
             <label>
-              Latitude
+              {t("lat")}
               <input
                 inputMode="decimal"
                 value={lat}
@@ -191,7 +191,7 @@ export function Directory({ request, t, lang, d, change, operator }: Inputs & { 
               />
             </label>
             <label>
-              Longitude
+              {t("lon")}
               <input
                 inputMode="decimal"
                 value={lon}

@@ -174,29 +174,22 @@ const ar = {
   } as Record<string, string>,
   replayNoClock: "لا يذكر المصدر وقتًا محددًا لهذا الحدث، لذا لا يمكن إعادة التشغيل منه.",
 
-  // Landing
-  landingFeature1: "نمذجة فيزيائية محققة (بركة حريق، انفجار، كرة نارية، لهب نفاث، تشتت، دخان)",
-  landingFeature2: "توأم رقمي للقاهرة: شبكة طرق، سكان، مستشفيات — من بيانات مفتوحة",
-  landingFeature3: "خط أنابيب ١١ وكيلاً مع بوابات حارس ضد الهلوسة",
-  landingFeature4: "ما-لو: مقارنة سيناريوهات التدخل وتأثيرها على الأذى",
-  landingFeature5: "تنبيهات عامة بـ ٥ لغات مع دعم RTL",
-  landingFeature6: "خطة إجراءات الحوادث (IAP) جاهزة للطباعة PDF",
 
   // Evaluation
   evaluationTitle: "التقييم",
 
   // About
   aboutTitle: "حول AEGIS X",
-  aboutSubtitle: "نظام قيادة طوارئ موثق لحوادث المواد الخطرة",
+  aboutSubtitle: "أداة بحثية لمراجعة الملاحظات. لا تُرسل بلاغات إلى الطوارئ.",
   aboutVersion: "الإصدار",
   aboutLanguages: "اللغات المدعومة",
-  aboutLanguagesList: "العربية (افتراضية، RTL)، العامية المصرية في المساعد، الإنجليزية، الفرنسية، الألمانية، الإيطالية",
+  aboutLanguagesList: "العربية (RTL)، العامية المصرية في المساعد، الإنجليزية، الفرنسية، الألمانية، الإيطالية",
   aboutReferenceIncidents: "الحوادث المرجعية",
   aboutRefList: "الوراق ٢٠٢٦، العقبة ٢٠٢٢، ماجيا ٢٠٢٤، رمسيس ٢٠١٩، التليل ٢٠٢١",
   aboutLicense: "الترخيص",
   aboutLicenseText: "MIT — انظر ملف LICENSE للتفاصيل",
   aboutAttribution: "إسناد",
-  aboutAttributionList: "بيانات D-Fire (de Venâncio et al., 2022)، OpenStreetMap (ODbL)، WorldPop (CC BY 4.0)، Open-Meteo (CC BY 4.0)، OpenFreeMap، MapLibre، OSMnx، LangGraph، Gemini، خطّا Readex Pro وIBM Plex Mono (SIL OFL 1.1)",
+  aboutAttributionList: "بيانات D-Fire (de Venâncio et al., 2022)، OpenStreetMap (ODbL)، WorldPop (CC BY 4.0)، Open-Meteo (CC BY 4.0)، OpenFreeMap، MapLibre، OSMnx، LangGraph، Gemini، خطوط Manrope, Plus Jakarta Sans, Noto Sans Arabic, Readex Pro (PDF) وIBM Plex Mono (SIL OFL 1.1)",
 };
 
 export type Strings = typeof ar;
@@ -375,29 +368,22 @@ const en: Strings = {
   } as Record<string, string>,
   replayNoClock: "The source gives no clock time for this entry, so the run cannot start from it.",
 
-  // Landing
-  landingFeature1: "Validated physics models (pool fire, explosion, fireball, jet fire, dispersion, smoke)",
-  landingFeature2: "Cairo digital twin: road network, population, hospitals — from open data",
-  landingFeature3: "11-agent pipeline with Guardian gates against hallucination",
-  landingFeature4: "What-if: compare intervention scenarios and their impact on harm",
-  landingFeature5: "Public alerts in 5 languages with RTL support",
-  landingFeature6: "Incident Action Plan (IAP) ready as printable PDF",
 
   // Evaluation
   evaluationTitle: "Evaluation",
 
   // About
   aboutTitle: "About AEGIS X",
-  aboutSubtitle: "Verified emergency command system for hazmat incidents",
+  aboutSubtitle: "Independent research tool for reviewing evidence. No emergency dispatch.",
   aboutVersion: "Version",
   aboutLanguages: "Supported languages",
-  aboutLanguagesList: "Arabic (default, RTL), Egyptian Arabic in the assistant, English, French, German, Italian",
+  aboutLanguagesList: "Arabic (RTL), Egyptian Arabic in the assistant, English, French, German, Italian",
   aboutReferenceIncidents: "Reference incidents",
   aboutRefList: "Warraq 2026, Aqaba 2022, Majiya 2024, Ramses 2019, Tleil 2021",
   aboutLicense: "License",
   aboutLicenseText: "MIT — see LICENSE file for details",
   aboutAttribution: "Attribution",
-  aboutAttributionList: "D-Fire dataset (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, Readex Pro and IBM Plex Mono fonts (SIL OFL 1.1)",
+  aboutAttributionList: "D-Fire dataset (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, Manrope, Plus Jakarta Sans, Noto Sans Arabic, Readex Pro (PDF) and IBM Plex Mono fonts (SIL OFL 1.1)",
 };
 
 const fr: Strings = {
@@ -574,29 +560,22 @@ const fr: Strings = {
   } as Record<string, string>,
   replayNoClock: "La source ne donne pas d'heure précise pour cette entrée ; impossible de relancer à partir d'ici.",
 
-  // Landing
-  landingFeature1: "Modèles physiques validés (feu de nappe, explosion, boule de feu, jet de flamme, dispersion, fumée)",
-  landingFeature2: "Jumeau numérique du Caire: réseau routier, population, hôpitaux — depuis données ouvertes",
-  landingFeature3: "Pipeline 11 agents avec portes Gardien contre l'hallucination",
-  landingFeature4: "What-if: comparer scénarios d'intervention et leur impact sur les dommages",
-  landingFeature5: "Alertes publiques en 5 langues avec support RTL",
-  landingFeature6: "Plan d'action d'incident (IAP) prêt en PDF imprimable",
 
   // Evaluation
   evaluationTitle: "Évaluation",
 
   // About
   aboutTitle: "À propos d'AEGIS X",
-  aboutSubtitle: "Système de commandement d'urgence vérifié pour incidents matières dangereuses",
+  aboutSubtitle: "Outil de recherche indépendant pour examiner les faits. Aucun appel aux secours.",
   aboutVersion: "Version",
   aboutLanguages: "Langues supportées",
-  aboutLanguagesList: "Arabe (défaut, RTL), arabe égyptien dans l'assistant, anglais, français, allemand, italien",
+  aboutLanguagesList: "Arabe (RTL), arabe égyptien dans l'assistant, anglais, français, allemand, italien",
   aboutReferenceIncidents: "Incidents de référence",
   aboutRefList: "Warraq 2026, Aqaba 2022, Majiya 2024, Ramses 2019, Tleil 2021",
   aboutLicense: "Licence",
   aboutLicenseText: "MIT — voir fichier LICENSE pour détails",
   aboutAttribution: "Attribution",
-  aboutAttributionList: "Jeu de données D-Fire (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, polices Readex Pro et IBM Plex Mono (SIL OFL 1.1)",
+  aboutAttributionList: "Jeu de données D-Fire (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, polices Manrope, Plus Jakarta Sans, Noto Sans Arabic, Readex Pro (PDF) et IBM Plex Mono (SIL OFL 1.1)",
 };
 
 const de: Strings = {
@@ -773,29 +752,22 @@ const de: Strings = {
   traceNoVerdict: "Kein Urteil",
   traceEmpty: "Noch keine Verfolgungsdaten",
 
-  // Landing
-  landingFeature1: "Validierte Physikmodelle (Bodenbrand, Explosion, Feuerball, Strahlbrand, Dispersion, Rauch)",
-  landingFeature2: "Digitaler Zwilling Kairo: Straßennetz, Bevölkerung, Krankenhäuser — aus offenen Daten",
-  landingFeature3: "11-Agenten-Pipeline mit Hüter-Toren gegen Halluzination",
-  landingFeature4: "What-if: Interventionsszenarien und ihre Auswirkungen auf Schäden vergleichen",
-  landingFeature5: "Öffentliche Warnungen in 5 Sprachen mit RTL-Unterstützung",
-  landingFeature6: "Einsatzplan (IAP) als druckbares PDF",
 
   // Evaluation
   evaluationTitle: "Evaluierung",
 
   // About
   aboutTitle: "Über AEGIS X",
-  aboutSubtitle: "Verifiziertes Einsatzleitsystem für Gefahrgutunfälle",
+  aboutSubtitle: "Unabhängiges Forschungswerkzeug zur Prüfung von Angaben. Keine Alarmierung.",
   aboutVersion: "Version",
   aboutLanguages: "Unterstützte Sprachen",
-  aboutLanguagesList: "Arabisch (Standard, RTL), ägyptisches Arabisch im Assistenten, Englisch, Französisch, Deutsch, Italienisch",
+  aboutLanguagesList: "Arabisch (RTL), ägyptisches Arabisch im Assistenten, Englisch, Französisch, Deutsch, Italienisch",
   aboutReferenceIncidents: "Referenzeinsätze",
   aboutRefList: "Warraq 2026, Aqaba 2022, Majiya 2024, Ramses 2019, Tleil 2021",
   aboutLicense: "Lizenz",
   aboutLicenseText: "MIT — siehe LICENSE Datei für Details",
   aboutAttribution: "Danksagung",
-  aboutAttributionList: "D-Fire-Datensatz (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, Schriften Readex Pro und IBM Plex Mono (SIL OFL 1.1)",
+  aboutAttributionList: "D-Fire-Datensatz (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, Schriften Manrope, Plus Jakarta Sans, Noto Sans Arabic, Readex Pro (PDF) und IBM Plex Mono (SIL OFL 1.1)",
 };
 
 const it: Strings = {
@@ -972,29 +944,22 @@ const it: Strings = {
   traceNoVerdict: "Nessun verdetto",
   traceEmpty: "Nessun dato di tracciamento ancora",
 
-  // Landing
-  landingFeature1: "Modelli fisici validati (incendio di pozza, esplosione, palla di fuoco, getto di fiamma, dispersione, fumo)",
-  landingFeature2: "Gemello digitale del Cairo: rete stradale, popolazione, ospedali — da dati aperti",
-  landingFeature3: "Pipeline 11 agenti con porte Guardiano contro allucinazioni",
-  landingFeature4: "What-if: confronta scenari di intervento e il loro impatto sui danni",
-  landingFeature5: "Avvisi pubblici in 5 lingue con supporto RTL",
-  landingFeature6: "Piano d'azione d'incidente (IAP) pronto come PDF stampabile",
 
   // Evaluation
   evaluationTitle: "Valutazione",
 
   // About
   aboutTitle: "Informazioni su AEGIS X",
-  aboutSubtitle: "Sistema di comando d'emergenza verificato per incidenti con materiali pericolosi",
+  aboutSubtitle: "Strumento di ricerca indipendente per valutare le informazioni. Nessun invio ai soccorsi.",
   aboutVersion: "Versione",
   aboutLanguages: "Lingue supportate",
-  aboutLanguagesList: "Arabo (predefinita, RTL), arabo egiziano nell'assistente, inglese, francese, tedesco, italiano",
+  aboutLanguagesList: "Arabo (RTL), arabo egiziano nell'assistente, inglese, francese, tedesco, italiano",
   aboutReferenceIncidents: "Incidenti di riferimento",
   aboutRefList: "Warraq 2026, Aqaba 2022, Majiya 2024, Ramses 2019, Tleil 2021",
   aboutLicense: "Licenza",
   aboutLicenseText: "MIT — vedere file LICENSE per dettagli",
   aboutAttribution: "Attribuzione",
-  aboutAttributionList: "Dataset D-Fire (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, caratteri Readex Pro e IBM Plex Mono (SIL OFL 1.1)",
+  aboutAttributionList: "Dataset D-Fire (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, caratteri Manrope, Plus Jakarta Sans, Noto Sans Arabic, Readex Pro (PDF) e IBM Plex Mono (SIL OFL 1.1)",
 };
 
 export const STRINGS: Record<Lang, Strings> = { ar, en, fr, de, it };

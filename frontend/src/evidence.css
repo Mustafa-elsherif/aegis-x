@@ -1,0 +1,187 @@
+.ax-basis button {
+  width: 100%;
+  justify-content: space-between;
+  text-align: start;
+}
+.ax-basis button span {
+  color: var(--amber);
+  font-size: 0.88rem;
+}
+.ax-basis > p {
+  color: #ffc9b5;
+  font-size: 0.92rem;
+  padding-block-start: 6px;
+}
+.ax-proof {
+  border-inline-start: 3px solid #71ccb0;
+  padding: 8px 14px;
+  margin-block: 12px;
+}
+.ax-desk .ax-panel {
+  padding: 17px;
+  gap: 12px;
+}
+.ax-desk .ax-history {
+  padding-block: 8px;
+}
+.ax-desk .ax-history small {
+  font-size: 0.83rem;
+}
+.ax-wide {
+  grid-column: span 2;
+}
+.ax-graph {
+  max-height: 33vh;
+  direction: ltr;
+  width: 100%;
+  background: #111817;
+  border-radius: 12px;
+}
+.ax-graph text {
+  fill: #faf5e9;
+  text-anchor: middle;
+  font-weight: 800;
+  font-size: 19px;
+  paint-order: stroke;
+  stroke: #111817;
+  stroke-width: 4px;
+}
+.ax-result h3 {
+  font-size: 1.3rem;
+  margin-top: 6px;
+  color: #ffd186;
+}
+.ax-result p {
+  margin-top: 10px;
+}
+.ax-result .ax-history bdi {
+  font-weight: 800;
+  font-size: 1.19rem;
+}
+.journey summary {
+  padding: 10px 0;
+  cursor: pointer;
+  color: #e0d7c7;
+}
+.ax-photo {
+  position: relative;
+  width: fit-content;
+  margin: auto;
+}
+.ax-photo img {
+  max-height: 32vh;
+  display: block;
+  width: auto;
+}
+.ax-photo span {
+  position: absolute;
+  border: 3px solid #ffcf58;
+}
+.map-choice {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 26rem;
+}
+.map-choice button,
+.map-local {
+  background: var(--surface-2);
+  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 16px;
+}
+.map-local {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: 12px;
+  z-index: 3;
+}
+.map-fallback:has(.map-intro) {
+  background:
+    radial-gradient(ellipse at center, var(--surface-0) 30%, transparent 90%),
+    url(/relief.svg) center/cover,
+    var(--surface-0);
+}
+.map-intro {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  max-width: 25rem;
+}
+.map-intro svg {
+  width: 64px;
+  height: 64px;
+  color: var(--accent);
+}
+.map-fallback {
+  display: grid;
+  align-content: safe center;
+  justify-items: center;
+  overflow: auto;
+  min-height: 0;
+  padding: 14px;
+  text-align: center;
+  background: var(--surface-0);
+  color: white;
+  height: 100%;
+  gap: 16px;
+}
+.ax-plot {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ax-plot svg {
+  width: 100%;
+  max-height: 42dvh;
+  background: #171715;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+}
+.map-fallback .ax-row {
+  justify-content: center;
+}
+.map-fallback button[aria-pressed="true"] {
+  color: #ffca74;
+  border-color: #ffca74;
+}
+.map-fallback small {
+  color: #d4cebf;
+}
+.console-geo:has(.map-fallback) .map-legend {
+  display: none;
+}
+.map-fallback a {
+  color: #ffc368;
+}
+@media print {
+  .journey [hidden],
+  .journey :is(header, footer, main, button, .ax-row, .ax-check) {
+    display: none !important;
+  }
+  .ax-dialog[open] {
+    position: static;
+    display: block;
+    max-height: none;
+    width: 100%;
+    overflow: visible;
+    border: 0;
+  }
+  .ax-dialog::backdrop {
+    background: white;
+  }
+  .journey,
+  .ax-dialog,
+  .ax-summary {
+    background: white;
+    color: black;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey * {
+    transition: none !important;
+  }
+}

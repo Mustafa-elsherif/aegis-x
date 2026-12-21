@@ -1,0 +1,451 @@
+/* Focused assistant and route recovery */
+.ask-input input::placeholder {
+  color: var(--text-faint);
+}
+
+.ask-input input:focus {
+  outline: none;
+}
+
+.ask-icon,
+.ask-close,
+.ask-send {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background var(--t-fast) var(--ease-in),
+    color var(--t-fast) var(--ease-in);
+}
+
+.ask-icon:hover,
+.ask-close:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.ask-icon.is-live {
+  background: var(--zone-hot);
+  color: #fff;
+}
+
+.ask-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Ask AEGIS overlay */
+
+.ask-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: stretch center;
+  overflow-y: auto;
+  background: var(--surface-0);
+  color: var(--text);
+}
+
+.ask-panel {
+  width: min(54rem, 100%);
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 24px 0;
+}
+
+.ask-top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ask-register {
+  margin-inline-end: auto;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.ask-register button,
+.ask-text-button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+
+.ask-register button.is-on {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.ask-text-button:hover {
+  color: var(--text);
+}
+
+.ask-heading {
+  margin-top: 24px;
+  font-size: var(--fs-h1);
+  font-weight: 500;
+}
+
+.ask-line {
+  font-size: var(--fs-lead);
+  color: var(--text-muted);
+}
+
+.ask-attached {
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+.ask-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ask-suggestions button {
+  min-height: var(--tap);
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-small);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--t-fast) var(--ease-in);
+}
+
+.ask-suggestions button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.ask-suggestions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ask-log {
+  list-style: none;
+  flex: 1;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ask-msg {
+  display: grid;
+  gap: 6px;
+  max-width: 88%;
+}
+
+.ask-msg p {
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.ask-who {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.ask-user {
+  align-self: flex-end;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+
+.ask-assistant .ask-who {
+  color: var(--accent);
+}
+
+.ask-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-label);
+  color: var(--text-muted);
+}
+
+.ask-source {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.ask-whatif {
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+.ask-whatif a {
+  color: var(--accent);
+}
+
+.ask-guard {
+  margin-top: 0.5rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid var(--accent);
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+.ask-guard-count {
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  color: var(--accent);
+}
+
+.ask-status {
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+}
+
+.ask-failed {
+  color: var(--zone-hot);
+  font-size: var(--fs-small);
+}
+
+.ask-input {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 -24px;
+  padding: 16px 24px 24px;
+  background: var(--surface-0);
+}
+
+.ask-input input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-1);
+  color: var(--text);
+  font: inherit;
+}
+
+.ask-input input:focus-visible {
+  border-color: var(--accent);
+}
+
+.ask-send {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.ask-send:disabled {
+  background: var(--surface-2);
+  color: var(--text-faint);
+  cursor: default;
+}
+
+/* Shown for the moment a lazily loaded page takes to arrive. */
+.route-loading {
+  min-height: 100vh;
+  background: var(--surface-0);
+}
+
+/* Shown when a lazily loaded page fails to arrive or to render. */
+.load-failed {
+  min-height: 60vh;
+  display: grid;
+  place-content: center;
+  justify-items: start;
+  gap: 12px;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 48px 24px;
+  color: var(--text);
+}
+
+.load-failed h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.load-failed p {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 760px) {
+  .ask-register {
+    flex: 1 1 65%;
+    border-radius: var(--radius-m);
+  }
+
+  .ask-register button {
+    flex: 1;
+    padding-inline: var(--space-2);
+  }
+
+  .ask-suggestions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ask-input {
+    margin-inline: 0;
+    padding-inline: 0;
+    gap: 0;
+  }
+}
+
+/* Preserve the single-line field and wrap its translated empty prompt
+   across the same grid cell. The input remains the entire hit target. */
+.ask-field {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ask-field > * {
+  grid-area: 1 / 1;
+}
+
+.ask-field input {
+  width: 100%;
+  align-self: stretch;
+  padding-inline: 12px;
+  font-size: var(--fs-body);
+}
+
+.ask-field input::placeholder {
+  color: transparent;
+}
+
+.ask-field span {
+  align-self: center;
+  padding: 6px 12px;
+  pointer-events: none;
+  color: var(--text-muted);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ask-field input:not(:placeholder-shown) + span {
+  visibility: hidden;
+}
+
+.ask-field input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.ask-icon,
+.ask-close,
+.ask-send {
+  padding: 0;
+}
+
+.ask-overlay {
+  height: 100dvh;
+  padding-block-start: max(8px, env(safe-area-inset-top));
+  padding-block-end: env(safe-area-inset-bottom);
+  overscroll-behavior: contain;
+}
+
+.ask-panel {
+  gap: 12px;
+}
+
+.ask-panel .ask-heading {
+  margin: 0;
+}
+
+.ask-line {
+  font-size: clamp(1rem, 2vw, var(--fs-lead));
+}
+
+.ask-log:empty {
+  margin: 0;
+}
+
+.ask-input input {
+  border-radius: var(--radius-m);
+}
+
+.ask-overlay {
+  scroll-padding-block: 5rem 8rem;
+}
+
+@media (max-width: 760px) {
+  .ask-field span {
+    padding-inline: 8px;
+    font-size: var(--fs-ui);
+  }
+
+  .ask-input {
+    padding-block: 8px;
+  }
+
+  .ask-panel {
+    padding-top: 0;
+  }
+}
+
+@media (max-height: 32rem) {
+  .ask-top {
+    position: static;
+  }
+}
+
+.ask-open svg,
+.ask-panel svg {
+  width: 20px;
+  height: 20px;
+}
+.ask-open {
+  font-size: 0.87rem;
+}
+.ask-open:hover {
+  color: var(--accent);
+}

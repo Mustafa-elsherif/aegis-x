@@ -1,22 +1,17 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import type { ConsoleMode } from "./Console";
-import { type Lang, STRINGS } from "./i18n";
-import { IconMenu } from "./icons";
-import { LanguageSwitch, Menu } from "./Landing";
+import type { Lang } from "./i18n";
 import { LoadBoundary } from "./LoadBoundary";
-import { LogoMark } from "./Logo";
+
 import { words } from "./words";
 import { Journey } from "./Journey";
-import { LANGUAGE_KEY, SITE } from "./site";
-import "./landing.css";
+const LANGUAGE_KEY = "aegis-x-language";
+import "./assistant.css";
 
 // The console carries the map engine and the reading pages carry long copy, so each
 // loads on first visit instead of with the landing page.
 const Console = lazy(() => import("./Console").then((m) => ({ default: m.Console })));
-const AboutView = lazy(() => import("./AboutView").then((m) => ({ default: m.AboutView })));
-const EvaluationView = lazy(() => import("./EvaluationView").then((m) => ({ default: m.EvaluationView })));
-const NotFoundView = lazy(() => import("./NotFoundView").then((m) => ({ default: m.NotFoundView })));
-
+const Reading = lazy(() => import("./Reading"));
 const LANGS: Lang[] = ["ar", "en", "fr", "de", "it"];
 const CONSOLE_MODES: ConsoleMode[] = ["what-if", "city", "alerts"];
 
@@ -45,6 +40,8 @@ function readRoute(): Route {
   const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
   const first = parts[0] ?? "home";
   if (first === "console" && parts[1] === "replay") return { page: "journey", key: "demo" };
+  if (first === "console" && parts[1] && !["model", "live", ...CONSOLE_MODES].includes(parts[1]))
+    return { page: "view", view: "not-found" };
   if (first === "console" && parts[1])
     return { page: "console", mode: CONSOLE_MODES.find((x) => x === parts[1]) ?? "live" };
   if (first === "about" || first === "evaluation") return { page: "view", view: first };
@@ -83,17 +80,20 @@ export default function App() {
   }, [lang]);
 
   useEffect(() => {
-    const site = SITE[lang];
-    const t = STRINGS[lang];
-    const view = route.page === "view" ? route.view : null;
+    const t = words(lang);
     document.title =
-      view === "evaluation"
-        ? `${t.evaluationTitle} · AEGIS X`
-        : view === "about"
-          ? t.aboutTitle
-          : view === "not-found"
-            ? `${site.notFound.title} · AEGIS X`
-            : `AEGIS X: ${words(lang)("report")}`;
+      "AEGIS X · " +
+      t(
+        route.page === "view"
+          ? route.view === "evaluation"
+            ? "method"
+            : "about"
+          : route.page === "console"
+            ? "intelligence"
+            : route.key === "demo"
+              ? "practice"
+              : "situation",
+      );
   }, [lang, route]);
 
   useEffect(() => {
@@ -112,63 +112,19 @@ export default function App() {
       {route.page === "console" && (
         <LoadBoundary key="console" lang={lang}>
           <Suspense
-            fallback={<div className="route-loading" role="status" aria-label={SITE[lang].loading} />}
+            fallback={<div className="route-loading" role="status" aria-label={words(lang)("loadingNow")} />}
           >
             <Console lang={lang} setLang={setLang} mode={route.mode} runId={runId} setRunId={setRunId} />
           </Suspense>
         </LoadBoundary>
       )}
-      {route.page === "view" && <PageShell lang={lang} setLang={setLang} view={route.view} />}
-    </>
-  );
-}
-
-/** Evaluation and About: the site header over a plain reading page. */
-function PageShell({ lang, setLang, view }: { lang: Lang; setLang: (l: Lang) => void; view: PageView }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const site = SITE[lang];
-  const t = STRINGS[lang];
-
-  useEffect(() => {
-    const close = () => setMenuOpen(false);
-    window.addEventListener("hashchange", close);
-    return () => window.removeEventListener("hashchange", close);
-  }, []);
-
-  return (
-    <div className="page-shell">
-      <header className="site-header">
-        <button
-          type="button"
-          className="site-menu-button"
-          aria-label={site.menu}
-          onClick={() => setMenuOpen(true)}
-          aria-expanded={menuOpen}
-          aria-controls="site-menu"
-        >
-          <IconMenu />
-          <span>{site.menu}</span>
-        </button>
-        <a href="#/" className="site-mark" aria-label={site.home}>
-          <LogoMark size={28} />
-          <span>AEGIS X</span>
-        </a>
-        <LanguageSwitch lang={lang} setLang={setLang} label={site.language} />
-      </header>
-      {menuOpen && <Menu lang={lang} copy={site} onClose={() => setMenuOpen(false)} />}
-      <main className="page-shell-main">
-        <LoadBoundary key={view} lang={lang}>
-          <Suspense fallback={<div className="route-loading" role="status" aria-label={site.loading} />}>
-            {view === "evaluation" ? (
-              <EvaluationView t={t} lang={lang} />
-            ) : view === "about" ? (
-              <AboutView t={t} lang={lang} />
-            ) : (
-              <NotFoundView lang={lang} />
-            )}
+      {route.page === "view" && (
+        <LoadBoundary key={route.view} lang={lang}>
+          <Suspense fallback={<p role="status">{words(lang)("loadingNow")}</p>}>
+            <Reading lang={lang} setLang={setLang} view={route.view} />
           </Suspense>
         </LoadBoundary>
-      </main>
-    </div>
+      )}
+    </>
   );
 }

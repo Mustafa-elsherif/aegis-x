@@ -202,11 +202,13 @@ export function bridgeCorrection(text: string): Draft["level"] | undefined {
     .trim();
   if (
     /^(قصدي |أقصد )?تحت (الكوبري|الكبرى|الجسر)( مش فوقه)?$/.test(words) ||
+    /^(sous le pont|unter der brücke|sotto il ponte)$/.test(words) ||
     /^(i mean )?under the bridge( not (on|above) it)?$/.test(words)
   )
     return "below";
   if (
     /^(قصدي |أقصد )?فوق (الكوبري|الكبرى|الجسر)( مش تحته)?$/.test(words) ||
+    /^(sur le pont|auf der brücke|sul ponte)$/.test(words) ||
     /^(i mean )?on the bridge( not under it)?$/.test(words)
   )
     return "above";

@@ -1,6 +1,6 @@
 import { Component, type ReactNode } from "react";
 import type { Lang } from "./i18n";
-import { SITE } from "./site";
+import { words } from "./words";
 
 type Props = { lang: Lang; children: ReactNode };
 
@@ -14,13 +14,13 @@ export class LoadBoundary extends Component<Props, { failed: boolean }> {
 
   render() {
     if (!this.state.failed) return this.props.children;
-    const copy = SITE[this.props.lang].failed;
+    const t = words(this.props.lang);
     return (
       <div className="load-failed" role="alert">
-        <h1>{copy.title}</h1>
-        <p>{copy.body}</p>
+        <h1>{t("unavailable")}</h1>
+        <a href="#/">{t("home")}</a>
         <button type="button" className="site-action" onClick={() => window.location.reload()}>
-          {copy.retry}
+          {t("refresh")}
         </button>
       </div>
     );

@@ -1,4 +1,5 @@
 import type { Lang, Strings } from "./i18n";
+import { words } from "./words";
 import { PROPOSAL } from "./proposalContent";
 import { VisionModelCard } from "./VisionCard";
 import "./pages.css";
@@ -37,7 +38,9 @@ export function AboutView({ t, lang }: { t: Strings; lang: Lang }) {
       <section className="about-section" aria-labelledby="about-product">
         <h2 id="about-product">{p.productTitle}</h2>
         {p.product.map((para) => (
-          <p key={para} className="about-note">{para}</p>
+          <p key={para} className="about-note">
+            {para}
+          </p>
         ))}
       </section>
 
@@ -49,7 +52,14 @@ export function AboutView({ t, lang }: { t: Strings; lang: Lang }) {
           ))}
         </ol>
         <p className="about-note">{p.loopNote}</p>
-        <Pairs rows={p.modes} compact />
+        <nav className="about-routes" aria-label={words(lang)("routes")}>
+          {p.modes.map(([label, description], i) => (
+            <a key={label} href={["#/console", "#/demo", "#/analysis"][i]}>
+              <strong>{label} ↗</strong>
+              <span>{description}</span>
+            </a>
+          ))}
+        </nav>
       </section>
 
       <section className="about-section" aria-labelledby="about-classes">
@@ -59,7 +69,9 @@ export function AboutView({ t, lang }: { t: Strings; lang: Lang }) {
             <thead>
               <tr>
                 {p.classesHead.map((h) => (
-                  <th key={h} scope="col">{h}</th>
+                  <th key={h} scope="col">
+                    {h}
+                  </th>
                 ))}
               </tr>
             </thead>
@@ -114,7 +126,9 @@ export function AboutView({ t, lang }: { t: Strings; lang: Lang }) {
       </section>
 
       <section className="about-section" aria-labelledby="about-release">
-        <h2 id="about-release">{p.releaseTitle}</h2>
+        <h2 id="about-release">
+          {p.releaseTitle} <bdi>{__APP_VERSION__}</bdi>
+        </h2>
         <ul className="about-bullets">
           {p.release.map((r) => (
             <li key={r}>{r}</li>

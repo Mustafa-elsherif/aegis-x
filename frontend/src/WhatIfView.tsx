@@ -9,6 +9,10 @@ interface WhatIfViewProps {
   stress: import("./api").Stress[];
   onLaunch: (intervention: string) => void;
   status?: string | null;
+  history: import("./api").DecisionRecord[];
+  saving: boolean;
+  unavailable: boolean;
+  retry: () => void;
   saved: string | null;
   lang: Lang;
   t: Strings;
@@ -21,6 +25,10 @@ export function WhatIfView({
   onLaunch,
   status,
   saved,
+  history,
+  saving,
+  unavailable,
+  retry,
   lang,
   t,
 }: WhatIfViewProps) {
@@ -57,7 +65,7 @@ export function WhatIfView({
       {status && saved === current && <p className="whatif-status">{status}</p>}
       <button
         className="whatif-launch"
-        disabled={saved === current}
+        disabled={saved === current || saving || unavailable}
         onClick={() => onLaunch(chosen.intervention)}
       >
         {lang === "ar"
@@ -123,10 +131,37 @@ export function WhatIfView({
       <h2>{t.whatIfTitle}</h2>
       {status && saved !== current && (
         <p className="whatif-status">
-          {status} {saved}
+          {status} {saved && planName(saved)}
         </p>
       )}
       <p className="whatif-subtitle">{t.whatIfSubtitle}</p>
+      {unavailable && (
+        <div role="alert">
+          {w("unavailable")} <button onClick={retry}>{w("refresh")}</button>
+        </div>
+      )}
+      {saving && <p role="status">{w("loadingNow")}</p>}
+      {history.length > 0 && (
+        <details className="decisions">
+          <summary>
+            {w("timeline")} · R{history[0].revision}
+          </summary>
+          <p>{w("readOnly")}</p>
+          <ol>
+            {history.map((row) => (
+              <li key={row.ledger_id}>
+                <button onClick={() => setPicked(row.note.slice(5))}>
+                  <span>
+                    <bdi>R{row.revision}</bdi> · {w(row.decision === "edit" ? "correction" : row.decision)} ·{" "}
+                    {planName(row.note.slice(5))}
+                  </span>
+                  <time dateTime={row.timestamp}>{new Date(row.timestamp).toLocaleString(lang)}</time>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
 
       {!!stress?.length && (
         <details className="ax-stress">

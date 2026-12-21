@@ -45,7 +45,15 @@ export interface ConsoleCopy {
   state: { idle: string; working: string; done: string; failed: string };
   factStatus: { confirmed: string; reported: string; conflicting: string; unknown: string };
   zoneLevel: { red: string; orange: string; yellow: string; advisory: string };
-  legend: { title: string; incident: string; zones: string; hospital: string; closure: string; route: string; smoke: string };
+  legend: {
+    title: string;
+    incident: string;
+    zones: string;
+    hospital: string;
+    closure: string;
+    route: string;
+    smoke: string;
+  };
   openTrace: string;
   closeTrace: string;
   traceIntro: string;
@@ -132,7 +140,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     collapse: "طي اللوحة",
     expand: "فتح اللوحة",
     report: "بلاغ جديد",
-    reportHint: "صِف الحادث وحدّد موقعه على الخريطة.",
+    reportHint: "صِف الحادث. أضف الإحداثيات لو متأكد منها أو اختار مكان على خريطة الشوارع.",
     pinSet: "الموقع",
     pinNone: "لم يُحدَّد الموقع بعد",
     facts: "الحقائق",
@@ -144,7 +152,11 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     caught: (n) => `ادعاءات بلا دليل أوقفها الحارس: ${n}`,
     unresolved: "بنود معلقة",
     submitFailed: "تعذّر بدء التحليل. تحقّق من الاتصال وحاول مرة أخرى.",
-    errors: { busy: "الخدمة مشغولة الآن. حاول مرة أخرى بعد دقيقة.", failed: "حدث خطأ. حاول مرة أخرى.", offline: "تعذّر الوصول إلى الخادم. تحقّق من الاتصال." },
+    errors: {
+      busy: "الخدمة مشغولة الآن. حاول مرة أخرى بعد دقيقة.",
+      failed: "حدث خطأ. حاول مرة أخرى.",
+      offline: "تعذّر الوصول إلى الخادم. تحقّق من الاتصال.",
+    },
     issues: {
       locationUnknown: "الموقع غير معروف: اسأل المبلّغ أو ضع دبوسًا على الخريطة",
       locationOutside: "الموقع خارج منطقة النموذج الرقمي",
@@ -213,8 +225,10 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       sourceNone: "تعذّر الوصول إلى أوبن ستريت ماب",
       nearest: "أقرب المستشفيات",
       burn: "وحدة حروق",
-      outside: "هذه النقطة خارج التوائم المبنية، فالطرق والمستشفيات مقروءة مباشرة من أوبن ستريت ماب. تعمل الخطط على توأم مبني، والتوائم المبنية هي:",
-      unreachable: "هذه النقطة خارج التوائم المبنية، وتعذّر الوصول إلى أوبن ستريت ماب الآن. التوائم المبنية هي:",
+      outside:
+        "هذه النقطة خارج التوائم المبنية، فالطرق والمستشفيات مقروءة مباشرة من أوبن ستريت ماب. تعمل الخطط على توأم مبني، والتوائم المبنية هي:",
+      unreachable:
+        "هذه النقطة خارج التوائم المبنية، وتعذّر الوصول إلى أوبن ستريت ماب الآن. التوائم المبنية هي:",
       loading: "جارٍ القراءة… خارج التوائم المبنية يُستعلم أوبن ستريت ماب مباشرة، وقد يستغرق ذلك نصف دقيقة.",
     },
     whatIfWaiting: "يمكنك مقارنة الخطط بعد اكتمال التحليل.",
@@ -269,7 +283,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     collapse: "Collapse panel",
     expand: "Expand panel",
     report: "New report",
-    reportHint: "Describe the incident and mark its location on the map.",
+    reportHint: "Describe the incident. Add known coordinates or choose a point on the street map.",
     pinSet: "Location",
     pinNone: "No location set yet",
     facts: "Facts",
@@ -281,7 +295,11 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     caught: (n) => `Unsupported claims stopped by the Guardian: ${n}`,
     unresolved: "Unresolved",
     submitFailed: "Couldn't start the analysis. Check your connection and try again.",
-    errors: { busy: "The service is busy. Try again in a minute.", failed: "Something went wrong. Try again.", offline: "Can't reach the server. Check your connection." },
+    errors: {
+      busy: "The service is busy. Try again in a minute.",
+      failed: "Something went wrong. Try again.",
+      offline: "Can't reach the server. Check your connection.",
+    },
     issues: {
       locationUnknown: "Location unknown: ask the caller or drop a pin on the map",
       locationOutside: "Location is outside the digital twin area",
@@ -301,7 +319,12 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     burn: "burn",
     people: "people",
     state: { idle: "Pending", working: "Running", done: "Complete", failed: "Failed" },
-    factStatus: { confirmed: "confirmed", reported: "reported", conflicting: "conflicting", unknown: "unknown" },
+    factStatus: {
+      confirmed: "confirmed",
+      reported: "reported",
+      conflicting: "conflicting",
+      unknown: "unknown",
+    },
     zoneLevel: { red: "hot", orange: "warm", yellow: "cold", advisory: "advisory" },
     legend: {
       title: "Map key",
@@ -350,9 +373,12 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       sourceNone: "OpenStreetMap unreachable",
       nearest: "Nearest hospitals",
       burn: "burn unit",
-      outside: "This point is outside the built twins, so roads and hospitals are read live from OpenStreetMap. Plans run on a built twin; the built twins are:",
-      unreachable: "This point is outside the built twins, and OpenStreetMap could not be reached just now. The built twins are:",
-      loading: "Reading… outside the built twins OpenStreetMap is queried live, which can take half a minute.",
+      outside:
+        "This point is outside the built twins, so roads and hospitals are read live from OpenStreetMap. Plans run on a built twin; the built twins are:",
+      unreachable:
+        "This point is outside the built twins, and OpenStreetMap could not be reached just now. The built twins are:",
+      loading:
+        "Reading… outside the built twins OpenStreetMap is queried live, which can take half a minute.",
     },
     whatIfWaiting: "Compare plans here when the analysis is complete.",
     replayCta: "Practice",
@@ -406,7 +432,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     collapse: "Replier le panneau",
     expand: "Déplier le panneau",
     report: "Nouveau signalement",
-    reportHint: "Décrivez l’incident et indiquez le lieu sur la carte.",
+    reportHint: "Décrivez les faits. Ajoutez les coordonnées connues ou choisissez un point sur le plan.",
     pinSet: "Lieu",
     pinNone: "Aucun lieu défini",
     facts: "Faits",
@@ -418,7 +444,11 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     caught: (n) => `Affirmations sans preuve arrêtées par le Gardien : ${n}`,
     unresolved: "Points ouverts",
     submitFailed: "Impossible de lancer l'analyse. Vérifiez la connexion et réessayez.",
-    errors: { busy: "Le service est occupé. Réessayez dans une minute.", failed: "Une erreur s'est produite. Réessayez.", offline: "Serveur injoignable. Vérifiez la connexion." },
+    errors: {
+      busy: "Le service est occupé. Réessayez dans une minute.",
+      failed: "Une erreur s'est produite. Réessayez.",
+      offline: "Serveur injoignable. Vérifiez la connexion.",
+    },
     issues: {
       locationUnknown: "Lieu inconnu : demandez à l'appelant ou placez une épingle sur la carte",
       locationOutside: "Le lieu est hors de la zone du jumeau numérique",
@@ -438,7 +468,12 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     burn: "brûlés",
     people: "personnes",
     state: { idle: "inactif", working: "en cours", done: "terminé", failed: "échec" },
-    factStatus: { confirmed: "confirmé", reported: "signalé", conflicting: "contradictoire", unknown: "inconnu" },
+    factStatus: {
+      confirmed: "confirmé",
+      reported: "signalé",
+      conflicting: "contradictoire",
+      unknown: "inconnu",
+    },
     zoneLevel: { red: "chaude", orange: "tiède", yellow: "froide", advisory: "vigilance" },
     legend: {
       title: "Légende",
@@ -487,9 +522,12 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       sourceNone: "OpenStreetMap injoignable",
       nearest: "Hôpitaux les plus proches",
       burn: "unité des brûlés",
-      outside: "Ce point est hors des jumeaux construits : routes et hôpitaux sont lus en direct dans OpenStreetMap. Les plans tournent sur un jumeau construit ; les jumeaux construits sont :",
-      unreachable: "Ce point est hors des jumeaux construits et OpenStreetMap est injoignable pour l'instant. Les jumeaux construits sont :",
-      loading: "Lecture… hors des jumeaux construits, OpenStreetMap est interrogé en direct, ce qui peut prendre une demi-minute.",
+      outside:
+        "Ce point est hors des jumeaux construits : routes et hôpitaux sont lus en direct dans OpenStreetMap. Les plans tournent sur un jumeau construit ; les jumeaux construits sont :",
+      unreachable:
+        "Ce point est hors des jumeaux construits et OpenStreetMap est injoignable pour l'instant. Les jumeaux construits sont :",
+      loading:
+        "Lecture… hors des jumeaux construits, OpenStreetMap est interrogé en direct, ce qui peut prendre une demi-minute.",
     },
     whatIfWaiting: "Comparez les plans ici une fois l’analyse terminée.",
     replayCta: "Exercice",
@@ -543,7 +581,8 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     collapse: "Leiste einklappen",
     expand: "Leiste ausklappen",
     report: "Neue Meldung",
-    reportHint: "Beschreiben Sie den Vorfall und markieren Sie den Ort auf der Karte.",
+    reportHint:
+      "Vorfall beschreiben. Bekannte Koordinaten eingeben oder einen Punkt auf der Straßenkarte wählen.",
     pinSet: "Ort",
     pinNone: "Noch kein Ort gesetzt",
     facts: "Fakten",
@@ -555,7 +594,11 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     caught: (n) => `Vom Wächter gestoppte unbelegte Angaben: ${n}`,
     unresolved: "Offene Punkte",
     submitFailed: "Die Analyse konnte nicht starten. Verbindung prüfen und erneut versuchen.",
-    errors: { busy: "Der Dienst ist ausgelastet. In einer Minute erneut versuchen.", failed: "Etwas ist schiefgelaufen. Erneut versuchen.", offline: "Server nicht erreichbar. Verbindung prüfen." },
+    errors: {
+      busy: "Der Dienst ist ausgelastet. In einer Minute erneut versuchen.",
+      failed: "Etwas ist schiefgelaufen. Erneut versuchen.",
+      offline: "Server nicht erreichbar. Verbindung prüfen.",
+    },
     issues: {
       locationUnknown: "Ort unbekannt: Anrufer fragen oder eine Nadel auf die Karte setzen",
       locationOutside: "Der Ort liegt außerhalb des digitalen Zwillings",
@@ -575,7 +618,12 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     burn: "Verbrennung",
     people: "Personen",
     state: { idle: "bereit", working: "arbeitet", done: "fertig", failed: "Fehler" },
-    factStatus: { confirmed: "bestätigt", reported: "gemeldet", conflicting: "widersprüchlich", unknown: "unbekannt" },
+    factStatus: {
+      confirmed: "bestätigt",
+      reported: "gemeldet",
+      conflicting: "widersprüchlich",
+      unknown: "unbekannt",
+    },
     zoneLevel: { red: "heiß", orange: "warm", yellow: "kalt", advisory: "Hinweis" },
     legend: {
       title: "Legende",
@@ -624,9 +672,12 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       sourceNone: "OpenStreetMap nicht erreichbar",
       nearest: "Nächste Krankenhäuser",
       burn: "Verbrennungsstation",
-      outside: "Dieser Punkt liegt außerhalb der gebauten Zwillinge, daher werden Straßen und Krankenhäuser live aus OpenStreetMap gelesen. Pläne laufen auf einem gebauten Zwilling; gebaut sind:",
-      unreachable: "Dieser Punkt liegt außerhalb der gebauten Zwillinge, und OpenStreetMap ist gerade nicht erreichbar. Gebaut sind:",
-      loading: "Wird gelesen… außerhalb der gebauten Zwillinge wird OpenStreetMap live abgefragt, das kann eine halbe Minute dauern.",
+      outside:
+        "Dieser Punkt liegt außerhalb der gebauten Zwillinge, daher werden Straßen und Krankenhäuser live aus OpenStreetMap gelesen. Pläne laufen auf einem gebauten Zwilling; gebaut sind:",
+      unreachable:
+        "Dieser Punkt liegt außerhalb der gebauten Zwillinge, und OpenStreetMap ist gerade nicht erreichbar. Gebaut sind:",
+      loading:
+        "Wird gelesen… außerhalb der gebauten Zwillinge wird OpenStreetMap live abgefragt, das kann eine halbe Minute dauern.",
     },
     whatIfWaiting: "Nach der Analyse können Sie hier die Pläne vergleichen.",
     replayCta: "Üben",
@@ -680,7 +731,7 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     collapse: "Comprimi pannello",
     expand: "Espandi pannello",
     report: "Nuova segnalazione",
-    reportHint: "Descrivi l’incidente e indica il luogo sulla mappa.",
+    reportHint: "Descrivi i fatti. Inserisci le coordinate note o scegli un punto sulla mappa.",
     pinSet: "Luogo",
     pinNone: "Nessun luogo ancora",
     facts: "Fatti",
@@ -692,7 +743,11 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     caught: (n) => `Affermazioni senza prove fermate dal Guardiano: ${n}`,
     unresolved: "Punti aperti",
     submitFailed: "Impossibile avviare l'analisi. Controlla la connessione e riprova.",
-    errors: { busy: "Il servizio è occupato. Riprova tra un minuto.", failed: "Qualcosa è andato storto. Riprova.", offline: "Server non raggiungibile. Controlla la connessione." },
+    errors: {
+      busy: "Il servizio è occupato. Riprova tra un minuto.",
+      failed: "Qualcosa è andato storto. Riprova.",
+      offline: "Server non raggiungibile. Controlla la connessione.",
+    },
     issues: {
       locationUnknown: "Posizione sconosciuta: chiedi a chi chiama o metti un segnaposto sulla mappa",
       locationOutside: "La posizione è fuori dall'area del gemello digitale",
@@ -712,7 +767,12 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
     burn: "ustioni",
     people: "persone",
     state: { idle: "inattivo", working: "al lavoro", done: "fatto", failed: "errore" },
-    factStatus: { confirmed: "confermato", reported: "segnalato", conflicting: "in conflitto", unknown: "sconosciuto" },
+    factStatus: {
+      confirmed: "confermato",
+      reported: "segnalato",
+      conflicting: "in conflitto",
+      unknown: "sconosciuto",
+    },
     zoneLevel: { red: "calda", orange: "tiepida", yellow: "fredda", advisory: "avviso" },
     legend: {
       title: "Legenda",
@@ -761,9 +821,12 @@ export const CONSOLE: Record<Lang, ConsoleCopy> = {
       sourceNone: "OpenStreetMap non raggiungibile",
       nearest: "Ospedali più vicini",
       burn: "centro ustioni",
-      outside: "Questo punto è fuori dai gemelli costruiti, quindi strade e ospedali sono letti in tempo reale da OpenStreetMap. I piani girano su un gemello costruito; i gemelli costruiti sono:",
-      unreachable: "Questo punto è fuori dai gemelli costruiti e OpenStreetMap non è raggiungibile ora. I gemelli costruiti sono:",
-      loading: "Lettura… fuori dai gemelli costruiti OpenStreetMap viene interrogato in diretta, può richiedere mezzo minuto.",
+      outside:
+        "Questo punto è fuori dai gemelli costruiti, quindi strade e ospedali sono letti in tempo reale da OpenStreetMap. I piani girano su un gemello costruito; i gemelli costruiti sono:",
+      unreachable:
+        "Questo punto è fuori dai gemelli costruiti e OpenStreetMap non è raggiungibile ora. I gemelli costruiti sono:",
+      loading:
+        "Lettura… fuori dai gemelli costruiti OpenStreetMap viene interrogato in diretta, può richiedere mezzo minuto.",
     },
     whatIfWaiting: "Al termine dell’analisi potrai confrontare i piani qui.",
     replayCta: "Esercizio",

@@ -12,7 +12,9 @@ async function open(page: Page, lang: string, hash: string) {
     if (!["localhost", "127.0.0.1"].includes(url.hostname)) return route.abort();
     return route.continue();
   });
-  await page.addInitScript((l) => localStorage.setItem("aegis-x-language", l), lang);
+  await page.addInitScript((l) => {
+    if (!localStorage.getItem("aegis-x-language")) localStorage.setItem("aegis-x-language", l);
+  }, lang);
   await page.setViewportSize(VIEWPORT);
   await page.goto(`/${hash}`);
   expect(new URL(page.url()).hostname).toMatch(/^(localhost|127\.0\.0\.1)$/);
@@ -58,7 +60,7 @@ for (const lang of LANGS) {
       const health = await page.request.get("/api/v1/health");
       expect((await health.json()).models.configured).toBe(false);
       await expect(page.locator(".console-agents.is-settled")).toBeVisible({ timeout: 30000 });
-      await page.getByPlaceholder("lat, lon").fill("30.050, 31.235");
+      await page.locator("#incident-coordinates").fill("30.050, 31.235");
       await page.locator("#console-report-text").fill(report);
       await expect(page.locator("button.console-start")).toBeEnabled({ timeout: 30000 });
       await page.locator("button.console-start").click();
@@ -213,4 +215,123 @@ test("manual correction, denied camera and GPS preserve remote observations", as
   await page.locator('[data-step="place"]').click();
   await page.getByRole("button", { name: "Nearby records" }).click();
   await expect(page.getByRole("button", { name: /Use my location/ })).toHaveCount(0);
+});
+
+test("city exploration cannot replace the analysis location or load external tiles", async ({ page }) => {
+  const tiles: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("openfreemap.org")) tiles.push(r.url());
+  });
+  await open(page, "en", "#/console/model");
+  const incident = page.locator("#incident-coordinates");
+  await incident.fill("30,31,32");
+  await expect(incident).toHaveAttribute("aria-invalid", "true");
+  await incident.fill("٣٠٫٠٥، ٣١٫٢٣٥");
+  await expect(incident).toHaveAttribute("aria-invalid", "false");
+  await expect(page.locator(".map-intro")).toContainText("30.05000, 31.23500");
+  await page.locator('a[href="#/console/city"]').click();
+  const city = page.locator("#city-coordinates");
+  await expect(city).toHaveValue("");
+  await city.fill("0, 0");
+  const response = page.waitForResponse((r) => r.url().endsWith("/api/v1/city"));
+  await city.press("Enter");
+  expect((await response).status()).toBe(200);
+  await expect(page.locator(".map-intro")).toContainText("0.00000, 0.00000");
+  await page.goto("/#/console/model");
+  await expect(incident).toHaveValue("٣٠٫٠٥، ٣١٫٢٣٥");
+  await expect(page.locator(".map-intro")).toContainText("30.05000, 31.23500");
+  expect(tiles).toEqual([]);
+});
+
+test("revision restore keeps monotonic versions and clear removes private history", async ({ page }) => {
+  await open(page, "en", "#/console");
+  await page.locator("#observation").fill("Fictional first account");
+  await page.locator("[data-choice=smoke]").click();
+  await page.locator("#observation").fill("Fictional correction");
+  await page.locator("#revisions").click();
+  await page.locator(".log details[open] button").click();
+  await expect(page.locator(".ax-summary")).toContainText("R4");
+  await expect(page.locator("#observation")).toHaveValue("Fictional first account");
+  await page.locator(".ax-clear").click();
+  await expect(page.locator("#revisions")).toHaveCount(0);
+  await expect(page.locator("#observation")).toHaveValue("");
+  expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toContain(
+    "Fictional",
+  );
+});
+
+test("a malformed capabilities response fails closed and can be refreshed", async ({ page }) => {
+  await open(page, "en", "#/");
+  await page.route("**/api/v1/capabilities", (route) => route.fulfill({ json: { dispatch: true } }), {
+    times: 1,
+  });
+  await page.locator("#system").click();
+  await expect(page.locator("dialog [role=status]")).not.toContainText("Loading");
+  await expect(page.locator(".capacity")).toHaveCount(0);
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect(page.locator("dialog .capacity").first()).toContainText("Agency dispatchOff");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#system")).toBeFocused();
+});
+
+test("saved decisions survive reload and revisiting an older plan makes no write", async ({ page }) => {
+  test.setTimeout(180000);
+  await open(page, "en", "#/console/model");
+  const health = await (await page.request.get("/api/v1/health")).json();
+  expect(health.models.configured).toBe(false);
+  await page.locator("#incident-coordinates").fill("30.050, 31.235");
+  await page.locator("#console-report-text").fill("Fictional exercise. A diesel tanker is on fire.");
+  await page.locator("button.console-start").click();
+  await page.locator(".console-reset").waitFor({ timeout: 120000 });
+  await page.goto("/#/console/what-if");
+  const writes: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST") writes.push(r.url());
+  });
+  for (const i of [0, 1]) {
+    await page.locator(".whatif-card > .whatif-launch").nth(i).click();
+    await page.locator(".whatif-result .whatif-launch").click();
+    await expect(page.locator(".decisions summary")).toContainText("R" + (i + 1));
+  }
+  await page.reload();
+  await page.locator(".decisions summary").click();
+  await expect(page.locator(".decisions li")).toHaveCount(2);
+  await page.locator(".decisions li button").last().click();
+  await expect(page.locator(".whatif-result .whatif-launch")).toBeEnabled();
+  expect(writes).toHaveLength(2);
+});
+
+test("a cached help page survives loss of the server without caching a draft", async ({ page, context }) => {
+  await open(page, "en", "#/");
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.reload();
+  await page.locator("#observation").fill("Fictional private note");
+  const cached = await page.evaluate(async () =>
+    Promise.all(
+      (await caches.keys()).map(async (k) =>
+        (await (await caches.open(k)).keys()).map((x) => new URL(x.url).pathname),
+      ),
+    ),
+  );
+  expect(cached.flat()).toEqual(["/help.html"]);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator("body")).toContainText("122");
+  await expect(page.locator("body")).not.toContainText("Fictional private note");
+});
+
+test("methodology links, locale persistence and broken links return to a private brief", async ({ page }) => {
+  await open(page, "fr", "#/about");
+  await expect(page.locator("#about-release")).toContainText(
+    (await (await page.request.get("/api/v1/health")).json()).version,
+  );
+  await expect(page.locator(".about-routes a")).toHaveCount(3);
+  await page.locator(".ax-lang").selectOption("ar");
+  await page.locator(".about-routes a").first().click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await page.goto("/removed-route");
+  await expect(page.locator(".not-found")).toBeVisible();
+  await page.locator("#nav-home").click();
+  await expect(page.locator("#begin")).toBeVisible();
 });

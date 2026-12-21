@@ -17,3 +17,7 @@ docs
 eval
 backend/tests
 *.log
+demo
+frontend/screenshots
+frontend/playwright-report
+frontend/test-results

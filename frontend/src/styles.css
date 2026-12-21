@@ -1,25 +1,28 @@
 :root {
   /* Surfaces, warm neutral (design.md 2.2) */
-  --surface-0: #0E0D0B;
-  --surface-1: #171512;
-  --surface-2: #211E1A;
-  --surface-3: #2C2823;
-  --line: #3A352E;
-  --text: #EDE9E2;
-  --text-muted: #A39C90;
-  --text-faint: #7D766B;
+  --surface-0: #111313;
+  --surface-1: #191b1b;
+  --surface-2: #222525;
+  --surface-3: #303332;
+  --stroke: #575d5b;
+  --amber: var(--accent);
+  --title: "Plus Jakarta Sans Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
+  --line: #373b3a;
+  --text: #f5f4ee;
+  --text-muted: #b5bab7;
+  --text-faint: #9ba29e;
   /* One accent, used rarely */
-  --accent: #F2A007;
-  --accent-ink: #1A1200;
+  --accent: #ffba51;
+  --accent-ink: #211707;
   /* Zones, only for zones */
-  --zone-hot: #E5484D;
-  --zone-warm: #F08A24;
-  --zone-cold: #F2C94C;
+  --zone-hot: #e5484d;
+  --zone-warm: #f08a24;
+  --zone-cold: #f2c94c;
   /* Evidence status, always paired with a word */
-  --status-confirmed: #3FB97A;
-  --status-reported: #5AA9E6;
-  --status-conflicting: #D77BE0;
-  --status-unknown: #A39C90;
+  --status-confirmed: #3fb97a;
+  --status-reported: #5aa9e6;
+  --status-conflicting: #d77be0;
+  --status-unknown: #b5bab7;
   /* Relative type scale with a capped display size */
   --fs-label: 0.8125rem;
   --fs-small: 0.875rem;
@@ -43,7 +46,7 @@
   --space-8: 64px;
   --space-9: 96px;
   /* Radii */
-  --radius-s: 6px;
+  --radius-s: 9px;
   --radius-m: 10px;
   --radius-l: 16px;
   --radius-pill: 999px;
@@ -101,27 +104,6 @@ p {
   margin: 0;
 }
 
-.shell {
-  display: grid;
-  grid-template-columns: minmax(340px, 400px) 1fr;
-  height: 100dvh;
-}
-
-.panel {
-  overflow-y: auto;
-  background: var(--surface-1);
-  border-inline-end: 1px solid var(--line);
-  padding: 1.25rem 1.25rem 2.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.stage {
-  position: relative;
-  min-height: 0;
-}
-
 .map {
   position: absolute;
   inset: 0;
@@ -130,12 +112,6 @@ p {
 h1 {
   font-size: var(--fs-lead);
   font-weight: 700;
-}
-
-.tagline {
-  color: var(--text-muted);
-  font-size: var(--fs-label);
-  max-width: 32ch;
 }
 
 h2 {
@@ -150,33 +126,6 @@ h3 {
   margin-block: 0.75rem 0.25rem;
 }
 
-.server {
-  font-size: var(--fs-label);
-  color: var(--text-muted);
-  margin-block-start: -0.75rem;
-}
-
-.server-down,
-.error {
-  color: var(--zone-hot);
-}
-
-/* Form */
-
-.report {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: var(--fs-label);
-  color: var(--text-muted);
-}
-
 select,
 textarea,
 input,
@@ -189,7 +138,8 @@ select,
 textarea,
 input {
   background: var(--surface-0);
-  border: 1px solid var(--line);
+  border: 1px solid var(--stroke);
+  min-height: var(--tap);
   border-radius: var(--radius-s);
   padding: 0.5rem 0.625rem;
 }
@@ -238,8 +188,8 @@ button.btn-primary {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #FFB224;
-  border-color: #FFB224;
+  background: #ffb224;
+  border-color: #ffb224;
 }
 
 .btn-ghost,
@@ -254,7 +204,7 @@ button.btn-ghost {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid #ffd797;
   outline-offset: 2px;
 }
 
@@ -417,8 +367,8 @@ button.btn-ghost {
 }
 
 .iap-button:hover:not(:disabled) {
-  background: #FFB224;
-  border-color: #FFB224;
+  background: #ffb224;
+  border-color: #ffb224;
 }
 
 .iap-error {
@@ -509,7 +459,7 @@ button.btn-ghost {
 }
 
 .trace-verdict--pass {
-  color: #7BC67E;
+  color: #7bc67e;
 }
 
 .trace-verdict--return {
@@ -625,4 +575,47 @@ button.btn-ghost {
 /* Directional icons point the reading way; a dir="ltr" island (media transport) keeps them as drawn. */
 .icon-flip:dir(rtl) {
   transform: scaleX(-1);
+}
+
+:root {
+  scroll-padding-block: 16px;
+}
+button,
+select,
+a,
+summary {
+  touch-action: manipulation;
+}
+input,
+button,
+select,
+textarea {
+  max-width: 100%;
+  min-width: 0;
+}
+input[type="checkbox"] {
+  min-height: auto;
+  accent-color: var(--accent);
+}
+button:disabled {
+  cursor: not-allowed;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+:where(h1, h2, h3) {
+  font-family: var(--title);
+}
+:where(.journey, .page-shell, .console) :focus-visible {
+  outline: 3px solid #ffd797;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
 }

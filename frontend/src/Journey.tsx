@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Lang } from "./i18n";
-import { LogoMark } from "./Logo";
+import { Masthead, Availability, BridgeDrawing, Mark } from "./Surface";
 import { getReferenceIncident, getReferenceIncidents, type ReferenceIncident } from "./api";
-import { languages, words, type Translate, type Word } from "./words";
+import { areaName, languages, words, type Translate, type Word } from "./words";
 import {
   amend,
   changed,
@@ -20,20 +20,34 @@ import {
   type Trace,
 } from "./report";
 import type { Checked } from "./Review";
-import { Decision, TraceTable } from "./Decision";
-import { Media, Directory, Sample } from "./Inputs";
+import { LoadBoundary } from "./LoadBoundary";
+const Media = lazy(() => import("./Inputs").then((m) => ({ default: m.Media })));
+const Directory = lazy(() => import("./Inputs").then((m) => ({ default: m.Directory })));
+const Sample = lazy(() => import("./Inputs").then((m) => ({ default: m.Sample })));
+const Decision = lazy(() => import("./Decision").then((m) => ({ default: m.Decision })));
+const TraceTable = lazy(() => import("./Decision").then((m) => ({ default: m.TraceTable })));
 import "./journey.css";
 
 type Props = { lang: Lang; setLang: (l: Lang) => void; page: string };
 type Step = "event" | "place" | "brief" | "review";
-type Sheet = "witness" | "snap" | "reading" | "ask" | "sample" | "voice" | "photo" | "directory";
+type Sheet =
+  | "witness"
+  | "snap"
+  | "reading"
+  | "ask"
+  | "sample"
+  | "voice"
+  | "photo"
+  | "directory"
+  | "system"
+  | "revisions";
 type Snapshot = { draft: Draft; fields: Word[] };
 
 export function Language({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
   return (
     <select
       className="ax-lang"
-      aria-label="Language / اللغة"
+      aria-label={words(lang)("language")}
       value={lang}
       onChange={(e) => setLang(e.target.value as Lang)}
     >
@@ -52,10 +66,12 @@ function Numbers({ t, small = false }: { t: Translate; small?: boolean }) {
   return (
     <section className={"ax-numbers" + (small ? " compact" : "")} aria-label={t("egypt")}>
       <div>
-        <strong>{t("danger")}</strong>
-        <div className="ax-meta">
-          {t("egypt")} · {t("abroad")}
-        </div>
+        <strong>
+          <Mark icon="call" />
+          {t("callNumbers")}
+        </strong>
+        <div>{t("danger")}</div>
+        <div className="ax-meta">{t("abroad")}</div>
       </div>
       <div className="ax-list">
         {egypt.services.map(([name, num, url]) => (
@@ -98,39 +114,6 @@ function Numbers({ t, small = false }: { t: Translate; small?: boolean }) {
   );
 }
 
-function Glyph({ kind }: { kind: "practice" | "review" | "event" }) {
-  return (
-    <svg
-      width="46"
-      height="46"
-      viewBox="0 0 48 48"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {kind === "practice" ? (
-        <>
-          <path d="M24 4 43 14 24 24 5 14Z M5 23 24 33 43 23 M5 32 24 42 43 32" />
-          <path d="m19 14 4 3 7-6" stroke="#f8b649" />
-        </>
-      ) : kind === "review" ? (
-        <>
-          <circle cx="20" cy="20" r="14" />
-          <path d="m30 30 12 12" />
-          <path stroke="#f8b649" d="M12 24v-5m8 5V12m8 12v-8" />
-        </>
-      ) : (
-        <>
-          <path d="M8 8h32v25H21L10 41v-8H8Z" />
-          <path d="M16 17h16M16 24h10" stroke="#f8b649" />
-        </>
-      )}
-    </svg>
-  );
-}
 function Choices<K extends Word | "?">({
   t,
   items,
@@ -143,9 +126,10 @@ function Choices<K extends Word | "?">({
   change: (k: K) => void;
 }) {
   return (
-    <div className="ax-row">
+    <div className={"ax-row choices" + (items[0] === "smoke" ? " event-pick" : "")}>
       {items.map((k) => (
         <button key={k} data-choice={k} aria-pressed={k === value} onClick={() => change(k)}>
+          {items[0] === "smoke" && <Mark icon={k as Draft["observation"]} />}
           {t(k)}
         </button>
       ))}
@@ -164,9 +148,11 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = ref.current!;
+    const trigger = document.activeElement;
     el.showModal();
     return () => {
       el.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
       window.speechSynthesis?.cancel();
     };
   }, []);
@@ -174,7 +160,7 @@ export function Dialog({
     <dialog ref={ref} className="ax-dialog" onCancel={close} aria-label={title}>
       <div className="ax-line">
         <h2>{title}</h2>
-        <button aria-label="Close / إغلاق" onClick={close}>
+        <button aria-label={words(document.documentElement.lang as Lang)("closeSheet")} onClick={close}>
           ×
         </button>
       </div>
@@ -187,6 +173,7 @@ function Library({ lang, start }: { lang: Lang; start: () => void }) {
   const t = words(lang);
   const [items, setItems] = useState<ReferenceIncident[]>([]);
   const [failed, setFailed] = useState(false);
+  const [reload, refresh] = useState(0);
   const [active, setActive] = useState("");
   const [timeline, setTimeline] = useState<
     { time: string; fact: { en: string; ar: string }; source_url?: string; confidence?: string }[]
@@ -195,30 +182,36 @@ function Library({ lang, start }: { lang: Lang; start: () => void }) {
   const [busy, setBusy] = useState(false);
   const code = lang === "ar" ? "ar" : "en";
   useEffect(() => {
-    getReferenceIncidents()
-      .then(setItems)
-      .catch(() => setFailed(true));
-  }, []);
+    const ctrl = new AbortController();
+    getReferenceIncidents(ctrl.signal)
+      .then((rows) => {
+        if (!ctrl.signal.aborted) setItems(rows);
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) setFailed(true);
+      });
+    return () => ctrl.abort();
+  }, [reload]);
   useEffect(() => {
-    let live = true;
-
-    if (active)
-      getReferenceIncident(active)
-        .then((data) => {
-          if (live) setTimeline(data.timeline as typeof timeline);
-        })
-        .catch(() => setFailed(true));
-    return () => {
-      live = false;
-    };
-  }, [active]);
+    if (!active) return;
+    const ctrl = new AbortController();
+    getReferenceIncident(active, ctrl.signal)
+      .then((data) => {
+        if (!Array.isArray(data.timeline)) throw Error();
+        if (!ctrl.signal.aborted) setTimeline(data.timeline as typeof timeline);
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) setFailed(true);
+      });
+    return () => ctrl.abort();
+  }, [active, reload]);
   return (
     <div className="ax-library">
       <h1>{t("practice")}</h1>
       <p>{t("learn")}</p>
       <div className="ax-split">
         <section className="ax-panel">
-          <Glyph kind="practice" />
+          <BridgeDrawing />
           <h2>{t("training")}</h2>
           <p>{t("prompt")}</p>
           <button id="exercise" className="primary" onClick={start}>
@@ -227,6 +220,7 @@ function Library({ lang, start }: { lang: Lang; start: () => void }) {
         </section>
         <section className="ax-panel">
           <h2>{t("history")}</h2>
+          {!failed && !items.length && <small role="status">{t("loadingNow")}</small>}
           {items.map((item) => (
             <div key={item.id}>
               <button
@@ -235,18 +229,28 @@ function Library({ lang, start }: { lang: Lang; start: () => void }) {
                 className="ax-history"
                 onClick={() => {
                   setTimeline([]);
+                  setFailed(false);
                   setTrace(undefined);
                   setActive(active === item.id ? "" : item.id);
                 }}
               >
-                <span>{item.title[code]}</span>
+                <span dir="auto">{areaName(item.id, t)}</span>
                 <bdi>{item.date}</bdi>
               </button>
               {active === item.id && (
                 <div className="ax-stack">
+                  <small>
+                    {t("original")} · {languages[code]}
+                  </small>
+                  {!timeline.length && !failed && <p role="status">{t("loadingNow")}</p>}
                   {timeline.map((row, i) => (
                     <p key={i}>
-                      <bdi>{row.time}</bdi> · {row.fact[code] ?? row.fact.en} <small>{row.confidence}</small>{" "}
+                      <bdi>{row.time}</bdi> · <bdi lang={code}>{row.fact[code] ?? row.fact.en}</bdi>{" "}
+                      <small>
+                        {["press", "official", "conflicting"].includes(row.confidence ?? "")
+                          ? t(row.confidence as Word)
+                          : row.confidence}
+                      </small>{" "}
                       {row.source_url && /^https?:/.test(row.source_url) && (
                         <a target="_blank" rel="noreferrer" href={row.source_url}>
                           {t("source")} ↗
@@ -269,12 +273,30 @@ function Library({ lang, start }: { lang: Lang; start: () => void }) {
                   >
                     {busy ? "…" : t("run")}
                   </button>
-                  {trace && <TraceTable trace={trace} t={t} />}
+                  {trace && (
+                    <LoadBoundary lang={lang}>
+                      <Suspense fallback={<p role="status">{t("loadingNow")}</p>}>
+                        <TraceTable lang={lang} trace={trace} t={t} />
+                      </Suspense>
+                    </LoadBoundary>
+                  )}
                 </div>
               )}
             </div>
           ))}
-          {failed && <p role="alert">{t("unavailable")}</p>}
+          {failed && (
+            <p role="alert">
+              {t("unavailable")}{" "}
+              <button
+                onClick={() => {
+                  setFailed(false);
+                  refresh((x) => x + 1);
+                }}
+              >
+                {t("refresh")}
+              </button>
+            </p>
+          )}
         </section>
       </div>
     </div>
@@ -508,6 +530,7 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
   const [step, move] = useState<Step>("event");
   const [sheet, show] = useState<Sheet>();
   const [sample, setSample] = useState<import("./api").Detection[]>();
+  const [redacted, redact] = useState(false);
   const [copy, setCopy] = useState("");
   const [trace, setTrace] = useState<Trace>();
   const [checked, check] = useState<Checked>();
@@ -517,14 +540,21 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
   const latest = useRef(0);
   const home = page === "home";
   const operator = page === "analysis" || (step === "review" && !home);
+  const typing = useRef("");
   const change: Edit = (patch) => {
     latest.current++;
-    keep((old) => [...old.slice(-18), d]);
+    const field = Object.keys(patch)[0];
+    const grouped =
+      ["text", "landmark", "direction", "injuries"].includes(field) &&
+      document.activeElement?.matches("textarea,input");
+    if (!grouped || typing.current !== field) keep((old) => [...old.slice(-18), d]);
+    typing.current = grouped ? field : "";
     setTrace(undefined);
     setDraft(amend(d, patch));
   };
   const undo = () => {
     if (!prior.length) return;
+    typing.current = "";
     latest.current++;
     setDraft(
       amend(d, { ...empty(), second: undefined, coordinates: undefined, image: undefined, ...prior.at(-1)! }),
@@ -537,15 +567,22 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
     show(undefined);
     if (!exercise && page !== "console") window.location.assign("#/console");
     window.scrollTo(0, 0);
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLButtonElement>(".ax-steps button[aria-current=step]")
+        ?.focus({ preventScroll: true }),
+    );
   };
   const [lastPage, remember] = useState(page);
   if (page !== lastPage) {
     remember(page);
     show(undefined);
+    setCopy("");
+    redact(false);
     if (page === "home") move("event");
   }
   const [rate, speed] = useState(1);
-  const [redacted, redact] = useState(false);
+
   const reading = sheet === "reading" && redacted;
   const current = facts(
     reading
@@ -607,7 +644,14 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
       maxLength={1000}
       id="observation"
       rows={home ? 3 : 2}
-      placeholder={t("hint")}
+      onInput={(e) => {
+        if (home) {
+          const el = e.currentTarget;
+          el.style.height = "auto";
+          el.style.height = Math.min(el.scrollHeight + 2, window.innerHeight * 0.35) + "px";
+        }
+      }}
+      placeholder={home ? t("describe") : t("hint")}
       aria-label={t("event")}
       value={d.text}
       onChange={(e) =>
@@ -618,74 +662,89 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
       }
     />
   );
-  const switcher = <Language lang={lang} setLang={setLang} />;
+  const archive = prior.map((version, i) => ({ version, after: prior[i + 1] ?? d })).reverse();
+  const restore = (version: Draft) => {
+    typing.current = "";
+    change({ ...empty(), second: undefined, coordinates: undefined, image: undefined, ...version });
+    close();
+  };
   if (page === "paused") return null;
-  const header = (
-    <header className={"ax-top" + (exercise ? " rehearsal" : "")}>
-      <a className="ax-brand" href={exercise ? "#/exercise" : "#/"} dir="ltr">
-        <LogoMark size={34} />
-        AEGIS <b>X</b>
-      </a>
-      {exercise ? (
-        <>
-          <span className="ax-badge">{t("safe")}</span>
-          <button onClick={leave}>{t("exit")}</button>
-        </>
-      ) : (
-        <nav>
-          {(["home", "practice", "review"] as const).map((key, i) => (
-            <a
-              key={key}
-              id={"nav-" + key}
-              aria-current={page === ["home", "demo", "analysis"][i] ? "page" : undefined}
-              href={["#/", "#/demo", "#/analysis"][i]}
-            >
-              {t(key)}
-            </a>
-          ))}
-        </nav>
-      )}
-      {switcher}
-    </header>
-  );
+  const header = <Masthead lang={lang} setLang={setLang} page={page} leave={exercise ? leave : undefined} />;
   const witness = sheet === "witness";
+  const wait = (
+    <p role="status" className="pending-line">
+      {t("loadingNow")}
+    </p>
+  );
   return (
-    <div className="journey">
+    <div
+      className="journey"
+      data-route={page}
+      onBlur={() => {
+        typing.current = "";
+      }}
+    >
       {!witness && (
         <div>
           {header}
           {home ? (
-            <main>
-              <Numbers t={t} />
-              <div className="ax-home">
-                <section className="ax-intro">
-                  <div className="ax-kicker">
-                    <Glyph kind="event" /> {t("report")}
-                  </div>
-                  <h1>{t("headline")}</h1>
-                  <p>{t("sub")}</p>
+            <main className="entry">
+              <section className="compose">
+                <h1>{t("headline")}</h1>
+                <p>{t("sub")}</p>
+                <div className="write">
                   {input}
-                  <div className="ax-row">
-                    <button id="begin" className="primary" onClick={() => go("event")}>
-                      {t("report")} <span>↗</span>
+                  <div className="compose-actions">
+                    <button title={t("voice")} aria-label={t("voice")} onClick={() => show("voice")}>
+                      <Mark icon="voice" />
                     </button>
-                    <button onClick={() => go("event")}>{t("silent")}</button>
+                    <button title={t("photo")} aria-label={t("photo")} onClick={() => show("photo")}>
+                      <Mark icon="photo" />
+                    </button>
+                    <button id="begin" className="primary" onClick={() => go("event")}>
+                      {t("moveOn")}
+                      <Mark icon="next" />
+                    </button>
                   </div>
-                  <small>{status}</small>
-                </section>
-                <aside className="ax-options">
-                  {(["practice", "review"] as const).map((key, i) => (
-                    <a key={key} href={i ? "#/analysis" : "#/demo"}>
-                      <Glyph kind={key} />
-                      <div>
-                        <h2>{t(key)}</h2>
-                        <p>{t(i ? "expert" : "learn")}</p>
-                      </div>
-                      <span>↗</span>
-                    </a>
-                  ))}
-                </aside>
-              </div>
+                </div>
+                <div className="compose-links">
+                  <small>
+                    <Mark icon="lock" />
+                    {status}
+                  </small>
+                  <button className="text-action" onClick={() => go("event")}>
+                    <Mark icon="choices" />
+                    {t("silent")}
+                  </button>
+                </div>
+              </section>
+              <Numbers t={t} />
+            </main>
+          ) : page === "analysis" && !d.received ? (
+            <main className="ops-entry">
+              <section>
+                <h1>{t("intelligence")}</h1>
+                <p>{t("expert")}</p>
+                <a className="primary" href="#/console/model">
+                  {t("model")} <Mark icon="next" />
+                </a>
+                <small>{t("separate")}</small>
+                <button onClick={() => go("event")}>
+                  <Mark icon="event" />
+                  {t("report")}
+                </button>
+                <button onClick={() => show("directory")}>
+                  <Mark icon="location" />
+                  {t("directory")}
+                </button>
+                <a href="#/demo">
+                  <Mark icon="practice" /> {t("practice")}
+                </a>
+              </section>
+              <aside>
+                <h2>{t("system")}</h2>
+                <Availability t={t} />
+              </aside>
             </main>
           ) : page === "demo" ? (
             <main>
@@ -698,7 +757,7 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
             </main>
           ) : (
             <main>
-              <div className="ax-steps">
+              <nav className="ax-steps" aria-label={t("stepLabel")}>
                 {(["event", "place", "brief", "review"] as const).map((key, i) => (
                   <button
                     key={key}
@@ -706,32 +765,36 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
                     aria-current={(operator ? key === "review" : key === step) ? "step" : undefined}
                     onClick={() => go(key)}
                   >
-                    <bdi>0{i + 1}</bdi>
-                    {t(key)}
+                    <Mark icon={key === "place" ? "location" : key} />
+                    <span>{t(i === 1 ? "location" : key)}</span>
                   </button>
                 ))}
-              </div>
+              </nav>
               {operator ? (
-                <Decision
-                  d={d}
-                  status={status}
-                  onReview={() => requested("check")}
-                  checked={checked}
-                  save={check}
-                  prior={prior.at(-1)}
-                  exercise={exercise}
-                  t={t}
-                  lang={lang}
-                  trace={trace}
-                  setTrace={(x) => {
-                    if (latest.current === d.revision) setTrace(x);
-                  }}
-                  edit={() => go("place")}
-                  ask={() => show("ask")}
-                  directory={() => show("directory")}
-                />
+                <LoadBoundary lang={lang}>
+                  <Suspense fallback={wait}>
+                    <Decision
+                      d={d}
+                      status={status}
+                      onReview={() => requested("check")}
+                      checked={checked}
+                      save={check}
+                      prior={prior.at(-1)}
+                      exercise={exercise}
+                      t={t}
+                      lang={lang}
+                      trace={trace}
+                      setTrace={(x) => {
+                        if (latest.current === d.revision) setTrace(x);
+                      }}
+                      edit={() => go("place")}
+                      ask={() => show("ask")}
+                      directory={() => show("directory")}
+                    />
+                  </Suspense>
+                </LoadBoundary>
               ) : (
-                <div className="ax-split">
+                <div className="ax-split" data-intake={step}>
                   <section className="ax-panel ax-stack">
                     <div className="ax-line ax-title">
                       <h1>{t(step === "event" ? "headline" : step)}</h1>
@@ -753,19 +816,25 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
                           value={d.source}
                           change={(source) => change({ source })}
                         />
-                        <div className="ax-row">
+                        <div className="ax-row attachments">
                           {exercise ? (
                             <button id="sample" onClick={() => show("sample")}>
                               {t("sample")} {sample ? "✓" : "+"}
                             </button>
                           ) : (
                             <>
-                              <button onClick={() => show("voice")}>{t("voice")} +</button>
-                              <button onClick={() => show("photo")}>{t("photo")} +</button>
+                              <button onClick={() => show("voice")}>
+                                <Mark icon="voice" />
+                                {t("voice")} +
+                              </button>
+                              <button onClick={() => show("photo")}>
+                                <Mark icon="photo" />
+                                {t("photo")} +
+                              </button>
                             </>
                           )}
                           <button className="primary" onClick={() => go("place")}>
-                            {t("next")} ↗
+                            {t("next")} <Mark icon="next" />
                           </button>
                         </div>
                         <details>
@@ -818,23 +887,6 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
                           value={d.entrance}
                           change={(entrance) => change({ entrance, coordinates: undefined })}
                         />
-                        {exercise && (
-                          <div className="bridge-pick" dir="ltr">
-                            <button
-                              aria-pressed={d.entrance === "W"}
-                              onClick={() => change({ entrance: "W" })}
-                            >
-                              W
-                            </button>
-                            <span>{t(d.crossing)}</span>
-                            <button
-                              aria-pressed={d.entrance === "E"}
-                              onClick={() => change({ entrance: "E" })}
-                            >
-                              E
-                            </button>
-                          </div>
-                        )}
                         <strong>{t("crossing")}</strong>
                         <Choices
                           t={t}
@@ -876,7 +928,7 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
                           <button onClick={() => go("event")}>{t("back")}</button>
                           {!exercise && <button onClick={() => show("directory")}>{t("directory")}</button>}
                           <button className="primary" onClick={() => go("brief")}>
-                            {t("inspect")} ↗
+                            {t("inspect")} <Mark icon="next" />
                           </button>
                         </div>
                       </>
@@ -958,16 +1010,22 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
                           <button onClick={() => go("place")}>{t("edit")}</button>
                           <button onClick={() => show("ask")}>{t("ask")}</button>
                           <button className="primary" onClick={() => go("review")}>
-                            {t("review")} ↗
+                            {t("review")} <Mark icon="next" />
                           </button>
                         </div>
                       </>
                     )}
                   </section>
-                  <aside className="ax-stack">
+                  <aside className="ax-stack brief-pane">
                     {overview}
-                    {step !== "brief" && <button onClick={() => go("brief")}>{t("inspect")}</button>}
-                    {!exercise && <Numbers t={t} small />}
+                    {prior.length > 0 && (
+                      <button className="text-action" id="revisions" onClick={() => show("revisions")}>
+                        <Mark icon="time" />
+                        {t("revisions")}
+                      </button>
+                    )}
+                    {step === "event" && <button onClick={() => go("brief")}>{t("inspect")}</button>}
+
                     <button
                       className="ax-clear"
                       onClick={() => {
@@ -988,6 +1046,7 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
                   </aside>
                 </div>
               )}
+              {!exercise && <Numbers t={t} small />}
             </main>
           )}
           <footer>
@@ -996,7 +1055,20 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
               <>
                 <a href="#/evaluation">{t("method")}</a>
                 <a href="#/about">{t("about")}</a>
-                <a href="/licences/index.html">Licences</a>
+                <a target="_blank" rel="noreferrer" href="/licences/index.html">
+                  {t("licences")}
+                </a>
+                {page === "console" && (
+                  <a className="mobile-practice" href="#/demo">
+                    {t("practice")}
+                  </a>
+                )}
+                {page !== "analysis" && (
+                  <button className="text-action" id="system" onClick={() => show("system")}>
+                    <Mark icon="status" />
+                    {t("system")}
+                  </button>
+                )}
               </>
             )}
           </footer>
@@ -1004,6 +1076,39 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
       )}
       {sheet && (
         <Dialog title={t(sheet === "witness" ? "private" : sheet)} close={close}>
+          {sheet === "system" && !exercise && <Availability t={t} />}
+          {sheet === "revisions" && (
+            <div className="log">
+              {archive.map(({ version, after }) => {
+                const old = facts(version, t),
+                  next = facts(after, t);
+                return (
+                  <details key={version.revision} open={after === d}>
+                    <summary>
+                      <bdi>
+                        R{version.revision} → R{after.revision}
+                      </bdi>{" "}
+                      <time dir="ltr">{after.received.slice(11, 19)} UTC</time>
+                    </summary>
+                    {([...new Set([...Object.keys(old), ...Object.keys(next)])] as Word[])
+                      .filter((k) => changed(version, after, k))
+                      .map((k) => (
+                        <div key={k} className="ax-change">
+                          <small>{t(k)}</small>
+                          <del>
+                            <bdi>{old[k] ?? t("?")}</bdi>
+                          </del>
+                          <bdi>{next[k] ?? t("?")}</bdi>
+                        </div>
+                      ))}
+                    <button onClick={() => restore(version)}>
+                      {t("restore")} · R{version.revision}
+                    </button>
+                  </details>
+                );
+              })}
+            </div>
+          )}
           {sheet === "witness" && (
             <Witness
               lang={lang}
@@ -1048,6 +1153,7 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
                   type="checkbox"
                   checked={redacted}
                   onChange={(e) => {
+                    window.speechSynthesis?.cancel();
                     redact(e.target.checked);
                     setCopy("");
                   }}
@@ -1057,8 +1163,7 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
               <div className="ax-row">
                 <button
                   onClick={() =>
-                    navigator.clipboard
-                      ?.writeText(text)
+                    (navigator.clipboard?.writeText(text) ?? Promise.reject())
                       .then(() => setCopy("✓"))
                       .catch(() => setCopy(t("unavailable")))
                   }
@@ -1110,28 +1215,32 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
               practice={exercise}
             />
           )}
-          {sheet === "sample" && exercise && <Sample t={t} detections={sample} done={setSample} />}
-          {sheet === "directory" && !exercise && (
-            <Directory
-              request={() => requested("directory")}
-              lang={lang}
-              t={t}
-              d={d}
-              change={change}
-              operator={operator}
-            />
-          )}
-          {(sheet === "photo" || sheet === "voice") && !exercise && (
-            <Media
-              request={() => requested(sheet)}
-              kind={sheet}
-              lang={lang}
-              t={t}
-              d={d}
-              change={change}
-              close={close}
-            />
-          )}
+          <LoadBoundary lang={lang}>
+            <Suspense fallback={wait}>
+              {sheet === "sample" && exercise && <Sample t={t} detections={sample} done={setSample} />}
+              {sheet === "directory" && !exercise && (
+                <Directory
+                  request={() => requested("directory")}
+                  lang={lang}
+                  t={t}
+                  d={d}
+                  change={change}
+                  operator={operator}
+                />
+              )}
+              {(sheet === "photo" || sheet === "voice") && !exercise && (
+                <Media
+                  request={() => requested(sheet)}
+                  kind={sheet}
+                  lang={lang}
+                  t={t}
+                  d={d}
+                  change={change}
+                  close={close}
+                />
+              )}
+            </Suspense>
+          </LoadBoundary>
         </Dialog>
       )}
     </div>

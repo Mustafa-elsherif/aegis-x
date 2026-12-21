@@ -26,7 +26,7 @@ function recognitionCtor(): (new () => Recognition) | null {
 
 const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 
-/** The fixed Ask pill and the Ask AEGIS overlay. Answers come from the incident chat endpoint. */
+/** Incident-specific assistant. Answers come from the incident chat endpoint. */
 export function AskAegis({ lang, runId }: { lang: Lang; runId: string }) {
   const [register, setRegister] = useState<Register>("msa");
   const base = SITE[lang].ask;
@@ -34,19 +34,19 @@ export function AskAegis({ lang, runId }: { lang: Lang; runId: string }) {
   const chatLang = lang === "ar" && register === "dialect" ? "ar-EG" : lang;
 
   const [open, setOpen] = useState(false);
-  const [pillText, setPillText] = useState("");
+
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [busy, setBusy] = useState<"" | "starting" | "analysing" | "thinking">("");
   const [failed, setFailed] = useState(false);
-  const [listening, setListening] = useState<"" | "pill" | "overlay">("");
+  const [listening, setListening] = useState<"" | "overlay">("");
   const [micMissing, setMicMissing] = useState(false);
   // Why the mic did not work, shown in place of the input's placeholder (no layout shift).
   const [micNote, setMicNote] = useState<"" | "micUnavailable" | "micDenied" | "micFailed">("");
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
-  const pillInputRef = useRef<HTMLInputElement>(null);
+  const openerButton = useRef<HTMLButtonElement>(null);
   const recRef = useRef<Recognition | null>(null);
   const logRef = useRef<HTMLOListElement>(null);
 
@@ -82,11 +82,11 @@ export function AskAegis({ lang, runId }: { lang: Lang; runId: string }) {
   }, [cancel]);
 
   useEffect(() => {
-    // The pill that opened the chat remounts on close: return focus once it is back.
+    // The button that opened the chat remounts on close: return focus once it is back.
     const opener = openerRef.current;
     if (open || !opener) return;
     openerRef.current = null;
-    (opener.isConnected ? opener : pillInputRef.current)?.focus();
+    (opener.isConnected ? opener : openerButton.current)?.focus();
   }, [open]);
 
   useEffect(() => {
@@ -180,7 +180,7 @@ export function AskAegis({ lang, runId }: { lang: Lang; runId: string }) {
     if (question) void ask(question);
   };
 
-  const listen = (target: "pill" | "overlay") => {
+  const listen = (target: "overlay") => {
     const Ctor = recognitionCtor();
     if (!Ctor) {
       setMicMissing(true);
@@ -207,8 +207,7 @@ export function AskAegis({ lang, runId }: { lang: Lang; runId: string }) {
     rec.onresult = (ev) => {
       if (recRef.current !== rec) return;
       const said = ev.results[0]?.[0]?.transcript ?? "";
-      if (target === "pill") setPillText(said);
-      else setInput(said);
+      setInput(said);
     };
     rec.onend = () => {
       if (recRef.current === rec) {
@@ -233,13 +232,6 @@ export function AskAegis({ lang, runId }: { lang: Lang; runId: string }) {
     }
   };
 
-  const submitPill = (e: FormEvent) => {
-    e.preventDefault();
-    const q = pillText;
-    setPillText("");
-    openWith(q.trim() || undefined);
-  };
-
   const submitOverlay = (e: FormEvent) => {
     e.preventDefault();
     void ask(input);
@@ -260,39 +252,16 @@ export function AskAegis({ lang, runId }: { lang: Lang; runId: string }) {
         {micNote ? copy[micNote] : ""}
       </span>
       {!open && (
-        <form className="ask-pill" onSubmit={submitPill} aria-label={copy.pillLabel}>
-          <span className="ask-field">
-            <input
-              ref={pillInputRef}
-              value={pillText}
-              onChange={(e) => {
-                recRef.current?.stop();
-                recRef.current = null;
-                setListening("");
-                setPillText(e.target.value);
-                setMicNote("");
-              }}
-              placeholder={micNote ? copy[micNote] : copy.pillPlaceholder}
-              aria-label={copy.pillLabel}
-              dir="auto"
-            />
-            <span aria-hidden="true">{micNote ? copy[micNote] : copy.pillPlaceholder}</span>
-          </span>
-          <button
-            type="button"
-            className={`ask-icon ${listening === "pill" ? "is-live" : ""}`}
-            onClick={() => listen("pill")}
-            aria-label={micMissing ? copy.micUnavailable : listening ? copy.listening : copy.mic}
-            title={micMissing ? copy.micUnavailable : copy.mic}
-            aria-pressed={listening === "pill"}
-          >
-            <IconMic />
-          </button>
-          <button type="submit" className="ask-open" aria-label={copy.open}>
-            <IconAssistant />
-            <span>{copy.heading}</span>
-          </button>
-        </form>
+        <button
+          type="button"
+          ref={openerButton}
+          className="ask-open"
+          onClick={() => openWith()}
+          aria-label={copy.open}
+        >
+          <IconAssistant />
+          {copy.heading}
+        </button>
       )}
 
       {open && (
