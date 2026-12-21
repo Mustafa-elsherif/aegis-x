@@ -28,7 +28,7 @@ export class MapGuard extends Component<Props & { lang: Lang }, { failed: boolea
     const t = words(this.props.lang);
     if (!this.state.online || this.state.failed)
       return (
-        <div className="map-fallback">
+        <div className="map-fallback" tabIndex={0} role="region" aria-label={this.props.label}>
           <strong>
             {this.props.label} · {t("diagram")}
           </strong>

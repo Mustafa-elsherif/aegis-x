@@ -952,7 +952,7 @@ footer .symbol {
   .journey main.entry {
     padding-block: 16px 28px;
     gap: 32px;
-    background-size: 140% 100%;
+    background: url("/contour.svg") center/100% 100% no-repeat;
   }
   .entry .ax-numbers {
     order: -1;
@@ -1225,3 +1225,7 @@ footer .symbol {
     padding-block: 5px;
   }
 }
+
+/* Native popup rows use system fonts. Only visible Arabic copy needs the web font. */
+.ax-lang option {font-family:system-ui,sans-serif}
+.ax-ref {font-family:system-ui,sans-serif}

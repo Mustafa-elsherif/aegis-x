@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import type { ConsoleMode } from "./Console";
 import type { Lang } from "./i18n";
 import { LoadBoundary } from "./LoadBoundary";
@@ -69,14 +69,18 @@ export default function App() {
   }, [runId]);
   const [route, setRoute] = useState<Route>(readRoute);
 
+  // Apply text direction before painting any translated controls.
+  useLayoutEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  }, [lang]);
+
   useEffect(() => {
     try {
       localStorage.setItem(LANGUAGE_KEY, lang);
     } catch {
       /* Keep language in memory. */
     }
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
 
   useEffect(() => {

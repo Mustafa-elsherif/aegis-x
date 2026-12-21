@@ -92,7 +92,7 @@ export function Masthead({ lang, setLang, page, leave, children }: HeaderProps) 
           onChange={(e) => setLang(e.target.value as Lang)}
         >
           {Object.entries(languages).map(([id, name]) => (
-            <option key={id} lang={id} value={id}>
+            <option key={id} lang={id} dir="auto" value={id}>
               {name}
             </option>
           ))}

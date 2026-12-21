@@ -1756,3 +1756,29 @@ a.console-sub {
     justify-content: center;
   }
 }
+
+/* Grow the offline overview to fit the disclosure instead of nesting a scroll area. */
+@media (max-width: 70rem), (max-height: 32rem) {
+  .console-work:not(:has(.console-panel)):has(.map-intro) {
+    grid-template-rows: auto max-content auto auto;
+  }
+  .console-work:has(.console-city, .console-empty):has(.map-intro) {
+    overflow-y: auto;
+  }
+  .console-geo .map-fallback:has(.map-intro) {
+    background: var(--surface-0);
+    height: auto;
+    gap: 10px;
+    padding: 16px;
+    font-size: var(--fs-small);
+  }
+  .map-intro { gap: 6px; }
+  .map-intro svg { width: 32px; height: 32px; }
+  .map-choice { gap: 6px; }
+  .map-choice small { font-size: 0.8125rem; }
+}
+@media (max-width: 720px) {
+  .console-work:has(.console-city, .console-empty):has(.map-intro) {
+    grid-template-rows: max-content auto;
+  }
+}
