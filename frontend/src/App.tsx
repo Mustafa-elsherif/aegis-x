@@ -100,7 +100,8 @@ export default function App() {
       );
   }, [lang, route]);
 
-  useEffect(() => {
+  // WebKit can deliver the first hash change before passive effects run.
+  useLayoutEffect(() => {
     const onHash = () => {
       const next = readRoute();
       setRoute(next);

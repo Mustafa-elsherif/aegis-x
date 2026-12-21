@@ -335,3 +335,18 @@ test("methodology links, locale persistence and broken links return to a private
   await page.locator("#nav-home").click();
   await expect(page.locator("#begin")).toBeVisible();
 });
+
+test("a navigation at first render reaches analysis after reload", async ({ page }) => {
+  await open(page, "ar", "#/");
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      if (!document.querySelector("#begin")) return;
+      observer.disconnect();
+      location.hash = "#/analysis";
+    });
+    observer.observe(document, { subtree: true, childList: true });
+  });
+  await page.reload();
+  await expect(page).toHaveURL(/#\/analysis$/);
+  await expect(page.locator(".capacity").first()).toBeVisible();
+});
