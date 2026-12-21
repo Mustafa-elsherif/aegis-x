@@ -70,3 +70,6 @@ runs/
 
 # Local-only demo and proposal deliverables (never pushed)
 demo/
+
+# Temporary locked dependency inventory used by the advisory scan
+/runtime-audit.txt

@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-21
+
+### Added
+
+- A shared five-language interface for private call preparation, isolated exercises, analysis and methodology.
+- In-tab revision restoration, a street map opt-in, source-linked distance changes and a read-only decision timeline.
+- Capability discovery and bounded review history under the existing v1 API. Existing session cookies and review revision rules still apply.
+
+### Changed
+
+- Split the map, media tools and reading pages into on-demand bundles. Compress public bundles and keep private responses out of caches.
+- Keep city lookups separate from incident coordinates. Accept Arabic numerals and reject incomplete coordinate pairs. Make failure recovery explicit.
+- Replace the retired entry screen and its font dependency. Update the walkthrough, architecture, multilingual offline help and test instructions.
+
+### Security
+
+- Update LangGraph SDK and LangSmith to remove orjson from the locked runtime. Exclude private demo files from container builds.
+- Report actual configured AI transport when network access is disabled. Street tiles require an explicit action.
+
+Research software. All model outputs and saved reviews require a person to check them. No agency dispatch is available.
+
 ## [2.0.0] - 2026-12-20
 
 Research preview. Existing API clients must keep the issuing session cookie for incident and photo resources.

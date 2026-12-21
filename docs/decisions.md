@@ -28,3 +28,12 @@ One line per decision, newest last.
 - Map: MapLibre GL 6 with the OpenFreeMap "fiord" style. Arabic map labels use the RTL text plugin 0.3.0 (BSD-2-Clause), bundled locally; it compiles WebAssembly, so the CSP allows `'wasm-unsafe-eval'` (not `'unsafe-eval'`).
 - Font: Readex Pro (OFL-1.1), self-hosted. Night palette in slate blue; hazard colours are kept only for hazard zones.
 - Medical allocation fills hospitals in order of travel time from one collection point outside the red zone; with one source this is the minimum-cost assignment, so OR-Tools is not needed.
+
+## Reconstruction · 21 December 2026
+
+- Retain a single tested dark theme. The call brief has its own readable paper treatment and print rules.
+- Separate unsent observations, practice and submitted analysis. Keep undo and restore in memory to avoid silently recovering personal information on shared devices.
+- Keep incident and city coordinates independent. Request street tiles only after disclosure. Do not substitute a default location for missing evidence.
+- Use the existing review ledger for revision history. A stale write reloads the current history before a second attempt. No database migration or agency transport is involved.
+- Replace the earlier Readex web typography. Keep Readex for PDF rendering and retain its licence. The medical solver now uses the OR-Tools flow implementation in [medical.py](../backend/aegis/agents/medical.py).
+- Use upstream LangGraph SDK and LangSmith versions that removed orjson. Recheck the serializer maintenance plan before May 2027.
