@@ -4,14 +4,17 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AEGIS X · Offline help</title>
 <style>
-body{font:1rem/1.65 system-ui;margin:1rem auto;max-width:36rem;background:#111313;color:#f5f4ee;padding:1rem}
-bdi,a{color:#ffba51;font-weight:bold}bdi{font-size:1.5rem}a,summary{display:inline-block;padding:.6rem;cursor:pointer}
-textarea{display:block;box-sizing:border-box;width:100%;padding:1rem;font:inherit;background:#222525;color:inherit;border:1px solid #9ba29e;border-radius:.75rem}
-details{border-block-end:1px solid #575d5b}summary{display:list-item}
+body{font:1rem/1.65 system-ui;margin:1rem auto;max-width:36rem;background:#edf0ee;color:#1b2226;padding:1rem}
+.plates{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;padding:0;list-style:none}
+.plates li{border:2px solid #14100b;border-radius:5px;background:#f58220;color:#14100b;text-align:center;font-weight:600;line-height:1.35;padding-block-end:.35rem}
+.plates bdi{display:block;font-size:2rem;font-weight:800;border-block-end:2px solid #14100b;margin-block-end:.3rem}
+a{color:#14507a;font-weight:bold}a,summary{display:inline-block;padding:.6rem;cursor:pointer}
+textarea{display:block;box-sizing:border-box;width:100%;padding:1rem;font:inherit;background:#fff;color:inherit;border:1px solid #84908b;border-radius:4px}
+details{border-block-end:1px solid #c6cfca}summary{display:list-item}
 </style></head>
 <body>
 <h1 dir="ltr">AEGIS X</h1><strong>داخل مصر فقط · Egypt only</strong>
-<p>النجدة Police <bdi>122</bdi><br>الإسعاف Ambulance <bdi>123</bdi><br>الحماية المدنية Fire <bdi>180</bdi></p>
+<ul class="plates"><li><bdi>122</bdi>النجدة<br>Police</li><li><bdi>123</bdi>الإسعاف<br>Ambulance</li><li><bdi>180</bdi>الحماية المدنية<br>Fire</li></ul>
 <p>نسخة بدون اتصال. اتصل مباشرة من هاتفك. لم يُرسل شيء. خارج مصر استخدم أرقام الطوارئ المحلية.</p>
 <p lang="en" dir="ltr">Offline. Use your phone directly. Nothing sent. Outside Egypt use local emergency numbers.</p>
 <details lang="fr" dir="ltr"><summary>Français</summary><p>Hors connexion. Aucun envoi. Appelez directement. En Égypte uniquement, police 122, ambulance 123, pompiers 180. Ailleurs, utilisez les numéros locaux.</p><p>Notez le lieu et les faits. Le lien en bas recharge la page.</p></details>
