@@ -30,7 +30,14 @@ for (const lang of LANGS) {
       await expect(page.locator("#begin")).toBeVisible();
       await expect(page.locator("body")).not.toContainText(/Warraq|الوراق/);
       await expect(page.locator(".ax-numbers bdi")).toHaveText(["122", "123", "180"]);
+      await expect(page.locator(".city-plate")).toBeVisible();
       await page.screenshot({ path: `screenshots/landing-${lang}.png` });
+      await page.locator(".story-map").scrollIntoViewIfNeeded();
+      await expect(page.locator(".story-map .zone-tag").first()).toBeVisible();
+      await page.locator(".story-map").screenshot({ path: `screenshots/exercise-${lang}.png` });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: `screenshots/phone-${lang}.png` });
     });
 
     test(`console ${lang}`, async ({ page }) => {
@@ -69,6 +76,12 @@ for (const lang of LANGS) {
       await expect(page.locator(".console-reset")).toBeVisible({ timeout: 180000 });
       await page.waitForTimeout(2500);
       await page.screenshot({ path: `screenshots/agents-${lang}.png` });
+      await page.locator(".map-tabs button").nth(1).click();
+      await expect(page.locator(".map-route").first()).toBeAttached();
+      await expect(page.locator(".street-name").first()).toBeVisible();
+      await page.mouse.move(4, 4);
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `screenshots/paths-${lang}.png` });
       await agent.click();
       await expect(page.locator(".console-trace")).toBeVisible();
       await page.waitForTimeout(4000);
