@@ -14,7 +14,7 @@ import type { Conditions, GeoZone, HospitalAssignment, IncidentActionPlan, LatLo
 
 type Closure = IncidentActionPlan["closures"][number];
 type Route = IncidentActionPlan["response_routes"][number];
-import { warmBasemap } from "./mapTheme";
+import { paperBasemap } from "./mapTheme";
 
 // MapLibre looks for its worker next to its own module, which a bundle moves; point it
 // at the copy the build emits.
@@ -32,8 +32,8 @@ const STYLE = "https://tiles.openfreemap.org/styles/fiord";
 
 const OVERVIEW = {center:[30.8,27.3] as [number,number], zoom:5, pitch:0, bearing:0};
 
-const HAZARD = { red: "#E5484D", orange: "#F08A24", yellow: "#F2C94C" };
-const ADVISORY = "#A39C90";
+const HAZARD = { red: "#C4161C", orange: "#D9650B", yellow: "#C79400" };
+const ADVISORY = "#465258";
 // Hot zones stand tallest so the rings read as a stack from the side.
 const HEIGHT = { red: 90, orange: 55, yellow: 25 };
 const GROW_ORDER: GeoZone["level"][] = ["red", "orange", "yellow"];
@@ -183,7 +183,7 @@ export function ConsoleMap({ fail,pin, zones, hospitals, closures, routes, digit
     });
 
     m.on("load", () => {
-      warmBasemap(m);
+      paperBasemap(m);
       const firstSymbol = m.getStyle().layers.find((l) => l.type === "symbol")?.id;
       if (m.getSource("openmaptiles")) {
         m.addLayer(
@@ -194,7 +194,7 @@ export function ConsoleMap({ fail,pin, zones, hospitals, closures, routes, digit
             "source-layer": "building",
             minzoom: 13,
             paint: {
-              "fill-extrusion-color": "#2C2823",
+              "fill-extrusion-color": "#D5DCD8",
               "fill-extrusion-height": ["coalesce", ["get", "render_height"], 6],
               "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
               "fill-extrusion-opacity": 0.88,
@@ -211,13 +211,13 @@ export function ConsoleMap({ fail,pin, zones, hospitals, closures, routes, digit
         id: "plume-fill",
         type: "fill",
         source: "plume",
-        paint: { "fill-color": "#EDE9E2", "fill-opacity": 0.06 },
+        paint: { "fill-color": "#465258", "fill-opacity": 0.14 },
       });
       m.addLayer({
         id: "plume-line",
         type: "line",
         source: "plume",
-        paint: { "line-color": "#EDE9E2", "line-opacity": 0.45, "line-width": 1, "line-dasharray": [2, 3] },
+        paint: { "line-color": "#465258", "line-opacity": 0.8, "line-width": 1.5, "line-dasharray": [2, 3] },
       });
       m.addLayer({
         id: "zone-extrusion",
@@ -254,7 +254,7 @@ export function ConsoleMap({ fail,pin, zones, hospitals, closures, routes, digit
         type: "line",
         source: "routes",
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": "#0E0D0B", "line-width": ["case", ["get", "receiving"], 6, 4], "line-opacity": 0.7 },
+        paint: { "line-color": "#FFFFFF", "line-width": ["case", ["get", "receiving"], 7, 5], "line-opacity": 0.9 },
       });
       m.addLayer({
         id: "route",
@@ -262,9 +262,9 @@ export function ConsoleMap({ fail,pin, zones, hospitals, closures, routes, digit
         source: "routes",
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
-          "line-color": "#7FB8E6",
+          "line-color": "#14507A",
           "line-width": ["case", ["get", "receiving"], 3.5, 2],
-          "line-opacity": ["case", ["get", "receiving"], 0.95, 0.55],
+          "line-opacity": ["case", ["get", "receiving"], 1, 0.7],
         },
       });
       m.addLayer({
@@ -274,7 +274,7 @@ export function ConsoleMap({ fail,pin, zones, hospitals, closures, routes, digit
         filter: ["==", ["get", "kind"], "closure"],
         paint: {
           "circle-radius": 5,
-          "circle-color": "#0E0D0B",
+          "circle-color": "#FFFFFF",
           "circle-stroke-color": HAZARD.red,
           "circle-stroke-width": 2.5,
         },
@@ -286,8 +286,8 @@ export function ConsoleMap({ fail,pin, zones, hospitals, closures, routes, digit
         filter: ["==", ["get", "kind"], "hospital"],
         paint: {
           "circle-radius": 10,
-          "circle-color": "#EDE9E2",
-          "circle-stroke-color": "#0E0D0B",
+          "circle-color": "#14507A",
+          "circle-stroke-color": "#FFFFFF",
           "circle-stroke-width": 2,
         },
       });
@@ -303,7 +303,7 @@ export function ConsoleMap({ fail,pin, zones, hospitals, closures, routes, digit
           "text-allow-overlap": true,
           "text-ignore-placement": true,
         },
-        paint: { "text-color": "#0E0D0B" },
+        paint: { "text-color": "#FFFFFF" },
       });
       m.addLayer({
         id: "incident",
@@ -312,8 +312,8 @@ export function ConsoleMap({ fail,pin, zones, hospitals, closures, routes, digit
         filter: ["==", ["get", "kind"], "incident"],
         paint: {
           "circle-radius": 8,
-          "circle-color": "#F2A007",
-          "circle-stroke-color": "#0E0D0B",
+          "circle-color": "#F58220",
+          "circle-stroke-color": "#14100B",
           "circle-stroke-width": 2,
         },
       });

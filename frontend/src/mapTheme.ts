@@ -3,10 +3,10 @@ import type { Map as MlMap } from "maplibre-gl";
 type PaintKey = Parameters<MlMap["getPaintProperty"]>[1];
 
 /**
- * The OpenFreeMap "fiord" basemap is built in slate blues. AEGIS X uses a
- * warm-neutral palette, so every basemap colour is re-drawn as a warm grey with
- * the same relative lightness: roads stay brighter than land, labels stay
- * readable, and the amber/zone overlays added later remain the only colour.
+ * The OpenFreeMap "fiord" basemap is built in dark slate blues. AEGIS X prints a light
+ * road map, so land and roads are re-drawn as pale greys in the same order of lightness,
+ * water takes the blue of the bundled Cairo map, and labels become ink on white. The zones
+ * and routes added later stay the only strong colours.
  */
 
 const COLOR_PROPS: Record<string, PaintKey[]> = {
@@ -18,8 +18,11 @@ const COLOR_PROPS: Record<string, PaintKey[]> = {
   circle: ["circle-color", "circle-stroke-color"],
 };
 
-const HUE = 36; // amber-leaning warm grey
-const SAT = 0.1;
+const HUE = 150; // the cool grey-green of the bundled map
+const SAT = 0.09;
+const WATER = "#b5d5e6";
+const INK = "#2c373d";
+const HALO = "rgba(255, 255, 255, 0.88)";
 
 let ctx: CanvasRenderingContext2D | null = null;
 
@@ -48,18 +51,18 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
 }
 
-function warm(value: string): string | null {
+function pale(value: string): string | null {
   const rgba = parse(value);
   if (!rgba) return null;
   const [r, g, b, a] = rgba;
   const y = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-  const l = 0.05 + 0.85 * y ** 1.6;
+  const l = Math.min(1, 0.84 + 0.42 * y);
   const [wr, wg, wb] = hslToRgb(HUE, SAT, l);
   return `rgba(${wr}, ${wg}, ${wb}, ${a})`;
 }
 
 function remap(value: unknown): unknown {
-  if (typeof value === "string") return warm(value) ?? value;
+  if (typeof value === "string") return pale(value) ?? value;
   if (Array.isArray(value)) return value.map(remap);
   if (value && typeof value === "object") {
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, remap(v)]));
@@ -68,13 +71,16 @@ function remap(value: unknown): unknown {
 }
 
 /** Recolour every layer already in the style; call once on "load", before adding overlays. */
-export function warmBasemap(map: MlMap): void {
+export function paperBasemap(map: MlMap): void {
   for (const layer of map.getStyle().layers) {
+    const wet = "source-layer" in layer && /^water/.test(layer["source-layer"] ?? "");
     for (const prop of COLOR_PROPS[layer.type] ?? []) {
       const current = map.getPaintProperty(layer.id, prop);
       if (current === undefined || current === null) continue;
+      const next =
+        prop === "text-color" ? INK : prop === "text-halo-color" ? HALO : wet ? WATER : remap(current);
       try {
-        map.setPaintProperty(layer.id, prop, remap(current) as typeof current);
+        map.setPaintProperty(layer.id, prop, next as typeof current);
       } catch {
         // A property whose expression cannot take a literal colour keeps the style's value.
       }
