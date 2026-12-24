@@ -12,7 +12,7 @@ function available() {
     return false;
   }
 }
-export class MapGuard extends Component<Props & { lang: Lang }, { failed: boolean; online: boolean }> {
+export class MapGuard extends Component<Props & { lang: Lang; pickable: boolean }, { failed: boolean; online: boolean }> {
   state = { failed: false, online: false };
   static getDerivedStateFromError() {
     return { failed: true };
@@ -28,10 +28,7 @@ export class MapGuard extends Component<Props & { lang: Lang }, { failed: boolea
     const t = words(this.props.lang);
     if (!this.state.online || this.state.failed)
       return (
-        <div className="map-fallback" tabIndex={0} role="region" aria-label={this.props.label}>
-          <strong>
-            {this.props.label} · {t("diagram")}
-          </strong>
+        <div className="map-fallback" role="region" aria-label={this.props.label}>
           <LocalMap {...this.props} />
           <div className="map-choice">
             {this.state.failed && <p role="alert">{t("tileError")}</p>}
@@ -42,7 +39,9 @@ export class MapGuard extends Component<Props & { lang: Lang }, { failed: boolea
             >
               {t("onlineMap")}
             </button>
-            <small id="tile-notice">{t("tileNotice")}</small>
+            <small id="tile-notice">
+              {t("streetSource")} {t("tileNotice")}
+            </small>
           </div>
         </div>
       );

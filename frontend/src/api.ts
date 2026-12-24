@@ -621,6 +621,34 @@ export const getCity = (lat: number, lon: number, signal?: AbortSignal): Promise
     body: JSON.stringify({ lat, lon }),
   }).then(json<CityProfile>);
 
+export type RoadKind = "motorway" | "trunk" | "primary" | "secondary" | "tertiary";
+
+export interface StreetLine {
+  kind: RoadKind;
+  bridge: boolean;
+  name: string | null;
+  name_ar: string | null;
+  /** Metres east and north of the requested point: x0, y0, x1, y1, ... */
+  xy: number[];
+}
+
+export interface StreetMap {
+  twin_id: string | null;
+  radius_m: number;
+  truncated: boolean;
+  streets: StreetLine[];
+  attribution: string;
+}
+
+/** Street lines from the twin installed on this server. No tile provider is asked. */
+export const getStreets = (point: LatLon, radius_m: number, signal?: AbortSignal): Promise<StreetMap> =>
+  fetch("/api/v1/streets", {
+    signal: deadline(signal),
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...point, radius_m }),
+  }).then(json<StreetMap>);
+
 export interface EvaluationCase {
   incident_id: string;
   incident_title: string;
