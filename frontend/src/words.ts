@@ -22,7 +22,7 @@ const dictionary = {
   tileNotice:
     "OpenFreeMap receives your IP address and the area in view.|هيظهر لـ OpenFreeMap عنوان IP والمنطقة المعروضة.|OpenFreeMap reçoit votre adresse IP et la zone affichée.|OpenFreeMap erhält Ihre IP-Adresse und den angezeigten Bereich.|OpenFreeMap riceve il tuo indirizzo IP e la zona visualizzata.",
   tileError:
-    "Street map unavailable. The local diagram still works.|خريطة الشوارع غير متاحة. الرسم المحلي ما زال متاحًا.|Plan indisponible. Le schéma local reste disponible.|Karte nicht verfügbar. Die lokale Skizze bleibt verfügbar.|Mappa non disponibile. Lo schema locale funziona ancora.",
+    "Street map unavailable. The map drawn here still works.|خريطة الشوارع غير متاحة. الخريطة المرسومة هنا لسه شغالة.|Plan indisponible. Le plan tracé ici reste disponible.|Karte nicht verfügbar. Die hier gezeichnete Karte bleibt verfügbar.|Mappa non disponibile. La mappa disegnata qui funziona ancora.",
   invalidPoint:
     "Enter latitude (−90 to 90), then longitude (−180 to 180), separated by a comma.|اكتب دائرة العرض (من ‎−90 إلى 90) ثم فاصلة ثم خط الطول (من ‎−180 إلى 180).|Saisissez la latitude (−90 à 90), une virgule et la longitude (−180 à 180).|Breite (−90 bis 90) und Länge (−180 bis 180) mit Komma trennen.|Inserisci latitudine (da −90 a 90) e longitudine (da −180 a 180) separate da virgola.",
   plateNote:
@@ -32,11 +32,11 @@ const dictionary = {
   noStreets:
     "No installed streets here|مفيش شوارع مسجّلة هنا|Aucune rue installée ici|Keine installierten Straßen hier|Nessuna strada installata qui",
   streetSource:
-    "Main streets © OpenStreetMap contributors, drawn from this server.|الشوارع الرئيسية © المساهمون في OpenStreetMap، مرسومة من السيرفر ده.|Rues principales © les contributeurs d’OpenStreetMap, tracées depuis ce serveur.|Hauptstraßen © OpenStreetMap-Mitwirkende, von diesem Server gezeichnet.|Strade principali © contributori OpenStreetMap, disegnate da questo server.",
+    "© OpenStreetMap contributors|© المساهمون في OpenStreetMap|© contributeurs OpenStreetMap|© OpenStreetMap-Mitwirkende|© contributori OpenStreetMap",
   zoomIn: "Zoom in|تكبير|Agrandir|Vergrößern|Ingrandisci",
   zoomOut: "Zoom out|تصغير|Réduire|Verkleinern|Riduci",
   recentre: "Back to the incident|رجوع لمكان الحادث|Revenir à l’incident|Zurück zum Vorfall|Torna all’incidente",
-  diagram: "Local diagram|رسم محلي|Schéma local|Lokale Skizze|Schema locale",
+  diagram: "Built-in map|الخريطة المدمجة|Plan intégré|Eingebaute Karte|Mappa integrata",
   changeDistance:
     "Distance changes|التغيّر في المسافة|Écarts de distance|Distanzänderungen|Variazioni di distanza",
   contents: "On this page|محتويات الصفحة|Sur cette page|Auf dieser Seite|In questa pagina",

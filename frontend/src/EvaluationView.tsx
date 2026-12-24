@@ -5,13 +5,13 @@ import "./pages.css";
 
 /**
  * Backend test counts at this commit, from `uv run pytest -m "not network"`:
- * tests/physics 56 passed (pool fire, fireball and TNT checked against TNO and CCPS
- * worked examples at 10% tolerance), tests/guardian 14 passed, whole suite 204 passed.
+ * tests/physics 57 passed (pool fire, fireball and TNT checked against TNO and CCPS
+ * worked examples at 10% tolerance), tests/guardian 21 passed, whole suite 271 passed.
  * The evaluation harness does not run the unit suite, so these are kept here
  * and updated when the suite changes.
  */
-const PHYSICS_TESTS = 56;
-const BACKEND_TESTS = 204;
+const PHYSICS_TESTS = 57;
+const BACKEND_TESTS = 271;
 /**
  * Planted contradictions in the unit suite that must come out as conflicts:
  * two disagreeing class extractions and two far-apart pins (tests/agents/test_intake.py),

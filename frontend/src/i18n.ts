@@ -189,7 +189,7 @@ const ar = {
   aboutLicense: "الترخيص",
   aboutLicenseText: "MIT — انظر ملف LICENSE للتفاصيل",
   aboutAttribution: "إسناد",
-  aboutAttributionList: "بيانات D-Fire (de Venâncio et al., 2022)، OpenStreetMap (ODbL)، WorldPop (CC BY 4.0)، Open-Meteo (CC BY 4.0)، OpenFreeMap، MapLibre، OSMnx، LangGraph، Gemini، خطوط Manrope, Plus Jakarta Sans, Noto Sans Arabic, Readex Pro (PDF) وIBM Plex Mono (SIL OFL 1.1)",
+  aboutAttributionList: "بيانات D-Fire (de Venâncio et al., 2022)، OpenStreetMap (ODbL)، WorldPop (CC BY 4.0), Copernicus GLO-30، Open-Meteo (CC BY 4.0)، OpenFreeMap، MapLibre، OSMnx، LangGraph، Gemini، خطوط Alexandria, IBM Plex Sans, IBM Plex Sans Arabic, Readex Pro (PDF) وIBM Plex Mono (SIL OFL 1.1)",
 };
 
 export type Strings = typeof ar;
@@ -383,7 +383,7 @@ const en: Strings = {
   aboutLicense: "License",
   aboutLicenseText: "MIT — see LICENSE file for details",
   aboutAttribution: "Attribution",
-  aboutAttributionList: "D-Fire dataset (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, Manrope, Plus Jakarta Sans, Noto Sans Arabic, Readex Pro (PDF) and IBM Plex Mono fonts (SIL OFL 1.1)",
+  aboutAttributionList: "D-Fire dataset (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Copernicus GLO-30, Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, Alexandria, IBM Plex Sans, IBM Plex Sans Arabic, Readex Pro (PDF) and IBM Plex Mono fonts (SIL OFL 1.1)",
 };
 
 const fr: Strings = {
@@ -575,7 +575,7 @@ const fr: Strings = {
   aboutLicense: "Licence",
   aboutLicenseText: "MIT — voir fichier LICENSE pour détails",
   aboutAttribution: "Attribution",
-  aboutAttributionList: "Jeu de données D-Fire (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, polices Manrope, Plus Jakarta Sans, Noto Sans Arabic, Readex Pro (PDF) et IBM Plex Mono (SIL OFL 1.1)",
+  aboutAttributionList: "Jeu de données D-Fire (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Copernicus GLO-30, Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, polices Alexandria, IBM Plex Sans, IBM Plex Sans Arabic, Readex Pro (PDF) et IBM Plex Mono (SIL OFL 1.1)",
 };
 
 const de: Strings = {
@@ -767,7 +767,7 @@ const de: Strings = {
   aboutLicense: "Lizenz",
   aboutLicenseText: "MIT — siehe LICENSE Datei für Details",
   aboutAttribution: "Danksagung",
-  aboutAttributionList: "D-Fire-Datensatz (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, Schriften Manrope, Plus Jakarta Sans, Noto Sans Arabic, Readex Pro (PDF) und IBM Plex Mono (SIL OFL 1.1)",
+  aboutAttributionList: "D-Fire-Datensatz (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Copernicus GLO-30, Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, Schriften Alexandria, IBM Plex Sans, IBM Plex Sans Arabic, Readex Pro (PDF) und IBM Plex Mono (SIL OFL 1.1)",
 };
 
 const it: Strings = {
@@ -959,7 +959,7 @@ const it: Strings = {
   aboutLicense: "Licenza",
   aboutLicenseText: "MIT — vedere file LICENSE per dettagli",
   aboutAttribution: "Attribuzione",
-  aboutAttributionList: "Dataset D-Fire (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, caratteri Manrope, Plus Jakarta Sans, Noto Sans Arabic, Readex Pro (PDF) e IBM Plex Mono (SIL OFL 1.1)",
+  aboutAttributionList: "Dataset D-Fire (de Venâncio et al., 2022), OpenStreetMap (ODbL), WorldPop (CC BY 4.0), Copernicus GLO-30, Open-Meteo (CC BY 4.0), OpenFreeMap, MapLibre, OSMnx, LangGraph, Gemini, caratteri Alexandria, IBM Plex Sans, IBM Plex Sans Arabic, Readex Pro (PDF) e IBM Plex Mono (SIL OFL 1.1)",
 };
 
 export const STRINGS: Record<Lang, Strings> = { ar, en, fr, de, it };
