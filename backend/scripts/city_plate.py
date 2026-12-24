@@ -1,11 +1,12 @@
 """Draw the default twin as one small file for the interface: Cairo's main roads, where its
 residents live and its recorded hospitals.
 
-    uv run python scripts/city_plate.py
+    uv run --with rasterio python scripts/city_plate.py
 
-Reads data/twin/cairo and writes frontend/src/assets/cairo-plate.json. The interface uses it as
-the backdrop of the entry page and as the map on which an analyst picks a location, so neither
-needs a tile server.
+The Nile comes from the water body mask of the Copernicus GLO-30 elevation model, downloaded
+from its open bucket. Everything else is read from data/twin/cairo, and the result is
+written to frontend/src/assets/cairo-plate.json. The interface uses it as the backdrop of the
+entry page and as the map on which an analyst picks a location, so neither needs a tile server.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ import h3
 import numpy as np
 import pyarrow.parquet as pq
 import shapely
+import shapely.geometry
 from shapely.ops import linemerge
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -57,6 +59,40 @@ def path(line: shapely.LineString) -> str:
         return ""
     steps = " ".join(f"{dx} {dy}" for dx, dy in np.diff(pts, axis=0))
     return f"M{pts[0][0]} {pts[0][1]}l{steps}".replace(" -", "-")
+
+
+WATER_TILES = [
+    f"https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N{n}_00_E031_00_DEM"
+    f"/AUXFILES/Copernicus_DSM_COG_10_N{n}_00_E031_00_WBM.tif"
+    for n in (29, 30)
+]
+
+
+def water() -> str:
+    """Rivers and lakes of the water body mask as one filled path, islands cut out."""
+    import rasterio
+    import rasterio.features
+    from rasterio.merge import merge
+
+    sources = [rasterio.open(url) for url in WATER_TILES]
+    margin = 0.004
+    bounds = (WEST - margin, SOUTH - margin, EAST + margin, NORTH + margin)
+    mask, transform = merge(sources, bounds=bounds)
+    wet = (mask[0] > 0).astype(np.uint8)
+    shapes = [
+        shapely.geometry.shape(geometry)
+        for geometry, _ in rasterio.features.shapes(wet, mask=wet == 1, transform=transform)
+    ]
+    # Close the gaps that bridges leave in the mask, then smooth the pixel steps.
+    body = shapely.union_all(shapes).buffer(0.0006).buffer(-0.0006)
+    body = shapely.simplify(body, 0.0003)
+    rings = []
+    for polygon in shapely.get_parts(body):
+        if polygon.area < 4e-6:
+            continue
+        holes = [ring for ring in polygon.interiors if shapely.Polygon(ring).area > 1.5e-6]
+        rings += [polygon.exterior, *holes]
+    return "".join(path(shapely.LineString(ring)) + "z" for ring in rings)
 
 
 def main() -> None:
@@ -110,10 +146,12 @@ def main() -> None:
     plate = {
         "bbox": [WEST, SOUTH, EAST, NORTH],
         "size": [WIDTH, HEIGHT],
+        "water": water(),
         "roads": roads,
         "people": sorted(dots),
         "hospitals": np.rint(project(at[shown])).astype(int).tolist(),
-        "attribution": "© OpenStreetMap contributors, ODbL 1.0 · WorldPop, CC BY 4.0",
+        "attribution": "© OpenStreetMap contributors, ODbL 1.0; WorldPop, CC BY 4.0; "
+        "Copernicus GLO-30 © DLR e.V. 2010-2014, © Airbus Defence and Space GmbH 2014-2018",
     }
     OUT.write_text(json.dumps(plate, ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
     sizes = {k: len(d) for k, d in roads.items()}
