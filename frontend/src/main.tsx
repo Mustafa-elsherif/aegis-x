@@ -1,6 +1,9 @@
-import "@fontsource-variable/manrope/index.css";
-import "@fontsource-variable/plus-jakarta-sans/index.css";
-import "@fontsource-variable/noto-sans-arabic/index.css";
+import "@fontsource-variable/alexandria/index.css";
+import "@fontsource-variable/ibm-plex-sans/index.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import { StrictMode } from "react";
