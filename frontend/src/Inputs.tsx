@@ -271,11 +271,11 @@ export function Directory({ request, t, lang, d, change, operator }: Inputs & { 
                       note(t("adjust"));
                     }}
                   >
-                    <path d="M200 0V260M0 130H400" stroke="#746957" />
+                    <path d="M200 0V260M0 130H400" stroke="var(--stroke)" />
                     <text x="200" y="22">
                       N
                     </text>
-                    <circle cx={drag?.[0] ?? 200} cy={drag?.[1] ?? 130} r="8" fill="#ffc350" />
+                    <circle cx={drag?.[0] ?? 200} cy={drag?.[1] ?? 130} r="8" fill="var(--plate)" stroke="var(--plate-ink)" />
                     {rows.map((r, i) => (
                       <text
                         key={r.id}

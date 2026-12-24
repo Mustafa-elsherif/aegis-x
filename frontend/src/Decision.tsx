@@ -79,11 +79,11 @@ function Graph({
     <svg viewBox="0 0 550 310" role="img" aria-label={t("result") + " · " + t(road)} className="ax-graph">
       <defs>
         <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r=".9" fill="#5a544b" />
+          <circle cx="2" cy="2" r=".9" className="graph-dot" />
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill="url(#dots)" />
-      <path d="M245 -20Q316 130 232 330" stroke="#244551" strokeWidth="68" fill="none" />
+      <path d="M245 -20Q316 130 232 330" className="graph-river" strokeWidth="68" fill="none" />
       {data.edges.map(([from, to, m]) => {
         const [x, y] = points[from],
           [a, b] = points[to],
@@ -91,16 +91,16 @@ function Graph({
         const cut = blocked === from + to;
         const along = route?.some((a, i) => a + route[i + 1] === from + to || a + route[i + 1] === to + from);
         const color = cut
-          ? "#ff967b"
+          ? "var(--zone-hot)"
           : along
-            ? "#ffbc4c"
+            ? "var(--accent)"
             : main
               ? road === "open"
-                ? "#73ddbd"
+                ? "var(--status-confirmed)"
                 : road === "closed"
-                  ? "#ff967b"
-                  : "#ffd081"
-              : "#998d7a";
+                  ? "var(--zone-hot)"
+                  : "var(--accent)"
+              : "var(--stroke)";
         return (
           <g key={from + to}>
             <line
@@ -124,8 +124,8 @@ function Graph({
             cx={x}
             cy={y}
             r="22"
-            fill="#201f1b"
-            stroke={id === data.target ? "#ffc562" : "#eee5d5"}
+            fill="var(--surface-1)"
+            stroke={id === data.target ? "var(--zone-warm)" : "var(--text)"}
             strokeWidth="3"
           />
           <text x={x} y={y + 7}>
