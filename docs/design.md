@@ -1,6 +1,6 @@
 # AEGIS X interface
 
-The first question asks what the person noticed. Someone who can only make a call can use the directory without entering a report. On a phone the directory comes first. On a wide screen the composer occupies the centre and the directory sits below it. The three routes in the masthead separate preparing a brief, practising and examining evidence.
+The first screen answers two people. Someone in danger sees three numbers and calls. Someone who can stop for a minute writes what they noticed. Everything else, including what the project is, comes below or behind a link. The three routes in the header separate preparing a brief, practising and examining evidence.
 
 ## Working surfaces
 
@@ -15,11 +15,35 @@ The first question asks what the person noticed. Someone who can only make a cal
 
 ## Visual language
 
-The shield and intersecting routes remain the signature. Amber contour lines frame the observation field. The bridge illustration leads into the road network. The light paper surface marks the brief that can be read aloud. Local zone diagrams show a scale, north and computed geometry. They do not invent streets. Selecting a scenario path highlights the exact edges involved.
+Two real things supply the look.
 
-The single dark appearance uses the tokens in [styles.css](../frontend/src/styles.css). The foundation is #111313, the raised surface #191b1b, primary text #f5f4ee and action colour #ffba51. Amber indicates interaction. Labels and line patterns supplement colour. Use the 4 px spacing scale, 44 px primary controls, visible focus, relative type and logical margins. Plus Jakarta Sans and Manrope handle Latin text, Noto Sans Arabic handles Arabic, and IBM Plex Mono handles technical labels. The PDF uses Readex Pro under its own font licence.
+**The orange plate.** A fuel tanker carries an orange rectangle with a black border, a hazard number above a black line and a substance number below it. The interface uses that plate for the emergency numbers, for the one main action on a page and for the incident itself. It appears nowhere else, so orange always means "act here".
 
-The [shared header](../frontend/src/Surface.tsx) owns navigation, icons and language selection. The [journey](../frontend/src/Journey.tsx) owns drafts, the separate exercise, modal lifecycle and reading controls. Evidence, media, research pages and the operator workspace have separate modules. The street map and worker load after a deliberate request. An unavailable map leaves the coordinate fields and local diagram usable.
+**The printed road map.** Land is a cool paper white, roads are white with a grey edge, water is the blue of a road atlas and text is asphalt ink. The backdrop of the entry page is Greater Cairo from the project's own twin: main roads, 246 hospitals, residents per cell and the Nile. It is data, so it carries its credit. [`city_plate.py`](../backend/scripts/city_plate.py) draws it.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--surface-0` | `#edf0ee` | Page and land |
+| `--surface-1` | `#ffffff` | Panels, roads, header |
+| `--text` | `#1b2226` | Ink, and the frame of anything to be read aloud |
+| `--accent` | `#14507a` | Links, selection, hospitals, routes |
+| `--plate` | `#f58220` | Call numbers, main action, incident |
+| `--zone-hot`, `--zone-warm`, `--zone-cold` | `#c4161c`, `#e8730c`, `#e5ab00` | Zones only, always with a written distance |
+
+The three Guardian gates are drawn as striped road barriers, because that is what they do. Alexandria sets titles in Arabic and Latin with one voice. IBM Plex Sans and IBM Plex Sans Arabic carry the text, and IBM Plex Mono marks ledger ids. The PDF uses Readex Pro. All tokens live in [styles.css](../frontend/src/styles.css). There is one appearance, light, because the brief is read outdoors.
+
+## The incident map
+
+[`LocalMap.tsx`](../frontend/src/LocalMap.tsx) is an SVG map with no map library. It asks this server for street lines around the centre of the view and keeps them until the view leaves that circle. Close views show streets with their names, wide views show the bundled plate. River banks come from a 30 metre mask, so they are left out of the closest views and never enter a calculation.
+
+- Fits the zones first. A second view fits every hospital and route.
+- Zooms with the wheel, the buttons or `+` and `-`. Moves by drag or arrow keys. `Enter` chooses the centre when a location can be chosen.
+- On a phone the page scrolls normally over the map, and the buttons zoom.
+- Outside the installed twins it says that no streets are installed. It never draws an invented street.
+
+The outside tile map stays available behind a button that states what the provider receives. Its style is recoloured to the same paper in [`mapTheme.ts`](../frontend/src/mapTheme.ts).
+
+The [shared header](../frontend/src/Surface.tsx) owns navigation, icons and language selection. The [journey](../frontend/src/Journey.tsx) owns drafts, the separate exercise, modal lifecycle and reading controls. The explanation under the first screen is [its own module](../frontend/src/HomeStory.tsx) and loads when the browser is idle.
 
 ## Interaction and verification
 
@@ -27,6 +51,6 @@ The [shared header](../frontend/src/Surface.tsx) owns navigation, icons and lang
 - The entry layout adapts at 1050, 820, 680 and 365 CSS pixels. The operator workspace changes from side rails to a vertical flow. Check loading, populated and failure states at every release.
 - Use native controls, scoped labels, focus return, Escape and reduced motion. Test against the [W3C modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) and [WCAG 2.2](https://www.w3.org/TR/WCAG22/). An automated scan cannot establish conformance.
 - Keep original evidence in its source language. Use bidirectional isolation for codes, times and mixed writing. Compare English, Arabic, French, German and Italian. The language preference persists. Browser memory holds private edits until clear or reload.
-- Measure landing cost with a cold page and compare matched builds. The [LCP guide](https://web.dev/articles/optimize-lcp) explains resource discovery. Avoid a request for street tiles or a large map engine on first paint.
+- Measure landing cost with a cold page and compare matched builds. The [LCP guide](https://web.dev/articles/optimize-lcp) explains resource discovery. Avoid a request for street tiles or a large map engine on first paint. The city drawing loads at low priority after the script.
 
 See the [release checks](verification.md) and [API boundaries](api.md).
