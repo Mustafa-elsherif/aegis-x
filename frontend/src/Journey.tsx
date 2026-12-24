@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "rea
 import type { Lang } from "./i18n";
 import { Masthead, Availability, Mark } from "./Surface";
 import { getReferenceIncident, getReferenceIncidents, type ReferenceIncident } from "./api";
+import { storyWords } from "./story";
 import { areaName, languages, words, type Translate, type Word } from "./words";
 import {
   amend,
@@ -20,7 +21,6 @@ import {
   type Trace,
 } from "./report";
 import type { Checked } from "./Review";
-import { CityPlate } from "./CityPlate";
 import { LoadBoundary } from "./LoadBoundary";
 const Media = lazy(() => import("./Inputs").then((m) => ({ default: m.Media })));
 const Directory = lazy(() => import("./Inputs").then((m) => ({ default: m.Directory })));
@@ -65,48 +65,67 @@ export function Language({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => 
 function Numbers({ t, small = false }: { t: Translate; small?: boolean }) {
   const [local, setLocal] = useState(false);
   const [dial, setDial] = useState(false);
-  return (
-    <section className={"ax-numbers" + (small ? " compact" : "")} aria-label={t("egypt")}>
-      <div>
-        <strong>
-          <Mark icon="call" />
-          {t("callNumbers")}
-        </strong>
-        <div>{t("danger")}</div>
-        <div className="ax-meta">{t("abroad")}</div>
-      </div>
-      <div className="ax-list">
-        {egypt.services.map(([name, num, url]) => (
-          <div key={num}>
-            {local ? (
-              <a
-                className="ax-plate"
-                href={"tel:" + num}
-                onClick={() => {
-                  window.speechSynthesis?.cancel();
-                  setDial(true);
-                }}
-              >
-                <bdi dir="ltr">{num}</bdi> <span>{t(name)}</span>
-              </a>
-            ) : (
-              <div className="ax-plate">
-                <bdi dir="ltr">{num}</bdi> <span>{t(name)}</span>
-              </div>
-            )}
+  const plates = (
+    <ul className="ax-list">
+      {egypt.services.map(([name, num, url]) => (
+        <li key={num}>
+          {local ? (
             <a
-              className="ax-ref"
-              aria-label={t("source") + " " + num}
-              href={url}
-              target="_blank"
-              rel="noreferrer"
-              title={egypt.reviewed}
+              className="ax-plate"
+              href={"tel:" + num}
+              onClick={() => {
+                window.speechSynthesis?.cancel();
+                setDial(true);
+              }}
             >
-              {t("source")}
+              <bdi dir="ltr">{num}</bdi> <span>{t(name)}</span>
             </a>
-          </div>
-        ))}
-      </div>
+          ) : (
+            <div className="ax-plate plate">
+              <bdi dir="ltr">{num}</bdi> <span>{t(name)}</span>
+            </div>
+          )}
+          <a
+            className="ax-ref src"
+            aria-label={t("source") + " " + num}
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            title={egypt.reviewed}
+          >
+            {t("source")}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+  if (small) {
+    return (
+      <section className="ax-numbers compact" aria-label={t("egypt")}>
+        <div>
+          <strong>
+            <Mark icon="call" />
+            {t("callNumbers")}
+          </strong>
+          <div>{t("danger")}</div>
+          <div className="ax-meta">{t("abroad")}</div>
+        </div>
+        {plates}
+        <label className="ax-check">
+          <input type="checkbox" checked={local} onChange={(e) => setLocal(e.target.checked)} />
+          {t("here")}
+        </label>
+        {dial && <p role="status">{t("phone")}</p>}
+      </section>
+    );
+  }
+  const story = storyWords(document.documentElement.lang as Lang);
+  return (
+    <section className="hero-call ax-numbers" aria-label={t("egypt")}>
+      <p>
+        <b>{story("callFirst")}</b> {story("callNever")}
+      </p>
+      {plates}
       <label className="ax-check">
         <input type="checkbox" checked={local} onChange={(e) => setLocal(e.target.checked)} />
         {t("here")}
@@ -554,6 +573,7 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
   const status = requests.length ? t("requested") + " · " + requests.map(t).join(" / ") : t("draft");
   const latest = useRef(0);
   const home = page === "home";
+  const st = storyWords(lang);
   // The first screen comes first. What explains it loads once the browser is idle.
   const [settled, settle] = useState(false);
   useEffect(() => {
@@ -712,42 +732,76 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
         <div>
           {header}
           {home ? (
-            <main className="entry">
-              <div className="entry-first">
-                <CityPlate />
-                <div className="entry-panel">
-                  <Numbers t={t} />
-                  <section className="compose">
-                    <h1>{t("headline")}</h1>
-                    <p>{t("sub")}</p>
-                    <div className="write">
-                      {input}
-                      <div className="compose-actions">
-                        <button title={t("voice")} aria-label={t("voice")} onClick={() => show("voice")}>
-                          <Mark icon="voice" />
-                        </button>
-                        <button title={t("photo")} aria-label={t("photo")} onClick={() => show("photo")}>
-                          <Mark icon="photo" />
-                        </button>
-                        <button id="begin" className="primary" onClick={() => go("event")}>
-                          {t("moveOn")}
+            <main className="entry home">
+              <section className="hero">
+                <div className="hero-plan">
+                  <picture>
+                    <source media="(max-width: 760px)" srcSet="/city/cairo-plan-tall.webp" />
+                    <img
+                      src="/city/cairo-plan-2200.webp"
+                      srcSet="/city/cairo-plan-1400.webp 1400w, /city/cairo-plan-2200.webp 2200w, /city/cairo-plan-3200.webp 3200w"
+                      sizes="100vw"
+                      width="3600"
+                      height="2100"
+                      alt=""
+                      fetchPriority="high"
+                    />
+                  </picture>
+                </div>
+                <div className="in">
+                  <div className="hero-words">
+                    <p className="where">{st("where")}</p>
+                    <h1>{st("headline")}</h1>
+                    <p className="lede">{st("lede")}</p>
+                    <div className="hero-actions">
+                      <a className="btn btn-flare" href="#call-brief">
+                        <Mark icon="brief" />
+                        {st("openCall")}
+                      </a>
+                      <a className="btn" href="#/demo">
+                        <Mark icon="practice" />
+                        {st("openDemo")}
+                      </a>
+                    </div>
+                    <Numbers t={t} />
+                  </div>
+                  <div className="paper" id="call-brief">
+                    <p className="paper-head">
+                      <b>AEGIS X</b>
+                      <span>{t("brief")}</span>
+                    </p>
+                    <section className="compose">
+                      <h2>{t("headline")}</h2>
+                      <p>{t("sub")}</p>
+                      <div className="write">
+                        {input}
+                        <div className="compose-actions">
+                          <button title={t("voice")} aria-label={t("voice")} onClick={() => show("voice")}>
+                            <Mark icon="voice" />
+                          </button>
+                          <button title={t("photo")} aria-label={t("photo")} onClick={() => show("photo")}>
+                            <Mark icon="photo" />
+                          </button>
+                          <button id="begin" className="primary" onClick={() => go("event")}>
+                            {t("moveOn")}
+                          </button>
+                        </div>
+                      </div>
+                      <div className="compose-links">
+                        <small>
+                          <Mark icon="lock" />
+                          {status}
+                        </small>
+                        <button className="text-action" onClick={() => go("event")}>
+                          <Mark icon="choices" />
+                          {t("silent")}
                         </button>
                       </div>
-                    </div>
-                    <div className="compose-links">
-                      <small>
-                        <Mark icon="lock" />
-                        {status}
-                      </small>
-                      <button className="text-action" onClick={() => go("event")}>
-                        <Mark icon="choices" />
-                        {t("silent")}
-                      </button>
-                    </div>
-                  </section>
+                    </section>
+                  </div>
                 </div>
-                <p className="plate-note">{t("plateNote")}</p>
-              </div>
+                <p className="plate-note">{st("planCredit")}</p>
+              </section>
               <Suspense fallback={null}>{settled && <HomeStory lang={lang} />}</Suspense>
             </main>
           ) : page === "analysis" && !d.received ? (

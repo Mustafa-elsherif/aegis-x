@@ -29,7 +29,9 @@
   --status-conflicting: #842a8a;
   --status-unknown: #465258;
   --good-soft: #e0efe6;
-  --title: "Alexandria Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --ui: "Readex Pro Variable", "Noto Sans Arabic", system-ui, sans-serif;
+  --display: Zain, "Readex Pro Variable", system-ui, sans-serif;
+  --title: var(--display);
   /* Relative type scale with a capped display size */
   --fs-label: 0.8125rem;
   --fs-small: 0.875rem;
@@ -67,9 +69,9 @@
   --t-base: 200ms;
   --t-slow: 400ms;
   --gap: 12px;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
   color-scheme: light;
-  font-family: "IBM Plex Sans Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  font-family: var(--ui);
   font-size: 100%;
   line-height: var(--lh-body);
   color: var(--text);

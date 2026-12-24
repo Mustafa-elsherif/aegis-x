@@ -1,5 +1,5 @@
 import { memo, useMemo } from "react";
-import { usePlate, type Plate } from "./plate";
+import { type Plate } from "./plate";
 
 const STEPS = [1, 2, 3, 4, 5, 6, 7.5];
 
@@ -49,20 +49,3 @@ export const PlateMarks = memo(function PlateMarks({
     </g>
   );
 });
-
-/** The backdrop of the entry page. Decorative: every fact on it is written elsewhere. */
-export function CityPlate() {
-  const plate = usePlate();
-  if (!plate) return null;
-  return (
-    <svg
-      className="city-plate"
-      viewBox={`0 0 ${plate.size[0]} ${plate.size[1]}`}
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <PlateMarks plate={plate} full />
-    </svg>
-  );
-}

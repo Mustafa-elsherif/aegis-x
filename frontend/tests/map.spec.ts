@@ -16,27 +16,29 @@ async function open(page: Page, lang: string, hash: string) {
   return outside;
 }
 
-test("the entry page shows the city, two real photographs and a recorded run", async ({ page }) => {
+test("the entry page shows the city, a real photograph and a recorded run", async ({ page }) => {
   const posts: string[] = [];
   page.on("request", (r) => {
     if (r.method() === "POST") posts.push(r.url());
   });
   const outside = await open(page, "en", "#/");
-  const hospitals = await page.locator(".city-plate .plate-hospitals").getAttribute("d");
-  expect(hospitals!.match(/z/g)).toHaveLength(246);
-  await expect(page.locator(".city-plate .plate-water")).toHaveAttribute("d", /^M/);
-  await expect(page.locator(".plate-note")).toContainText("OpenStreetMap");
+  const plan = page.locator(".hero-plan img");
+  await expect.poll(() => plan.evaluate((x: HTMLImageElement) => x.naturalWidth)).toBeGreaterThan(1000);
+  await expect(page.locator(".plate-note")).toContainText("Cairo");
+  await expect(page.locator(".hero-call .ax-plate bdi")).toHaveText(["122", "123", "180"]);
 
   const photo = page.locator(".story-call img");
   await photo.scrollIntoViewIfNeeded();
   await expect.poll(() => photo.evaluate((x: HTMLImageElement) => x.naturalWidth)).toBeGreaterThan(400);
 
-  const figure = page.locator(".story-map");
+  const figure = page.locator(".incident");
   await expect(figure).toContainText("Fictional exercise");
   await expect(figure.locator(".zone-tag text")).toHaveText(["94 m", "64 m", "51 m"]);
   await expect(figure.locator(".map-closure")).toHaveCount(4);
   await expect(figure.locator("button")).toHaveCount(0);
-  await expect(page.locator(".story-gates .barrier")).toHaveCount(3);
+  await expect(page.locator(".run-row.is-gate")).toHaveCount(3);
+  await expect(page.locator(".run-row")).toHaveCount(12);
+  await expect(page.locator(".incident .readout dd").first()).toContainText("51");
   await expect(page.locator(".story-credit")).toContainText("Mustafa ElSherif");
 
   await page.goto("/#/demo");

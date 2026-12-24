@@ -1,0 +1,765 @@
+/* The entry page: the city at night, and one white card on it.
+   Everything a person reads before they act is on paper; everything the engine does is on
+   the dark plan. The two never blend. */
+
+.journey[data-route="home"],
+.home {
+  --night: #04121a;
+  --night-2: #082028;
+  --night-3: #0d2e38;
+  --edge: #1d4654;
+  --edge-soft: #143540;
+  --on-night: #eef5f6;
+  --on-night-2: #9fb8bf;
+  --on-night-3: #6f8d96;
+  --flare: #f58220;
+  --page: 1240px;
+}
+.home {
+  background: var(--night);
+  color: var(--on-night);
+}
+
+.home section {
+  padding-block: clamp(56px, 8vw, 116px);
+  padding-inline: var(--page-pad);
+}
+.home .in {
+  max-width: var(--page);
+  margin-inline: auto;
+}
+.home h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.1rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--on-night);
+}
+.home :lang(ar) h2,
+.home:lang(ar) h2 {
+  letter-spacing: 0;
+  line-height: 1.22;
+}
+.home h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.home p {
+  color: var(--on-night-2);
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.12rem);
+  line-height: 1.6;
+}
+.home .lede {
+  font-size: clamp(1.08rem, 1rem + 0.5vw, 1.3rem);
+  max-width: 44ch;
+}
+.home a {
+  color: inherit;
+}
+.home small,
+.home .note {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--on-night-3);
+}
+
+/* A reading of the engine's own output: a label above, the figure below. */
+.readout {
+  display: grid;
+  gap: 2px;
+}
+.readout dt {
+  font: 500 0.75rem/1.3 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--on-night-3);
+}
+.readout dd {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem);
+  line-height: 1.05;
+  color: var(--on-night);
+}
+.readout dd span {
+  font-size: 0.5em;
+  font-weight: 400;
+  color: var(--on-night-2);
+  margin-inline-start: 0.25em;
+}
+
+/* ---------- The hero: the plan of Cairo, and the card you speak from ---------- */
+/* On the plan, the masthead is part of the night. */
+.journey[data-route="home"] > div > .ax-top {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  z-index: 3;
+  background: transparent;
+  border-block-end: 0;
+}
+.journey[data-route="home"] > div > .ax-top :is(.ax-brand, nav a:hover, nav a[aria-current], select) {
+  color: #eef5f6;
+}
+.journey[data-route="home"] > div > .ax-top nav a {
+  color: #a9c2c9;
+}
+.journey[data-route="home"] > div > .ax-top nav a:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+.journey[data-route="home"] > div > .ax-top .ax-locale svg {
+  color: #a9c2c9;
+}
+.journey[data-route="home"] {
+  position: relative;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: clamp(92px, 9vw, 116px) clamp(40px, 5vw, 72px);
+}
+.hero-plan {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.hero-plan img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 46%;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(44% 42% at 30% 58%, rgb(245 130 32 / 0.2), transparent 72%),
+    linear-gradient(to right, rgb(4 18 26 / 0.94) 6%, rgb(4 18 26 / 0.62) 44%, rgb(4 18 26 / 0.2) 76%),
+    linear-gradient(to bottom, rgb(4 18 26 / 0.86), rgb(4 18 26 / 0.12) 38%, var(--night) 98%);
+}
+[dir="rtl"] .hero::after {
+  background:
+    radial-gradient(44% 42% at 70% 58%, rgb(245 130 32 / 0.2), transparent 72%),
+    linear-gradient(to left, rgb(4 18 26 / 0.94) 6%, rgb(4 18 26 / 0.62) 44%, rgb(4 18 26 / 0.2) 76%),
+    linear-gradient(to bottom, rgb(4 18 26 / 0.86), rgb(4 18 26 / 0.12) 38%, var(--night) 98%);
+}
+.hero .in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+  min-height: 0;
+}
+.hero-words {
+  max-width: 36rem;
+}
+.hero h1 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(2.1rem, 1.5rem + 2.1vw, 3.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  margin-block: 12px 16px;
+}
+:lang(ar) .hero h1 {
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.16;
+}
+.hero .lede {
+  color: var(--on-night-2);
+}
+.where {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 0.78rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--flare);
+}
+:lang(ar) .where {
+  font-family: var(--ui);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.95rem;
+}
+.where::before {
+  content: "";
+  width: 26px;
+  height: 2px;
+  background: var(--flare);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-start: 24px;
+}
+.home .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 1.5px solid var(--edge);
+  border-radius: 2px;
+  background: rgb(13 46 56 / 0.72);
+  color: var(--on-night);
+  font: 500 1rem/1 var(--ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--t-fast) var(--ease-in),
+    border-color var(--t-fast) var(--ease-in);
+}
+.home .btn:hover {
+  background: var(--night-3);
+  border-color: #2b667a;
+}
+.home .btn-flare {
+  background: var(--flare);
+  border-color: var(--flare);
+  color: #140d04;
+  font-weight: 600;
+}
+.home .btn-flare:hover {
+  background: #ff9a3d;
+  border-color: #ff9a3d;
+}
+.home .btn .symbol {
+  width: 19px;
+  height: 19px;
+}
+
+/* The three numbers, as the plate on a tanker's tail */
+.hero-call.ax-numbers {
+  display: block;
+  padding: 0;
+  border-block-end: 0;
+  font-size: inherit;
+}
+.hero-call {
+  margin-block-start: clamp(22px, 3vw, 34px);
+  border-block-start: 1px solid var(--edge-soft);
+  padding-block-start: 14px;
+}
+.hero-call > p {
+  font-size: 0.92rem;
+  color: var(--on-night-2);
+  margin-block-end: 10px;
+}
+.hero-call b {
+  color: var(--on-night);
+  font-weight: 600;
+}
+.hero-call ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hero-call li {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+}
+.hero-call .ax-plate {
+  display: block;
+  min-width: 104px;
+  padding: 7px 14px 8px;
+  background: var(--flare);
+  color: #140d04;
+  border: 2px solid #140d04;
+  text-decoration: none;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+.hero-call .ax-plate span {
+  display: block;
+  font-family: var(--ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-block-start: 1.5px solid rgb(20 13 4 / 0.45);
+  margin-block-start: 3px;
+  padding-block-start: 3px;
+}
+.hero-call .src {
+  display: inline-block;
+  padding-block: 4px;
+  font: 400 0.72rem/1.2 var(--font-mono);
+  color: var(--on-night-3);
+  text-underline-offset: 3px;
+}
+:lang(ar) .hero-call .src {
+  font-family: var(--ui);
+  font-size: 0.8rem;
+}
+.hero-call .ax-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-block-start: 12px;
+  font-size: 0.9rem;
+  color: var(--on-night-2);
+}
+.home .plate-note {
+  position: absolute;
+  inset-inline-start: var(--page-pad);
+  inset-block-end: 12px;
+  max-width: min(32rem, 42vw);
+  padding: 0;
+  background: none;
+  color: var(--on-night-3);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+/* The brief on the plan: the only white thing on the page, as paper is. */
+.home .compose {
+  padding: 22px clamp(20px, 2.4vw, 30px) 20px;
+}
+.home .compose h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: #161d20;
+}
+:lang(ar) .home .compose h2 {
+  font-size: 2rem;
+  letter-spacing: 0;
+}
+.home .compose > p {
+  color: #4b5a5f;
+  font-size: 1rem;
+  margin-block: 6px 16px;
+}
+.home .compose-links small,
+.home .compose-links .text-action {
+  color: #4b5a5f;
+}
+
+
+.paper {
+  background: #fff;
+  color: #161d20;
+  border-radius: 3px;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.55) inset,
+    0 24px 60px -20px rgb(0 0 0 / 0.75),
+    0 2px 10px rgb(0 0 0 / 0.35);
+  overflow: clip;
+}
+.paper-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 20px;
+  background: #f1f4f3;
+  border-block-end: 1px solid #d9e0dd;
+  font: 500 0.78rem/1.3 var(--font-mono);
+  letter-spacing: 0.03em;
+  color: #4b5a5f;
+}
+:lang(ar) .paper-head {
+  font-family: var(--ui);
+  font-size: 0.86rem;
+  letter-spacing: 0;
+}
+.paper-head b {
+  color: #161d20;
+  font-weight: 600;
+}
+
+/* ---------- The call ---------- */
+.story-call {
+  border-block-start: 1px solid var(--edge-soft);
+}
+.story-call .in {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(26px, 4vw, 60px);
+}
+.story-call figure {
+  margin: 0;
+}
+.story-call img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 14 / 11;
+  object-fit: cover;
+  filter: saturate(0.88) contrast(1.04) brightness(0.86);
+}
+.story-call figcaption {
+  margin-block-start: 10px;
+  font-size: 0.78rem;
+  color: var(--on-night-3);
+}
+.story-call figcaption a {
+  color: var(--on-night-2);
+}
+.story-call p {
+  margin-block-start: 14px;
+  max-width: 42ch;
+}
+
+/* ---------- The incident, computed ---------- */
+.incident .in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(26px, 4vw, 60px);
+  align-items: center;
+}
+.incident-words {
+  max-width: 38rem;
+}
+.tag {
+  display: inline-block;
+  padding: 4px 10px 5px;
+  border: 1px solid var(--flare);
+  color: var(--flare);
+  font: 500 0.75rem/1.2 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-block-end: 14px;
+}
+:lang(ar) .tag {
+  font-family: var(--ui);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.86rem;
+}
+.incident h2 {
+  margin-block-end: 12px;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 22px 28px;
+  margin-block: 30px 26px;
+  padding-block-start: 22px;
+  border-block-start: 1px solid var(--edge-soft);
+}
+.figures .readout dd b {
+  font-weight: 700;
+}
+.zone-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-block-start: 4px;
+}
+.zone-key li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--on-night-2);
+}
+.zone-key i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex: none;
+}
+.incident-map {
+  position: relative;
+  border: 1px solid var(--edge);
+  background: #061a22;
+  aspect-ratio: 1 / 1;
+  overflow: clip;
+}
+.incident-map .ax-map {
+  position: absolute;
+  inset: 0;
+}
+.incident-scale {
+  position: absolute;
+  inset-inline-start: 14px;
+  inset-block-end: 12px;
+  font: 500 0.72rem/1.2 var(--font-mono);
+  color: var(--on-night-2);
+  display: grid;
+  gap: 4px;
+  pointer-events: none;
+}
+.incident-scale span {
+  display: block;
+  height: 5px;
+  border: 1px solid var(--on-night-2);
+  border-block-start: 0;
+}
+
+/* ---------- Eleven agents, three gates ---------- */
+.gates .in {
+  display: grid;
+  gap: clamp(26px, 4vw, 52px);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+}
+.run {
+  border: 1px solid var(--edge-soft);
+  border-radius: 2px;
+}
+.run-row {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(8rem, 1fr) minmax(0, 2.6fr) 4.2rem;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-block-end: 1px solid var(--edge-soft);
+  font-size: 0.95rem;
+}
+.run-row:last-child {
+  border-block-end: 0;
+}
+.run-row.is-gate {
+  background: rgb(13 46 56 / 0.5);
+}
+.run-row b {
+  font-weight: 500;
+  color: var(--on-night);
+}
+.run-row .no {
+  font: 500 0.78rem/1 var(--font-mono);
+  color: var(--on-night-3);
+}
+.run-row .bar {
+  height: 7px;
+  background: #1c4c5c;
+  position: relative;
+}
+.run-row.is-gate .bar {
+  background: transparent;
+}
+.run-row .ms {
+  font: 500 0.8rem/1 var(--font-mono);
+  color: var(--on-night-2);
+  text-align: end;
+}
+.run-row .pass {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #6fd39b;
+  font-size: 0.86rem;
+}
+.run-row .pass::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: #6fd39b;
+  border-radius: 50%;
+}
+
+/* ---------- Evidence and honesty ---------- */
+.proof {
+  border-block-start: 1px solid var(--edge-soft);
+}
+.proof .in {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: clamp(24px, 3vw, 44px);
+}
+.proof article h3 {
+  margin-block-end: 8px;
+}
+.proof article p {
+  font-size: 1rem;
+}
+.limits {
+  background: var(--night-2);
+  border-block-start: 1px solid var(--edge-soft);
+}
+.limits .in {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(22px, 4vw, 56px);
+}
+.limits ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 14px;
+}
+.limits li {
+  padding-inline-start: 22px;
+  position: relative;
+  color: var(--on-night-2);
+  line-height: 1.55;
+}
+.limits li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.62em;
+  width: 11px;
+  height: 1.5px;
+  background: var(--flare);
+}
+.ending {
+  text-align: center;
+  border-block-start: 1px solid var(--edge-soft);
+}
+.ending h2 {
+  margin-inline: auto;
+  max-width: 20ch;
+}
+.ending .hero-actions {
+  justify-content: center;
+}
+.ending .note {
+  margin-block-start: 34px;
+}
+
+@media (max-width: 980px) {
+  .hero .in,
+  .story-call .in,
+  .incident .in,
+  .gates .in,
+  .limits .in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero .in {
+    min-height: 0;
+  }
+  .hero-words {
+    max-width: none;
+  }
+  .run-row {
+    grid-template-columns: 1.8rem minmax(6.5rem, 1fr) minmax(0, 1.6fr) 3.6rem;
+    gap: 8px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 760px) {
+  /* The masthead wraps on a phone, so it keeps its own row above the plan. */
+  .journey[data-route="home"] > div > .ax-top {
+    position: static;
+    background: var(--night);
+  }
+  .hero {
+    padding-block-start: clamp(28px, 7vw, 44px);
+  }
+  .home .plate-note {
+    position: static;
+    max-width: none;
+    margin-block-start: 26px;
+  }
+  .run-row {
+    grid-template-columns: 1.6rem minmax(0, 1fr) 3.4rem;
+    row-gap: 4px;
+  }
+  .run-row .bar,
+  .run-row .pass {
+    grid-column: 2;
+  }
+  .run-row .ms {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home [data-enter] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.7s var(--ease-in),
+      transform 0.7s var(--ease-in);
+  }
+  .home [data-enter="in"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The street map on the night plan: the same drawing, read by lamplight. */
+.incident-map .ax-map,
+.incident-map .map-fallback,
+.incident-map .map-land {
+  background: #061a22;
+  fill: #061a22;
+}
+.incident-map .street-casing {
+  stroke: #0f2d38;
+}
+.incident-map .street {
+  stroke: #1d4b5b;
+}
+.incident-map .street-name {
+  fill: #8fb0ba;
+  stroke: rgb(6 26 34 / 0.92);
+}
+.incident-map .plate-water {
+  fill: #0a2836;
+  stroke: none;
+}
+.incident-map .map-scale path {
+  stroke: var(--on-night-2);
+}
+.incident-map .map-scale text {
+  fill: var(--on-night-2);
+  stroke: rgb(6 26 34 / 0.9);
+}
+.incident-map .map-credit {
+  color: var(--on-night-3);
+  background: none;
+}
+.incident-map .map-closure circle {
+  stroke: #061a22;
+}
+.incident-map .map-closure rect {
+  fill: #e9f2f4;
+}
+.incident-map .zone-tag rect {
+  stroke: #061a22;
+}
+.incident-map .map-zone.zone-red {
+  fill: rgb(224 72 74 / 0.3);
+  stroke: #e0484a;
+}
+.incident-map .map-zone.zone-orange {
+  fill: rgb(245 130 32 / 0.22);
+  stroke: #f58220;
+}
+.incident-map .map-zone.zone-yellow {
+  fill: rgb(232 194 58 / 0.2);
+  stroke: #e8c23a;
+}
+.incident-map .zone-tag.zone-yellow rect {
+  fill: #e8c23a;
+}
+
+/* The page ends in the night too. */
+.journey[data-route="home"] footer {
+  background: var(--night-2, #082028);
+  border-block-start: 1px solid #143540;
+  color: #9fb8bf;
+}
+.journey[data-route="home"] footer a {
+  color: #d6e5e8;
+}

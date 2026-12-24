@@ -1,11 +1,12 @@
-import "@fontsource-variable/alexandria/index.css";
-import "@fontsource-variable/ibm-plex-sans/index.css";
-import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
-import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
-import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
-import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
-import "@fontsource/ibm-plex-mono/latin-400.css";
-import "@fontsource/ibm-plex-mono/latin-500.css";
+// Readex Pro carries Arabic and Latin in one family, so both scripts share a voice.
+import "@fontsource-variable/readex-pro/wght.css";
+// Zain for headlines, in both scripts.
+import "@fontsource/zain/latin-700.css";
+import "@fontsource/zain/latin-900.css";
+import "@fontsource/zain/arabic-700.css";
+import "@fontsource/zain/arabic-900.css";
+// A monospace for figures, codes and times.
+import "@fontsource-variable/geist-mono/wght.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";

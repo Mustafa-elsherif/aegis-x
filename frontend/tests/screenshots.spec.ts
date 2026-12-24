@@ -30,11 +30,11 @@ for (const lang of LANGS) {
       await expect(page.locator("#begin")).toBeVisible();
       await expect(page.locator("body")).not.toContainText(/Warraq|الوراق/);
       await expect(page.locator(".ax-numbers bdi")).toHaveText(["122", "123", "180"]);
-      await expect(page.locator(".city-plate")).toBeVisible();
+      await expect(page.locator(".hero-plan img")).toBeVisible();
       await page.screenshot({ path: `screenshots/landing-${lang}.png` });
-      await page.locator(".story-map").scrollIntoViewIfNeeded();
-      await expect(page.locator(".story-map .zone-tag").first()).toBeVisible();
-      await page.locator(".story-map").screenshot({ path: `screenshots/exercise-${lang}.png` });
+      await page.locator(".incident").scrollIntoViewIfNeeded();
+      await expect(page.locator(".incident .zone-tag").first()).toBeVisible();
+      await page.locator(".incident").screenshot({ path: `screenshots/exercise-${lang}.png` });
       await page.setViewportSize({ width: 390, height: 844 });
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: `screenshots/phone-${lang}.png` });
