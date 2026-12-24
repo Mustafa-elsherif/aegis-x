@@ -1,49 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="635" viewBox="0 0 1280 635" role="img" aria-labelledby="heading desc">
-<title id="heading">AEGIS X · From evidence to human review</title>
-<desc id="desc">A private draft stays in the tab. Practice uses fixed inputs. Separate submitted scenarios run through eleven roles including Guardian and the evidence ledger. A human reviews results. No dispatch.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="600" viewBox="0 0 1280 600" role="img" aria-labelledby="heading desc">
+<title id="heading">AEGIS X: eleven agents and three barriers</title>
+<desc id="desc">A report is read by three agents, assessed by three, decided by two and turned into message drafts by one. Between the stages stand three barriers where the Guardian checks the work against the evidence ledger and can send it back or stop the run. A person reviews the result. Nothing is dispatched.</desc>
+<defs><pattern id="s" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="24" height="24" fill="#fff"/><rect width="12" height="24" fill="#c4161c"/></pattern></defs>
 <style>
-text{font-family:system-ui,sans-serif;font-size:19px;fill:#f5f4ee}
-.k{fill:#ffba51;font-size:17px;font-weight:600;letter-spacing:1px}
-.h{font-size:24px;font-weight:650}
-.note{fill:#b5bab7;font-size:17px}
+text{font-family:"IBM Plex Sans",system-ui,"Segoe UI",sans-serif;font-size:18px;fill:#1b2226}
+.h{font-size:27px;font-weight:700}.n{fill:#465258;font-size:16.5px}.a{font-size:19px;font-weight:650}.q{font-size:16px;font-weight:600;text-anchor:middle}
 </style>
-<rect width="1280" height="635" rx="25" fill="#111313"/>
-<text class="h" x="42" y="56">AEGIS X  /  From evidence to human review</text>
-<text class="k" text-anchor="end" x="1238" y="56">RESEARCH PREVIEW</text>
-<path d="M42 84H1238M42 217H1238" stroke="#575d5b"/>
-<text class="k" x="42" y="123">PRIVATE DRAFT</text>
-<text x="42" y="159">Observe → Compare accounts → Prepare a brief</text>
-<text x="42" y="190" class="note">In memory. Optional checks use a redacted request.</text>
-<text class="k" x="666" y="123">ISOLATED PRACTICE</text>
-<text x="666" y="159">Fictional network → Compare distances</text>
-<text x="666" y="190" class="note">Fixed sample or sourced history. No calls or uploads.</text>
-<text class="k" x="42" y="258">SEPARATE ANALYSIS REQUEST   /   FASTAPI + LANGGRAPH</text>
-<g transform="translate(42,283)">
-<rect width="284" height="212" rx="12" fill="#202323"/>
-<text class="h" x="19" y="41">Read inputs</text>
-<text class="note" x="19" y="80">Report intake</text>
-<text class="note" x="19" y="110">Photo analysis</text>
-<text class="note" x="19" y="140">Weather context</text>
-<path d="M19 159H265" stroke="#575d5b"/><text class="k" x="19" y="192">01   Check the record</text></g>
-<g transform="translate(345,283)">
-<rect width="284" height="212" rx="12" fill="#202323"/>
-<text class="h" x="19" y="41">Estimate impacts</text>
-<text class="note" x="19" y="80">Hazard modelling</text>
-<text class="note" x="19" y="110">Population exposure</text>
-<text class="note" x="19" y="140">Medical allocation</text>
-<path d="M19 159H265" stroke="#575d5b"/><text class="k" x="19" y="192">02   Check estimates</text></g>
-<g transform="translate(648,283)">
-<rect width="284" height="212" rx="12" fill="#202323"/>
-<text class="h" x="19" y="41">Compare options</text>
-<text class="note" x="19" y="80">What-if scoring</text>
-<text class="note" x="19" y="110">Action planning</text>
-<path d="M19 159H265" stroke="#575d5b"/><text class="k" x="19" y="192">03   Check the plan</text></g>
-<g transform="translate(951,283)">
-<rect width="284" height="212" rx="12" fill="#202323"/>
-<text class="h" x="19" y="41">Review drafts</text>
-<text class="note" x="19" y="80">Communications</text>
-<text class="note" x="19" y="110">Plan PDF · 5 languages</text>
-<path d="M19 159H265" stroke="#575d5b"/><text class="k" x="19" y="192">Human review only</text></g>
-<text x="42" y="547">Guardian</text><text class="note" x="248" y="547">Three gates can request corrections or stop a run. Unresolved issues remain visible.</text>
-<text x="42" y="590">Evidence ledger</text><text class="note" x="248" y="590">Trace sources, inspect assumptions and review saved revisions. No agency dispatch.</text>
+<rect width="1280" height="600" rx="6" fill="#edf0ee"/>
+<text class="h" x="44" y="66">Read</text><text class="n" x="44" y="94">Understand the report</text><path d="M44 112h230" stroke="#1b2226" stroke-width="2"/>
+<text class="a" x="44" y="156">Report reader</text>
+<text class="a" x="44" y="218">Photo check</text>
+<text class="a" x="44" y="280">Weather</text>
+<text class="h" x="384" y="66">Assess</text><text class="n" x="384" y="94">Work out the danger</text><path d="M384 112h230" stroke="#1b2226" stroke-width="2"/>
+<text class="a" x="384" y="156">Hazard zones</text>
+<text class="a" x="384" y="218">People at risk</text>
+<text class="a" x="384" y="280">Medical</text>
+<text class="h" x="724" y="66">Decide</text><text class="n" x="724" y="94">Compare and plan</text><path d="M724 112h200" stroke="#1b2226" stroke-width="2"/>
+<text class="a" x="724" y="156">What-if</text>
+<text class="a" x="724" y="218">Planner</text>
+<text class="h" x="1010" y="66">Tell</text><text class="n" x="1010" y="94">Draft the messages</text><path d="M1010 112h226" stroke="#1b2226" stroke-width="2"/>
+<text class="a" x="1010" y="156">Messages</text>
+<text class="n" x="44" y="179">text to facts, twice</text>
+<text class="n" x="44" y="241">fire and smoke detector</text>
+<text class="n" x="44" y="303">wind, or a stated fallback</text>
+<text class="n" x="384" y="179">published physics models</text>
+<text class="n" x="384" y="241">WorldPop and road data</text>
+<text class="n" x="384" y="303">min-cost flow over roads</text>
+<text class="n" x="724" y="179">six options and a baseline</text>
+<text class="n" x="724" y="241">closures, routes, orders</text>
+<text class="n" x="1010" y="179">five languages, drafts only</text>
+<rect x="322" y="40" width="16" height="282" rx="3" fill="url(#s)" stroke="#1b2226" stroke-width="2"/>
+<text class="q" x="330" y="350">Is the record what</text>
+<text class="q" x="330" y="372">the report says?</text>
+<rect x="660" y="40" width="16" height="282" rx="3" fill="url(#s)" stroke="#1b2226" stroke-width="2"/>
+<text class="q" x="668" y="350">Does every number</text>
+<text class="q" x="668" y="372">match its calculation?</text>
+<rect x="948" y="40" width="16" height="282" rx="3" fill="url(#s)" stroke="#1b2226" stroke-width="2"/>
+<text class="q" x="956" y="350">Can the plan be done</text>
+<text class="q" x="956" y="372">on these roads?</text>
+<path d="M44 412H1236" stroke="#c6cfca"/>
+<text class="a" x="44" y="454">Guardian</text><text x="190" y="454" class="n">Stands at the three barriers. It sends work back for a correction, or stops the run and keeps the reason.</text>
+<text class="a" x="44" y="500">Ledger</text><text x="190" y="500" class="n">Records every figure with the calculation and the source it came from.</text>
+<text class="a" x="44" y="546">A person</text><text x="190" y="546" class="n">Reads, corrects and decides. AEGIS X calls no agency and sends no alert.</text>
 </svg>
