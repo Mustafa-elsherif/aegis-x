@@ -13,7 +13,7 @@
     "@fontsource-variable/readex-pro": "^5.3.1",
     "@fontsource/zain": "^5.3.1",
     "@mapbox/mapbox-gl-rtl-text": "^0.3.0",
-    "maplibre-gl": "^6.20.0",
+    "maplibre-gl": "^6.23.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
