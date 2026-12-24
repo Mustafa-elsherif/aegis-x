@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Stage 1: build the interface.
-FROM node:24-slim AS web
+FROM node:26-slim AS web
 WORKDIR /src
 COPY VERSION ./
 COPY frontend/package.json frontend/package-lock.json frontend/
