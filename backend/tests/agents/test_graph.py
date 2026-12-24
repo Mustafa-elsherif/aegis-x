@@ -34,7 +34,7 @@ def test_offline_run_reaches_gate2_with_zones_and_hospital(
     assert final["verdicts"][0]["status"] == "pass"
     assert {z["level"] for z in final["hazard"]["zones"]} == {"red", "orange", "yellow"}
     assert final["conditions"]["source"] == "fallback"  # weather service mocked as down
-    assert final["medical"]["casualties_planned"] == 0  # count unknown offline
+    assert final["medical"]["casualties_planned"] == 12  # read by rules when no model answers
     nodes = [p["node"] for t, p in events if t == "node.finished"]
     assert set(nodes[:3]) == {"intake", "vision", "context"}  # parallel, any order
     # Final node should be communications

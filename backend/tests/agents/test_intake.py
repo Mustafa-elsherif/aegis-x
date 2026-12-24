@@ -78,13 +78,28 @@ def test_model_added_un_number_is_ignored(make_ctx: Callable[..., RunContext]) -
     assert record.un_number.value == "UN1202"
 
 
-def test_llm_unavailable_returns_unknown(make_ctx: Callable[..., RunContext]) -> None:
+def test_rules_read_the_figures_when_no_model_answers(make_ctx: Callable[..., RunContext]) -> None:
     ctx = make_ctx(None, offline=True)
     record = run_intake(ctx, [report()], ["report:x-1"])
-    assert record.quantity_m3.status == "unknown"
-    assert record.quantity_m3.reason == "model unavailable"
     assert record.substance.value == "diesel"  # closed table still matches the text
+    assert record.quantity_m3.value == 15.0
+    assert record.casualties_reported.value == 12
+    assert record.incident_class.value == "flammable_liquid_fire"
     assert record.location.status == "reported"
+    assert record.place.status == "unknown"
+    assert record.place.reason == "model unavailable"
+    (source,) = record.casualties_reported.sources
+    entry = next(e for e in ctx.ledger.entries() if e.id == source)
+    assert entry.payload["tool"] == "rule_reader"
+    assert entry.payload["quote"] == "١٢ مصاب"
+
+
+def test_two_reports_read_by_rules_can_disagree(make_ctx: Callable[..., RunContext]) -> None:
+    ctx = make_ctx(None, offline=True)
+    other = Report(text="Tanker fire, 20 people injured", lang="en", received_at=WHEN)
+    record = run_intake(ctx, [report(), other], ["report:x-1", "report:x-2"])
+    assert record.casualties_reported.status == "conflicting"
+    assert record.casualties_reported.planning_value == 20
 
 
 def test_pins_far_apart_conflict(make_ctx: Callable[..., RunContext]) -> None:

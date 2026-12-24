@@ -5,7 +5,9 @@ Hallucination controls applied here:
   conflict, never averaged;
 - quoted words (place, substance, quantity) must appear verbatim in the report;
 - numbers must appear in the report text (Arabic-Indic digits included);
-- substances, UN numbers and ERG guides come only from the closed table.
+- substances, UN numbers and ERG guides come only from the closed table;
+- when no model answers, rules read the figures (aegis/agents/reader.py) and the ledger keeps
+  the words each one was read from.
 """
 
 from __future__ import annotations
@@ -16,6 +18,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from aegis.agents import reader
 from aegis.agents.context import RunContext
 from aegis.guardian.numbers import extract_numbers
 from aegis.llm.client import LlmInvalidOutputError, LlmUnavailableError, Prompt
@@ -248,6 +251,24 @@ def run_intake(
                         )
                 elif value is not None:
                     per_field[f].append(Candidate[Any](value=value, source=entry.id))
+
+    if model_down:
+        # The plan still needs the figures, so rules read what the report states outright.
+        for report, rid in zip(reports, report_ids, strict=True):
+            for f, reading in reader.read(report.text).items():
+                entry = ctx.ledger.append(
+                    "tool",
+                    producer=PRODUCER,
+                    payload={
+                        "tool": "rule_reader",
+                        "report": rid,
+                        "field": f,
+                        "value": reading.value,
+                        "quote": reading.quote,
+                    },
+                    version="1",
+                )
+                per_field[f].append(Candidate[Any](value=reading.value, source=entry.id))
 
     def fact(f: str) -> Fact[Any]:
         if f in drop_fields:
