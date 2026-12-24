@@ -4,64 +4,52 @@
   text-align: start;
 }
 .ax-basis button span {
-  color: var(--amber);
+  color: var(--accent);
   font-size: 0.88rem;
 }
 .ax-basis > p {
-  color: #ffc9b5;
+  color: var(--warn-text);
   font-size: 0.92rem;
   padding-block-start: 6px;
 }
 .ax-proof {
-  border-inline-start: 3px solid #71ccb0;
+  border-inline-start: 4px solid var(--status-confirmed);
+  background: var(--good-soft);
   padding: 8px 14px;
   margin-block: 12px;
-}
-.ax-desk .ax-panel {
-  padding: 17px;
-  gap: 12px;
-}
-.ax-desk .ax-history {
-  padding-block: 8px;
-}
-.ax-desk .ax-history small {
-  font-size: 0.83rem;
-}
-.ax-wide {
-  grid-column: span 2;
 }
 .ax-graph {
   max-height: 33vh;
   direction: ltr;
   width: 100%;
-  background: #111817;
-  border-radius: 12px;
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
 }
 .ax-graph text {
-  fill: #faf5e9;
+  fill: var(--text);
   text-anchor: middle;
-  font-weight: 800;
-  font-size: 19px;
+  font: 700 19px var(--title);
   paint-order: stroke;
-  stroke: #111817;
-  stroke-width: 4px;
+  stroke: var(--surface-0);
+  stroke-width: 5px;
+}
+.graph-river {
+  stroke: #c5dbe8;
+}
+.graph-dot {
+  fill: var(--surface-3);
 }
 .ax-result h3 {
   font-size: 1.3rem;
   margin-top: 6px;
-  color: #ffd186;
 }
 .ax-result p {
   margin-top: 10px;
 }
 .ax-result .ax-history bdi {
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1.19rem;
-}
-.journey summary {
-  padding: 10px 0;
-  cursor: pointer;
-  color: #e0d7c7;
 }
 .ax-photo {
   position: relative;
@@ -75,87 +63,273 @@
 }
 .ax-photo span {
   position: absolute;
-  border: 3px solid #ffcf58;
+  border: 3px solid var(--plate);
+  outline: 1px solid var(--plate-ink);
+}
+
+/* The incident map, drawn by the page from the installed twin. */
+.map-fallback {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  background: var(--surface-0);
+  color: var(--text);
+}
+.ax-map {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: clip;
+  background: var(--surface-0);
+}
+.ax-map > svg {
+  display: block;
+  max-width: none;
+  cursor: grab;
+}
+.ax-map > svg:active {
+  cursor: grabbing;
+}
+.ax-map[data-picking="true"] > svg {
+  cursor: crosshair;
+}
+.ax-map > svg:focus-visible {
+  outline-offset: -3px;
+}
+.map-land {
+  fill: var(--surface-0);
+}
+.map-far .plate-marks {
+  opacity: 0.9;
+}
+.map-streets path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.street-casing {
+  stroke: #a9b4af;
+}
+.street {
+  stroke: #fff;
+}
+.street-name {
+  font-size: 12px;
+  font-weight: 500;
+  fill: #47545a;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgb(255 255 255 / 0.9);
+  stroke-width: 3.5px;
+  pointer-events: none;
+}
+.map-zone {
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+.map-zone.zone-red {
+  fill: rgb(196 22 28 / 0.42);
+  stroke: var(--zone-hot);
+}
+.map-zone.zone-orange {
+  fill: rgb(232 115 12 / 0.34);
+  stroke: #b85400;
+}
+.map-zone.zone-yellow {
+  fill: rgb(242 188 5 / 0.34);
+  stroke: #9b7300;
+}
+.map-zone.zone-advisory {
+  fill: rgb(70 82 88 / 0.08);
+  stroke: var(--text-muted);
+  stroke-dasharray: 7 5;
+}
+.zone-tag rect {
+  stroke: var(--text);
+  stroke-width: 1;
+}
+.zone-tag text {
+  font: 650 12px var(--title);
+  text-anchor: middle;
+  fill: var(--plate-ink);
+}
+.zone-tag.zone-red rect {
+  fill: var(--zone-hot);
+}
+.zone-tag.zone-red text {
+  fill: #fff;
+}
+.zone-tag.zone-orange rect {
+  fill: var(--plate);
+}
+.zone-tag.zone-yellow rect {
+  fill: #ffd23f;
+}
+.map-plume {
+  fill: rgb(70 82 88 / 0.16);
+  stroke: var(--text-muted);
+  stroke-dasharray: 6 5;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.map-route {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: 8 6;
+  stroke-linejoin: round;
+  opacity: 0.75;
+  vector-effect: non-scaling-stroke;
+}
+.map-route.is-receiving {
+  stroke-width: 5;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+.map-closure circle {
+  fill: var(--zone-hot);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.map-closure rect {
+  fill: #fff;
+}
+.map-hospital rect {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.map-hospital text {
+  font: 650 12px var(--title);
+  fill: #fff;
+  text-anchor: middle;
+}
+.map-incident rect {
+  fill: var(--plate);
+  stroke: var(--plate-ink);
+  stroke-width: 2;
+}
+.map-incident path {
+  stroke: var(--plate-ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.map-scale path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.8;
+}
+.map-scale text {
+  text-anchor: middle;
+  font-size: 12px;
+  font-weight: 550;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 3px;
+}
+.map-top {
+  position: absolute;
+  top: 12px;
+  inset-inline: 12px 68px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.map-top > * {
+  pointer-events: auto;
+}
+.map-tabs {
+  display: flex;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-s);
+  overflow: clip;
+  background: var(--surface-1);
+}
+.map-tabs button {
+  border: 0;
+  border-radius: 0;
+  font-size: 0.9rem;
+}
+.map-tabs button[aria-pressed="true"],
+.map-tabs button[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.map-intro {
+  margin: 0;
+  padding: 7px 12px;
+  background: rgb(255 255 255 / 0.94);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-s);
+  font-size: 0.9rem;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.map-intro small {
+  display: block;
+  font-weight: 400;
+}
+.map-zoom {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  display: grid;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-s);
+  overflow: clip;
+  background: var(--surface-1);
+}
+.map-zoom button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.map-zoom button + button {
+  border-block-start: 1px solid var(--line);
+}
+.map-zoom button:focus-visible,
+.map-tabs button:focus-visible {
+  outline-offset: -3px;
 }
 .map-choice {
+  position: absolute;
+  bottom: 12px;
+  inset-inline-end: 12px;
   display: grid;
-  justify-items: center;
-  gap: 10px;
-  max-width: 26rem;
-}
-.map-choice button,
-.map-local {
-  background: var(--surface-2);
-  color: var(--accent);
+  gap: 4px;
+  max-width: 21rem;
+  padding: 10px 12px;
+  background: rgb(255 255 255 / 0.94);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 10px 16px;
+  border-radius: var(--radius-s);
+}
+.map-choice button {
+  justify-self: start;
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 0.88rem;
+}
+.map-choice small {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
 }
 .map-local {
   position: absolute;
   inset-inline-start: 12px;
   top: 12px;
   z-index: 3;
-}
-.map-fallback:has(.map-intro) {
-  background:
-    radial-gradient(ellipse at center, var(--surface-0) 30%, transparent 90%),
-    url(/relief.svg) center/cover,
-    var(--surface-0);
-}
-.map-intro {
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  max-width: 25rem;
-}
-.map-intro svg {
-  width: 64px;
-  height: 64px;
-  color: var(--accent);
-}
-.map-fallback {
-  display: grid;
-  align-content: safe center;
-  justify-items: center;
-  overflow: auto;
-  min-height: 0;
-  padding: 14px;
-  text-align: center;
-  background: var(--surface-0);
-  color: white;
-  height: 100%;
-  gap: 16px;
-}
-.ax-plot {
-  width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  font-variant-numeric: tabular-nums;
-}
-.ax-plot svg {
-  width: 100%;
-  max-height: 42dvh;
-  background: #171715;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-}
-.map-fallback .ax-row {
-  justify-content: center;
-}
-.map-fallback button[aria-pressed="true"] {
-  color: #ffca74;
-  border-color: #ffca74;
-}
-.map-fallback small {
-  color: #d4cebf;
-}
-.console-geo:has(.map-fallback) .map-legend {
-  display: none;
-}
-.map-fallback a {
-  color: #ffc368;
 }
 @media print {
   .journey [hidden],
