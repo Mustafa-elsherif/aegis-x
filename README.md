@@ -1,62 +1,59 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" alt="AEGIS X logo" width="112" height="112">
+<img src="docs/assets/logo.svg" alt="AEGIS X logo" width="104" height="104">
 
 # AEGIS X
 
-**Prepare a private call brief. Compare two accounts and see how a location correction changes a decision.**
-
-LangGraph · Google Gemini · YOLO11 · PyTorch · Hugging Face · ONNX Runtime · FastAPI · React · MapLibre
+**Prepare the words for an emergency call. Work out an incident on the real streets around it.**
 
 [![CI](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-2b2b2b.svg)](LICENSE)
-![Python 3.12](https://img.shields.io/badge/python-3.12-2b2b2b.svg)
-![React 19](https://img.shields.io/badge/react-19-2b2b2b.svg)
-![Docker](https://img.shields.io/badge/deploy-single%20container-2b2b2b.svg)
-[![Version 2.1.0](https://img.shields.io/badge/version-2.1.0-2b2b2b.svg)](CHANGELOG.md)
-[![Live demo](https://img.shields.io/badge/live%20demo-aegis--x-1f6feb.svg)](https://aegis-x-juk8.onrender.com)
+[![Security](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/security.yml)
+[![Version 3.0.0](https://img.shields.io/badge/version-3.0.0-f58220.svg)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1b2226.svg)](LICENSE)
+![Python 3.12](https://img.shields.io/badge/python-3.12-14507a.svg)
+![React 19](https://img.shields.io/badge/react-19-14507a.svg)
 
-**[Open the live demo](https://aegis-x-juk8.onrender.com)**
-
-[العربية](README.ar.md)
+**[Open the live product](https://aegis-x-juk8.onrender.com)** &nbsp; [العربية](README.ar.md)
 
 </div>
 
----
+![The entry page: Egypt's three emergency numbers as orange hazard plates beside a drawn map of Cairo and the Nile](frontend/screenshots/landing-en.png)
 
-**2.1 preview · Independent research software.** If you are in immediate danger, call local emergency services directly. AEGIS X does not contact agencies. In Egypt, [police 122 and civil protection 180](https://www.moi.gov.eg/home/EmergancyNumber) and [ambulance 123](https://eao.gov.eg/media-center-news-details/153) are listed before any input. Confirm your caller jurisdiction to enable dial links. A link request gives no evidence of a connection.
+> **In danger? Call first.** In Egypt, [police 122 and civil protection 180](https://www.moi.gov.eg/home/EmergancyNumber), [ambulance 123](https://eao.gov.eg/media-center-news-details/153). AEGIS X contacts no agency and sends no alert. It is independent research software.
 
-### Changes in 2.1
+A fuel tanker overturns on a bridge. The first caller says the east entrance, the second says the west. Somebody has to tell the ambulance where to go, and somebody else has to decide which roads to close and how far away people should stand.
 
-- **Recent changes** shows draft edits side by side. Restoring a version creates another revision in the current tab. Clearing the draft removes that history.
-- **System status** reports the installed geographic snapshots and facility counts, detector installation and model configuration. A recorded facility may be closed or missing.
-- **Distance changes** links each changed distance to the corresponding path. The exercise preserves the original account while you change the road network.
-- **Decision history** lets an analyst inspect earlier plan choices without saving a new one. City lookups leave incident coordinates untouched. The street map loads only when requested.
+AEGIS X does two jobs around that moment, and keeps them apart:
 
-[Design](docs/design.md) · [API guide](docs/api.md) · [Development, testing and deployment](docs/verification.md) · [Release notes](docs/release-notes-v2.1.0.md)
+- **For whoever is calling**, it turns what they noticed into a short brief to read out loud. No account, no map and no model are needed. The draft stays in the browser tab.
+- **For the analyst**, eleven agents read a report, work out the danger zones, count who lives inside them, choose hospitals over the road network and compare six interventions. Every figure carries its source, and three checkpoints can send the work back.
+
+| The danger, on its own streets | The way to each hospital |
+|---|---|
+| ![Hot, warm and cold zones of a fictional tanker fire beside 6th October Bridge](frontend/screenshots/agents-en.png) | ![Routes to five hospitals across the Nile](frontend/screenshots/paths-en.png) |
+
+![Writing an observation, reading the brief, then analysing a fictional exercise](docs/assets/walkthrough.gif)
+
+## New in 3.0
+
+- **A new interface, built from what the subject looks like.** The orange plate every fuel tanker carries became the main button and the frame of the three call numbers. The backdrop is Greater Cairo itself, drawn from the project's own road, hospital and population data with the Nile from Copernicus.
+- **Incidents on real streets.** The map draws the actual streets, names, closures, routes and hospitals from the installed twin. It zooms, drags and works from the keyboard, and a click chooses the location. No tile provider learns where you are looking.
+- **A page that explains itself**, with two photographs from Egypt and one recorded run of the engine.
+- **Checked in a browser on every push**: 31 browser tests now run in CI beside 271 backend tests.
+
+[Design](docs/design.md) &nbsp; [API guide](docs/api.md) &nbsp; [Development, testing and deployment](docs/verification.md) &nbsp; [Release notes](docs/release-notes-v3.0.0.md) &nbsp; [Credits](CREDITS.md)
 
 ## Try it in two minutes
 
-1. [Open the application](https://aegis-x-juk8.onrender.com/). Write an observation and choose **Continue**, or select **Use choices only**. The brief works without an account, a map or model keys. Mark the facts you have already shared. Refresh clears this in-memory draft.
-2. Choose [Try safely](https://aegis-x-juk8.onrender.com/#/demo) → **Start exercise**. Pick smoke and the east entrance. Inspect the supplied D-Fire image separately. Close the crossing and save a call snapshot. Ask a second witness to choose west in another language.
+1. [Open the product](https://aegis-x-juk8.onrender.com/). Write an observation and choose **Continue**, or select **Use choices only**. Mark the facts you have already shared. Refresh clears this in-memory draft.
+2. Choose [Try safely](https://aegis-x-juk8.onrender.com/#/demo), then **Start exercise**. Pick smoke and the east entrance. Inspect the supplied D-Fire image separately. Close the crossing and save a call snapshot. Ask a second witness to choose west in another language.
 3. **Review evidence** compares both accounts. With the bridge closed, the shortest road starts at B for east and A for west. Open it under **What-if**. A now ranks first for both entrances. The disagreement remains. Restore the baseline to leave the statements unchanged.
-4. Open **Agent trace**. Guardian blocks a real geographic analysis of an unlocated exercise. The schematic uses a fictional graph and metres. Availability is unknown. Historical sources are optional and sorted together. Old replay links open the chooser.
-5. For the separate eleven-agent workflow, open **Review evidence → Advanced hazard analysis**. Use only authorised test inputs. Select a plan in **What-if** and use **Save review only** to record a hypothetical choice. Inspect the ledger and download a plan when available.
+4. Open **Agent trace**. Guardian blocks a real geographic analysis of an unlocated exercise. The schematic uses a fictional graph and metres. Availability is unknown. Historical sources are optional and sorted together.
+5. For the separate eleven-agent workflow, open **Review evidence**, then **Advanced hazard analysis**. Click a point on Cairo and write a fictional report. Select a plan in **What-if** and use **Save review only** to record a hypothetical choice. Inspect the ledger and download the plan.
 
-![Entry and emergency directory](frontend/screenshots/landing-en.png)
-
-![Preparing an unsent brief and correcting an entrance](docs/assets/walkthrough.gif)
-
-```mermaid
-flowchart LR
-  A[Observation] --> B[Private call brief]
-  B --> C[Selected snapshot]
-  C --> D[Witness comparison]
-  D --> E[Disputed entrance]
-  E --> F[Practice graph]
-  F --> G[Compare crossings]
-  G --> H[Human review]
-```
+| Calling from a phone | A practice bridge, with a real photograph | Two accounts that disagree |
+|---|---|---|
+| <img src="frontend/screenshots/phone-en.png" alt="The entry page on a phone" width="260"> | <img src="frontend/screenshots/replay-en.png" alt="The exercise chooser" width="420"> | <img src="frontend/screenshots/routes-en.png" alt="Comparing road lengths from two bases" width="420"> |
 
 ### Decision API
 
@@ -64,6 +61,13 @@ Send this JSON to `POST /api/v1/practice/review` on a local instance. The respon
 
 ```json
 {"revision":3,"observation":"smoke","entrance":"E","second":"W","crossing":"closed","alternative":"open"}
+```
+
+Ask for the streets around a point, in metres east and north of it:
+
+```bash
+curl -s http://127.0.0.1:8000/api/v1/streets -H 'content-type: application/json' \
+  -d '{"lat":30.05,"lon":31.235,"radius_m":800}'
 ```
 
 ## Contents
@@ -123,7 +127,7 @@ The plan is advisory. Explicit reviews are recorded. No agency receives a messag
 | Geospatial and twins | GeoPandas, Shapely, Uber H3, PyArrow, OpenStreetMap, WorldPop, Open-Meteo |
 | Vision | YOLO11n trained with Ultralytics on CUDA PyTorch (OpenCV data pipeline) from the D-Fire dataset on Hugging Face, exported to ONNX; ONNX Runtime and Pillow at inference |
 | API and documents | FastAPI, Uvicorn, ReportLab with Arabic shaping (`arabic-reshaper`, `python-bidi`) |
-| Interface | React 19, TypeScript, Vite, MapLibre GL with right-to-left text, Manrope, Plus Jakarta Sans, Noto Sans Arabic and IBM Plex Mono |
+| Interface | React 19, TypeScript, Vite, an SVG street map drawn from the twin, optional MapLibre GL, Alexandria and IBM Plex Sans in Latin and Arabic |
 | Quality and delivery | pytest, ruff, mypy, oxlint, Playwright, GitHub Actions, Docker, Render |
 
 ## Agent architecture
@@ -177,10 +181,10 @@ flowchart LR
     G3 -- pass --> A9 --> OUT
     G1 & G2 & G3 -. block .-> H
 
-    classDef gate fill:#2a1f05,stroke:#F2A007,color:#EDE9E2,stroke-width:2px;
-    classDef input fill:#1b1a17,stroke:#EDE9E2,color:#EDE9E2;
-    classDef output fill:#0f2a17,stroke:#5bbf7a,color:#EDE9E2;
-    classDef halt fill:#2a0f0f,stroke:#d9534f,color:#EDE9E2;
+    classDef gate fill:#ffffff,stroke:#c4161c,color:#1b2226,stroke-width:3px;
+    classDef input fill:#f58220,stroke:#14100b,color:#14100b,stroke-width:2px;
+    classDef output fill:#e0efe6,stroke:#1d6a41,color:#12442a;
+    classDef halt fill:#c4161c,stroke:#14100b,color:#ffffff;
 ```
 
 | # | Agent | Responsibility | How numbers are produced |
@@ -253,7 +257,7 @@ At run time the engine selects the twin whose bounding box contains the first re
 to the configured default. Because every source has global coverage, the same pipeline runs for any
 city where OpenStreetMap and WorldPop have data.
 
-The six installed twins supply local road, resident and hospital data. **Your city** accepts a point on the map or a coordinate pair. The browser uses `POST /api/v1/city`. Outside coverage the server returns an explicit gap. The facility list and schematic work without WebGL. A modelled distance cannot establish vehicle availability.
+The six installed twins supply local road, resident and hospital data. **Your city** accepts a point on the map or a coordinate pair. The browser uses `POST /api/v1/city`. Outside coverage the server returns an explicit gap. The facility list and the drawn street map work without WebGL. A modelled distance cannot establish vehicle availability.
 
 | Twin | Role |
 |---|---|
@@ -310,7 +314,7 @@ Measured on 2026-12-06 over the five reference incidents:
 | Incident classification | at least 95 % correct | **5 / 5 (100 %)** |
 | Guardian gates | every gate passes or stops the run | 14 / 15 passed; 1 returned the plan (Majiya, below) |
 | Unsupported claims | 0 | 0 reached a plan; 2 items flagged unresolved (Majiya) |
-| Physics validation | 100 % of published rows within tolerance | 56 / 56 physics tests pass |
+| Physics validation | 100 % of published rows within tolerance | 57 / 57 physics tests pass |
 | End-to-end latency | at most 60 s per incident | 1.1 s average, 1.3 s max |
 | Twin coverage | at least 95 % of arterial roads | not measured by the harness |
 
@@ -329,7 +333,8 @@ commander instead of inventing a destination. Latency was measured with the resp
 the evaluation machine already warm; a run that has to call the language model for every step
 takes longer, bounded by the model's response time. What is measured on every commit:
 
-- **262 offline backend tests** (`pytest -m "not network"`), including the 56 physics validation tests.
+- **271 offline backend tests** (`pytest -m "not network"`), including the 57 physics tests.
+- **31 browser tests**: the call brief, the exercise, a full analysis, the maps, five languages, 320 px screens and the page without WebGL or network tiles.
 - **Lint, format and static types**: ruff and mypy on the backend, TypeScript build on the frontend.
 - **Image build**: the production container is built in CI.
 
@@ -352,17 +357,11 @@ takes longer, bounded by the model's response time. What is measured on every co
 The session cookie expires after an hour. Cleanup checks every five minutes for new settled runs and marked uploads older than one hour while the process runs. Running tasks, interrupted processes, database pages and older archives may outlast that interval. Delete a settled analysis with **Discard this analysis**. New live runs do not read or write the shared language response cache.
 
 
-| Call preparation | Optional exercise library |
+| Preparing the brief | Tracing the agents |
 |---|---|
-| ![Observation](frontend/screenshots/console-en.png) | ![Chooser](frontend/screenshots/replay-en.png) |
+| ![Observation, source and the brief](frontend/screenshots/console-en.png) | ![Every agent, its time and its evidence](frontend/screenshots/trace-en.png) |
 
-| Advanced analysis | Agent evidence |
-|---|---|
-| ![Analysis](frontend/screenshots/agents-en.png) | ![Trace](frontend/screenshots/trace-en.png) |
-
-![What-if comparison on the synthetic network](frontend/screenshots/routes-en.png)
-
-The dedicated report stays usable without WebGL2. The specialist map is optional. The local assistant reads the current fields. Advanced chat uses run-scoped evidence. The existing physics, exposure, optimization and multilingual planning pipeline remains separate from public drafts.
+The report and the incident map work without WebGL2. The outside tile map is optional. The local assistant reads the current fields. Advanced chat uses run-scoped evidence. The existing physics, exposure, optimization and multilingual planning pipeline remains separate from public drafts.
 
 ## Deployment
 
@@ -376,7 +375,7 @@ This preview needs operational validation, independent clinical and safety revie
 
 - Only the caller starts a dial link. No SMS, dispatch, tracking or acknowledgements. Never enter personal information in a shared demonstration.
 - The ordinary brief is in browser memory. Explicit directory lookups send coordinates to this server. The installed Cairo OpenStreetMap snapshot (4 December 2026) has 292 hospital records, 21 fire stations, two ambulance bases and no police records. Missing data does not indicate safety. Straight-line distances are approximate. Optional analyst road lengths follow a fastest directed path between snapped nodes. They exclude approach offsets.
-- Advanced analysis can contact weather and model providers. Choosing **Load street map** shares the displayed area and IP address with OpenFreeMap. Both photo flows flatten opaque covers locally before explicit upload. Two frames can be compared locally for review. The comparison rejects major alignment, brightness or quality problems and cannot establish spread. The detector cannot establish cause or safety.
+- Advanced analysis can contact weather and model providers. The street map is drawn from this server. Choosing **Load street map** shares the displayed area and IP address with OpenFreeMap. Both photo flows flatten opaque covers locally before explicit upload. Two frames can be compared locally for review. The comparison rejects major alignment, brightness or quality problems and cannot establish spread. The detector cannot establish cause or safety.
 - **API change in 2.0**. Keep the creating client's HttpOnly cookie when reading a run, media, stream, trace, chat or PDF. Access ends after one hour or process restart. Files can outlive that access until storage cleanup. SQLite is local. The decision endpoint checks the prior revision and scenario. See [security notes](SECURITY.md).
 - Historical runs may reuse exact cached model responses. The synthetic graph submits structured values only. Its numbers describe hypothetical roads. The earlier evaluation above uses recorded inputs. Majiya still lacks hospital coverage.
 
@@ -395,7 +394,7 @@ uv run pytest -m "not network"
 uv run uvicorn aegis.api.app:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Visit `http://127.0.0.1:8000`. For hot reload run `npm run dev` from frontend in another terminal. With the built interface, an offline model configuration and an isolated local runtime, run `npx playwright test tests/screenshots.spec.ts` from frontend with Chromium installed. The 26 cases include a service worker test that requires the production build. Set `AEGIS_LOCAL_URL` to your loopback production origin when testing the build. `LLM_OFFLINE=true` disables external language calls. Add `NETWORK_OFFLINE=true` for a local server with external weather and language providers off. The browser tests separately block external tiles.
+Visit `http://127.0.0.1:8000`. For hot reload run `npm run dev` from frontend in another terminal. With the built interface, an offline model configuration and an isolated local runtime, run `npx playwright test` from frontend with Chromium installed. The 31 cases include a service worker test that requires the production build. Set `AEGIS_LOCAL_URL` to your loopback production origin when testing the build. `LLM_OFFLINE=true` disables external language calls. Add `NETWORK_OFFLINE=true` for a local server with external weather and language providers off. The browser tests separately block external tiles.
 
 ## Repository layout
 
@@ -417,6 +416,9 @@ data/models/   the ONNX detector and its model card
 docs/          design, decisions and physics validation
 ```
 
+The two drawings that ship with the interface come from scripts in `backend/scripts/`:
+`city_plate.py` draws Cairo, and `exercise_plate.py` records the fictional run on the entry page.
+
 Data sources and their licences are listed in [`data/SOURCES.md`](data/SOURCES.md).
 
 ## License
@@ -427,12 +429,12 @@ Released under the [MIT License](LICENSE). Data and assets keep the licence of t
 - **WorldPop** population grids and **Open-Meteo** weather (CC BY 4.0)
 - **OpenFreeMap** base-map tiles, built from OpenStreetMap data
 - **D-Fire** fire and smoke dataset (de Venâncio et al., 2022), used to train the detector
-- **Manrope**, **Plus Jakarta Sans**, **Noto Sans Arabic**, **Readex Pro** and **IBM Plex Mono** fonts (SIL Open Font License 1.1)
+- **Copernicus GLO-30** water mask, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA
+- **Photographs** by Dickelbers (CC BY 4.0) and Faris El-Gwely (CC BY-SA 4.0), from Wikimedia Commons
+- **Alexandria**, **IBM Plex** and **Readex Pro** fonts (SIL Open Font License 1.1)
 
-The interface lists the same credits on its About page.
+The interface lists the same credits on its licences page, and [CREDITS.md](CREDITS.md) has the details.
 
-Built by Mustafa Nabil Abdelraheem (Mustafa ElSherif), Mahmoud Hesham, Hazem Hisham Ibrahim,
-Malak Tamer and Yassin Osama, supervised by Dr. Nehal Anees, Head of the Data Science and AI
-Program, Elsewedy University of Technology (Polytechnic of Egypt).
+---
 
-Source code: https://github.com/Mustafa-elsherif/aegis-x
+Designed, developed and maintained by **[Mustafa ElSherif](https://github.com/Mustafa-elsherif)**. Supervised by Dr. Nehal Anees.
