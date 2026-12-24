@@ -1741,7 +1741,11 @@ a.console-sub {
 .node-index {
   font: 500 0.78rem var(--font-mono);
   color: var(--text-muted);
-  padding-inline-end: 9px;
+  padding-right: 9px;
+}
+/* A bdi of digits runs left to right, so its logical sides do not follow the page. */
+[dir="rtl"] .node-index {
+  padding: 0 0 0 9px;
 }
 .node-proof {
   grid-column: 1/-1;
@@ -1779,6 +1783,9 @@ a.console-sub {
   }
   .map-choice small {
     display: none;
+  }
+  .ax-map .map-credit {
+    bottom: 60px;
   }
 }
 @media (max-width: 720px) {
