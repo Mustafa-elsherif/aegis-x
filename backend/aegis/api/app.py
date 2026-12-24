@@ -25,6 +25,7 @@ from aegis.api.ownership import owns
 from aegis.api.partners import Capability
 from aegis.api.practice import practice_router
 from aegis.api.reviews import review_router
+from aegis.api.streets import StreetMap, StreetRequest, streets_around
 from aegis.config import Settings, get_settings
 from aegis.twin.artifacts import MANIFEST_FILE, TwinManifest
 
@@ -109,6 +110,15 @@ def _health_router(settings: Settings, engine: Engine) -> APIRouter:
     @router.post("/city")
     def local_city(point: CityPoint) -> CityProfile:
         return city(point.lat, point.lon)
+
+    @router.post("/streets")
+    def streets(request: StreetRequest) -> StreetMap:
+        """Street lines from the installed twin. Outside coverage the list is empty."""
+        try:
+            twin = engine.covering_twin(request.lat, request.lon)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return streets_around(twin, request)
 
     return router
 
