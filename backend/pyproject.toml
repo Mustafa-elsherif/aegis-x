@@ -5,11 +5,7 @@ description = "Multilingual emergency decision support with evidence review and 
 license = "MIT"
 requires-python = ">=3.12,<3.13"
 authors = [
-    { name = "Mustafa Nabil Abdelraheem" },
-    { name = "Mahmoud Hesham" },
-    { name = "Hazem Hisham Ibrahim" },
-    { name = "Malak Tamer" },
-    { name = "Yassin Osama" },
+    { name = "Mustafa ElSherif", email = "mustafaelsherif99@gmail.com" },
 ]
 dependencies = [
     "arabic-reshaper>=3.1.0",
