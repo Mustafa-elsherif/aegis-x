@@ -1,28 +1,35 @@
 :root {
-  /* Surfaces, warm neutral (design.md 2.2) */
-  --surface-0: #111313;
-  --surface-1: #191b1b;
-  --surface-2: #222525;
-  --surface-3: #303332;
-  --stroke: #575d5b;
-  --amber: var(--accent);
-  --title: "Plus Jakarta Sans Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
-  --line: #373b3a;
-  --text: #f5f4ee;
-  --text-muted: #b5bab7;
-  --text-faint: #9ba29e;
-  /* One accent, used rarely */
-  --accent: #ffba51;
-  --accent-ink: #211707;
+  /* A printed road map: cool paper, white roads, asphalt ink. */
+  --surface-0: #edf0ee;
+  --surface-1: #ffffff;
+  --surface-2: #e4e9e6;
+  --surface-3: #d5dcd8;
+  --line: #c6cfca;
+  --stroke: #84908b;
+  --text: #1b2226;
+  --text-muted: #465258;
+  --text-faint: #5f6b70;
+  /* Nile blue for links and selected state. */
+  --accent: #14507a;
+  --accent-ink: #ffffff;
+  --accent-soft: #dce8f0;
+  /* The orange plate every fuel tanker carries: main actions and call numbers only. */
+  --plate: #f58220;
+  --plate-hover: #ff9a3d;
+  --plate-ink: #14100b;
   /* Zones, only for zones */
-  --zone-hot: #e5484d;
-  --zone-warm: #f08a24;
-  --zone-cold: #f2c94c;
+  --zone-hot: #c4161c;
+  --zone-warm: #e8730c;
+  --zone-cold: #e5ab00;
+  --warn-text: #97400a;
+  --warn-soft: #fdeedd;
   /* Evidence status, always paired with a word */
-  --status-confirmed: #3fb97a;
-  --status-reported: #5aa9e6;
-  --status-conflicting: #d77be0;
-  --status-unknown: #b5bab7;
+  --status-confirmed: #1d6a41;
+  --status-reported: #1f5f8b;
+  --status-conflicting: #842a8a;
+  --status-unknown: #465258;
+  --good-soft: #e0efe6;
+  --title: "Alexandria Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
   /* Relative type scale with a capped display size */
   --fs-label: 0.8125rem;
   --fs-small: 0.875rem;
@@ -46,9 +53,9 @@
   --space-8: 64px;
   --space-9: 96px;
   /* Radii */
-  --radius-s: 9px;
-  --radius-m: 10px;
-  --radius-l: 16px;
+  --radius-s: 4px;
+  --radius-m: 6px;
+  --radius-l: 8px;
   --radius-pill: 999px;
   --page-max: 1200px;
   --page-pad: clamp(16px, 4vw, 48px);
@@ -61,8 +68,8 @@
   --t-slow: 400ms;
   --gap: 12px;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  color-scheme: dark;
-  font-family: "Manrope Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
+  color-scheme: light;
+  font-family: "IBM Plex Sans Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
   font-size: 100%;
   line-height: var(--lh-body);
   color: var(--text);
@@ -137,7 +144,7 @@ button {
 select,
 textarea,
 input {
-  background: var(--surface-0);
+  background: var(--surface-1);
   border: 1px solid var(--stroke);
   min-height: var(--tap);
   border-radius: var(--radius-s);
@@ -149,13 +156,13 @@ textarea {
   min-height: 6rem;
 }
 
-/* One button family: quiet by default, accent for the single main action */
+/* One button family: quiet by default, the hazard plate for the single main action */
 button {
   min-height: var(--tap);
-  border: 1px solid var(--line);
+  border: 1px solid var(--stroke);
   border-radius: var(--radius-s);
   padding: var(--space-2) var(--space-4);
-  background: var(--surface-2);
+  background: var(--surface-1);
   color: var(--text);
   font-weight: 600;
   line-height: 1.25;
@@ -167,12 +174,12 @@ button {
 }
 
 button:hover:not(:disabled) {
-  background: var(--surface-3);
-  border-color: var(--text-faint);
+  background: var(--surface-2);
+  border-color: var(--text-muted);
 }
 
 button:active:not(:disabled) {
-  background: var(--surface-1);
+  background: var(--surface-3);
 }
 
 button:disabled {
@@ -182,14 +189,14 @@ button:disabled {
 
 .btn-primary,
 button.btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
+  background: var(--plate);
+  border: 2px solid var(--plate-ink);
+  color: var(--plate-ink);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #ffb224;
-  border-color: #ffb224;
+  background: var(--plate-hover);
+  border-color: var(--plate-ink);
 }
 
 .btn-ghost,
@@ -204,7 +211,7 @@ button.btn-ghost {
 }
 
 :focus-visible {
-  outline: 3px solid #ffd797;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -309,11 +316,11 @@ button.btn-ghost {
 }
 
 .verdict-return {
-  color: var(--zone-warm);
+  color: var(--warn-text);
 }
 
 .unresolved li {
-  color: var(--zone-warm);
+  color: var(--warn-text);
   font-size: var(--fs-label);
 }
 
@@ -325,10 +332,6 @@ button.btn-ghost {
 
 .maplibregl-ctrl-group button + button {
   border-top-color: var(--line) !important;
-}
-
-.maplibregl-ctrl-icon {
-  filter: invert(1);
 }
 
 @media (max-width: 760px) {
@@ -361,14 +364,14 @@ button.btn-ghost {
 .iap-button {
   justify-self: start;
   min-height: var(--tap);
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
+  background: var(--plate);
+  border: 2px solid var(--plate-ink);
+  color: var(--plate-ink);
 }
 
 .iap-button:hover:not(:disabled) {
-  background: #ffb224;
-  border-color: #ffb224;
+  background: var(--plate-hover);
+  border-color: var(--plate-ink);
 }
 
 .iap-error {
@@ -459,11 +462,11 @@ button.btn-ghost {
 }
 
 .trace-verdict--pass {
-  color: #7bc67e;
+  color: var(--status-confirmed);
 }
 
 .trace-verdict--return {
-  color: var(--accent);
+  color: var(--warn-text);
 }
 
 .trace-verdict--block {
@@ -607,7 +610,7 @@ body:has(dialog[open]) {
   font-family: var(--title);
 }
 :where(.journey, .page-shell, .console) :focus-visible {
-  outline: 3px solid #ffd797;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
