@@ -41,7 +41,7 @@ In a second PowerShell terminal in the frontend directory, run the browser tests
 ~~~powershell
 $env:AEGIS_LOCAL_URL='http://127.0.0.1:8000'
 $env:AEGIS_NO_GPU='1'
-npx playwright test tests/screenshots.spec.ts --workers=1
+npx playwright test --workers=1
 ~~~
 
 The tests inspect dial links without activating them. Keep them off public hosts. For manual checks, pick a new language, prepare a draft, enter practice and verify the original draft survives exit. Compare east and west with the crossing closed, then open. Check a missing permission, a failed lookup, a stale review, a refused map and an offline reload. Use a second context to verify another session cannot read a private decision. Do not send real reports or personal media.
@@ -51,9 +51,24 @@ The tests inspect dial links without activating them. Keep them off public hosts
 - Check the changed paths and licences. Keep private recordings and runtime data outside Git and the container context. Check links and confirm visible copy matches the current product.
 - Run the offline Python suite, browser suite, dependency audits and production builds. Inspect rendered pages at 320, 360, 390, 430, 768, 1024, 1280, 1440, 1920 and 2560 pixels. Include reduced motion, Arabic direction, touch and keyboard navigation. Inspect both successful and unavailable states.
 - Use matched local Lighthouse runs on the same machine. Record individual results and medians. Distinguish synthetic measurements from real field data.
-- Docker builds from the root with the [Dockerfile](../Dockerfile). Render follows the [service configuration](../render.yaml) for main. It should deploy after all three CI jobs succeed. Allow for a cold start. Poll health until the version and ready state match, then compare script, styles, sample, help and preview assets with the candidate.
+- Docker builds from the root with the [Dockerfile](../Dockerfile). Render follows the [service configuration](../render.yaml) for main. It should deploy after all four CI jobs succeed. The browser job runs the same suite as below against the production build. Allow for a cold start. Poll health until the version and ready state match, then compare script, styles, sample, help and preview assets with the candidate.
 - Use a real browser for a read-only public smoke test. Verify locale changes, navigation and unsent draft preparation. Run state-changing scenarios only in the local isolated environment. Tag the exact verified commit once. Preserve earlier tags.
-- For rollback, use Render’s prior successful deploy and follow with a reviewed corrective or revert commit on main through normal CI. The previous preview is [v2.0.0](https://github.com/Mustafa-elsherif/aegis-x/releases/tag/v2.0.0). The history read uses the existing ledger schema. Ephemeral runtime data is outside the rollback guarantee.
+- For rollback, use Render’s prior successful deploy and follow with a reviewed corrective or revert commit on main through normal CI. The previous release is [v2.1.0](https://github.com/Mustafa-elsherif/aegis-x/releases/tag/v2.1.0). The history read uses the existing ledger schema. Ephemeral runtime data is outside the rollback guarantee.
+
+## 3.0.0 measurements
+
+Local observations from 24 December 2026 on a two-core Linux machine, with offline providers and the production build. They are not comparable with the older table below, which used another machine.
+
+| Lighthouse run, simulated mobile | Performance | Accessibility | Best practices | SEO | FCP ms | LCP ms | Blocking ms | CLS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 93 | 100 | 100 | 100 | 768 | 2651 | 217 | 0.0004 |
+| B | 95 | 100 | 100 | 100 | 767 | 2672 | 125 | 0.0004 |
+| C | 96 | 100 | 100 | 100 | 767 | 2672 | 100 | 0.0004 |
+
+- 271 offline Python tests and 31 Chrome tests passed.
+- 385 layouts, from eleven views in five languages at seven sizes between 320 and 1920 pixels, had no horizontal overflow.
+- axe-core with the WCAG 2.0, 2.1 and 2.2 A and AA rules reported no violation on eleven views and on a finished analysis, in English at 1440 pixels and in Arabic at 390. Text over the map was reported as undecided and checked by eye. Automated results cannot establish conformance.
+- The street answer for 800 metres around central Cairo held 218 lines in about 25 KB and took about 14 ms on the server.
 
 ## 2.1.0 measurements
 
