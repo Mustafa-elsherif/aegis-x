@@ -174,7 +174,7 @@
 }
 
 .is-below .eval-status {
-  color: var(--zone-warm);
+  color: var(--warn-text);
 }
 
 /* Per-incident table */
@@ -220,7 +220,7 @@
 }
 
 .eval-miss {
-  color: var(--zone-warm);
+  color: var(--warn-text);
 }
 
 /* About */
@@ -407,12 +407,24 @@
   margin: 0;
   font-family: var(--font-mono);
   font-size: var(--fs-small);
-  letter-spacing: 0.15em;
-  color: var(--accent);
+  color: var(--text-muted);
 }
 
-.page .site-action {
-  color: var(--accent-ink);
+.site-action {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 9px 20px;
+  background: var(--plate);
+  color: var(--plate-ink);
+  border: 2px solid var(--plate-ink);
+  border-radius: var(--radius-s);
+  font-weight: 700;
+  text-decoration: none;
+}
+.site-action:hover {
+  background: var(--plate-hover);
 }
 
 /* Reading pages share the same measure and section rhythm in both directions. */
@@ -425,8 +437,6 @@
 }
 
 .page-head {
-  border-inline-start: 3px solid var(--accent);
-  padding-inline-start: clamp(14px, 2vw, 24px);
   gap: var(--space-3);
 }
 

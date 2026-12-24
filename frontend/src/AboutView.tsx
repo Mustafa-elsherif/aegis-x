@@ -55,7 +55,7 @@ export function AboutView({ t, lang }: { t: Strings; lang: Lang }) {
         <nav className="about-routes" aria-label={words(lang)("routes")}>
           {p.modes.map(([label, description], i) => (
             <a key={label} href={["#/console", "#/demo", "#/analysis"][i]}>
-              <strong>{label} ↗</strong>
+              <strong>{label}</strong>
               <span>{description}</span>
             </a>
           ))}

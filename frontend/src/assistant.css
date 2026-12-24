@@ -16,7 +16,7 @@
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-s);
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -87,7 +87,7 @@
   gap: 2px;
   padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-s);
 }
 
 .ask-register button,
@@ -95,7 +95,7 @@
   min-height: 36px;
   padding: 0 14px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-s);
   background: transparent;
   color: var(--text-muted);
   font: inherit;
@@ -124,7 +124,6 @@
 }
 
 .ask-attached {
-  font-family: var(--font-mono);
   font-size: var(--fs-small);
   color: var(--text-muted);
 }
@@ -140,7 +139,7 @@
   min-height: var(--tap);
   padding: 8px 16px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-s);
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -181,17 +180,16 @@
 }
 
 .ask-who {
-  font-family: var(--font-mono);
   font-size: var(--fs-label);
-  letter-spacing: 0.04em;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
 .ask-user {
   align-self: flex-end;
   padding: 12px 16px;
-  border-radius: 16px;
-  background: var(--surface-2);
+  border-radius: var(--radius-m);
+  background: var(--accent-soft);
 }
 
 .ask-assistant .ask-who {
@@ -264,7 +262,7 @@
   min-height: 52px;
   padding: 0 20px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-s);
   background: var(--surface-1);
   color: var(--text);
   font: inherit;
