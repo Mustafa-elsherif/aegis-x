@@ -7,6 +7,7 @@ FastAPI serves the interface and API together. The local schema is available at 
 - <code>GET /health</code> returns the release version, default twin, startup state and model configuration. Wait for the twin to finish loading. A partial result needs inspection.
 - <code>GET /capabilities</code> requires no coordinates. It returns loading and partial flags, the presence of a vision model file, configured external AI transport, disabled dispatch, snapshot build dates and counts of distinct facilities. These flags do not test upstream reachability or vehicle availability.
 - <code>GET /partners</code> describes disabled external channels. <code>GET /vision</code> and <code>GET /evaluation</code> expose model documentation and recorded measurements.
+- <code>POST /streets</code> takes a latitude, a longitude and a radius from 100 to 6,000 metres. It returns the main streets of the installed twin as lines in whole metres east and north of the point, widest roads first and at most 2,500 of them, with a truncated flag. The interface draws the incident map from this answer, so no tile provider learns the location. Outside the twins the list is empty.
 - <code>POST /city</code> and <code>POST /directory</code> accept latitude and longitude as JSON numbers. The city view uses installed coverage. A gap is a valid result. Avoid the legacy city query form when coordinates are sensitive.
 
 ## Local and synthetic work
