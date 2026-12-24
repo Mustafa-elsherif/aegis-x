@@ -59,10 +59,43 @@ jobs:
       - name: Audit
         run: npm audit --audit-level=high
 
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: [backend, frontend]
+    env:
+      LLM_OFFLINE: "true"
+      NETWORK_OFFLINE: "true"
+      AEGIS_LOCAL_URL: http://127.0.0.1:8000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build the interface
+        working-directory: frontend
+        run: npm ci && npm run build && npx playwright install --with-deps chromium
+      - name: Install the server
+        working-directory: backend
+        run: uv sync --locked --no-dev
+      - name: Use the product in a browser
+        run: |
+          (cd backend && DATA_DIR="$PWD/../data" STATIC_DIR="$PWD/../frontend/dist" RUNTIME_DIR="$RUNNER_TEMP/runs" \
+            uv run --no-dev uvicorn aegis.api.app:create_app --factory --host 127.0.0.1 --port 8000 > "$RUNNER_TEMP/server.log" 2>&1 &)
+          for _ in $(seq 60); do curl -sf "$AEGIS_LOCAL_URL/api/v1/health" | grep -q '"ready' && break; sleep 2; done
+          cd frontend && npx playwright test --workers=1 --retries=1 || { tail -40 "$RUNNER_TEMP/server.log"; exit 1; }
+
   image:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: [backend, frontend]
+    needs: [backend, frontend, browser]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
