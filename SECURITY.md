@@ -48,3 +48,16 @@ Recent draft versions are held only in memory. Clearing a draft drops the local 
 Only public build assets receive long-lived immutable caching and gzip compression. The service worker stores a public help page. It does not store reports, coordinates, voice, photos, API responses or plans. The Docker context excludes local demo files and environment files.
 
 The December 2026 dependency update moves both [LangGraph SDK](https://github.com/langchain-ai/langgraph/releases) and LangSmith away from the affected orjson serializer. The lock now includes [meteorjson](https://github.com/trailofbits/meteorjson), a temporary upstream dependency. Review its support window before 31 May 2027. Repeat the pinned runtime and browser dependency checks in [verification](docs/verification.md) on each release. Audits cover known advisories and cannot establish the absence of vulnerabilities.
+
+## Automated checks
+
+- `Security` workflow: CodeQL with the extended security queries for the Python backend, the
+  TypeScript frontend and the workflow files; an audit of every locked Python dependency against
+  the PyPI advisory database; and, on pull requests, GitHub's dependency review, which fails on
+  new high-severity advisories.
+- `CI` audits the frontend's npm dependencies at high severity on every push.
+- Every action is pinned to a full commit, checkouts do not keep the token, and Dependabot
+  proposes weekly updates for Python, npm, Actions and the container base image.
+- One advisory is excepted, with its reason, in `.github/workflows/security.yml`:
+  GHSA-rr9w-vmjp-9cg9 in Pillow's ImageMath, which has no fixed release and which AEGIS X
+  never calls.
