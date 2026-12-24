@@ -554,6 +554,15 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
   const status = requests.length ? t("requested") + " · " + requests.map(t).join(" / ") : t("draft");
   const latest = useRef(0);
   const home = page === "home";
+  // The first screen comes first. What explains it loads once the browser is idle.
+  const [settled, settle] = useState(false);
+  useEffect(() => {
+    if (!home) return;
+    const later = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 300));
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
+    const id = later(() => settle(true), { timeout: 2500 });
+    return () => cancel(id);
+  }, [home]);
   const operator = page === "analysis" || (step === "review" && !home);
   const typing = useRef("");
   const change: Edit = (patch) => {
@@ -739,9 +748,7 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
                 </div>
                 <p className="plate-note">{t("plateNote")}</p>
               </div>
-              <Suspense fallback={null}>
-                <HomeStory lang={lang} />
-              </Suspense>
+              <Suspense fallback={null}>{settled && <HomeStory lang={lang} />}</Suspense>
             </main>
           ) : page === "analysis" && !d.received ? (
             <main className="ops-entry">

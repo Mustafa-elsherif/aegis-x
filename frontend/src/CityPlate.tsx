@@ -1,29 +1,36 @@
-import { memo, useEffect, useState } from "react";
-import { loadPlate, type Plate } from "./plate";
+import { memo, useMemo } from "react";
+import { usePlate, type Plate } from "./plate";
 
-export function usePlate(wanted = true): Plate | null {
-  const [plate, set] = useState<Plate | null>(null);
-  useEffect(() => {
-    if (!wanted) return;
-    let on = true;
-    loadPlate()
-      .then((p) => on && set(p))
-      .catch(() => undefined);
-    return () => {
-      on = false;
-    };
-  }, [wanted]);
-  return plate;
-}
+const STEPS = [1, 2, 3, 4, 5, 6, 7.5];
 
-/** Cairo's roads, residents and hospitals, as marks inside an svg. */
-export const PlateMarks = memo(function PlateMarks({ plate, full = false }: { plate: Plate; full?: boolean }) {
+/** Cairo's water, roads, residents and hospitals, as marks inside an svg. */
+export const PlateMarks = memo(function PlateMarks({
+  plate,
+  full = false,
+  mark = 3,
+}: {
+  plate: Plate;
+  full?: boolean;
+  /** Half the side of a hospital square, in plate units. */
+  mark?: number;
+}) {
+  // A round-capped line of no length is a dot, so a few paths stand for 1,383 circles.
+  const people = useMemo(
+    () =>
+      STEPS.map((step, i) => {
+        const from = STEPS[i - 1] ?? 0;
+        const dots = plate.people.filter(([, , r]) => r > from && r <= step);
+        return { step, d: dots.map(([x, y]) => `M${x} ${y}h0`).join("") };
+      }),
+    [plate],
+  );
+  const side = mark * 2;
   return (
     <g className="plate-marks" fill="none" strokeLinejoin="round" strokeLinecap="round">
       <path className="plate-water" fillRule="evenodd" d={plate.water} />
       <g className="plate-people">
-        {plate.people.map(([x, y, r], i) => (
-          <circle key={i} cx={x} cy={y} r={r} />
+        {people.map((p) => (
+          <path key={p.step} d={p.d} strokeWidth={p.step * 2} />
         ))}
       </g>
       {full && <path className="plate-tertiary" d={plate.roads.tertiary} />}
@@ -33,11 +40,12 @@ export const PlateMarks = memo(function PlateMarks({ plate, full = false }: { pl
           <path className={`plate-line plate-${k}`} d={plate.roads[k]} />
         </g>
       ))}
-      <g className="plate-hospitals">
-        {plate.hospitals.map(([x, y], i) => (
-          <rect key={i} x={x - 3} y={y - 3} width="6" height="6" />
-        ))}
-      </g>
+      <path
+        className="plate-hospitals"
+        d={plate.hospitals
+          .map(([x, y]) => `M${x - mark} ${y - mark}h${side}v${side}h${-side}z`)
+          .join("")}
+      />
     </g>
   );
 });

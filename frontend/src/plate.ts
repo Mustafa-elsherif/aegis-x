@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import plateUrl from "./assets/cairo-plate.json?url";
 
 /** Greater Cairo from the installed twin, drawn by backend/scripts/city_plate.py. */
@@ -17,8 +18,8 @@ export interface Plate {
 let request: Promise<Plate> | undefined;
 
 /** The plate is one static file of this site; a failed load can be tried again. */
-export function loadPlate(): Promise<Plate> {
-  request ??= fetch(plateUrl)
+function loadPlate(): Promise<Plate> {
+  request ??= fetch(plateUrl, { priority: "low" })
     .then((r) => {
       if (!r.ok) throw new Error("plate");
       return r.json() as Promise<Plate>;
@@ -28,4 +29,20 @@ export function loadPlate(): Promise<Plate> {
       throw e;
     });
   return request;
+}
+
+/** The plate once it has arrived, or null. */
+export function usePlate(wanted = true): Plate | null {
+  const [plate, set] = useState<Plate | null>(null);
+  useEffect(() => {
+    if (!wanted) return;
+    let on = true;
+    loadPlate()
+      .then((p) => on && set(p))
+      .catch(() => undefined);
+    return () => {
+      on = false;
+    };
+  }, [wanted]);
+  return plate;
 }
