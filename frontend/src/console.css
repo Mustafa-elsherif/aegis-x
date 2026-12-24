@@ -103,22 +103,23 @@
     grid-template-columns: 1fr auto;
     gap: 2px;
   }
+  /* One row that scrolls sideways, so the map starts high on a phone. */
   .console .ax-top nav {
     grid-row: 2;
     grid-column: 1/-1;
-    flex-wrap: wrap;
-    gap: 3px;
+    justify-content: start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 2px;
   }
   .console .ax-top nav a {
-    font-size: 0.825rem;
-    flex: 1 1 19%;
-    padding-inline: 5px;
+    flex: 0 0 auto;
+    padding-inline: 11px;
   }
-}
-@media (max-width: 540px) {
-  .console .ax-top nav a {
-    flex-basis: 45%;
-    min-height: 38px;
+  .console .ax-top nav .ask-open {
+    flex: none;
+    min-height: 40px;
+    margin-block: 2px 8px;
   }
 }
 .console-work {
@@ -242,7 +243,7 @@
   gap: 8px;
   padding: 4px var(--gutter);
   border-bottom: 1px solid var(--line);
-  background: var(--surface-2);
+  background: var(--surface-1);
 }
 
 .console-rail.is-collapsed .console-rail-head {
@@ -294,7 +295,7 @@
 }
 
 .console-map .maplibregl-ctrl-attrib {
-  background: color-mix(in srgb, var(--surface-0) 80%, transparent);
+  background: rgb(255 255 255 / 0.85);
   color: var(--text-faint);
 }
 
@@ -335,15 +336,16 @@ section.map-legend .map-legend-list {
 
 details.map-legend {
   position: absolute;
-  top: 10px;
+  bottom: 12px;
+  inset-inline-start: 12px;
   z-index: 2;
-  max-height: calc(100% - 20px);
+  max-height: calc(100% - 24px);
   overflow-y: auto;
   max-width: min(16rem, calc(100% - 64px));
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-m);
-  background: color-mix(in srgb, var(--surface-1) 92%, transparent);
+  padding: 0 12px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-s);
+  background: rgb(255 255 255 / 0.96);
   color: var(--text-muted);
   font-size: var(--fs-label);
   line-height: 1.4;
@@ -388,9 +390,9 @@ details.map-legend[open] .map-legend-list {
   content: "";
   width: 12px;
   height: 12px;
-  border: 2px solid #0e0d0b;
-  border-radius: 50%;
-  background: var(--accent);
+  border: 2px solid var(--plate-ink);
+  transform: rotate(45deg);
+  background: var(--plate);
 }
 
 .map-key-zones {
@@ -401,23 +403,23 @@ details.map-legend[open] .map-legend-list {
   width: 6px;
   height: 12px;
   border-radius: 2px;
-  background: #e5484d;
+  background: var(--zone-hot);
 }
 
 .map-key-zones i:nth-child(2) {
-  background: #f08a24;
+  background: var(--zone-warm);
 }
 
 .map-key-zones i:nth-child(3) {
-  background: #f2c94c;
+  background: #ffd23f;
 }
 
 .map-key-hospital,
 .console-rank {
   height: 20px;
-  border-radius: 50%;
-  background: #ede9e2;
-  color: #0e0d0b;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #fff;
   font-size: 12px;
   font-weight: 700;
   line-height: 1;
@@ -429,23 +431,23 @@ details.map-legend[open] .map-legend-list {
   width: 20px;
   height: 3px;
   border-radius: 2px;
-  background: #7fb8e6;
+  background: var(--accent);
 }
 
 .map-key-closure::before {
   content: "";
   width: 10px;
   height: 10px;
-  border: 2.5px solid #e5484d;
+  border: 2.5px solid var(--zone-hot);
   border-radius: 50%;
-  background: #0e0d0b;
+  background: #fff;
 }
 
 .map-key-smoke::before {
   content: "";
   width: 20px;
   height: 0;
-  border-top: 2px dashed rgb(237 233 226 / 0.6);
+  border-top: 2px dashed var(--text-muted);
 }
 
 .console-rank {
@@ -457,8 +459,7 @@ details.map-legend[open] .map-legend-list {
 }
 
 .console-map .maplibregl-ctrl-attrib-button {
-  filter: invert(1);
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 /* The credits button is drawn at 24px; an invisible ring makes it a 44px touch target. */
@@ -525,8 +526,14 @@ details.map-legend[open] .map-legend-list {
 }
 
 .console-report > label {
-  font-size: var(--fs-lead);
+  font-size: var(--fs-body);
   font-weight: 600;
+}
+
+.console-report > label > input {
+  width: 100%;
+  margin-block-start: 6px;
+  font-weight: 400;
 }
 
 .console-report textarea {
@@ -534,9 +541,9 @@ details.map-legend[open] .map-legend-list {
   width: 100%;
   min-height: 9.5rem;
   padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-0);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-s);
+  background: var(--surface-1);
   color: var(--text);
   font: inherit;
   line-height: 1.5;
@@ -572,9 +579,9 @@ details.map-legend[open] .map-legend-list {
   justify-content: center;
   min-height: var(--tap);
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--line);
+  border: 1px solid var(--stroke);
   border-radius: var(--radius-s);
-  background: var(--surface-2);
+  background: var(--surface-1);
   color: var(--text);
   font-size: var(--fs-small);
   font-weight: 500;
@@ -632,9 +639,9 @@ details.map-legend[open] .map-legend-list {
   gap: var(--space-2);
   min-height: var(--tap);
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--line);
+  border: 1px solid var(--stroke);
   border-radius: var(--radius-s);
-  background: var(--surface-2);
+  background: var(--surface-1);
   color: var(--text);
   font: inherit;
   font-size: var(--fs-small);
@@ -665,7 +672,7 @@ details.map-legend[open] .map-legend-list {
 }
 
 .console-voice-clock {
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
@@ -704,7 +711,7 @@ details.map-legend[open] .map-legend-list {
 
 .console-photo-box {
   position: absolute;
-  border: 2px solid var(--accent);
+  border: 2px solid var(--plate);
   border-radius: 2px;
 }
 
@@ -718,9 +725,9 @@ details.map-legend[open] .map-legend-list {
   inset-block-end: 100%;
   inset-inline-start: -2px;
   padding: 1px 5px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-family: "IBM Plex Mono", monospace;
+  background: var(--plate);
+  color: var(--plate-ink);
+  font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-style: normal;
   white-space: nowrap;
@@ -773,15 +780,16 @@ details.map-legend[open] .map-legend-list {
   min-height: var(--tap);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-s);
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--plate);
+  color: var(--plate-ink);
   font-size: var(--fs-small);
   font-weight: 600;
   text-decoration: none;
+  border: 2px solid var(--plate-ink);
 }
 
 .console-empty-cta:hover {
-  background: #ffb224;
+  background: var(--plate-hover);
 }
 
 .console-status {
@@ -799,10 +807,10 @@ details.map-legend[open] .map-legend-list {
 .console-start {
   min-height: var(--tap);
   padding: var(--space-2) var(--space-4);
-  border: 0;
+  border: 2px solid var(--plate-ink);
   border-radius: var(--radius-s);
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--plate);
+  color: var(--plate-ink);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -810,7 +818,7 @@ details.map-legend[open] .map-legend-list {
 }
 
 .console-start:hover:not(:disabled) {
-  background: #ffb224;
+  background: var(--plate-hover);
 }
 
 .console-start:disabled {
@@ -820,7 +828,7 @@ details.map-legend[open] .map-legend-list {
 
 .console-reset {
   margin-top: 16px;
-  background: transparent;
+  background: var(--surface-1);
   color: var(--text);
   border: 1px solid var(--line);
 }
@@ -964,8 +972,8 @@ a.console-sub {
   gap: var(--space-3);
   align-items: flex-start;
   padding: var(--space-3);
-  border-inline-start: 2px solid var(--line);
-  background: var(--surface-2);
+  border-inline-start: 5px solid var(--status-confirmed);
+  background: var(--good-soft);
 }
 
 .console-guard > .icon {
@@ -1014,8 +1022,8 @@ a.console-sub {
 }
 
 .console-agent:has(.state-working) {
-  background: var(--surface-2);
-  border-inline-start: 3px solid var(--accent);
+  background: var(--warn-soft);
+  border-inline-start: 5px solid var(--plate);
 }
 
 .console-agent:hover:not(:disabled) {
@@ -1080,7 +1088,7 @@ a.console-sub {
 }
 
 .state-working {
-  color: var(--accent);
+  color: var(--warn-text);
 }
 
 .state-done {
@@ -1130,6 +1138,11 @@ a.console-sub {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
+}
+
+.alerts-panel > p {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
 }
 
 .alerts-panel h2,
@@ -1348,7 +1361,7 @@ a.console-sub {
 }
 
 .whatif-card--best {
-  background: var(--surface-2);
+  background: var(--good-soft);
 }
 
 .whatif-card--best .whatif-rank {
@@ -1358,7 +1371,7 @@ a.console-sub {
 .whatif-card.is-selected {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
-  background: var(--surface-0);
+  background: var(--accent-soft);
 }
 
 .whatif-name {
@@ -1407,7 +1420,12 @@ a.console-sub {
   font-weight: 500;
 }
 
-.whatif-launch--primary,
+.whatif-launch--primary {
+  background: var(--plate);
+  border: 2px solid var(--plate-ink);
+  color: var(--plate-ink);
+}
+
 .whatif-launch[aria-pressed="true"] {
   background: var(--accent);
   border-color: var(--accent);
@@ -1418,8 +1436,8 @@ a.console-sub {
   content: "✓ ";
 }
 
-.whatif-launch:hover:not(:disabled) {
-  color: var(--text);
+.whatif-launch:hover:not(:disabled, [aria-pressed="true"], .whatif-launch--primary) {
+  color: var(--accent);
   border-color: var(--accent);
 }
 
@@ -1685,7 +1703,7 @@ a.console-sub {
 .ax-alert-review summary {
   padding-block: 12px;
   cursor: pointer;
-  color: #ffbf5d;
+  color: var(--accent);
   font-weight: 700;
 }
 .ax-stress-row {
@@ -1694,18 +1712,18 @@ a.console-sub {
   gap: 8px;
   padding: 12px;
   margin-block: 5px;
-  background: #24221d;
-  border-radius: 10px;
+  background: var(--surface-2);
+  border-radius: var(--radius-s);
 }
 .ax-alert-review textarea,
 .console-city input {
   display: block;
   width: 100%;
-  background: #12110f;
-  color: #f6f2eb;
+  background: var(--surface-1);
+  color: var(--text);
   padding: 12px;
-  border: 1px solid #79746d;
-  border-radius: 12px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-s);
   margin-block: 12px;
   font: inherit;
 }
@@ -1713,7 +1731,7 @@ a.console-sub {
   min-height: 9rem;
 }
 .ax-alert-review [role="alert"] {
-  color: #ffb699;
+  color: var(--zone-hot);
 }
 .ax-alert-review label {
   display: block;
@@ -1750,35 +1768,21 @@ a.console-sub {
 .console .console-agent-state {
   font-size: 0.8rem;
 }
-@media (max-width: 540px) {
-  .console-modes .ask-open {
-    width: 100%;
-    justify-content: center;
-  }
-}
-
-/* Grow the offline overview to fit the disclosure instead of nesting a scroll area. */
+/* The map keeps a definite height where the page scrolls. */
 @media (max-width: 70rem), (max-height: 32rem) {
-  .console-work:not(:has(.console-panel)):has(.map-intro) {
-    grid-template-rows: auto max-content auto auto;
+  .console-work:not(:has(.console-panel)) {
+    grid-template-rows: auto clamp(20rem, 46svh, 34rem) auto auto;
   }
-  .console-work:has(.console-city, .console-empty):has(.map-intro) {
-    overflow-y: auto;
+  .map-choice {
+    max-width: 15rem;
+    padding: 6px 8px;
   }
-  .console-geo .map-fallback:has(.map-intro) {
-    background: var(--surface-0);
-    height: auto;
-    gap: 10px;
-    padding: 16px;
-    font-size: var(--fs-small);
+  .map-choice small {
+    display: none;
   }
-  .map-intro { gap: 6px; }
-  .map-intro svg { width: 32px; height: 32px; }
-  .map-choice { gap: 6px; }
-  .map-choice small { font-size: 0.8125rem; }
 }
 @media (max-width: 720px) {
-  .console-work:has(.console-city, .console-empty):has(.map-intro) {
-    grid-template-rows: max-content auto;
+  .console-work:has(.console-city, .console-empty) {
+    grid-template-rows: clamp(19rem, 46svh, 30rem) auto;
   }
 }

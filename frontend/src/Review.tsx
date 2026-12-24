@@ -214,10 +214,10 @@ export function ReviewDesk({ status, onReview, d, prior, t, checked, save, direc
         <button onClick={ask}>{t("ask")}</button>
         <small>{status}</small>
         <a className="primary" href="#/console/model">
-          {t("model")} ↗
+          {t("model")}
         </a>
         <small>{t("separate")}</small>
-        <a href="#/demo">{t("practice")} ↗</a>
+        <a href="#/demo">{t("practice")}</a>
       </aside>
     </>
   );

@@ -772,7 +772,7 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
             <li className="preflight">
               <p>{words(lang)("readOnly")}</p>
               <p>{words(lang)("separate")}</p>
-              <a href="#/demo">{words(lang)("practice")} ↗</a>
+              <a href="#/demo">{words(lang)("practice")}</a>
             </li>
           )}
           {hasRun &&
@@ -1015,6 +1015,7 @@ export function Console({ lang, setLang, mode, runId, setRunId }: Props) {
           <MapGuard
             lang={lang}
             key={mode === "city" ? "city" : "incident"}
+            pickable={mode === "city" || (mode === "live" && !runId && !submitting)}
             pin={mode === "city" ? cityPin : pin}
             zones={mode === "city" ? [] : zones}
             hospitals={mode === "city" ? [] : hospitals}
