@@ -7,10 +7,10 @@ import {
   useState,
 } from "react";
 import { getStreets, type LatLon, type RoadKind, type StreetLine, type StreetMap } from "./api";
-import { PlateMarks, usePlate } from "./CityPlate";
+import { PlateMarks } from "./CityPlate";
 import type { Props } from "./ConsoleMap";
 import { formatNumber, type Lang } from "./i18n";
-import type { Plate } from "./plate";
+import { usePlate, type Plate } from "./plate";
 import { words } from "./words";
 
 const M_LAT = 110_540;
@@ -324,7 +324,11 @@ export function LocalMap({
           {plate && plateAt && !near && reach > RADII[RADII.length - 1] && (
             <g transform={matrix} className="map-far">
               <g transform={`matrix(${plateAt.a} 0 0 ${plateAt.d} ${plateAt.e} ${plateAt.f})`}>
-                <PlateMarks plate={plate} full={view.k > 0.03} />
+                <PlateMarks
+                  plate={plate}
+                  full={view.k > 0.03}
+                  mark={Math.min(3, Math.round(35 / (view.k * plateAt.a)) / 10)}
+                />
               </g>
             </g>
           )}
@@ -423,6 +427,7 @@ export function LocalMap({
           </g>
         </svg>
       )}
+      <p className="map-credit">{t("streetSource")}</p>
       {!still && (
         <>
           <div className="map-top">

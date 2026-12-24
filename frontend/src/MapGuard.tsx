@@ -30,7 +30,7 @@ export class MapGuard extends Component<Props & { lang: Lang; pickable: boolean 
       return (
         <div className="map-fallback" role="region" aria-label={this.props.label}>
           <LocalMap {...this.props} />
-          <div className="map-choice">
+          <div className="map-choice" data-quiet={this.props.zones.length > 0}>
             {this.state.failed && <p role="alert">{t("tileError")}</p>}
             <button
               type="button"
@@ -39,9 +39,7 @@ export class MapGuard extends Component<Props & { lang: Lang; pickable: boolean 
             >
               {t("onlineMap")}
             </button>
-            <small id="tile-notice">
-              {t("streetSource")} {t("tileNotice")}
-            </small>
+            <small id="tile-notice">{t("tileNotice")}</small>
           </div>
         </div>
       );
