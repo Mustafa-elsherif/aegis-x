@@ -8,7 +8,7 @@
 
 [![CI](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/ci.yml)
 [![Security](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/security.yml)
-[![Version 3.0.0](https://img.shields.io/badge/version-3.0.0-f58220.svg)](CHANGELOG.md)
+[![Version 3.1.0](https://img.shields.io/badge/version-3.1.0-f58220.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1b2226.svg)](LICENSE)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-14507a.svg)
 ![React 19](https://img.shields.io/badge/react-19-14507a.svg)
@@ -34,12 +34,11 @@ AEGIS X does two jobs around that moment, and keeps them apart:
 
 ![Writing an observation, reading the brief, then analysing a fictional exercise](docs/assets/walkthrough.gif)
 
-## New in 3.0
+## New in 3.1
 
-- **A new interface, built from what the subject looks like.** The orange plate every fuel tanker carries became the main button and the frame of the three call numbers. The backdrop is Greater Cairo itself, drawn from the project's own road, hospital and population data with the Nile from Copernicus.
-- **Incidents on real streets.** The map draws the actual streets, names, closures, routes and hospitals from the installed twin. It zooms, drags and works from the keyboard, and a click chooses the location. No tile provider learns where you are looking.
-- **A page that explains itself**, with two photographs from Egypt and one recorded run of the engine.
-- **Checked in a browser on every push**: 31 browser tests now run in CI beside 271 backend tests.
+- **An entry page built from the city itself.** The plan behind the headline is central Cairo: 33,981 building footprints, the Nile and every street, drawn from open data. The call brief sits on it as the one white thing on the page, because it is the thing a person reads out loud.
+- **The engine keeps working when the model is down.** Rules now read the injured count, the amount, the vehicles, the time and the kind of incident straight from the report, in five languages, each with the words it came from in the ledger. The Cairo exercise below is an offline run with no language model at all, and it still places twenty casualties across four hospitals.
+- **One voice in two scripts.** Readex Pro carries Arabic and Latin, Zain the headlines, Geist Mono the figures; the PDF and the page share a family for the first time.
 
 [Design](docs/design.md) &nbsp; [API guide](docs/api.md) &nbsp; [Development, testing and deployment](docs/verification.md) &nbsp; [Release notes](docs/release-notes-v3.0.0.md) &nbsp; [Credits](CREDITS.md)
 

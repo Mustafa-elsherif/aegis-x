@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-25
+
+### Added
+
+- Rules that read a report when no language model answers: the number of injured people, the amount of substance, the vehicles, the time and the kind of incident, in the five interface languages. Each reading is written to the ledger with the words it came from, so an offline run now plans for the casualties instead of leaving them unknown. 23 tests cover the phrases, and the denials ("no fire", "مفيش نار") that must not become facts.
+- A new entry page: the plan of central Cairo drawn from 33,981 open building footprints, the call brief as a white card on it, and the recorded Cairo exercise with its hospitals, patients, ranked plans and per-agent timings.
+
+### Changed
+
+- Typefaces: Readex Pro for reading in Arabic and Latin, Zain for headlines in both scripts, Geist Mono for figures. The PDF and the page now share one family.
+- The entry page is dark, as a plan at night; the tools stay on the light operations surface.
+
 ## [3.0.0] - 2026-12-24
 
 ### Added

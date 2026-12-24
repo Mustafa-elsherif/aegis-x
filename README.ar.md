@@ -8,7 +8,7 @@
 
 [![CI](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/ci.yml)
 [![Security](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Mustafa-elsherif/aegis-x/actions/workflows/security.yml)
-[![Version 3.0.0](https://img.shields.io/badge/version-3.0.0-f58220.svg)](CHANGELOG.md)
+[![Version 3.1.0](https://img.shields.io/badge/version-3.1.0-f58220.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1b2226.svg)](LICENSE)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-14507a.svg)
 ![React 19](https://img.shields.io/badge/react-19-14507a.svg)
