@@ -25,6 +25,17 @@ const dictionary = {
     "Street map unavailable. The local diagram still works.|خريطة الشوارع غير متاحة. الرسم المحلي ما زال متاحًا.|Plan indisponible. Le schéma local reste disponible.|Karte nicht verfügbar. Die lokale Skizze bleibt verfügbar.|Mappa non disponibile. Lo schema locale funziona ancora.",
   invalidPoint:
     "Enter latitude (−90 to 90), then longitude (−180 to 180), separated by a comma.|اكتب دائرة العرض (من ‎−90 إلى 90) ثم فاصلة ثم خط الطول (من ‎−180 إلى 180).|Saisissez la latitude (−90 à 90), une virgule et la longitude (−180 à 180).|Breite (−90 bis 90) und Länge (−180 bis 180) mit Komma trennen.|Inserisci latitudine (da −90 a 90) e longitudine (da −180 a 180) separate da virgola.",
+  plateNote:
+    "Greater Cairo: main roads, hospitals and where people live. © OpenStreetMap contributors, WorldPop, Copernicus|القاهرة الكبرى: الطرق الرئيسية والمستشفيات وأماكن السكن. © المساهمون في OpenStreetMap وWorldPop وCopernicus|Le Grand Caire : routes principales, hôpitaux et zones habitées. © contributeurs OpenStreetMap, WorldPop, Copernicus|Großraum Kairo: Hauptstraßen, Krankenhäuser, Wohngebiete. © OpenStreetMap-Mitwirkende, WorldPop, Copernicus|Il Cairo e dintorni: strade principali, ospedali, zone abitate. © contributori OpenStreetMap, WorldPop, Copernicus",
+  pickHint:
+    "Choose a point on the map, or type its coordinates.|اختار نقطة على الخريطة أو اكتب إحداثياتها.|Choisissez un point sur le plan ou saisissez ses coordonnées.|Punkt auf der Karte wählen oder Koordinaten eingeben.|Scegli un punto sulla mappa o scrivi le coordinate.",
+  noStreets:
+    "No installed streets here|مفيش شوارع مسجّلة هنا|Aucune rue installée ici|Keine installierten Straßen hier|Nessuna strada installata qui",
+  streetSource:
+    "Main streets © OpenStreetMap contributors, drawn from this server.|الشوارع الرئيسية © المساهمون في OpenStreetMap، مرسومة من السيرفر ده.|Rues principales © les contributeurs d’OpenStreetMap, tracées depuis ce serveur.|Hauptstraßen © OpenStreetMap-Mitwirkende, von diesem Server gezeichnet.|Strade principali © contributori OpenStreetMap, disegnate da questo server.",
+  zoomIn: "Zoom in|تكبير|Agrandir|Vergrößern|Ingrandisci",
+  zoomOut: "Zoom out|تصغير|Réduire|Verkleinern|Riduci",
+  recentre: "Back to the incident|رجوع لمكان الحادث|Revenir à l’incident|Zurück zum Vorfall|Torna all’incidente",
   diagram: "Local diagram|رسم محلي|Schéma local|Lokale Skizze|Schema locale",
   changeDistance:
     "Distance changes|التغيّر في المسافة|Écarts de distance|Distanzänderungen|Variazioni di distanza",
@@ -76,7 +87,7 @@ const dictionary = {
   safeExit: "Exit|خروج|Quitter|Beenden|Esci",
   stepLabel: "Steps|الخطوات|Étapes|Schritte|Passaggi",
   callNumbers:
-    "Egypt · Emergency numbers|مصر · أرقام الطوارئ|Égypte · Urgences|Ägypten · Notruf|Egitto · Emergenze",
+    "Emergency numbers in Egypt|أرقام الطوارئ في مصر|Numéros d’urgence en Égypte|Notrufnummern in Ägypten|Numeri di emergenza in Egitto",
 
   requested:
     "Requested from AEGIS · No emergency report sent|طلب من AEGIS · مفيش بلاغ اتبعت للطوارئ|Demande à AEGIS · Aucun envoi aux secours|Anfrage an AEGIS · Keine Notfallmeldung gesendet|Richiesta ad AEGIS · Nessun invio ai soccorsi",
@@ -229,6 +240,8 @@ const dictionary = {
   safe: "Practice · Calls and uploads off|تمرين · الاتصال والرفع معطّلين|Exercice · Appels et envois bloqués|Übung · Anruf und Upload aus|Esercizio · Chiamate e invii disattivati",
   exit: "Exit to real help|خروج للمساعدة الحقيقية|Quitter et obtenir de l’aide|Zur echten Hilfe|Esci e chiedi aiuto",
   training: "Fictional bridge|كوبري خيالي|Pont fictif|Fiktive Brücke|Ponte immaginario",
+  bridgePhoto:
+    "The Tahya Misr bridge in Cairo. The bridge in the exercise is invented.|كوبري تحيا مصر في القاهرة. كوبري التمرين متخيَّل.|Le pont Tahya Misr au Caire. Celui de l’exercice est inventé.|Die Tahya-Misr-Brücke in Kairo. Die Brücke der Übung ist erfunden.|Il ponte Tahya Misr al Cairo. Quello dell’esercizio è inventato.",
   prompt:
     "Two accounts. One crossing. See which detail changes the result.|روايتين ومعبر واحد. شوف إيه اللي يغيّر النتيجة.|Deux récits, un pont. Quel détail change le résultat ?|Zwei Aussagen, eine Brücke. Was ändert das Ergebnis?|Due racconti, un ponte. Quale dettaglio cambia il risultato?",
   start: "Start exercise|ابدأ التمرين|Commencer|Übung starten|Inizia",

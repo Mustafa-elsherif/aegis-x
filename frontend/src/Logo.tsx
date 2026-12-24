@@ -11,7 +11,7 @@ export function LogoMark({ size = 28 }: { size?: number }) {
       />
       <path
         d="M10.5 10.5 21.5 22M21.5 10.5 10.5 22"
-        stroke="#ffba51"
+        stroke="var(--plate)"
         strokeWidth="2.6"
         strokeLinecap="round"
       />

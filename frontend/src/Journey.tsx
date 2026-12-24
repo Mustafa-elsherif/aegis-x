@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Lang } from "./i18n";
-import { Masthead, Availability, BridgeDrawing, Mark } from "./Surface";
+import { Masthead, Availability, Mark } from "./Surface";
 import { getReferenceIncident, getReferenceIncidents, type ReferenceIncident } from "./api";
 import { areaName, languages, words, type Translate, type Word } from "./words";
 import {
@@ -20,11 +20,13 @@ import {
   type Trace,
 } from "./report";
 import type { Checked } from "./Review";
+import { CityPlate } from "./CityPlate";
 import { LoadBoundary } from "./LoadBoundary";
 const Media = lazy(() => import("./Inputs").then((m) => ({ default: m.Media })));
 const Directory = lazy(() => import("./Inputs").then((m) => ({ default: m.Directory })));
 const Sample = lazy(() => import("./Inputs").then((m) => ({ default: m.Sample })));
 const Decision = lazy(() => import("./Decision").then((m) => ({ default: m.Decision })));
+const HomeStory = lazy(() => import("./HomeStory").then((m) => ({ default: m.HomeStory })));
 const TraceTable = lazy(() => import("./Decision").then((m) => ({ default: m.TraceTable })));
 import "./journey.css";
 
@@ -78,19 +80,19 @@ function Numbers({ t, small = false }: { t: Translate; small?: boolean }) {
           <div key={num}>
             {local ? (
               <a
+                className="ax-plate"
                 href={"tel:" + num}
                 onClick={() => {
                   window.speechSynthesis?.cancel();
                   setDial(true);
                 }}
               >
-                <bdi dir="ltr">{num}</bdi> {t(name)}
+                <bdi dir="ltr">{num}</bdi> <span>{t(name)}</span>
               </a>
             ) : (
-              <>
-                <bdi dir="ltr">{num}</bdi>
-                <span>{t(name)}</span>
-              </>
+              <div className="ax-plate">
+                <bdi dir="ltr">{num}</bdi> <span>{t(name)}</span>
+              </div>
             )}
             <a
               className="ax-ref"
@@ -100,7 +102,7 @@ function Numbers({ t, small = false }: { t: Translate; small?: boolean }) {
               rel="noreferrer"
               title={egypt.reviewed}
             >
-              ↗
+              {t("source")}
             </a>
           </div>
         ))}
@@ -211,11 +213,24 @@ function Library({ lang, start }: { lang: Lang; start: () => void }) {
       <p>{t("learn")}</p>
       <div className="ax-split">
         <section className="ax-panel">
-          <BridgeDrawing />
+          <figure>
+            <img src="/photos/tahya-misr-bridge.jpg" alt={t("bridgePhoto")} width="784" height="441" />
+            <figcaption>
+              {t("bridgePhoto")}{" "}
+              <a
+                href="https://commons.wikimedia.org/wiki/File:Tahya_Misr_Axis_Bridge01.jpg"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Faris El-Gwely
+              </a>
+              , CC BY-SA 4.0
+            </figcaption>
+          </figure>
           <h2>{t("training")}</h2>
           <p>{t("prompt")}</p>
           <button id="exercise" className="primary" onClick={start}>
-            {t("start")} ↗
+            {t("start")}
           </button>
         </section>
         <section className="ax-panel">
@@ -253,7 +268,7 @@ function Library({ lang, start }: { lang: Lang; start: () => void }) {
                       </small>{" "}
                       {row.source_url && /^https?:/.test(row.source_url) && (
                         <a target="_blank" rel="noreferrer" href={row.source_url}>
-                          {t("source")} ↗
+                          {t("source")}
                         </a>
                       )}
                     </p>
@@ -689,36 +704,44 @@ function Session({ lang, setLang, page, exercise, leave }: { exercise: boolean; 
           {header}
           {home ? (
             <main className="entry">
-              <section className="compose">
-                <h1>{t("headline")}</h1>
-                <p>{t("sub")}</p>
-                <div className="write">
-                  {input}
-                  <div className="compose-actions">
-                    <button title={t("voice")} aria-label={t("voice")} onClick={() => show("voice")}>
-                      <Mark icon="voice" />
-                    </button>
-                    <button title={t("photo")} aria-label={t("photo")} onClick={() => show("photo")}>
-                      <Mark icon="photo" />
-                    </button>
-                    <button id="begin" className="primary" onClick={() => go("event")}>
-                      {t("moveOn")}
-                      <Mark icon="next" />
-                    </button>
-                  </div>
+              <div className="entry-first">
+                <CityPlate />
+                <div className="entry-panel">
+                  <Numbers t={t} />
+                  <section className="compose">
+                    <h1>{t("headline")}</h1>
+                    <p>{t("sub")}</p>
+                    <div className="write">
+                      {input}
+                      <div className="compose-actions">
+                        <button title={t("voice")} aria-label={t("voice")} onClick={() => show("voice")}>
+                          <Mark icon="voice" />
+                        </button>
+                        <button title={t("photo")} aria-label={t("photo")} onClick={() => show("photo")}>
+                          <Mark icon="photo" />
+                        </button>
+                        <button id="begin" className="primary" onClick={() => go("event")}>
+                          {t("moveOn")}
+                        </button>
+                      </div>
+                    </div>
+                    <div className="compose-links">
+                      <small>
+                        <Mark icon="lock" />
+                        {status}
+                      </small>
+                      <button className="text-action" onClick={() => go("event")}>
+                        <Mark icon="choices" />
+                        {t("silent")}
+                      </button>
+                    </div>
+                  </section>
                 </div>
-                <div className="compose-links">
-                  <small>
-                    <Mark icon="lock" />
-                    {status}
-                  </small>
-                  <button className="text-action" onClick={() => go("event")}>
-                    <Mark icon="choices" />
-                    {t("silent")}
-                  </button>
-                </div>
-              </section>
-              <Numbers t={t} />
+                <p className="plate-note">{t("plateNote")}</p>
+              </div>
+              <Suspense fallback={null}>
+                <HomeStory lang={lang} />
+              </Suspense>
             </main>
           ) : page === "analysis" && !d.received ? (
             <main className="ops-entry">
