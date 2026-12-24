@@ -6,6 +6,33 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-24
+
+### Added
+
+- `POST /api/v1/streets`: the main streets of the installed twin around a point, in metres, so the interface can draw an incident on its real streets without a tile provider.
+- A street map written for the project: names, closures, numbered hospitals, routes, wind drift and a scale, with zoom, drag, keyboard control and a click that chooses the location.
+- Greater Cairo as one bundled drawing of roads, hospitals, residents and the Nile. It is the backdrop of the entry page and the map an analyst starts from.
+- An explanation under the first screen with two photographs from Egypt, one recorded engine run, the three barriers and the measured results.
+- Browser tests for the maps, and a CI job that runs the whole browser suite before a deploy.
+- `CREDITS.md`, `robots.txt`, and scripts that rebuild both drawings.
+
+### Changed
+
+- The interface is rebuilt on a light printed-map palette, Alexandria and IBM Plex Sans. Call numbers and main actions use the orange hazard plate of a fuel tanker.
+- The analysis menu is one row on a phone, and the map keeps its height while the page scrolls.
+- Photographs, typefaces and water data are credited on the licences page.
+- The project is now developed and maintained by Mustafa ElSherif alone. Earlier members are named in `CREDITS.md`.
+
+### Removed
+
+- The drawn contour backdrops, the previous fonts and the text-only map placeholder.
+
+### Fixed
+
+- The commander brief no longer sits beside an empty column on the alerts page.
+- The step numbers of the agents have their gap back in Arabic.
+
 ## [2.1.0] - 2026-12-21
 
 ### Added
