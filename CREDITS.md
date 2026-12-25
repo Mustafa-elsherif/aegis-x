@@ -2,7 +2,8 @@
 
 AEGIS X is designed, developed and maintained by **Mustafa ElSherif** (Mustafa Nabil Abdelraheem).
 
-Dr. Nehal Anees supervised the work.
+Supervised by Dr. Nehal Anees, Head of the Data Science and AI Program, ElSewedy University of
+Technology (Polytechnic of Egypt).
 
 ## Photographs
 
