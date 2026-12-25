@@ -2,8 +2,7 @@
 
 AEGIS X is designed, developed and maintained by **Mustafa ElSherif** (Mustafa Nabil Abdelraheem).
 
-Mahmoud Hesham, Hazem Hisham Ibrahim, Malak Tamer and Yassin Osama were members of the project's
-first team and have since left it. Dr. Nehal Anees supervised the work.
+Dr. Nehal Anees supervised the work.
 
 ## Photographs
 
