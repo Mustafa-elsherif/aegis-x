@@ -521,7 +521,9 @@
 .eval-table thead th:first-child {
   position: sticky;
   inset-inline-start: 0;
+  min-width: min(11rem, 34vw);
   max-width: min(15rem, 38vw);
+  overflow-wrap: normal;
   white-space: normal;
   background: var(--surface-2);
   border-inline-end: 1px solid var(--line);
