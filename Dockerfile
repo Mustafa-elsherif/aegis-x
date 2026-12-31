@@ -10,7 +10,7 @@ COPY frontend frontend
 RUN cd frontend && npm run build
 
 # Stage 2: Python runtime serving the API and the built interface from one origin.
-FROM python:3.12-slim AS runtime
+FROM python:3.15-slim AS runtime
 COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
